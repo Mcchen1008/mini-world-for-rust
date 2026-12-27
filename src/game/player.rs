@@ -50,6 +50,8 @@ pub struct PlayerControl {
     pub cur_item: i32,
     /// Quick-bar slot selected.
     pub cur_slot: i32,
+    /// Vertical speed carried between ticks (gravity integration).
+    pub fall_speed: f32,
     pub mount: i32,
     pub riding: Option<u32>,
     /// Face direction used for placing (`getPlaceDirToBlock`, `DIR_*`).
@@ -94,6 +96,7 @@ impl Default for PlayerControl {
             view_mode: VIEW_DEFAULT,
             game_mode: GameMode::Survive,
             input: MoveInput::default(),
+            fall_speed: 0.0,
             cur_item: 0,
             cur_slot: 0,
             mount: MOUNT_NOT,

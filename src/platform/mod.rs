@@ -92,6 +92,14 @@ pub struct Click {
     pub y: f32,
 }
 
+/// Hold a key from frame `from` to `to` (movement testing).
+#[derive(Clone, Debug)]
+pub struct KeyHold {
+    pub key: String,
+    pub from: u64,
+    pub to: u64,
+}
+
 /// Scripted input and stop conditions, shared by the hosts.
 #[derive(Debug)]
 pub struct Automation {
@@ -107,6 +115,8 @@ pub struct Automation {
     pub lua: Vec<String>,
     /// Lua snippets to run after the last frame (`--lua-after`).
     pub lua_after: Vec<String>,
+    /// Scripted key holds (`--keys w:200-260`).
+    pub keys: Vec<KeyHold>,
     pub frames_dir: PathBuf,
     /// The frame at which the scripted clicks fire.
     pub click_frame: u64,
@@ -116,7 +126,7 @@ pub struct Automation {
 
 impl Default for Automation {
     fn default() -> Self {
-        Automation { stop_frame: None, clicks: Vec::new(), screenshot: None, shot_every: 0, lua: Vec::new(), lua_after: Vec::new(), frames_dir: PathBuf::from("data/frames"), click_frame: 20, saved: Vec::new(), clicked: false }
+        Automation { stop_frame: None, clicks: Vec::new(), screenshot: None, shot_every: 0, lua: Vec::new(), lua_after: Vec::new(), keys: Vec::new(), frames_dir: PathBuf::from("data/frames"), click_frame: 20, saved: Vec::new(), clicked: false }
     }
 }
 
@@ -135,6 +145,10 @@ impl Automation {
     pub fn with_shots(mut self, screenshot: Option<PathBuf>, shot_every: u64) -> Automation {
         self.screenshot = screenshot;
         self.shot_every = shot_every;
+        self
+    }
+    pub fn with_keys(mut self, keys: Vec<KeyHold>) -> Automation {
+        self.keys = keys;
         self
     }
     pub fn with_lua(mut self, lua: Vec<String>, lua_after: Vec<String>) -> Automation {
@@ -168,12 +182,19 @@ impl Automation {
         }
     }
 
-    /// Scripted input of a frame: every click fires once at its frame.
+    /// Scripted input of a frame: every click fires once at its frame, key
+    /// holds press/release at their range ends.
     pub fn before_frame(&mut self, app: &mut App) {
         let frame = app.frames;
         let due: Vec<(f32, f32)> = self.clicks.iter().filter(|c| c.frame == frame).map(|c| (c.x, c.y)).collect();
         for (x, y) in due {
-            app.click(x, y);
+            app.tap(x, y);
+        }
+        for k in self.keys.iter().filter(|k| k.from == frame) {
+            app.set_key(&k.key, true);
+        }
+        for k in self.keys.iter().filter(|k| k.to == frame) {
+            app.set_key(&k.key, false);
         }
     }
 

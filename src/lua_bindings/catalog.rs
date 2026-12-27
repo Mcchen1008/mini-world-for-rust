@@ -2732,7 +2732,7 @@ pub static M_Button: BindingModule = BindingModule {
 pub static M_EditBox: BindingModule = BindingModule {
     path: "EditBox",
     base: Some("Frame"),
-    methods: &["AddStringToHistory", "AddText", "Clear", "GetCursorColor", "GetDefaultText", "GetPassWord", "GetSelctTexLen", "GetTextExtentWidth", "IsAnyTextSelect", "ReplaceSelectText", "SelectAllText", "SetCursorColor", "SetDefaultText", "SetPassword", "SetText", "SetTextColor", "clearHistory", "enableEdit", "enableIME", "getCursorPos", "getSelBegin", "setCursorPos", "setMaxChar", "setSelBegin"],
+    methods: &["AddStringToHistory", "AddText", "Clear", "GetCursorColor", "GetDefaultText", "GetText", "GetPassWord", "GetSelctTexLen", "GetTextExtentWidth", "IsAnyTextSelect", "ReplaceSelectText", "SelectAllText", "SetCursorColor", "SetDefaultText", "SetPassword", "SetText", "SetTextColor", "clearHistory", "enableEdit", "enableIME", "getCursorPos", "getSelBegin", "setCursorPos", "setMaxChar", "setSelBegin"],
     vars: &[],
     consts: &[],
     arrays: &[],

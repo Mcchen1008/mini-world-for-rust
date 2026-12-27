@@ -302,11 +302,38 @@ pub struct DefManager {
     language: Language,
     loaded: Vec<String>,
     missing: Vec<String>,
+    /// `MoveCollide` per block id (`-1` = not computed yet) — the physics and
+    /// the world renderer query this per block, a CSV round trip per call is
+    /// far too slow.
+    collide_cache: std::cell::RefCell<Vec<i8>>,
 }
 
 impl DefManager {
     pub fn new() -> DefManager {
-        DefManager { tables: HashMap::new(), language: Language::ZhCn, loaded: Vec::new(), missing: Vec::new() }
+        DefManager { tables: HashMap::new(), language: Language::ZhCn, loaded: Vec::new(), missing: Vec::new(), collide_cache: std::cell::RefCell::new(Vec::new()) }
+    }
+
+    /// `MoveCollide` value of a block id (0 air … 2 liquid, see
+    /// `physics::collide_of`); computed once and cached.
+    pub fn move_collide(&self, id: i32) -> u8 {
+        if id < 0 {
+            return 0;
+        }
+        {
+            let cache = self.collide_cache.borrow();
+            if let Some(v) = cache.get(id as usize) {
+                if *v >= 0 {
+                    return *v as u8;
+                }
+            }
+        }
+        let v = self.block(id).map(|b| b.move_collide as i8).unwrap_or(0);
+        let mut cache = self.collide_cache.borrow_mut();
+        if cache.len() <= id as usize {
+            cache.resize(id as usize + 1, -1);
+        }
+        cache[id as usize] = v as i8;
+        v as u8
     }
 
     pub fn loaded_tables(&self) -> &[String] {

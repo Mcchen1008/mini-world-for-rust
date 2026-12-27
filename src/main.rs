@@ -35,6 +35,8 @@ struct Options {
     lua: Vec<String>,
     /// Lua snippets to run after the frame loop (`--lua-after CODE`, repeatable).
     lua_after: Vec<String>,
+    /// Key holds for movement testing (`--keys w:200-260`, repeatable).
+    keys: Vec<miniworld_engine::platform::KeyHold>,
 }
 
 /// Value following option `i` in `args`.
@@ -44,7 +46,7 @@ fn value<'a>(args: &'a [String], i: usize, name: &str) -> Result<&'a str, String
 
 fn parse(args: &[String]) -> Result<Options, String> {
     let (mut assets, mut data) = default_dirs();
-    let mut o = Options { headless: false, frames: None, max_fps: 30, size: (1280, 720), assets: None, data: None, screenshot: None, shot_every: 0, quiet: false, quit_on_esc: false, clicks: Vec::new(), lua: Vec::new(), lua_after: Vec::new() };
+    let mut o = Options { headless: false, frames: None, max_fps: 30, size: (1280, 720), assets: None, data: None, screenshot: None, shot_every: 0, quiet: false, quit_on_esc: false, clicks: Vec::new(), lua: Vec::new(), lua_after: Vec::new(), keys: Vec::new() };
     let mut i = 0;
     while i < args.len() {
         let a = args[i].as_str();
@@ -58,6 +60,14 @@ fn parse(args: &[String]) -> Result<Options, String> {
             "--lua-after" => {
                 o.lua_after.push(value(args, i, a)?.to_string());
                 i += 1;
+            }
+            "--keys" => {
+                let v = value(args, i, a)?.to_string();
+                i += 1;
+                // `w:200-260` — hold key `w` from frame 200 to 260
+                let (key, range) = v.split_once(':').ok_or("keys: use KEY:FROM-TO")?;
+                let (from, to) = range.split_once('-').ok_or("keys: use KEY:FROM-TO")?;
+                o.keys.push(miniworld_engine::platform::KeyHold { key: key.trim().to_ascii_lowercase(), from: from.parse().map_err(|_| "keys: bad from")?, to: to.parse().map_err(|_| "keys: bad to")? });
             }
             "--click" => {
                 let v = value(args, i, a)?.to_string();
@@ -118,6 +128,7 @@ OPTIONS:
     --click [F:]X,Y        click at window pixels X,Y at frame F (default 20; repeatable)
     --lua CODE            run Lua CODE after the boot (repeatable); results are printed
     --lua-after CODE      run Lua CODE after the last frame (repeatable)
+    --keys KEY:FROM-TO    hold KEY over that frame range (repeatable; w a s d space up down left right shift)
     --quiet               only warnings and errors on the console
     --quit-on-esc         Escape closes the window
     -h, --help            show this help"
@@ -139,7 +150,7 @@ fn main() {
     let data = opts.data.clone().unwrap_or_default();
     // headless: 30 frames by default; a window runs until closed
     let stop_frame = opts.frames.or(if opts.headless { Some(30) } else { None });
-    let auto = Automation::new(stop_frame, &data).with_clicks(opts.clicks.clone()).with_shots(opts.screenshot.clone(), opts.shot_every).with_lua(opts.lua.clone(), opts.lua_after.clone());
+    let auto = Automation::new(stop_frame, &data).with_clicks(opts.clicks.clone()).with_shots(opts.screenshot.clone(), opts.shot_every).with_lua(opts.lua.clone(), opts.lua_after.clone()).with_keys(opts.keys.clone());
     let started = Instant::now();
     if opts.headless || !display_available() {
         run_headless(opts, &assets, &data, auto, started);
@@ -214,7 +225,7 @@ fn dump_ui(app: &App) {
             lines.push(format!("    region {:>3} {:<24} rect {:<28?} {}", reg.id, reg.name, reg.rect, desc));
         }
     }
-    for l in lines.iter().take(400) {
+    for l in lines.iter().take(8000) {
         println!("{}", l);
     }
 }

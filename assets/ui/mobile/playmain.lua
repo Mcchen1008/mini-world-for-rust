@@ -2564,6 +2564,10 @@ function PlayMainFrame_OnEvent()
         local ge = GameEventQue:getCurEvent();
         local baseindex = ge.body.opencontainer.baseindex;
         local blockId = ge.body.opencontainer.blockid;
+        --离线补充：原版由原生层直接打开合成台界面，这里走容器事件
+        if baseindex == CRAFT_START_INDEX then
+            UIFrameMgr:frameShow(getglobal("CraftingTableFrame"));
+        end
         --ClientCurGame:sendChat("★ GE_OPEN baseindex="..tostring(baseindex)
             --.." blockId="..tostring(blockId)
             --.." 我的常量="..tostring(BREWINGSTAND_START_INDEX));

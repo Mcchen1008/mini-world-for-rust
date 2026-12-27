@@ -372,7 +372,7 @@ impl App {
         let events: Vec<InputEvent> = self.engine.borrow_mut().input.take_events();
         for ev in events {
             match ev {
-                InputEvent::TouchPressed { x, y, .. } => self.click(x, y),
+                InputEvent::TouchPressed { x, y, .. } => self.tap(x, y),
                 InputEvent::Char(c) => self.typed(&c.to_string()),
                 InputEvent::InsertText(text) => self.typed(&text),
                 InputEvent::DeleteBackward => self.ui_calls(|ui| ui.backspace_calls()),
@@ -403,17 +403,95 @@ impl App {
     /// A tap / click at window pixel coordinates: hit test and handlers run
     /// right away. Input events themselves are injected by the hosts (and
     /// arrive here through `handle_input`); this must not feed one back into
-    /// the input queue, or every frame would repeat the click.
-    pub fn click(&mut self, x: f32, y: f32) {
-        let calls = {
+    /// the input queue, or every frame would repeat the click. Returns
+    /// whether a UI frame consumed the click (false = hit the world).
+    pub fn click(&mut self, x: f32, y: f32) -> bool {
+        let (calls, hit_name) = {
             let mut e = self.engine.borrow_mut();
             let (sx, sy) = (e.ui.screen_scale_x().max(1e-6), e.ui.screen_scale_y().max(1e-6));
-            let (_, calls) = e.ui.click_calls((x / sx).round() as i32, (y / sy).round() as i32);
-            calls
+            let (hit, calls) = e.ui.click_calls((x / sx).round() as i32, (y / sy).round() as i32);
+            let name = hit.and_then(|id| e.ui.frame(id).map(|f| format!("{} ({})", f.name, f.kind)));
+            (calls, name)
         };
+        match &hit_name {
+            Some(n) => trace(&format!("click ({x},{y}) -> {n}")),
+            None => trace(&format!("click ({x},{y}) -> world")),
+        }
         self.drain();
         let mut vm = self.vm.borrow_mut();
         ui::run_calls(&mut vm, calls);
+        drop(vm);
+        hit_name.is_some()
+    }
+
+    /// Scripted key press / release (movement testing; the same
+    /// `InputManager` state real keyboard events produce).
+    pub fn set_key(&mut self, key: &str, down: bool) {
+        let code = crate::ogre::input::KeyCode::from_name(key);
+        if down {
+            self.engine.borrow_mut().input.on_key_down(code, crate::ogre::input::Modifiers::default());
+        } else {
+            self.engine.borrow_mut().input.on_key_up(code, crate::ogre::input::Modifiers::default());
+        }
+    }
+
+    /// A tap from any source: UI first, then the world when in a game.
+    pub fn tap(&mut self, x: f32, y: f32) {
+        let consumed = self.click(x, y);
+        if !consumed && self.engine.borrow().game.stage == crate::game::game::Stage::Survive && !self.quit {
+            self.game_click(x, y);
+        }
+    }
+
+    /// A click that no UI frame consumed while in a world: aim through the
+    /// clicked pixel and interact with the block under it (open containers,
+    /// or dig in creative mode).
+    fn game_click(&mut self, x: f32, y: f32) {
+        use crate::game::event::EventValue as V;
+        trace(&format!("game_click at ({x},{y})"));
+        let interact = {
+            let mut e = self.engine.borrow_mut();
+            let (w, h) = e.screen_size();
+            let cam = e.camera.clone();
+            let tan_half = (cam.config.fov.max(10.0).min(150.0) * 0.5).to_radians().tan();
+            let aspect = w as f32 / h.max(1) as f32;
+            let up = crate::ogre::math::Vec3::new(0.0, 1.0, 0.0);
+            let f = cam.dir;
+            let right = up.cross(f).normalize();
+            let cam_up = f.cross(right);
+            let ndc_x = (x / w as f32) * 2.0 - 1.0;
+            let ndc_y = (1.0 - y / h as f32) * 2.0 - 1.0;
+            let dir = (f + right * (ndc_x * tan_half * aspect) + cam_up * (ndc_y * tan_half)).normalize();
+            trace(&format!("game_click eye {:?} dir {:?}", cam.eye, cam.dir));
+            let hit = {
+                let e2 = &mut *e;
+                let (world, defs) = (&mut e2.world, &e2.defs);
+                crate::game::world::physics::raycast_blocks(world, defs, cam.eye, dir, 16.0 * crate::game::world::physics::BLOCK_SIZE, false)
+            };
+            hit.map(|h| (h.id, h.block))
+        };
+        trace(&format!("game_click ray hit: {:?}", interact));
+        let Some((id, block)) = interact else { return };
+        trace(&format!("game click block {} at {:?}", id, block));
+        // container blocks open their GUI (`GE_OPEN_CONTAINER`), everything
+        // else is dug away in creative mode
+        const STORAGE_START: i64 = 3000;
+        const FURNACE_START: i64 = 9000;
+        const CRAFT_START: i64 = 4000;
+        let (base, opened) = match id {
+            801 | 730 | 734 | 845 | 846 | 1055 | 1056 => (STORAGE_START, true),
+            802 | 9000 => (FURNACE_START, true),
+            800 => (CRAFT_START, true),
+            _ => (0, false),
+        };
+        if opened {
+            self.engine.borrow_mut().container(block);
+            if let Some(eid) = crate::game::event::event_id("GE_OPEN_CONTAINER") {
+                self.engine.borrow_mut().post_event(eid, vec![("opencontainer".to_string(), V::Table(vec![("baseindex".to_string(), V::Int(base)), ("blockid".to_string(), V::Int(id as i64))]))]);
+            }
+        } else if self.engine.borrow().world.game_mode().is_creative() {
+            self.engine.borrow_mut().world.destroy_block(block.x, block.y, block.z, &self.engine.borrow().defs);
+        }
     }
 
     fn typed(&mut self, text: &str) {

@@ -74,7 +74,10 @@ Xvfb :99 -screen 0 1280x720x24 & DISPLAY=:99 ./target/release/miniworld --frames
 | `--screenshot FILE` | 把最后一帧写成 PNG（两种模式都可以） |
 | `--shot-every N` | 每 N 帧存一张到 `<data>/frames/` |
 | `--click X,Y` | （可重复）在第 20 帧点击窗口像素坐标（两种模式都可以） |
+| `--click F:X,Y` | （可重复）在第 F 帧点击（多步流程用） |
+| `--keys KEY:FROM-TO` | （可重复）在帧区间内按住某键（`w` `space` `up`…，移动测试用） |
 | `--lua CODE` | （可重复）启动后执行一段 Lua，返回值打印为 `lua> …`，用于调试 |
+| `--lua-after CODE` | （可重复）帧循环结束后执行一段 Lua（检查运行后的状态） |
 | `--assets DIR` / `--data DIR` | 资源根目录 / 可写数据目录（默认 `./assets` / `./data`，或环境变量 `MINIWORLD_ASSETS` / `MINIWORLD_DATA`）|
 | `--size WxH` / `--max-fps N` | 渲染尺寸（默认 1280x720，即 `iworld.cfg` 的窗口）/ 帧率上限（默认 30）|
 | `--quiet` / `--quit-on-esc` | 只输出警告 / Esc 关闭窗口 |
@@ -102,36 +105,54 @@ LuaJIT 按原版带有 FFI 库（自带脚本的 `debugger.lua` 启动时 `requi
 
 桌面窗口在 Xvfb 虚拟显示上的截图（PC 布局，热更新检查完成后、未点击）。
 
-headless 与窗口模式的结果一致（`--frames 400 --click 640,485 --screenshot …`，普通客户端模式）：
+### 可以完整跑通的用户流程（qazwsx 移植版）
+
+离线直进大厅 → 创建世界 → 进入世界 → WASD 移动 → 点击可交互物打开 GUI：
 
 ```
-boot: 42 toc entries, 9 ui files, 0 boot errors
-frames=400 stage=MainMenuStage lua: calls=685 errors=1 pkgs=41 mem≈6MB ui_frames=153 ui_visible=15 boot_errors=0
-recent lua errors (1):
-  OnLoad: [string "ui#149:OnLoad"]:1: attempt to call global 'ImageCarouselFrame_OnLoad' (a nil value)
-stubs: 4 calls over 2 native members without an implementation
-       3 (root).SetUVAnimation
-       1 (root).addBackgroundEffect
+miniworld --frames 280 \
+  --click 20:640,485     # 点击进入游戏（离线登录，直接进大厅）
+  --click 90:293,553     # 大厅“开始游戏”→ 单人地图页
+  --click 130:161,650    # “创建新世界”→ 世界设置对话框
+  --click 170:627,644    # “开始游戏”→ 生成世界、进入 SurviveGame
+  --keys  w:200-240      # WASD 移动（位置随按键变化）
+  --click 210:640,150    # 点击出生点前的合成台 → 打开合成界面 GUI
+  --screenshot out.png
 ```
 
-窗口模式在虚拟显示（Xvfb 1280x720 + xdotool 真实输入）上验证过：窗口正常呈现、一次鼠标点击只触发一次
-`LoginFrame_OnClick`、Esc（`--quit-on-esc`）关闭窗口、拖动改变窗口尺寸（960x540、1600x900）不崩溃，400 帧用时约 13.5 s（30 fps 上限）。
-测试中修掉的问题：
+在 Xvfb 虚拟显示上的真窗口模式（winit + softbuffer，脚本点击与按键与真实输入走同一条
+`InputManager` 路径）实测通过；X11 下需要 `libxkbcommon-x11` 与 `libxcb-xkb`（Debian 的
+`libxkbcommon-x11-0`、`libxcb-xkb1` 两个包）。
 
-* headless 之前跑在“api 模式”，而桌面是普通客户端模式：普通模式下 `init.lua` 因 `require("ffi")` 失败而整段中止 → 启用 LuaJIT FFI，两种宿主统一为普通模式。
-* 点击反馈环：`App::click` 一边派发点击一边又向输入队列注入按下事件，导致每帧重复触发 `OnClick` → 点击只派发，输入事件只由宿主注入。
-* 绘制顺序只对根 frame 排序：`frameStrata` / `framelevel` 对同一父节点下的兄弟 frame 不起作用，弹窗被登录界面盖住 → 兄弟 frame 按（strata, level, 创建顺序）排序。
-* 单边锚点：`point="top"/"bottom"/"left"/"right"` 的另一轴应居中；`relativeTo="$parentName"` 现在能解析到同级 region。
-* 图集雪碧名：脚本写 `uvname="dljm_btn01.png"`，图集里是 `dljm_btn01` → 带不带扩展名、大小写都能匹配（之前大量按钮/面板贴图不显示）。
-* `RichText` 标签没有任何渲染 → 作为带隐式 FontString 的 frame 实现，并支持标记：`#n` 换行、`#cRRGGBB` / `#r` / `#R#G#B#Y` 颜色、`#L` `#b` 可点击片段（`OnClick` 收到片段文字）、`#A###` 内嵌图标占位。
-* Lua `print` 改走引擎日志：原来写到被重定向的 C stdout 时按块缓冲，进程被杀就丢。
-* 缺少 `libxkbcommon-x11` 时 winit 在库内 panic → 捕获为带安装提示的普通错误。
+### 这一阶段修掉/补上的问题
 
-* 启动顺序与原版一致：`luascript/script.toc` → `__init__(sec, msec)` → `ui/mobile/game_start.toc`（各 XML 的 `OnLoad`）→ `ClientMgr:gotoGame("MainMenuStage")`。
-* 登录界面渲染：JPEG 背景、图集与 PNG 图标、GBK/UTF-8 中文文本（“版本号”、“点击进入游戏”、“公告”…）、平台/语言版本过滤、PC 与手机两种布局（`ClientMgr:isPC()`）。
-* 宿主投递 `GE_LOAD_PROGRESS(-1)`（原版由原生加载阶段投递）后，登录脚本的热更新检查协程在 Lua 线程池里跑完，`isLoadFinish = true`，提示条按原版逻辑隐藏。
-* 点击“进入游戏”触发 `LoginFrame_OnClick → EnterGame → AccountManager:requestEnterGame()`；没有账号服务器的传输层，请求被拒绝，脚本弹出它自己的提示框。
-* 130 个单元测试通过（`cargo test`）：CSV/定义表、事件队列、世界生成、区块解码、物理、UI 布局/事件、脚本 VM、文件系统、渲染、字体、xxtea/md5 等。
+* **启动加载 O(n²)**：`create_region` 每创建一个 region 就全量 `layout()` 一次，91 个界面 XML、
+  3.4 万个 frame 的 `game_main.toc` 要 86 秒 → 改为标记 `layout_dirty` 延迟到绘制前，降到 4.9 秒（约 17 倍）。
+* **着色贴图全黑**：`draw_image_tinted` 把 0..1 浮点颜色当 0..255 整数乘，所有 `stretchedge`/着色贴图画成纯黑 → 用 `to_rgba8` 换算。
+* **体素世界渲染器（新增）**：`ogre::render::world` — 摄像机周围区块的表面剔除 + 画家算法 + 每像素深度缓冲
+  （`fill_quad_d`，无 overdraw），按方块 id 调色的调色板 + 逐面明暗；世界绘制从 1.7 s/帧降到 ~46 ms/帧
+  （`DefManager` 增加 `MoveCollide` 缓存后方块查询不再走 CSV）。
+* **进入世界（新增）**：`Engine::enter_world` — 原版由原生代码完成：按描述重建世界（map/seed）、切到
+  `SurviveGame`、生成主玩家、投递 `GE_LOAD_PROGRESS(-2)` / `GIE_ENTER_WORLD` / `GE_MAP_LOADED_RESULT` /
+  `GE_WORLD_CHANGE` 事件链。
+* **游戏内交互（新增）**：UI 没消费的点击落进世界 — 反投影出射线（`physics::raycast_blocks`），
+  容器方块（箱子/熔炉/合成台）投递 `GE_OPEN_CONTAINER` 打开对应 GUI，创造模式下挖掉普通方块。
+* **键盘移动（新增）**：WASD 相对镜头行走、空格跳、方向键转视角；`--keys KEY:FROM-TO` 用于脚本化测试。
+* **离线登录**：`ui/mobile/login.lua` 的 `EnterGame` 跳过联网校验，直接按原版“登录成功”流程进大厅；
+  `ui/mobile/offline_patch.lua` 补上原热更服务器下发、资源中缺失的几个全局函数。
+  （分工原则：玩法/流程改 Lua，渲染/性能/调度/日志等底层用 Rust。）
+* **修复的绑定**：`EditBox:GetText`（目录缺失，手工补）、`getMyWorldList` 返回带方法的 `WorldList` 对象、
+  `UIFrameMgr:frameShow/frameHide` 接受句柄、`checkFilterString` 不再恒真、`SetTexUV` 支持精灵名、
+  `Get/SetDispPosX`、`SetColor`、`getLineWidth`/`GetTotalHeight` 等 UI 方法。
+* **UI 行为**：隐藏帧不再触发 `OnUpdate`（隐藏的 HUD 不再刷错误）；注册事件照原版派发给隐藏帧；
+  `OnShow` 的按钮纹理与点击反馈照常。
+* 空种子改为固定默认种子 `12345`（演示世界可复现，输入种子仍然有效）。
+
+* 启动顺序与原版一致：`luascript/script.toc` → `__init__(sec, msec)` → `ui/mobile/game_start.toc`
+  → `ui/mobile/game_main.toc`（大厅与游戏 HUD 的界面定义）→ `ClientMgr:gotoGame("MainMenuStage")`。
+* 登录界面渲染：JPEG 背景、图集与 PNG 图标、GBK/UTF-8 中文文本、PC 与手机两种布局。
+* 129 个单元测试通过（`cargo test`）：CSV/定义表、事件队列、世界生成、区块解码、物理、UI 布局/事件、
+  脚本 VM、文件系统、渲染、字体、xxtea/md5 等。
 
 ## 已实现 / 未实现（如实说明）
 
@@ -139,7 +160,8 @@ stubs: 4 calls over 2 native members without an implementation
 
 **未实现或替代实现**（调用时按成员记入 `stubs:`，返回 nil，不中断脚本）：
 
-* **网络传输**：RakNet / protobuf / HTTP 均未移植，所有 `request*`/登录/热更新/房间请求或被拒绝或只更新本地状态。因此没有账号服务器时流程止于登录（单人大厅/存档世界未打通）。
+* **网络传输**：RakNet / protobuf / HTTP 均未移植，所有 `request*`/登录/热更新/房间请求或被拒绝或只更新本地状态。登录与进入世界走离线路径（见上），多人/联机大厅不可用。
+* **存档持久化**：世界按种子每次重新生成，尚未写原版存档格式（`worlds/` 目录序列化互兼容是下一步）。
 * **原生加载阶段**：由宿主投递 `GE_LOAD_PROGRESS(-1)` 代替；实际的资源后台加载没有重建。
 * **视觉效果**：粒子/背景特效（`addBackgroundEffect`、`playEffect`）、UV 动画（`SetUVAnimation`）、3D 模型/动画（`Ogre::ModelView`、`attachUIModelView`）、着色器（`shadercache_ogl.dat` 的密钥未知）。
 * **音频解码**：仅 PCM WAV；游戏的 `.ogg` 需要 Vorbis 解码器，可通过 `SoundDecoder` / `AudioBackend` trait 插入，无后端时静音但状态一致。

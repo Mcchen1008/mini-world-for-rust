@@ -94,7 +94,13 @@ pub fn call(lua: &Lua, e: &mut Engine, module: &str, member: &str, this: Option<
                     None => Ok(None),
                 },
                 "Button" => button(lua, e, this_h, member, args),
-                "EditBox" | "MultiEditBox" => edit_box(lua, e, this_h, member, args),
+                "EditBox" | "MultiEditBox" => match edit_box(lua, e, this_h, member, args) {
+                    Ok(None) => match frame_of(e, this_h) {
+                        Some(f) => frame_generic(lua, e, f, member, args),
+                        None => Ok(None),
+                    },
+                    other => other,
+                },
                 "FontString" => font_string(lua, e, this_h, member, args),
                 "ScrollFrame" | "SlidingFrame" => scroll_frame(lua, e, this_h, member, args),
                 "Slider" | "ProgressBar" => slider(lua, e, this_h, member, args),
@@ -152,16 +158,21 @@ fn frame_manager(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
             e.input.open_ime(crate::ogre::input::ImeType::Text).1;
             boolean(e.ui.cur_edit_box.is_some())
         }
-        "frameShow" | "frameHide" => match e.ui.find(&name) {
-            Some(id) => {
-                let show = m == "frameShow";
-                if e.ui.show(id, show) {
-                    e.queue_show_hide(id);
+        "frameShow" | "frameHide" => {
+            // both a frame handle (`frameShow(getglobal("X"))`) and a name are
+            // passed by the scripts
+            let id = frame_of(e, this_opt(a)).or_else(|| e.ui.find(&name));
+            match id {
+                Some(id) => {
+                    let show = m == "frameShow";
+                    if e.ui.show(id, show) {
+                        e.queue_show_hide(id);
+                    }
+                    boolean(true)
                 }
-                boolean(true)
+                None => boolean(false),
             }
-            None => boolean(false),
-        },
+        }
         "hideAllFrame" => {
             let ids: Vec<_> = e.ui.frames.iter().filter(|f| f.parent.is_some() && f.shown).map(|f| f.id).collect();
             for id in ids {

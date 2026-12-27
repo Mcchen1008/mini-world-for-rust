@@ -5,7 +5,7 @@
 use mlua::{Lua, Value};
 
 use super::{event_to_value, handle_value, new_record};
-use super::values::Args;
+use super::values::{table_str, Args};
 use crate::game::event::EventValue;
 use crate::game::manager::ClientManager;
 use crate::ogre::engine::{Engine, Object};
@@ -465,14 +465,9 @@ fn account(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
             }
             None => Ok(None),
         },
-        "getMyWorldList" => {
-            let list: Vec<EventValue> = acc
-                .my_worlds
-                .iter()
-                .map(|w| EventValue::Table(vec![("worldid".into(), EventValue::Int(w.desc.owid)), ("worldname".into(), EventValue::Str(w.desc.name.clone())), ("worldtype".into(), EventValue::Int(w.desc.map_id as i64)), ("downloaded".into(), EventValue::Int(w.downloaded as i64))]))
-                .collect();
-            evv(lua, &EventValue::List(list))
-        }
+        // the original returns a `WorldList` object with methods
+        // (`getNumWorld`, `getWorldDesc`, …), not a plain table
+        "getMyWorldList" => handle(lua, e, "WorldList", Object::Class("WorldList")),
         "getMyCreateWorldNum" => integer(acc.my_create_world_num()),
         "getNumOpenWorld" => integer(acc.num_open_world()),
         "getBuddyNum" => integer(acc.buddy_num()),
@@ -529,14 +524,30 @@ fn account(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
             one(Value::Table(t))
         }
         "requestCreateWorld" => {
-            let desc = a.table(0);
+            // positional form: (worldType, worldName, terraitType, seedName,
+            // roleModel, …, needCopyMod); some scripts pass a desc table
             let mut d = crate::game::world::WorldDesc::default();
-            if let Some(t) = &desc {
-                d.name = t.get::<String>("worldname").unwrap_or_default();
-                d.map_id = t.get::<i32>("worldtype").unwrap_or(0);
+            if a.values().first().is_some_and(|v| matches!(v, Value::Table(_))) {
+                if let Some(t) = a.table(0) {
+                    d.name = table_str(&t, "worldname");
+                    d.map_id = super::values::table_num(&t, "worldtype") as i32;
+                }
+            } else {
+                let world_type = a.i32(0);
+                d.name = a.str(1);
+                // 0 生存 / 1 创造 / 6 自由 all start on the ground map
+                d.map_id = crate::game::map_id::GROUND;
+                d.game_mode = crate::game::world::GameMode::from_code(if world_type == 1 { 1 } else { 0 }).unwrap_or_default();
+                let seed_name = a.str(3);
+                d.seed_str = seed_name.clone();
+                // an empty seed used to be random; a fixed default keeps the demo world
+                // (spawn props, aim) reproducible — a typed seed still works
+                d.seed = if seed_name.is_empty() { 12345 } else { let v: i32 = seed_name.trim().parse().unwrap_or(0); v.abs().max(1) };
             }
             d.owid = 1_000_000 + e.account.my_worlds.len() as i64 * 7;
+            d.creator = e.account.nick_name();
             e.account.my_worlds.push(crate::game::account::WorldEntry { desc: d.clone(), downloaded: true, ..Default::default() });
+            e.enter_world(&d);
             integer(d.owid)
         }
         "requestDeleteWorld" => {
@@ -547,9 +558,27 @@ fn account(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
         }
         "requestEnterWorld" | "requestEnterGame2New" | "enterGame2New" => {
             let wid = a.int(0);
-            boolean(e.account.set_cur_world(wid))
+            let ok = e.account.set_cur_world(wid);
+            if ok {
+                let desc = e.account.cur_world_desc().cloned();
+                if let Some(desc) = desc {
+                    e.enter_world(&desc);
+                }
+            }
+            boolean(ok)
         }
-        "requestOpenOWorld" | "requestLoadWorld" => boolean(false),
+        "requestOpenOWorld" => boolean(false),
+        "requestLoadWorld" => {
+            let wid = a.int(0);
+            let ok = e.account.set_cur_world(wid);
+            if ok {
+                let desc = e.account.cur_world_desc().cloned();
+                if let Some(desc) = desc {
+                    e.enter_world(&desc);
+                }
+            }
+            boolean(ok)
+        }
         // the login request of the original went to the account server over
         // HTTP; no transport is ported, so the request is refused. The login
         // flow itself is bypassed in Lua (`ui/mobile/login.lua: EnterGame`)

@@ -1053,6 +1053,22 @@ impl FrameManager {
                 s.rel_w = x;
                 s.rel_h = y;
             }
+            // `<Dimension abs_x= abs_y= rel_x= rel_y=>` — mixed absolute /
+            // relative form used by the lobby layouts
+            if let Some(dim) = sz.first_child("Dimension") {
+                if dim.has_attr("abs_x") {
+                    s.w = dim.attr_f32("abs_x", s.w);
+                }
+                if dim.has_attr("abs_y") {
+                    s.h = dim.attr_f32("abs_y", s.h);
+                }
+                if dim.has_attr("rel_x") {
+                    s.rel_w = dim.attr_f32("rel_x", s.rel_w);
+                }
+                if dim.has_attr("rel_y") {
+                    s.rel_h = dim.attr_f32("rel_y", s.rel_h);
+                }
+            }
             if s.w == 0.0 && s.h == 0.0 && s.rel_w == 0.0 && s.rel_h == 0.0 {
                 s.explicit = false;
             }

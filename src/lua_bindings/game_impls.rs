@@ -238,7 +238,10 @@ fn defs(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
         },
         "getRandomName" => one(Value::String(lua.create_string(e.defs.random_name(&mut e.seed_rand).unwrap_or_default())?)),
         "filterString" => one(Value::String(lua.create_string(a.str(0))?)),
-        "checkFilterString" => boolean(true),
+        // no word blacklist in this build: nothing is ever filtered (the
+        // original returned true only for blacklisted input, and an empty
+        // name was always fine)
+        "checkFilterString" => boolean(false),
         "isNpcTrade" => boolean(e.defs.table("npctradedef").map(|t| t.exists(id)).unwrap_or(false)),
         "getCurAccordEnchantDef" => match e.accord_enchants.first().map(|(i, _)| *i) {
             Some(eid) => def_row(lua, e, "EnchantDef", eid),

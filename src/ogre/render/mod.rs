@@ -11,6 +11,7 @@
 //! * [`font`]          — TTF loading and cached glyph rasterisation
 
 pub mod font;
+pub mod world;
 
 use std::sync::Arc;
 
@@ -119,6 +120,8 @@ impl RenderTarget for MemoryTarget {
 /// CPU pixel buffer with a clip stack. Public drawing API is integer-based
 /// (UI space) and clipping is exact.
 pub struct Canvas {
+    /// Per-pixel view depth for the world pass (`None` for UI drawing).
+    pub depth: Option<Vec<f32>>,
     pub width: u32,
     pub height: u32,
     pub pixels: Vec<u8>, // straight RGBA8
@@ -129,7 +132,7 @@ pub struct Canvas {
 impl Canvas {
     pub fn new(width: u32, height: u32) -> Canvas {
         let (w, h) = (width.max(1), height.max(1));
-        Canvas { width: w, height: h, pixels: vec![0; (w * h * 4) as usize], clip: vec![IntRect::new(0, 0, w as i32, h as i32)], draw_calls: 0 }
+        Canvas { width: w, height: h, pixels: vec![0; (w * h * 4) as usize], depth: None, clip: vec![IntRect::new(0, 0, w as i32, h as i32)], draw_calls: 0 }
     }
 
     pub fn resize(&mut self, width: u32, height: u32) {
@@ -317,6 +320,103 @@ impl Canvas {
             }
         }
         self.draw_image(&flipped, None, dst, alpha);
+    }
+
+    /// Enable the depth buffer for the world pass (cleared to +inf).
+    pub fn begin_depth(&mut self, w: u32, h: u32) {
+        let n = (w.max(1) * h.max(1)) as usize;
+        match &mut self.depth {
+            Some(buf) if buf.len() == n => buf.fill(f32::INFINITY),
+            _ => self.depth = Some(vec![f32::INFINITY; n]),
+        }
+    }
+
+    /// Drop the depth buffer before the UI pass.
+    pub fn end_depth(&mut self) {
+        self.depth = None;
+    }
+
+    /// Fill a convex quad with per-corner view depth (world pass): every
+    /// pixel writes at most once, which removes all overdraw cost.
+    pub fn fill_quad_d(&mut self, p: [Vec2; 4], z: [f32; 4], color: Color) {
+        if self.depth.is_none() {
+            self.fill_tri(p[0], p[1], p[2], color);
+            self.fill_tri(p[0], p[2], p[3], color);
+            return;
+        }
+        self.fill_tri_d(p[0], p[1], p[2], [z[0], z[1], z[2]], color);
+        self.fill_tri_d(p[0], p[2], p[3], [z[0], z[2], z[3]], color);
+    }
+
+    /// Fill a convex quad (flat colour) as two triangles.
+    pub fn fill_quad(&mut self, p: [Vec2; 4], color: Color) {
+        self.fill_tri(p[0], p[1], p[2], color);
+        self.fill_tri(p[0], p[2], p[3], color);
+    }
+
+    /// Fill a triangle (flat colour, no anti-aliasing) clipped to the canvas.
+    pub fn fill_tri(&mut self, a: Vec2, b: Vec2, c: Vec2, color: Color) {
+        self.fill_tri_impl(a, b, c, [0.0; 3], color, false);
+    }
+
+    /// `fill_tri` with per-corner depth interpolation and a depth test.
+    pub fn fill_tri_d(&mut self, a: Vec2, b: Vec2, c: Vec2, z: [f32; 3], color: Color) {
+        self.fill_tri_impl(a, b, c, z, color, true);
+    }
+
+    fn fill_tri_impl(&mut self, a: Vec2, b: Vec2, c: Vec2, z: [f32; 3], color: Color, use_depth: bool) {
+        let alpha = color.a.clamp(0.0, 1.0);
+        if alpha <= 0.0 {
+            return;
+        }
+        let min_x = a.x.min(b.x).min(c.x).floor().max(0.0) as i32;
+        let max_x = a.x.max(b.x).max(c.x).ceil().min(self.width as f32 - 1.0) as i32;
+        let min_y = a.y.min(b.y).min(c.y).floor().max(0.0) as i32;
+        let max_y = a.y.max(b.y).max(c.y).ceil().min(self.height as f32 - 1.0) as i32;
+        if min_x > max_x || min_y > max_y {
+            return;
+        }
+        let clip = self.clip();
+        let (x0, y0) = (min_x.max(clip.x), min_y.max(clip.y));
+        let (x1, y1) = (max_x.min(clip.right() - 1), max_y.min(clip.bottom() - 1));
+        if x0 > x1 || y0 > y1 {
+            return;
+        }
+        // edge functions of the triangle
+        let edge = |px: f32, py: f32, u: Vec2, v: Vec2| (px - u.x) * (v.y - u.y) - (py - u.y) * (v.x - u.x);
+        let area = edge(c.x, c.y, a, b);
+        if area.abs() < 1e-6 {
+            return;
+        }
+        let [r8, g8, b8, _] = color.to_rgba8();
+        let a8 = (alpha * 255.0) as u32;
+        for y in y0..=y1 {
+            let py = y as f32 + 0.5;
+            for x in x0..=x1 {
+                let px = x as f32 + 0.5;
+                let w0 = edge(px, py, a, b);
+                let w1 = edge(px, py, b, c);
+                let w2 = edge(px, py, c, a);
+                let inside = if area < 0.0 { w0 <= 0.0 && w1 <= 0.0 && w2 <= 0.0 } else { w0 >= 0.0 && w1 >= 0.0 && w2 >= 0.0 };
+                if !inside {
+                    continue;
+                }
+                let idx = y as usize * self.width as usize + x as usize;
+                if use_depth {
+                    let n0 = w0 / area;
+                    let n1 = w1 / area;
+                    let n2 = w2 / area;
+                    let zpix = z[0] * n0 + z[1] * n1 + z[2] * n2;
+                    let buf = self.depth.as_mut().unwrap();
+                    if zpix >= buf[idx] {
+                        continue;
+                    }
+                    buf[idx] = zpix;
+                }
+                self.blend_pixel(idx * 4, r8 as u32, g8 as u32, b8 as u32, a8);
+            }
+        }
+        self.draw_calls += 1;
     }
 
     /// Glyph bitmap: coverage (0..255) + bearing.

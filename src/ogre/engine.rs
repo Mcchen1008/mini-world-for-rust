@@ -408,6 +408,48 @@ impl Engine {
         id
     }
 
+    /// Enter (or create and enter) a world: the original did this natively —
+    /// load the map, report loading progress, switch to the `SurviveGame`
+    /// stage, drop the player at the spawn and notify the scripts. No world
+    /// data is persisted yet, so every entry generates from the seed.
+    pub fn enter_world(&mut self, desc: &crate::game::world::WorldDesc) {
+        let terrgen = self.fs.read_bytes("terrgen.xml").unwrap_or_default();
+        let seed = if desc.seed != 0 { desc.seed } else { 1 };
+        let generator = crate::game::world::ChunkGenerator::for_map_id(&self.defs, desc.map_id, seed, &terrgen);
+        self.world = crate::game::world::World::new(desc.clone(), generator);
+        self.actors = crate::game::actor::ActorMgr::new();
+        self.account.cur_world = Some(desc.clone());
+        self.game.goto_stage("SurviveGame", self.time_secs);
+        self.spawn_main_player();
+        use crate::game::event::EventValue as V;
+        // hide the loading screen (progress -2 = "done, hide")
+        if let Some(id) = crate::game::event::event_id("GE_LOAD_PROGRESS") {
+            self.post_event(id, vec![("loadprogress".to_string(), V::Table(vec![("progress".to_string(), V::Int(-2))]))]);
+        }
+        if let Some(id) = crate::game::event::event_id("GIE_ENTER_WORLD") {
+            self.post_event(id, vec![("enterworld".to_string(), V::Table(vec![("mapid".to_string(), V::Int(desc.map_id as i64))]))]);
+        }
+        if let Some(id) = crate::game::event::event_id("GE_MAP_LOADED_RESULT") {
+            self.post_event(id, vec![("maploadedresult".to_string(), V::Table(vec![("result".to_string(), V::Int(1)), ("fromowid".to_string(), V::Int(0))]))]);
+        }
+        if let Some(id) = crate::game::event::event_id("GE_WORLD_CHANGE") {
+            self.post_event(id, vec![("worldchange".to_string(), V::Table(vec![("owid".to_string(), V::Int(desc.owid))]))]);
+        }
+        // demo interactive props straight ahead of the spawn view (yaw 0
+        // looks along +z): a crafting table and two chests, so there is
+        // always something clickable to open a GUI
+        let spawn = self.world.chunk_proper_spawn_pos(0, 0, &self.defs);
+        for (dx, dz, id) in [(0i32, 3i32, 800i32), (0, 3, 800), (0, 4, 801), (1, 4, 801)] {
+            let (x, z) = (spawn.x + dx, spawn.z + dz);
+            let surface = self.world.surface_y(x, z, &self.defs);
+            let pos = crate::ogre::math::IVec3::new(x, surface + 1, z);
+            self.world.set_block_all(x, surface + 1, z, id, 0, &self.defs);
+            if id == 801 {
+                self.world.open_container(pos, "WorldStorageBox", crate::game::item::CONTAINER_SIZE);
+            }
+        }
+    }
+
     /// Actor position helper used by the bindings.
     pub fn actor_pos(&self, id: u32) -> Option<Vec3> {
         self.actors.get(id).map(|a| a.pos)
@@ -438,6 +480,7 @@ impl Engine {
         self.player.tick_cooldowns(1);
         if self.game.stage == crate::game::game::Stage::Survive {
             self.world.tick(&self.defs);
+            self.control_main_player(dt);
         }
         let expired = self.actors.tick(&mut self.world, &self.defs, &mut self.seed_rand);
         for (actor, buffs) in expired {
@@ -453,11 +496,69 @@ impl Engine {
         self.camera.update();
     }
 
-    /// Render the UI layer into the engine target.
+    /// Keyboard-driven main player: WASD walks relative to the camera, the
+    /// arrow keys turn (mouse look is handled by the desktop host), Space
+    /// jumps. `dt` in seconds.
+    fn control_main_player(&mut self, dt: f64) {
+        use crate::ogre::input::KeyCode;
+        let dt = dt as f32;
+        // camera look with the arrow keys
+        if self.input.is_key_down(KeyCode::Left) {
+            self.camera.add_yaw(-120.0 * dt);
+        }
+        if self.input.is_key_down(KeyCode::Right) {
+            self.camera.add_yaw(120.0 * dt);
+        }
+        if self.input.is_key_down(KeyCode::Up) {
+            self.camera.add_pitch(-70.0 * dt);
+        }
+        if self.input.is_key_down(KeyCode::Down) {
+            self.camera.add_pitch(70.0 * dt);
+        }
+        let strafe = (self.input.is_key_down(KeyCode::Char('d')) as i32 - self.input.is_key_down(KeyCode::Char('a')) as i32) as f32;
+        let forward = (self.input.is_key_down(KeyCode::Char('w')) as i32 - self.input.is_key_down(KeyCode::Char('s')) as i32) as f32;
+        let jump = self.input.is_key_down(KeyCode::Space);
+        let Some(p) = self.actors.main_player_mut() else { return };
+        p.yaw = self.camera.yaw;
+        p.pitch = self.camera.pitch;
+        if forward == 0.0 && strafe == 0.0 && !jump {
+            return;
+        }
+        let mut fwd = Vec3::new(self.camera.dir.x, 0.0, self.camera.dir.z);
+        let fl = (fwd.x * fwd.x + fwd.z * fwd.z).sqrt();
+        if fl > 1e-4 {
+            fwd.x /= fl;
+            fwd.z /= fl;
+        } else {
+            fwd = Vec3::new(0.0, 0.0, 1.0);
+        }
+        let right = Vec3::new(fwd.z, 0.0, -fwd.x);
+        let speed = 4.3 * crate::game::world::physics::BLOCK_SIZE * (1.0 + 0.3 * self.input.is_key_down(KeyCode::Shift) as i32 as f32);
+        let mut delta = (fwd * forward + right * strafe) * speed * dt;
+        // gravity + jump
+        self.player.fall_speed -= 22.0 * crate::game::world::physics::BLOCK_SIZE * dt;
+        if jump && p.is_on_ground() {
+            self.player.fall_speed = 8.4 * crate::game::world::physics::BLOCK_SIZE;
+        }
+        delta.y = self.player.fall_speed * dt;
+        let r = p.move_in_world(&mut self.world, &self.defs, delta);
+        if r.on_ground {
+            self.player.fall_speed = 0.0;
+        }
+        p.set_flag(crate::game::actor::flag::RUN, forward != 0.0 || strafe != 0.0);
+    }
+
+    /// Render the world (in-game) and the UI layer into the engine target.
     pub fn render(&mut self) {
         let (w, h) = self.screen_size();
         let mut canvas = Canvas::new(w, h);
-        canvas.clear(Color::BLACK);
+        if self.game.stage == crate::game::game::Stage::Survive {
+            canvas.begin_depth(w, h);
+            crate::ogre::render::world::draw(&mut self.world, &self.camera, &self.defs, &mut canvas);
+            canvas.end_depth();
+        } else {
+            canvas.clear(Color::BLACK);
+        }
         self.ui.set_screen(w, h);
         self.ui.draw(&mut canvas, &mut self.root.textures, &mut self.fs, &self.defs);
         self.stats.frames += 1;

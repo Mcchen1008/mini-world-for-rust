@@ -4341,6 +4341,35 @@
 					<OnClick>LobbyFrameCloseBtn_OnClick();</OnClick>
 				</Scripts>
 			</Button>		
+				<!--离线补充：创建新世界入口（原版由热更的 lobby.xml 提供，资源中缺失）-->
+				<Button name="$parentCreateNewWorldBtn" frameStrata="DIALOG">
+					<Size>
+						<AbsDimension x="230" y="72" />
+					</Size>
+					<Anchors>
+						<Anchor point="bottomleft" relativePoint="bottomleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="46" y="-46" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+					<NormalTexture name="$parentNormal" file="ui/mobile/texture/uicomm1.xml" uvname="dljm_btn01" stretchedge="true" />
+					<Layers>
+						<Layer level="OVERLAY">
+							<FontString name="$parentText" text="创建新世界" fonttype="BlackFont20" justifyH="center" justifyV="middle">
+								<Size>
+									<AbsDimension x="230" y="72" />
+								</Size>
+								<Anchors>
+									<Anchor point="center" relativePoint="center" relativeTo="$parent" />
+								</Anchors>
+							</FontString>
+						</Layer>
+					</Layers>
+					<Scripts>
+						<OnClick>LobbyFrameCreateNewWorldBtn_OnClick();</OnClick>
+					</Scripts>
+				</Button>
 		</Frames>
 		<Scripts>
 			<OnLoad>LobbyFrame_OnLoad();</OnLoad>

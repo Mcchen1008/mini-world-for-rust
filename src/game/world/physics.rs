@@ -83,8 +83,7 @@ pub enum Collide {
 }
 
 pub fn collide_of(id: i32, defs: &DefManager) -> Collide {
-    let b = defs.block_or_air(id);
-    match b.move_collide {
+    match defs.move_collide(id) {
         1 => Collide::Solid,
         2 => Collide::Liquid,
         3 => Collide::ProjectileOnly,

@@ -34,6 +34,28 @@ pub enum KeyCode {
 }
 
 impl KeyCode {
+    /// Key name → code for the scripted input (`--keys`): `w`, `space`, `up`, …
+    pub fn from_name(name: &str) -> KeyCode {
+        match name {
+            "space" => KeyCode::Space,
+            "enter" => KeyCode::Enter,
+            "esc" | "escape" => KeyCode::Escape,
+            "tab" => KeyCode::Tab,
+            "up" => KeyCode::Up,
+            "down" => KeyCode::Down,
+            "left" => KeyCode::Left,
+            "right" => KeyCode::Right,
+            "shift" => KeyCode::Shift,
+            "ctrl" => KeyCode::Ctrl,
+            "alt" => KeyCode::Alt,
+            "backspace" => KeyCode::Backspace,
+            other => match other.chars().next() {
+                Some(c) if c.is_ascii_alphanumeric() => KeyCode::Char(c.to_ascii_lowercase()),
+                _ => KeyCode::Unknown(0),
+            },
+        }
+    }
+
     /// Convert an Android keycode as forwarded by the Java layer.
     pub fn from_android(code: i32) -> KeyCode {
         match code {
