@@ -1,0 +1,8 @@
+材质ID,材质名称,动摩擦力,静摩擦力,弹力,阻力倍数,声音,硬度
+MaterialID,,DynamicFriction,StaticFriction,Bouncyness,DragScale,Sound,Hardness
+1,普通的,0.5,0.5,0.5,1,misc.bowhit1,20
+2,预设材质2,0,0,0,1,misc.bowhit1,20
+3,草地,0,0,0,1,misc.bowhit1,20
+4,高弹力,0.5,0.5,2,1,misc.bowhit1,20
+5,低弹力,0.5,0.5,0,1,misc.bowhit1,20
+6,高弹无摩擦,0.1,0.1,1,1,misc.bowhit1,20

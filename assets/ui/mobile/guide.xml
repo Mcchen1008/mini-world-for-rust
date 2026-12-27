@@ -1,0 +1,2416 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<Ui>
+	<Script file="ui/mobile/guide.lua"/>
+	<!-- <Frame name="GuideGrayBkgFrame" parent="UIClient" frameStrata="TOOLTIP" hidden="true" framelevel="10">
+		<Size>
+			<RelDimension x="1.0" y="1.0" />
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/white.png" stretchedge="true" color="80000000">
+					<Size>
+						<RelDimension x="1.0" y="1.0" />
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+							<Offset>
+								<AbsDimension x="0" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+	</Frame> -->
+	#新手奖励
+<!-- 	<Frame name="NoviceAwardFrame" parent="UIClient" frameStrata="HIGH" hidden="true" framelevel="1">
+		<Size>
+			<RelDimension x="1.0" y="1.0" />
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/white.png" stretchedge="true" color="80000000" />
+				<Texture name="$parentEffect" file="ui/mobile/effect/novice_award_1.png">
+					<Size>
+						<AbsDimension x="700" y="700" />
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativeTo="$parent" relativePoint="top">
+							<Offset>
+								<AbsDimension x="0" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>		
+				<Texture name="$parentAwardBkg" inherits="TipsBkgTemplate" >
+					<Size>
+						<AbsDimension x="298" y="348" />
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativeTo="$parent" relativePoint="top">
+							<Offset>
+								<AbsDimension x="0" y="180" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentGift" file="ui/mobile/ui3.png" x="428" y="286" w="425" h="123">
+					<Size>
+						<AbsDimension x="425" y="123" />
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativeTo="$parentAwardBkg" relativePoint="top">
+							<Offset>
+								<AbsDimension x="0" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentTitle" file="ui/mobile/ui3.png" x="423" y="497" w="505" h="115">
+					<Size>
+						<AbsDimension x="515" y="117" />
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativeTo="$parentAwardBkg" relativePoint="top">
+							<Offset>
+								<AbsDimension x="0" y="-30" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentTitleName" file="ui/mobile/ui3.png" x="516" y="614" w="194" h="58">
+					<Size>
+						<AbsDimension x="200" y="60" />
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativeTo="$parentTitle" relativePoint="top">
+							<Offset>
+								<AbsDimension x="0" y="15" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>		
+				<Texture name="$parentIconBkg" file="ui/mobile/ui2.png" x="906" y="632" w="118" h="118">
+					<Size>
+						<AbsDimension x="118" y="118" />
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativeTo="$parentAwardBkg" relativePoint="top">
+							<Offset>
+								<AbsDimension x="0" y="80" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentIcon" file="ui/items/apple.png" alphamode="alphablend">
+					<Size>
+						<AbsDimension x="90" y="90" />
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativeTo="$parentIconBkg" relativePoint="center">
+							<Offset>
+								<AbsDimension x="0" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Frames>
+			<RichText name="$parentIconName" lineInterval="2" multiLine="false" fonttype="BlackFont24" fontStyle="border">
+				<Size>
+					<AbsDimension x="150" y="25"/>
+				</Size>
+				<Anchors>
+					<Anchor point="top" relativePoint="bottom" relativeTo="$parentIconBkg">
+						<Offset>
+							<AbsDimension x="5" y="15"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</RichText>
+			<Button name="$parentGetBtn" inherits="BtnTemplate1">
+				<Size>
+					<AbsDimension x="176" y="64" />
+				</Size>
+				<Anchors>
+					<Anchor point="bottom" relativeTo="$parentAwardBkg" relativePoint="bottom">
+						<Offset>
+							<AbsDimension x="0" y="-25"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="ARTWORK">
+						<FontString name="$parentText" fonttype="BlackFont28" justifyH="center" lineInterval="2" fontStyle="border" text="$492">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="150" y="29"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<Texture name="$parentEffect1" file="ui/mobile/effect/novice_award_2.png">
+							<Size>
+								<AbsDimension x="444" y="444" />
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativeTo="NoviceAwardFrameIcon" relativePoint="center">
+									<Offset>
+										<AbsDimension x="0" y="30" />
+									</Offset>
+								</Anchor>
+							</Anchors>
+							<UVAnimation texrows="4" texcols="4" />
+						</Texture>			
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnClick>NoviceAwardFrameGetBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+		</Frames> -->
+<!-- 		<Scripts>
+			<OnLoad>NoviceAwardFrame_OnLoad();</OnLoad>
+			<OnUpdate>NoviceAwardFrame_OnUpdate();</OnUpdate>
+			<OnShow>NoviceAwardFrame_OnShow();</OnShow>
+		</Scripts>
+	</Frame>	 -->
+	#引导手指
+	<Frame name="GuideFingerFrame" parent="UIClient" frameStrata="TOOLTIP" hidden="true" framelevel="10" input_transparent="true">
+		<Size>
+			<AbsDimension x="74" y="99" />
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentEffect" file="ui/mobile/texture/uitex4.xml" uvname="lzy_06" hidden="true" />
+				<Texture name="$parentArrow" file="ui/mobile/ui2.png" x="587" y="961" w="84" h="21"  hidden="true">
+					<Size>
+						<AbsDimension x="150" y="30" />
+					</Size>
+				</Texture>
+				<Texture name="$parentFinger" file="ui/mobile/texture/uitex4.xml" uvname="lzy_05" >
+					<Angle value="-35" />
+				</Texture>
+				<FontString name="$parentPushTitle" justifyH="center" fonttype="BlackFont34" lineInterval="2" fontStyle="border" text="$287" hidden="true">
+					<Color r="255" g="255" b="0"/>
+					<Size>
+						<AbsDimension x="105" y="34"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="65"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>		
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnLoad>GuideFingerFrame_OnLoad();</OnLoad>
+			<OnUpdate>GuideFingerFrame_OnUpdate();</OnUpdate>
+			<OnHide>GuideFingerFrame_OnHide();</OnHide>
+		</Scripts>
+	</Frame>	
+	#引导Tips
+	<Frame name="GuideTipsFrame" parent="UIClient" frameStrata="TOOLTIP" hidden="true" framelevel="1000" input_transparent="true">
+		<Size>
+			<AbsDimension x="88" y="88" />
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">				
+				<Texture name="$parentBkg" inherits="BkgTemplate68">
+					<Anchors>
+						<Anchor point="bottomleft" relativePoint="bottom" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>				
+				</Texture>
+				<Texture name="$parentHeadIcon" file="ui/roleicons/8.png"/>
+			</Layer>
+		</Layers>
+		<Frames>
+			<RichText name="$parentText" lineInterval="8" multiLine="false" fonttype="BlackFont18" fontStyle="border">
+				<Size>
+					<AbsDimension x="230" y="115" />
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+						<Offset>
+							<AbsDimension x="0" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</RichText>
+		</Frames>
+		<Scripts>
+			<OnLoad>GuideTipsFrame_OnLoad();</OnLoad>
+			<OnShow>GuideTipsFrame_OnShow();</OnShow>
+			<OnHide>GuideTipsFrame_OnHide();</OnHide>
+			<OnUpdate>GuideTipsFrame_OnUpdate();</OnUpdate>
+		</Scripts>
+	</Frame>
+	<Frame name="GuideTaskTemplate" virtual="true">
+		<Size>
+			<AbsDimension x="43" y="42"/>
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentNormalBkg" file="ui/mobile/ui2.png" x="262" y="978" w="38" h="38" hidden="false">
+					<Size>
+						<AbsDimension x="43" y="43"/>
+					</Size>	
+				</Texture>
+				<Texture name="$parentFinish" file="ui/mobile/ui2.png" x="537" y="985" w="27" h="29" hidden="true">
+					<Size>
+						<AbsDimension x="31" y="33"/>
+					</Size>	
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentNormal">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>			
+				<Texture name="$parentTick" file="ui/mobile/texture/uitex4.xml" uvname="lzy_30" hidden="true">
+					<Size>
+						<AbsDimension x="33" y="28"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentNormal">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentNormalStrip" file="ui/mobile/ui2.png" x="444" y="987" w="47" h="8" hidden="false">
+					<Size>
+						<AbsDimension x="53" y="9"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentNormalBkg">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentFinishStrip" file="ui/mobile/ui2.png" x="444" y="1004" w="58" h="6" hidden="true">
+					<Size>
+						<AbsDimension x="65" y="7"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentFinish">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentChecked" file="ui/mobile/ui2.png" x="311" y="970" w="54" h="54" hidden="true">
+					<Size>
+						<AbsDimension x="61" y="61"/>
+					</Size>	
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentNormalBkg">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>			
+				<Texture name="$parentNormal" file="ui/mobile/ui2.png" x="505" y="985" w="29" h="29" hidden="false">
+					<Size>
+						<AbsDimension x="33" y="33"/>
+					</Size>	
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentNormalBkg">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentText" fonttype="BlackFont18" justifyH="center" lineInterval="2" fontStyle="border" text="1">
+					<Color r="0" g="0" b="0"/>
+					<Size>
+						<AbsDimension x="19" y="19"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentNormal">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>					
+			</Layer>
+		</Layers>
+	</Frame>
+	#引导任务
+	<Frame name="GuideTaskFrame" parent="UIClient" frameStrata="BACKGROUND" hidden="true" framelevel="1000" input_transparent="true">
+		<Size>
+			<AbsDimension x="498" y="61" />
+		</Size>
+		<Anchors>
+			<Anchor point="top" relativePoint="top" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="15"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentDescBkg" file="ui/mobile/ui2.png" x="538" y="816" w="193" h="19">
+					<Size>
+						<AbsDimension x="350" y="33"/>
+					</Size>	
+					<Anchors>
+						<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>					
+			</Layer>
+		</Layers>
+		<Frames>
+			<RichText name="$parentDesc" lineInterval="2" multiLine="false" fonttype="BlackFont18" fontStyle="border">
+				<Size>
+					<AbsDimension x="370" y="19" />
+				</Size>
+				<Anchors>
+					<Anchor point="left" relativePoint="left" relativeTo="$parentDescBkg">
+						<Offset>
+							<AbsDimension x="30" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</RichText>
+			<Frame name="$parentTask1" inherits="GuideTaskTemplate"/>
+			<Frame name="$parentTask2" inherits="GuideTaskTemplate"/>
+			<Frame name="$parentTask3" inherits="GuideTaskTemplate"/>
+			<Frame name="$parentTask4" inherits="GuideTaskTemplate"/>
+			<Frame name="$parentTask5" inherits="GuideTaskTemplate"/>
+			<Frame name="$parentTask6" inherits="GuideTaskTemplate"/>
+		</Frames>
+		<Scripts>
+			<OnShow>GuideTaskFrame_OnShow();</OnShow>
+		</Scripts>
+	</Frame>
+	#新手引导结束
+	<Frame name="NoviceGuideEndFrame" parent="UIClient" frameStrata="HIGH" hidden="true" framelevel="1">
+		<Size>
+			<RelDimension x="1.0" y="1.0" />
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/white.png" stretchedge="true" color="80000000" />
+				<Texture name="$parentBkg1" inherits="BkgTemplate1" >
+					<Size>
+						<AbsDimension x="595" y="330" />
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="25"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentChenDi" inherits="BkgTemplate21" >
+					<Size>
+						<AbsDimension x="585" y="315" />
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="25"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentTitleBkg1" file="ui/mobile/texture/uitex.xml" uvname="xswc_biaoti.png" >
+					<Size>
+						<AbsDimension x="345" y="131" />
+					</Size>
+					<Anchors>
+						<Anchor point="topright" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="1" y="-184"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentTitleBkg2" file="ui/mobile/texture/uitex.xml" uvname="xswc_biaoti.png" UVType="mirroeu">
+					<Size>
+						<AbsDimension x="345" y="131" />
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-1" y="-184"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentTitle" fonttype="BlackFont38" justifyH="center" lineInterval="2" text="$849">
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="450" y="39"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentBkg1">
+							<Offset>
+								<AbsDimension x="0" y="-35"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentIcon" file="ui/mobile/texture/uitex.xml" uvname="xswc_juese.png">
+					<Size>
+						<AbsDimension x="284" y="353"/>
+					</Size>	
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg1">
+							<Offset>
+								<AbsDimension x="-67" y="-30"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentDialogueBkg" file="ui/mobile/texture/uitex.xml" uvname="xswc_qipao.png">
+					<Size>
+						<AbsDimension x="430" y="55"/>
+					</Size>	
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg1">
+							<Offset>
+								<AbsDimension x="124" y="25"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentDialogue" fonttype="BlackFont21" justifyH="center" lineInterval="2" text="$850">
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="420" y="22"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentDialogueBkg">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentBtnBkg" inherits="BkgTemplate10">
+					<Size>
+						<AbsDimension x="416" y="252"/>
+					</Size>	
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg1">
+							<Offset>
+								<AbsDimension x="168" y="75"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>		
+			</Layer>
+		</Layers>
+		<Frames>
+			<Button name="$parentStarBtn">
+				<Size>
+					<AbsDimension x="391" y="113" />
+				</Size>
+				<Anchors>
+					<Anchor point="top" relativeTo="$parentBtnBkg" relativePoint="top">
+						<Offset>
+							<AbsDimension x="0" y="16"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentText1" fonttype="BlackFont46" justifyH="right" lineInterval="2" fontStyle="border" text="$493">
+							<Color r="186" g="204" b="254"/>
+							<Size>
+								<AbsDimension x="193" y="47"/>
+							</Size>
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="53"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentText2" fonttype="BlackFont28"  lineInterval="2" fontStyle="border" justifyH="left" text="$851">
+							<Color r="186" g="204" b="254"/>
+							<Size>
+								<AbsDimension x="200" y="29"/>
+							</Size>
+							<Anchors>
+								<Anchor point="bottomleft" relativePoint="bottomright" relativeTo="$parentText1">
+									<Offset>
+										<AbsDimension x="3" y="-3"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex.xml" uvname="xswc_btn01.png"/>
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex.xml" uvname="xswc_btn01.png">
+					<Size>
+						<AbsDimension x="370" y="105"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>NoviceGuideEndFrameStarBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="$parentBackMainMenu">
+				<Size>
+					<AbsDimension x="391" y="105" />
+				</Size>
+				<Anchors>
+					<Anchor point="bottom" relativeTo="$parentBtnBkg" relativePoint="bottom">
+						<Offset>
+							<AbsDimension x="0" y="-16"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentText1" fonttype="BlackFont46" justifyH="right" lineInterval="2" fontStyle="border" text="$177">
+							<Color r="195" g="255" b="230"/>
+							<Size>
+								<AbsDimension x="193" y="47"/>
+							</Size>
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="45"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentText2" fonttype="BlackFont28"  lineInterval="2" fontStyle="border" text="$3859">
+							<Color r="195" g="255" b="230"/>
+							<Size>
+								<AbsDimension x="200" y="29"/>
+							</Size>
+							<Anchors>
+								<Anchor point="bottomleft" relativePoint="bottomright" relativeTo="$parentText1">
+									<Offset>
+										<AbsDimension x="3" y="-3"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex.xml" uvname="xswc_btn02.png"/>
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex.xml" uvname="xswc_btn02.png">
+					<Size>
+						<AbsDimension x="370" y="105"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Frames>
+					<Frame name="$parentTips" hidden="true">
+						<Size>
+							<AbsDimension x="287" y="70" />
+						</Size>
+						<Anchors>
+							<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+								<Offset>
+									<AbsDimension x="0" y="15"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<Texture name="$parentBkg" inherits="BkgTemplate66" />
+								<Texture name="$parentArrow" file="ui/mobile/texture/uitex3.xml" uvname="ltjm_mndz_jiantou" UVType="mirroev">
+									<Size>
+										<AbsDimension x="43" y="28" />
+									</Size>
+									<Anchors>
+										<Anchor point="bottom" relativeTo="$parent" relativePoint="top">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>	
+								</Texture>
+								<FontString name="$parentTips" fonttype="BlackFont18" lineInterval="5" fontStyle="border" autowrap="true" text="$3764" >
+									<Color r="254" g="244" b="204"/>
+									<Size>
+										<AbsDimension x="250" y="52"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+					</Frame>
+				</Frames>
+				<Scripts>
+					<OnClick>NoviceGuideEndFrameBackMainMenu_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+		</Frames>
+		<Scripts>
+			<OnShow>NoviceGuideEndFrame_OnShow();</OnShow>
+			<OnHide>NoviceGuideEndFrame_OnHide();</OnHide>
+		</Scripts>
+	</Frame>
+	#引导文字
+	<Frame name="GuideFontFrame" parent="UIClient" frameStrata="TOOLTIP" hidden="true" framelevel="10" input_transparent="true">
+		<Size>
+			<AbsDimension x="600" y="34" />
+		</Size>
+		<Anchors>
+			<Anchor point="top" relativeTo="$parent" relativePoint="top">
+				<Offset>
+					<AbsDimension x="0" y="120"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<FontString name="$parentTips" justifyH="center" fonttype="BlackFont34" lineInterval="2" fontStyle="border" text="$288">
+					<Color r="255" g="255" b="0"/>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>		
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnLoad>GuideFontFrame_OnLoad();</OnLoad>
+			<OnUpdate>GuideFontFrame_OnUpdate();</OnUpdate>
+			<OnShow>GuideFontFrame_OnShow();</OnShow>
+		</Scripts>
+	</Frame>
+
+
+	<Frame name="BlackBorderFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="1">
+		<Size>
+			<RelDimension x="1.0" y="1.0" />
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentUpBlack" inherits="BkgTemplate11">
+					<Size>
+						<RelDimension x="1.0" y="0.12"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentDownBlack" inherits="BkgTemplate11">
+					<Size>
+						<RelDimension x="1.0" y="0.12"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+			</Layer>
+		</Layers>
+		<!--
+		<Scripts>
+			<OnLoad>BlackBorderFrame_OnLoad();</OnLoad>
+			<OnUpdate>BlackBorderFrame_OnUpdate();</OnUpdate>
+			<OnShow>BlackBorderFrame_OnShow();</OnShow>
+		</Scripts>
+		-->
+	</Frame>
+
+	<!--剧情-->
+	<Frame name="NoviceStoryFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="1">
+		<Size>
+			<RelDimension x="1.0" y="1.0" />
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentUpBlack" inherits="BkgTemplate11">
+					<Size>
+						<RelDimension x="1.0" y="0.12"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentDownBlack" inherits="BkgTemplate11">
+					<Size>
+						<RelDimension x="1.0" y="0.12"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Frame name="$parentPlot" input_transparent="true">
+				<Size>
+					<AbsDimension x="473" y="145"/>
+				</Size>
+				<Anchors>
+					<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="0" y="-70"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="background">
+						<Texture name="$parentBkg" inherits="BkgTemplate8" />
+						<Texture name="$parentRoleIcon" file="ui/mobile/texture/uitex.xml" uvname="kaka_banshen.png">
+							<Size>
+								<AbsDimension x="134" y="159"/>
+							</Size>
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="-30"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+						<FontString name="$parentRoleName" justifyH="center" fonttype="BlackFont18" lineInterval="2" text="妮妮" >
+							<Color r="98" g="65" b="48"/>
+							<Size>
+								<AbsDimension x="140" y="19"/>
+							</Size>
+							<Anchors>
+								<Anchor point="top" relativePoint="bottom" relativeTo="$parentRoleIcon">
+									<Offset>
+										<AbsDimension x="10" y="-20"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<Texture name="$parentContinueIcon" file="ui/mobile/texture/uitex.xml" uvname="xsyd_text01.png" hidden="true">
+							<Size>
+								<AbsDimension x="20" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="bottomright" relativePoint="bottomright" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="-115" y="-13"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+						<FontString name="$parentContinueFont" fonttype="BlackFont18" justifyH="left" fontStyle="border" text="$4961" >
+							<Color r="66" g="180" b="52"/>
+							<Size>
+								<AbsDimension x="100" y="19"/>
+							</Size>
+							<Anchors>
+								<Anchor point="left" relativePoint="right" relativeTo="$parentContinueIcon">
+									<Offset>
+										<AbsDimension x="5" y="-4"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<Texture name="$parentContinueIconPc" file="ui/mobile/texture/uitpc.xml" uvname="xsyd_tiaoguo.png" hidden="true">
+							<Size>
+								<AbsDimension x="116" y="27"/>
+							</Size>
+							<Anchors>
+								<Anchor point="bottomright" relativePoint="bottomright" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="-23" y="-17"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+						<FontString name="$parentContinueFontPc" fonttype="BlackFont18" justifyH="center" fontStyle="border" text="$4962" >
+							<Color r="66" g="180" b="52"/>
+							<Size>
+								<AbsDimension x="115" y="19"/>
+							</Size>
+							<Anchors>
+								<Anchor point="bottomright" relativePoint="bottomright" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="-23" y="-22"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Frames>
+					<RichText name="$parentContent" lineInterval="6" multiLine="false" fonttype="BlackFont18" input_transparent="true">
+						<Size>
+							<AbsDimension x="300" y="90"/>
+						</Size>
+						<Anchors>
+							<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+								<Offset>
+									<AbsDimension x="145" y="23"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</RichText>
+				</Frames>
+			</Frame>
+		</Frames>
+		<Scripts>
+			<OnLoad>NoviceStoryFrame_OnLoad();</OnLoad>
+			<OnShow>NoviceStoryFrame_OnShow();</OnShow>
+			<OnHide>NoviceStoryFrame_OnHide();</OnHide>
+			<OnClick>NoviceStoryFrame_OnClick();</OnClick>
+			<OnUpdate>NoviceStoryFrame_OnUpdate();</OnUpdate>
+		</Scripts>
+	</Frame>
+	<!--操作引导-->
+	<Frame name="GuideOperateFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="1000" input_transparent="true">
+		<Size>
+			<RelDimension x="1.0" y="1.0" />
+		</Size>
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>	
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentPointArrow2" file="ui/mobile/texture/uitex.xml" uvname="xsyd_jiantou06.png" hidden="true">
+					<Size>
+						<AbsDimension x="44" y="64"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentArrow1" inherits="ArrowTemplate1" hidden="true">
+					<Size>
+						<AbsDimension x="350" y="75"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentArrow2" inherits="ArrowTemplate2" hidden="true">
+					<Size>
+						<AbsDimension x="350" y="75"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentArrow3" inherits="ArrowTemplate3" hidden="true">
+					<Size>
+						<AbsDimension x="75" y="350"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentArrow4" inherits="ArrowTemplate4" hidden="true">
+					<Size>
+						<AbsDimension x="75" y="350"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentFinger1" file="ui/mobile/texture/uitex.xml" uvname="xsyd_shouzhi01.png" hidden="true">
+					<Size>
+						<AbsDimension x="100" y="100"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="70"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Frame name="$parentTips" frameStrata="HIGH" framelevel="3000">
+				<Size>
+					<AbsDimension x="475" y="150"/>
+				</Size>
+				<Anchors>
+					<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="0" y="-70"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentBkg" inherits="BkgTemplate8" />
+						<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitex.xml" uvname="xsyd_di.png" >
+							<Size>
+								<AbsDimension x="168" y="39"/>
+							</Size>
+							<Anchors>
+								<Anchor point="top" relativePoint="top" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="14"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+						<FontString name="$parentTitle" justifyH="center" fonttype="BlackFont21" lineInterval="2" text="$823">
+							<Color r="98" g="65" b="48"/>
+							<Size>
+								<AbsDimension x="140" y="22"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parentTitleBkg">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentContent" justifyH="center" fonttype="BlackFont21" text="$823" autowrap="true">
+							<Color r="98" g="65" b="48"/>
+							<Size>
+								<AbsDimension x="350" y="44"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="12"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+			</Frame>
+			<Frame name="$parentFinger2" frameStrata="MEDIUM" framelevel="1600" hidden="true" input_transparent="true">
+				<Size>
+					<AbsDimension x="121" y="121"/>
+				</Size>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentEffect" file="ui/mobile/effect/ui_button_2.png" hidden="true">
+							<Size>
+								<AbsDimension x="200" y="200" />
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativeTo="$parent" relativePoint="topleft">
+									<Offset>
+										<AbsDimension x="20" y="20" />
+									</Offset>
+								</Anchor>
+							</Anchors>
+							<UVAnimation texrows="4" texcols="4" />
+						</Texture>
+						<Texture name="$parentBkg" file="ui/mobile/texture/uitex.xml" uvname="xsyd_shouzhi02.png" />		
+					</Layer>
+				</Layers>
+			</Frame>
+		</Frames>
+		<Scripts>
+			<OnLoad>GuideOperateFrame_OnLoad();</OnLoad>
+			<OnShow>GuideOperateFrame_OnShow();</OnShow>
+			<OnUpdate>GuideOperateFrame_OnUpdate();</OnUpdate>
+		</Scripts>
+	</Frame>
+	<HollowShade name="GuideHollowShade" shadename="GuideHollowTex" hollow_x="100" hollow_y="100" hollow_width="150" hollow_height="100" hidden="true" input_transparent="false" parent="UIClient" frameStrata="MEDIUM"  framelevel="1000">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">	
+				<Texture name="GuideHollowTex1" inherits="BkgTemplate13"/>
+				<Texture name="GuideHollowTex2" inherits="BkgTemplate13"/>
+				<Texture name="GuideHollowTex3" inherits="BkgTemplate13"/>
+				<Texture name="GuideHollowTex4" inherits="BkgTemplate13"/>
+				<Texture name="GuideHollowTex" inherits="BkgTemplate12"/>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnLoad>GuideHollowShade_OnLoad();</OnLoad>
+			<OnUpdate>GuideHollowShade_OnUpdate();</OnUpdate>
+			<OnHide>GuideHollowShade_OnHide();</OnHide>
+			<OnClick>GuideHollowShade_OnClick();</OnClick>
+		</Scripts>
+	</HollowShade>
+	<Frame name="GuideTargetFrame" frameStrata="MEDIUM" framelevel="1500" hidden="true">
+		<Size>
+			<RelDimension x="1.0" y="1.0" />
+		</Size>
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Frames>
+			<Frame name="$parentSon">
+				<Size>
+					<AbsDimension x="100" y="100" />
+				</Size>
+				<Anchors>
+					<Anchor point="center" relativePoint="center" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="0" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>	
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentArrow1" file="ui/mobile/texture/uitex.xml" uvname="xsyd_jiantou03.png" >
+							<Size>
+								<AbsDimension x="54" y="54"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="-70" y="-70"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+						<Texture name="$parentArrow2" file="ui/mobile/texture/uitex.xml" uvname="xsyd_jiantou03.png" >
+							<Angle value="90"/>
+							<Size>
+								<AbsDimension x="54" y="54"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="70" y="-70"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+						<Texture name="$parentArrow3" file="ui/mobile/texture/uitex.xml" uvname="xsyd_jiantou03.png" >
+							<Angle value="-90"/>
+							<Size>
+								<AbsDimension x="54" y="54"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="-70" y="70"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+						<Texture name="$parentArrow4" file="ui/mobile/texture/uitex.xml" uvname="xsyd_jiantou03.png" >
+							<Angle value="180"/>
+							<Size>
+								<AbsDimension x="54" y="54"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="70" y="70"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnLoad>GuideTargetFrame_OnLoad();</OnLoad>
+					<OnUpdate>GuideTargetFrame_OnUpdate();</OnUpdate>
+					<OnClick>GuideTargetFrame_OnClick();</OnClick>
+				</Scripts>
+			</Frame>
+		</Frames>
+	</Frame>
+	<!--pc-->
+	<!--操作引导-->
+	<Frame name="PCGuideOperateFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="1000" input_transparent="true">
+		<Size>
+			<RelDimension x="1.0" y="1.0" />
+		</Size>
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+	
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentPointArrow2" file="ui/mobile/texture/uitex.xml" uvname="xsyd_jiantou06.png" hidden="true">
+					<Size>
+						<AbsDimension x="44" y="64"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+					<!--
+				<Texture name="$parentFinger1" file="ui/mobile/texture/uitex.xml" uvname="xsyd_shouzhi01.png" hidden="true">
+					<Size>
+						<AbsDimension x="121" y="121"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="70"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+					-->
+			</Layer>
+		</Layers>
+	
+		<Frames>
+			<Frame name="$parentTips" frameStrata="HIGH" framelevel="3000">
+				<Size>
+					<AbsDimension x="475" y="150"/>
+				</Size>
+				<Anchors>
+					<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="0" y="-70"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentBkg" inherits="BkgTemplate8" />
+						<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitex.xml" uvname="xsyd_di.png" >
+							<Size>
+								<AbsDimension x="168" y="39"/>
+							</Size>
+							<Anchors>
+								<Anchor point="top" relativePoint="top" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="14"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+						<FontString name="$parentTitle" justifyH="center" fonttype="BlackFont21" lineInterval="2" text="$823" fontStyle="border">
+							<Color r="98" g="65" b="48"/>
+							<Size>
+								<AbsDimension x="140" y="22"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parentTitleBkg">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentContent" justifyH="center" fonttype="BlackFont21" vxsyd_ditext="$823" autowrap="true">
+							<Color r="98" g="65" b="48"/>
+							<Size>
+								<AbsDimension x="350" y="44"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="12"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+			</Frame>
+			<Frame name="$parentFinger2" frameStrata="MEDIUM" framelevel="1600" hidden="true" input_transparent="true">
+				<Size>
+					<AbsDimension x="121" y="121"/>
+				</Size>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentEffect" file="ui/mobile/effect/ui_button_2.png" hidden="true">
+							<Size>
+								<AbsDimension x="200" y="200" />
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativeTo="$parent" relativePoint="topleft">
+									<Offset>
+										<AbsDimension x="20" y="20" />
+									</Offset>
+								</Anchor>
+							</Anchors>
+							<UVAnimation texrows="4" texcols="4" />
+						</Texture>
+						<Texture name="$parentBkg" file="ui/mobile/texture/uitex.xml" uvname="xsyd_shouzhi02.png" />		
+					</Layer>
+				</Layers>
+			</Frame>
+		</Frames>
+		<Scripts>
+			<OnLoad>PCGuideOperateFrame_OnLoad();</OnLoad>
+			<OnUpdate>PCGuideOperateFrame_OnUpdate();</OnUpdate>
+		</Scripts>
+	</Frame>
+	<!--PC操作说明-->
+	<Frame name="PCInstructionsFrame" parent="UIClient" frameStrata="HIGH" hidden="true" framelevel="3500" input_transparent="true">
+		<Size>
+			<RelDimension x="1.0" y="1.0" />
+		</Size>
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				
+			</Layer>
+		</Layers>
+		<Frames>
+			<Button name="$parentHelpBtn">
+				<Size>
+					<AbsDimension x="59" y="59"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+						<Offset>
+								<AbsDimension x="21" y="17"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentName" fonttype="BlackFont28" fontStyle="border" text="$4765">
+							<Color r="255" g="253" b="229"/>
+							<Size>
+								<AbsDimension x="70" y="29"/>
+							</Size>
+							<Anchors>
+								<Anchor point="left" relativePoint="left" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="61" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitpc.xml" uvname="xsyd_icon01.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitpc.xml" uvname="xsyd_icon01.png" >
+					<Size>
+						<AbsDimension x="56" y="56"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+
+				<Scripts>
+					<OnClick>PCInstructionsFrameHelpBtn_OnClick()</OnClick>
+				</Scripts>
+			</Button>
+			<Frame name="$parentContent" hidden="true">
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentPic" file="ui/mobile/texture/bigtex_pc/xsyd_01.png" >
+							<Size>
+								<AbsDimension x="952" y="610"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativeTo="$parent" relativePoint="center">
+									<Offset>
+											<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<FontString name="$parentFontTitle" justifyH="center" fonttype="BlackFont28" fontStyle="border" text="1/3">
+							<Color r="98" g="65" b="48"/>
+							<Size>
+								<AbsDimension x="70" y="28"/>
+							</Size>
+							<Anchors>
+								<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentPic">
+									<Offset>
+										<AbsDimension x="0" y="-54"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentPage" justifyH="center" fonttype="BlackFont28" fontStyle="border" text="1/3">
+							<Color r="98" g="65" b="48"/>
+							<Size>
+								<AbsDimension x="70" y="28"/>
+							</Size>
+							<Anchors>
+								<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentPic">
+									<Offset>
+										<AbsDimension x="0" y="-54"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>			
+					</Layer>
+				</Layers>
+				<Frames>
+					<Frame name="$parentWords1" hidden="true">
+						<Size>
+							<AbsDimension x="952" y="610"/>
+						</Size>
+						<Anchors>
+							<Anchor point="center" relativeTo="$parent" relativePoint="center">
+								<Offset>
+										<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<FontString name="$parentTitle" fonttype="BlackFont38" fontStyle="border" text="$4938">
+									<Color r="248" g="182" b="10"/>
+									<Size>
+										<AbsDimension x="400" y="39"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="74" y="46"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont1" justifyH="center" lineInterval="8" fonttype="BlackFont21" fontStyle="border" text="$4939">
+									<Color r="140" g="100" b="52"/>
+									<Size>
+										<AbsDimension x="100" y="55"/>
+									</Size>
+									<Anchors>
+										<Anchor point="top" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="274" y="110"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont2" justifyH="center" fonttype="BlackFont21" fontStyle="border" text="$4940">
+									<Color r="253" g="249" b="213"/>
+									<Size>
+										<AbsDimension x="100" y="22"/>
+									</Size>
+									<Anchors>
+										<Anchor point="top" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="588" y="121"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont3" justifyH="right" fonttype="BlackFont21" fontStyle="border" text="$4941">
+									<Color r="253" g="249" b="213"/>
+									<Size>
+										<AbsDimension x="100" y="22"/>
+									</Size>
+									<Anchors>
+										<Anchor point="right" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="189" y="231"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont4" justifyH="left" fonttype="BlackFont21" fontStyle="border" text="$4942">
+									<Color r="253" g="249" b="213"/>
+									<Size>
+										<AbsDimension x="100" y="22"/>
+									</Size>
+									<Anchors>
+										<Anchor point="left" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="359" y="231"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont5" justifyH="center" fonttype="BlackFont21" fontStyle="border" text="$4943">
+									<Color r="253" g="249" b="213"/>
+									<Size>
+										<AbsDimension x="100" y="22"/>
+									</Size>
+									<Anchors>
+										<Anchor point="top" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="276" y="277"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont6" justifyH="left" fonttype="BlackFont24" fontStyle="border" text="$4944">
+									<Color r="140" g="100" b="52"/>
+									<Size>
+										<AbsDimension x="360" y="25"/>
+									</Size>
+									<Anchors>
+										<Anchor point="left" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="243" y="350"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont7" justifyH="left" fonttype="BlackFont24" fontStyle="border" text="$4945">
+									<Color r="140" g="100" b="52"/>
+									<Size>
+										<AbsDimension x="360" y="25"/>
+									</Size>
+									<Anchors>
+										<Anchor point="left" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="243" y="449"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont8" justifyH="right" lineInterval="3" fonttype="BlackFont24" fontStyle="border" text="$4946">
+									<Color r="253" g="249" b="213"/>
+									<Size>
+										<AbsDimension x="360" y="55"/>
+									</Size>
+									<Anchors>
+										<Anchor point="right" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="534" y="184"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont9" justifyH="left" lineInterval="3" fonttype="BlackFont24" fontStyle="border" text="$4947">
+									<Color r="253" g="249" b="213"/>
+									<Size>
+										<AbsDimension x="360" y="55"/>
+									</Size>
+									<Anchors>
+										<Anchor point="left" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="639" y="183"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+					</Frame>
+					<Frame name="$parentWords2" hidden="true">
+						<Size>
+							<AbsDimension x="952" y="610"/>
+						</Size>
+						<Anchors>
+							<Anchor point="center" relativeTo="$parent" relativePoint="center">
+								<Offset>
+										<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<FontString name="$parentTitle" fonttype="BlackFont38" fontStyle="border" text="$4948">
+									<Color r="248" g="182" b="10"/>
+									<Size>
+										<AbsDimension x="400" y="39"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="74" y="46"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont1" fonttype="BlackFont24" fontStyle="border" text="$4949">
+									<Color r="140" g="100" b="52"/>
+									<Size>
+										<AbsDimension x="400" y="25"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="234" y="110"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont2" fonttype="BlackFont24" fontStyle="border" text="$4950">
+									<Color r="140" g="100" b="52"/>
+									<Size>
+										<AbsDimension x="400" y="25"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentFont1">
+											<Offset>
+												<AbsDimension x="-80" y="56"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont3" fonttype="BlackFont24" fontStyle="border" text="$4951">
+									<Color r="140" g="100" b="52"/>
+									<Size>
+										<AbsDimension x="400" y="25"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentFont2">
+											<Offset>
+												<AbsDimension x="80" y="187"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont4" fonttype="BlackFont24" fontStyle="border" text="$4952">
+									<Color r="140" g="100" b="52"/>
+									<Size>
+										<AbsDimension x="400" y="25"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentFont3">
+											<Offset>
+												<AbsDimension x="0" y="98"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+					</Frame>
+					<Frame name="$parentWords3" hidden="true">
+						<Size>
+							<AbsDimension x="952" y="610"/>
+						</Size>
+						<Anchors>
+							<Anchor point="center" relativeTo="$parent" relativePoint="center">
+								<Offset>
+										<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<FontString name="$parentTitle" fonttype="BlackFont38" fontStyle="border" text="$4953">
+									<Color r="248" g="182" b="10"/>
+									<Size>
+										<AbsDimension x="400" y="39"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="74" y="46"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont1" fonttype="BlackFont24" fontStyle="border" text="$4954">
+									<Color r="140" g="100" b="52"/>
+									<Size>
+										<AbsDimension x="400" y="25"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="330" y="142"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont2" fonttype="BlackFont24" fontStyle="border" text="$4955">
+									<Color r="140" g="100" b="52"/>
+									<Size>
+										<AbsDimension x="400" y="25"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentFont1">
+											<Offset>
+												<AbsDimension x="-100" y="98"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont3" fonttype="BlackFont24" fontStyle="border" text="$4956">
+									<Color r="140" g="100" b="52"/>
+									<Size>
+										<AbsDimension x="400" y="25"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentFont2">
+											<Offset>
+												<AbsDimension x="0" y="96"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont4" fonttype="BlackFont24" fontStyle="border" text="$4957">
+									<Color r="140" g="100" b="52"/>
+									<Size>
+										<AbsDimension x="400" y="25"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentFont3">
+											<Offset>
+												<AbsDimension x="110" y="89"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+					</Frame>
+					<Button name="$parentCloseBtn" hidden="true">
+						<Size>
+							<AbsDimension x="49" y="49"/>
+						</Size>
+						<Anchors>
+							<Anchor point="center" relativeTo="$parentPic" relativePoint="topright">
+								<Offset>
+									<AbsDimension x="-117" y="74"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitpc.xml" uvname="xsyd_guanbianniu.png" UVType="turn180"/>
+						<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitpc.xml" uvname="xsyd_guanbianniu.png" >
+							<Size>
+								<AbsDimension x="40" y="40"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</PushedTexture>
+						<Scripts>
+							<OnClick>PCInstructionsFrameContentCloseBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+
+					<!--左右键提示信息-->
+					<Frame name="$parentLeftInfoFrame" hidden="true">
+						<Size>
+							<AbsDimension x="180" y="20"/>
+						</Size>
+						<Anchors>
+							<Anchor point="right" relativeTo="$parentLeftBtn" relativePoint="left">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<FontString name="$parentLeftTip" fonttype="BlackFont18" text="$5224" hidden="false">
+									<Color r="122" g="48" b="10"/>
+									<Size>
+										<AbsDimension x="180" y="20"/>
+									</Size>
+									<Anchors>
+										<Anchor point="right" relativePoint="right" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+					</Frame>
+
+					<Frame name="$parentRightInfoFrame" hidden="false">
+						<Size>
+							<AbsDimension x="180" y="20"/>
+						</Size>
+						<Anchors>
+							<Anchor point="left" relativeTo="$parentRightBtn" relativePoint="right">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<FontString name="$parentRightTip" fonttype="BlackFont18" text="$5225" hidden="false">
+									<Color r="122" g="48" b="10"/>
+									<Size>
+										<AbsDimension x="180" y="20"/>
+									</Size>
+									<Anchors>
+										<Anchor point="left" relativePoint="left" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+					</Frame>
+
+					<Button name="$parentLeftBtn">
+						<Size>
+							<AbsDimension x="57" y="44"/>
+						</Size>
+						<Anchors>
+							<Anchor point="right" relativeTo="$parentPage" relativePoint="left">
+								<Offset>
+										<AbsDimension x="-25" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitpc.xml" uvname="xsyd_jiantou01.png" />
+						<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitpc.xml" uvname="xsyd_jiantou02.png" />
+						<Scripts>
+							<OnClick>PCInstructionsFrameContentLeftBtn_OnClick()</OnClick>
+						</Scripts>
+					</Button>
+					<Button name="$parentRightBtn">
+						<Size>
+							<AbsDimension x="57" y="44"/>
+						</Size>
+						<Anchors>
+							<Anchor point="left" relativeTo="$parentPage" relativePoint="right">
+								<Offset>
+										<AbsDimension x="25" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitpc.xml" uvname="xsyd_jiantou01.png" UVType="mirroeu"/>
+						<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitpc.xml" uvname="xsyd_jiantou02.png" UVType="mirroeu"/>
+						<Scripts>
+							<OnClick>PCInstructionsFrameContentRightBtn_OnClick()</OnClick>
+						</Scripts>
+					</Button>
+				</Frames>
+				<Scripts>
+					<OnLoad>PCInstructionsFrameContent_OnLoad()</OnLoad>
+					<OnShow>PCInstructionsFrameContent_OnShow();</OnShow>
+					<OnHide>PCInstructionsFrameContent_OnHide();</OnHide>
+					<OnUpdate>PCInstructionsFrameContent_OnUpdate();</OnUpdate>
+				</Scripts>
+			</Frame>
+		</Frames>
+	</Frame>
+	<Button name="TaskRewardGridTemplate" virtual="true">
+		<Size>
+			<AbsDimension x="109" y="108"/>
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_gezi02.png" />
+				<Texture name="$parentIcon" alphamode="alphablend">
+					<Size>
+						<AbsDimension x="85" y="85"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentCount" justifyH="right" fonttype="BlackFont18" fontStyle="border" text="×3" shadowcolor="ff624130">
+					<Color r="98" g="65" b="48" />
+					<Size>
+						<AbsDimension x="45" y="19" />
+					</Size>
+					<Anchors>
+						<Anchor point="bottomright" relativePoint="bottomright" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-8" y="-5" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>				
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick>TaskRewardGridTemplate_OnClick();</OnClick>
+		</Scripts>
+	</Button>
+	<Frame name="TaskTipsFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="1" input_transparent="true">
+		<Size>
+			<AbsDimension x="449" y="63" />
+		</Size>
+		<Anchors>
+			<Anchor point="top" relativePoint="top" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="149"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/mobile/texture/uitex.xml" uvname="xsyd_xrwtips.png"/>
+				<FontString name="$parentTitle" justifyH="center" fontStyle="border" fonttype="BlackFont30" text="$4964">
+					<Color r="254" g="249" b="209" />
+					<Size>
+						<AbsDimension x="205" y="31" />
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="0" y="3" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnLoad>TaskTipsFrame_OnLoad();</OnLoad>
+			<OnUpdate>TaskTipsFrame_OnUpdate();</OnUpdate>
+			<OnShow>TaskTipsFrame_OnShow();</OnShow>
+		</Scripts>
+	</Frame>
+	<!--新任务-->
+	<Frame name="TaskFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="1" input_transparent="true">
+		<Size>
+			<RelDimension x="1.0" y="1.0" />
+		</Size>
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/mobile/texture/uitex.xml" uvname="xsyd_diban02.png" >
+					<Size>
+						<AbsDimension x="198" y="56" />
+					</Size>
+					<Anchors>
+						<Anchor point="topright" relativePoint="topright" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-3" y="246"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentAttentionIcon" file="ui/mobile/texture/uitex.xml" uvname="xsyd_zifu.png" hidden="false">
+					<Size>
+						<AbsDimension x="32" y="32" />
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="left" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentIcon" file="items/crystal.png">
+					<Size>
+						<AbsDimension x="35" y="35" />
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="10" y="5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitex.xml" uvname="xsyd_xrw.png" >
+					<Size>
+						<AbsDimension x="155" y="42" />
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="0" y="-30"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentTitle" justifyH="center" fonttype="BlackFont21" text="新任务">
+					<Color r="254" g="249" b="209" />
+					<Size>
+						<AbsDimension x="90" y="22" />
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentTitleBkg">
+							<Offset>
+								<AbsDimension x="0" y="9" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<RichText name="$parentContent" lineInterval="6" multiLine="false" fonttype="BlackFont18" fontStyle="border" input_transparent="true">
+				<Size>
+					<AbsDimension x="135" y="19"/>
+				</Size>
+				<Anchors>
+					<Anchor point="left" relativePoint="left" relativeTo="$parentBkg">
+						<Offset>
+							<AbsDimension x="55" y="2"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</RichText>
+			<Frame name="$parentComplete" frameStrata="MEDIUM" hidden="true" framelevel="1100">
+				<Size>
+					<RelDimension x="1.0" y="1.0" />
+				</Size>
+				<Anchors>
+					<Anchor point="center" relativePoint="center" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="0" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentMask" file="ui/white.png" color="40000000" stretchedge="true"/>
+						<Texture name="$parentBkg" inherits="BkgTemplate1">
+							<Size>
+								<AbsDimension x="476" y="210"/>
+							</Size>
+							<Anchors>
+								<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="-255" />
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban01.png" >
+							<Size>
+								<AbsDimension x="212" y="36"/>
+							</Size>
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+									<Offset>
+										<AbsDimension x="5" y="4"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+						
+						
+						<FontString name="$parentName" fonttype="BlackFont28" lang_ver="cn" justifyH="center" lineInterval="2" fontStyle="border" text="$831" shadowcolor="ff451300">
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="150" y="29"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parentTitleBkg">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentName" fonttype="BlackFont28" lang_ver="tw" justifyH="center" lineInterval="2" fontStyle="border" text="$831" shadowcolor="ff451300">
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="150" y="29"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parentTitleBkg">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentName" fonttype="BlackFont28" lang_ver="en" justifyH="center" lineInterval="2" fontStyle="border" text="$831" shadowcolor="ff451300">
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="200" y="29"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parentTitleBkg">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentName" fonttype="BlackFont28" lang_ver="tha" justifyH="center" lineInterval="2" fontStyle="border" text="$831" shadowcolor="ff451300">
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="200" y="29"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parentTitleBkg">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentName" fonttype="BlackFont28" lang_ver="esn" justifyH="center" lineInterval="2" fontStyle="border" text="$831" shadowcolor="ff451300">
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="200" y="29"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parentTitleBkg">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentName" fonttype="BlackFont28" lang_ver="ptb" justifyH="center" lineInterval="2" fontStyle="border" text="$831" shadowcolor="ff451300">
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="200" y="29"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parentTitleBkg">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentName" fonttype="BlackFont28" lang_ver="fra" justifyH="center" lineInterval="2" fontStyle="border" text="$831" shadowcolor="ff451300">
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="200" y="29"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parentTitleBkg">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentName" fonttype="BlackFont28" lang_ver="jpn" justifyH="center" lineInterval="2" fontStyle="border" text="$831" shadowcolor="ff451300">
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="200" y="29"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parentTitleBkg">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentName" fonttype="BlackFont28" lang_ver="ara" justifyH="center" lineInterval="2" fontStyle="border" text="$831" shadowcolor="ff451300">
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="200" y="29"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parentTitleBkg">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentName" fonttype="BlackFont28" lang_ver="kor" justifyH="center" lineInterval="2" fontStyle="border" text="$831" shadowcolor="ff451300">
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="200" y="29"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parentTitleBkg">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentName" fonttype="BlackFont28" lang_ver="vie" justifyH="center" lineInterval="2" fontStyle="border" text="$831" shadowcolor="ff451300">
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="200" y="29"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parentTitleBkg">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentName" fonttype="BlackFont28" lang_ver="rus" justifyH="center" lineInterval="2" fontStyle="border" text="$831" shadowcolor="ff451300">
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="200" y="29"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parentTitleBkg">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentName" fonttype="BlackFont28" lang_ver="tur" justifyH="center" lineInterval="2" fontStyle="border" text="$831" shadowcolor="ff451300">
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="200" y="29"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parentTitleBkg">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentName" fonttype="BlackFont28" lang_ver="ita" justifyH="center" lineInterval="2" fontStyle="border" text="$831" shadowcolor="ff451300">
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="200" y="29"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parentTitleBkg">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentName" fonttype="BlackFont28" lang_ver="ger" justifyH="center" lineInterval="2" fontStyle="border" text="$831" shadowcolor="ff451300">
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="200" y="29"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parentTitleBkg">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentName" fonttype="BlackFont28" lang_ver="ind" justifyH="center" lineInterval="2" fontStyle="border" text="$831" shadowcolor="ff451300">
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="200" y="29"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parentTitleBkg">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						
+						
+						<Texture name="$parentChenDi" inherits="BkgTemplate9">
+							<Size>
+								<AbsDimension x="470" y="171"/>
+							</Size>
+							<Anchors>
+								<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentBkg">
+									<Offset>
+										<AbsDimension x="0" y="0" />
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<FontString name="$parentGetFont" fonttype="BlackFont21" lineInterval="2" text="$3160" >
+							<Color r="98" g="65" b="48"/>
+							<Size>
+								<AbsDimension x="100" y="22"/>
+							</Size>
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+									<Offset>
+										<AbsDimension x="37" y="58"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Frames>
+					<Button name="$parentReward1" inherits="TaskRewardGridTemplate" hidden="true">
+						<Anchors>
+							<Anchor point="bottomleft" relativePoint="bottomleft" relativeTo="$parentBkg">
+								<Offset>
+									<AbsDimension x="35" y="-24" />
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</Button>
+					<Button name="$parentReward2" inherits="TaskRewardGridTemplate" hidden="true">
+						<Anchors>
+							<Anchor point="left" relativePoint="right" relativeTo="$parentReward1">
+								<Offset>
+									<AbsDimension x="42" y="0" />
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</Button>
+					<Button name="$parentReward3" inherits="TaskRewardGridTemplate" hidden="true">
+						<Anchors>
+							<Anchor point="left" relativePoint="right" relativeTo="$parentReward2">
+								<Offset>
+									<AbsDimension x="42" y="0" />
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</Button>
+				</Frames>
+				<Scripts>
+					<OnLoad>TaskFrameComplete_OnLoad()</OnLoad>
+					<OnUpdate>TaskFrameComplete_OnUpdate()</OnUpdate>
+				</Scripts>
+			</Frame>
+		</Frames>
+	</Frame>
+	<!--任务奖励物品获取动效-->
+	<Frame name="TaskGetEffectFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="1" input_transparent="true">
+		<Size>
+			<AbsDimension x="476" y="210"/>
+		</Size>
+		<Anchors>
+			<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="-255" />
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentIcon1">
+					<Size>
+						<AbsDimension x="85" y="85"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottomleft" relativePoint="bottomleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="35" y="-24" />
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentIcon2">
+					<Size>
+						<AbsDimension x="85" y="85"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentReward1">
+							<Offset>
+								<AbsDimension x="42" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentIcon3">
+					<Size>
+						<AbsDimension x="85" y="85"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentReward2">
+							<Offset>
+								<AbsDimension x="42" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnLoad>TaskGetEffectFrame_OnLoad();</OnLoad>
+			<OnUpdate>TaskGetEffectFrame_OnUpdate();</OnUpdate>
+		</Scripts>
+	</Frame>
+</Ui>

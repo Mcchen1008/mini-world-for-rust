@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with TexturePacker http://texturepacker.com-->
+<!-- $TexturePacker:SmartUpdate:55bbb3acf4d58b3f20079d1f179088d6$ -->
+<!--Format:
+n  => name of the sprite
+x  => sprite x pos in texture
+y  => sprite y pos in texture
+w  => sprite width (may be trimmed)
+h  => sprite height (may be trimmed)
+oX => sprite's x-corner offset (only available if trimmed)
+oY => sprite's y-corner offset (only available if trimmed)
+oW => sprite's original width (only available if trimmed)
+oH => sprite's original height (only available if trimmed)
+r => 'y' only set if sprite is rotated
+-->
+<TextureAtlas imagePath="minilobby.png" width="512" height="512">
+    <sprite n="board_enter_workshop" x="291" y="252" w="99" h="98"/><!-- 木板_进入_工坊 -->
+    <sprite n="board_font_home" x="392" y="252" w="50" h="18"/><!-- 木板_字体_首页 -->
+    <sprite n="board_workshop" x="302" y="2" w="207" h="48"/><!-- 木板_工坊 -->
+    <sprite n="btn_blue_hall" x="2" y="191" w="221" h="88"/><!-- 按钮_蓝色_大厅 -->
+    <sprite n="btn_dgreen_hall" x="291" y="190" w="160" h="54"/><!-- 按钮_深绿_大厅 -->
+    <sprite n="btn_lgreen_hall" x="2" y="101" w="221" h="88"/><!-- 按钮_浅绿_大厅 -->
+    <sprite n="btn_orange_hall" x="2" y="2" w="298" h="97"/><!-- 按钮_橙色_大厅 -->
+    <sprite n="btn_purple_hall" x="302" y="52" w="160" h="54"/><!-- 按钮_紫色_大厅 -->
+    <sprite n="icon_4399box" x="376" y="461" w="44" h="44"/><!-- 图标_4399盒子 -->
+    <sprite n="icon_4399id_h" x="392" y="321" w="46" h="46"/><!-- 图标_4399账号_高亮 -->
+    <sprite n="icon_4399id_n" x="464" y="100" w="46" h="46"/><!-- 图标_4399账号_正常 -->
+    <sprite n="icon_7kvip" x="392" y="272" w="48" h="47"/><!-- 图标_7kVIP -->
+    <sprite n="icon_benefit" x="313" y="352" w="60" h="60"/><!-- 图标_福利 -->
+    <sprite n="icon_bp" x="442" y="289" w="64" h="64"/><!-- 图标_战斗通行证 -->
+    <sprite n="icon_events" x="225" y="233" w="64" h="64"/><!-- 图标_活动 -->
+    <sprite n="icon_gambling" x="222" y="417" w="60" h="60"/><!-- 图标_抽奖/博彩 -->
+    <sprite n="icon_limit_home" x="160" y="417" w="60" h="60"/><!-- 图标_限时_首页 -->
+    <sprite n="icon_mntreasure" x="94" y="281" w="60" h="60"/><!-- 图标_迷你宝藏 -->
+    <sprite n="icon_notice_hall" x="331" y="108" w="34" h="33"/><!-- 图标_公告_大厅 -->
+    <sprite n="icon_prom_4399box" x="376" y="415" w="44" h="44"/><!-- 图标_推广_4399盒子 -->
+    <sprite n="icon_prom_4399id" x="330" y="460" w="44" h="44"/><!-- 图标_推广_4399账号 -->
+    <sprite n="icon_prom_7kvip" x="284" y="460" w="44" h="44"/><!-- 图标_推广_7kVIP -->
+    <sprite n="icon_prom_official" x="313" y="414" w="44" h="44"/><!-- 图标_推广_官方 -->
+    <sprite n="icon_prom_oppo_hall" x="375" y="369" w="44" h="44"/><!-- 图标_推广_OPPO大厅 -->
+    <sprite n="icon_prom_oppobbs" x="267" y="369" w="44" h="44"/><!-- 图标_推广_OPPO论坛 -->
+    <sprite n="icon_prom_qqbluediamond1" x="221" y="369" w="44" h="44"/><!-- 图标_推广_QQ蓝钻1 -->
+    <sprite n="icon_prom_qqhuangdiamond" x="48" y="281" w="44" h="44"/><!-- 图标_推广_QQ黄钻 -->
+    <sprite n="icon_prom_qqvip" x="175" y="327" w="44" h="44"/><!-- 图标_推广_QQ会员 -->
+    <sprite n="icon_prom_tencentapp" x="2" y="281" w="44" h="44"/><!-- 图标_推广_腾讯应用 -->
+    <sprite n="icon_prom_tencentappvip" x="175" y="281" w="44" h="44"/><!-- 图标_推广_腾讯应用会员 -->
+    <sprite n="icon_prom_vbbs" x="129" y="369" w="44" h="44"/><!-- 图标_推广_VIVO论坛 -->
+    <sprite n="icon_prom_vivo" x="83" y="369" w="44" h="44"/><!-- 图标_推广_VIVO -->
+    <sprite n="icon_qqbluediamond1" x="453" y="190" w="57" h="50"/><!-- 图标_QQ蓝钻1 -->
+    <sprite n="icon_qqbluediamond2" x="453" y="242" w="55" h="45"/><!-- 图标_QQ蓝钻2 -->
+    <sprite n="icon_qqgame" x="464" y="52" w="46" h="46"/><!-- 图标_QQ游戏 -->
+    <sprite n="icon_qqvip" x="2" y="369" w="33" h="46"/><!-- 图标_QQ会员 -->
+    <sprite n="icon_return_home" x="221" y="299" w="60" h="60"/><!-- 图标_返回首页 -->
+    <sprite n="icon_shopee" x="225" y="167" w="64" h="64"/><!-- 图标_商店 -->
+    <sprite n="icon_shouq_hall" x="175" y="373" w="35" h="41"/><!-- 图标_收起_大厅 -->
+    <sprite n="icon_sign" x="2" y="417" w="60" h="60"/><!-- 图标_签到 -->
+    <sprite n="icon_starfactory" x="225" y="101" w="64" h="64"/><!-- 图标_明星工厂 -->
+    <sprite n="icon_uid" x="440" y="355" w="60" h="60"/><!-- 图标_用户ID -->
+    <sprite n="icon_xiaomi" x="37" y="369" w="44" h="44"/><!-- 图标_小米 -->
+    <sprite n="img_bar_pic" x="291" y="148" w="210" h="40"/><!-- 图片_栏_图片 -->
+    <sprite n="img_board_bar_dot" x="2" y="479" w="28" h="28"/><!-- 图片_木板_栏_点 -->
+    <sprite n="img_board_bar_orange" x="399" y="108" w="28" h="28"/><!-- 图片_木板_栏_橙色 -->
+    <sprite n="img_board_sign" x="44" y="327" w="24" h="24"/><!-- 图片_木板_签到 -->
+    <sprite n="img_borad_benefit" x="32" y="479" w="24" h="24"/><!-- 图片_木板_福利 -->
+    <sprite n="img_borad_benefit_r" x="2" y="327" w="40" h="40"/><!-- 图片_木板_福利_右 -->
+    <sprite n="img_circlebg_gray" x="291" y="108" w="38" h="38"/><!-- 图片_圆形背景_灰色 -->
+    <sprite n="img_icon_arrow" x="429" y="108" w="29" h="17"/><!-- 图片_图标_箭头 -->
+    <sprite n="img_icon_blue" x="64" y="415" w="94" h="94"/><!-- 图片_图标_蓝色 -->
+    <sprite n="img_title_hall_2" x="367" y="108" w="30" h="30"/><!-- 图片_标题_大厅2 -->
+    <sprite n="sel_tab_hall" x="291" y="246" w="154" h="4"/><!-- 选中_标签_大厅 -->
+</TextureAtlas>
+

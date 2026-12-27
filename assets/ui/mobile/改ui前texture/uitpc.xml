@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with TexturePacker http://texturepacker.com-->
+<!-- $TexturePacker:SmartUpdate:ae59d6261ad7e7ce80d2e9f190de2ec2$ -->
+<!--Format:
+n  => name of the sprite
+x  => sprite x pos in texture
+y  => sprite y pos in texture
+w  => sprite width (may be trimmed)
+h  => sprite height (may be trimmed)
+oX => sprite's x-corner offset (only available if trimmed)
+oY => sprite's y-corner offset (only available if trimmed)
+oW => sprite's original width (only available if trimmed)
+oH => sprite's original height (only available if trimmed)
+r => 'y' only set if sprite is rotated
+-->
+<TextureAtlas imagePath="uipc.png" width="1024" height="128">
+    <sprite n="szjm_dikuang" x="121" y="63" w="523" h="50"/>
+    <sprite n="szjm_dikuang02" x="351" y="2" w="208" h="39"/>
+    <sprite n="xsyd_guanbianniu" x="182" y="2" w="49" h="49"/>
+    <sprite n="xsyd_icon01" x="121" y="2" w="59" h="59"/>
+    <sprite n="xsyd_icon02" x="2" y="63" w="117" h="59"/>
+    <sprite n="xsyd_icon03" x="2" y="2" w="117" h="59"/>
+    <sprite n="xsyd_jiantou01" x="292" y="2" w="57" h="44"/>
+    <sprite n="xsyd_jiantou02" x="233" y="2" w="57" h="44"/>
+    <sprite n="xsyd_tiaoguo" x="561" y="2" w="116" h="27"/>
+</TextureAtlas>
+

@@ -1,0 +1,3566 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<Ui>
+	<Script file="ui/mobile/developerstore.lua" />
+
+	<Button name="MoneyItemType" virtual="true" hidden="true">
+		<Size>
+			<AbsDimension x="300" y="40"/>
+		</Size>
+		<Layers>
+			<Layer level="overlay">
+				<Texture name="$parentNormal" inherits="BkgTemplate63" />
+				<Texture name="$parentChecked" inherits="BkgTemplate94" hidden="true">
+					<Size>
+						<AbsDimension x="310" y="45"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentName" fonttype="BlackFont22" justifyH="center" justifyV="middle"  text="$7553">
+					<Color r="171" g="84" b="13"/>
+					<Size>
+						<AbsDimension x="200" y="30"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick>MoneyItemTypeBtn_OnClick();</OnClick>
+		</Scripts>
+	</Button>
+
+
+
+
+	<Button name="DeveloperItemSelectTabTemplate" virtual="true">
+		<Size>
+			<AbsDimension x="144" y="62"/>
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentNormal" inherits="BkgTemplate77"/>
+				<Texture name="$parentChecked" inherits="BkgTemplate78"/>
+				<FontString name="$parentName" fonttype="BlackFont28" justifyH="center" fontStyle="normal" text="$3929">
+					<Color r="99" g="72" b="42"/>
+					<Size>
+						<AbsDimension x="150" y="35"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick>DeveloperItemSelectTabTemplate_OnClick();</OnClick>
+		</Scripts>
+	</Button>
+
+
+
+	<Button name="DeveloperStoreFrameLeftBtnTemplate" virtual="true" abs_x="140" abs_y="63">
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentNormal" inherits="BkgTemplate77"/>
+				<Texture name="$parentChecked" inherits="BkgTemplate78"/>
+				<Texture name="$parentIcon" file="ui/mobile/texture/uitex4.xml" uvname="mngf_icon03" abs_x="28" abs_y="28">
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="15" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentName" fonttype="BlackFont22" justifyH="center" text="$140" abs_x="90" abs_y="22">
+					<Color r="236" g="204" b="142"/>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentIcon">
+							<Offset>
+								<AbsDimension x="25" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentRedTag" file="ui/mobile/texture/uitex.xml" uvname="czjm_hongdian" hidden="true">
+					<Size>
+						<AbsDimension x="21" y="24"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topright" relativePoint="topright" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick>DeveloperStoreFrameLeftBtnTemplate_OnClick();</OnClick>
+		</Scripts>
+	</Button>
+
+	<Button name="DeveloperOriginalGridTemplate" virtual="true">
+		<Size>
+			<AbsDimension x="81" y="81"/>
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/mobile/texture/uitex.xml" uvname="juese_gezi05"/>
+				<Texture name="$parentChecked" inherits="BkgTemplate53" hidden="true"/>
+				<Texture name="$parentIcon" file="items/apple.png" alphamode="alphablend">
+					<Size>
+						<AbsDimension x="65" y="65"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativeTo="$parent" relativePoint="center">
+							<Offset>
+								<AbsDimension x="0" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Frames>
+
+		</Frames>
+		<Scripts><!-- OriginalGridTemplate_OnClick() -->
+			<OnClick>DeveloperOriginalGridTemplate_OnClick();</OnClick>
+		</Scripts>
+	</Button>
+
+	<!-- 商品标签模板 -->
+    <Button name="DeveloperStoreItemLabelTemplate" virtual="true">
+		<Size>
+			<AbsDimension x="385" y="41"/>
+		</Size>
+		<Layers>
+			<Layer level="background">
+				<Texture name="$parentBkg" inherits="BkgTemplate63" />
+				<Texture name="$parentCheck" file="ui/mobile/texture/uitex3.xml" uvname="wfsd_xuanzhong.png" DrawType="center" hidden="true">
+					<Center>
+						<Left			offsetX="0"  offsetY="0" w="86"		h="42"/>
+						<Center			offsetX="86" offsetY="0" w="86"		h="42"/>
+						<Right			offsetX="172" offsetY="0" w="86"	h="42"/>
+					</Center>
+					<Size>
+						<AbsDimension x="385" y="41" />
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentDesc" justifyH="center" fonttype="BlackFont24" text="$707">
+					<Color r="171" g="84" b="13"/>
+					<Size>
+						<AbsDimension x="240" y="24"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<!-- <OnClick>RuleOptionMusicTemplate_OnClick();</OnClick> -->
+		</Scripts>
+	</Button>
+	<!--仓库-->
+	<Button name="DeveloperItemTemplate" virtual="true" click_threshold="20">
+		<Size>
+			<AbsDimension x="479" y="122" />
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/mobile/texture/uitex3.xml" uvname="ckjm_diban01"/>
+				<Texture name="$parentIconBkg" file="ui/mobile/texture/uitex3.xml" uvname="ckjm_diban03">
+					<Size>
+						<AbsDimension x="100" y="42" />
+					</Size>
+					<Anchors>
+						<Anchor point="bottomleft" relativePoint="bottomleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="37" y="-6" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentIcon" file="items/ruby.png" alphamode="alphablend">
+					<Size>
+						<AbsDimension x="80" y="80"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentIconBkg">
+							<Offset>
+								<AbsDimension x="0" y="-25" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentChip" file="ui/mobile/texture/uitex4.xml" uvname="lzy_17"  hidden="true">
+					<Size>
+						<AbsDimension x="40" y="40"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="topright" relativeTo="$parentIcon">
+							<Offset>
+								<AbsDimension x="-5" y="10"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentNum" fonttype="BlackFont24" text="10个" justifyH="center" hidden="true">
+					<Color r="252" g="219" b="68"/>
+					<Size>
+						<AbsDimension x="110" y="25"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentIconBkg">
+							<Offset>
+								<AbsDimension x="0" y="-3"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentName" fonttype="BlackFont26" text="钻石披风甲">
+					<Color r="254" g="249" b="209"/>
+					<Size>
+						<AbsDimension x="250" y="26"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="177" y="10"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentRedTag" file="ui/mobile/texture/uitex.xml" uvname="czjm_hongdian" hidden="true">
+					<Size>
+						<AbsDimension x="20" y="20"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topright" relativePoint="topright" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-20" y="15"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Frames>
+			<RichText name="$parentDesc" lineInterval="5" multiLine="false" fonttype="BlackFont18" input_transparent="true" autoextend="true">
+				<Size>
+					<AbsDimension x="280" y="66"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentName">
+						<Offset>
+							<AbsDimension x="0" y="5"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</RichText>
+		</Frames>
+		<Scripts>
+			<OnClick>DeveloperStoreExtractProp_OnClick();</OnClick>
+		</Scripts>
+	</Button>
+	
+	<Button name="DeveloperPropAddGridTemplate" virtual="true">
+		<Size>
+			<AbsDimension x="479" y="122"/>
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/mobile/texture/uitex2.xml" uvname="shop_bd_add.png" DrawType="ninesquare">
+				<Size>
+					<RelDimension x="1.0" y="1.0"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+						<Offset>
+							<AbsDimension x="0" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NineSquare>
+					<Topleft		offsetX="0"  offsetY="0"	w="30"	h="30"/>
+					<Top			offsetX="30" offsetY="0"	w="30"  h="30"/>
+					<Topright		offsetX="60" offsetY="0"	w="30"	h="30"/>
+					<Left			offsetX="0"  offsetY="30"	w="30"	h="30"/>
+					<Center			offsetX="30" offsetY="30"	w="30"	h="30"/>
+					<Right			offsetX="60" offsetY="30"	w="30"	h="30"/>
+					<Bottomleft		offsetX="0"  offsetY="60"	w="30"	h="30"/>
+					<Bottom			offsetX="30" offsetY="60"	w="30"	h="30"/>
+					<Bottomright	offsetX="60" offsetY="60"	w="30"	h="30"/>
+					<OffSet x="30" y="30" />
+				</NineSquare>
+				</Texture>
+				<Texture name="$parentIcon" file="ui/mobile/texture/uitex4.xml" uvname="sdjm_syj_add.png">
+					<Size>
+						<AbsDimension x="65" y="65"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativeTo="$parent" relativePoint="center">
+							<Offset>
+								<AbsDimension x="0" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Frames>
+
+		</Frames>
+		<Scripts><!-- OriginalGridTemplate_OnClick() -->
+			<OnClick>DeveloperPropAddGridTemplate_OnClick();</OnClick>
+		</Scripts>
+	</Button>
+
+	<!--开发者商城道具模板-->
+	<Button name="DeveloperStoreItemTemplate" virtual="true" click_threshold="20">
+		<Size>
+			<AbsDimension x="479" y="122" />
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/mobile/texture/uitex2.xml" uvname="shop_bd_icon"/>
+				<Texture name="$parentIconBkg" file="ui/mobile/ui3.png" x="470" y="120" w="151" h="76" hidden="true">##
+					<Size>
+						<AbsDimension x="252" y="125" />
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="5" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentIcon" file="items/ruby.png" alphamode="alphablend">
+					<Size>
+						<AbsDimension x="80" y="80"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="63" y="10" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				
+				<Texture name="$parentMiniIcon" file="items/ruby.png" >
+					<Size>
+						<AbsDimension x="118" y="118"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="52" y="2" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentRedTag" file="ui/mobile/texture/uitex.xml" uvname="czjm_hongdian" hidden="true">
+					<Size>
+						<AbsDimension x="16" y="16"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topright" relativePoint="topright" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-5" y="-5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentChip" file="ui/mobile/texture/uitex4.xml" uvname="lzy_17"  hidden="true">
+					<Size>
+						<AbsDimension x="40" y="40"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="topright" relativeTo="$parentIcon">
+							<Offset>
+								<AbsDimension x="-5" y="5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentRightNum" fonttype="BlackFont24" lineInterval="2" fontStyle="border" text="10个" justifyH="center" hidden="true">
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="110" y="25"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentIcon">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentName" fonttype="BlackFont24" lineInterval="1" text="50迷你币">
+					<Color r="254" g="249" b="209"/>
+					<Size>
+						<AbsDimension x="270" y="25"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="190" y="12"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<!-- <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex2.xml" uvname="shop_move.png"/> -->
+				<Texture name="$parentSwapBkg" file="ui/mobile/texture/uitex2.xml" uvname="shop_move.png" >
+					<Size>
+						<AbsDimension x="43" y="121"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentTag" file="ui/mobile/texture/uitex3.xml" uvname="sdjm_icon03" >
+					<Size>
+						<AbsDimension x="81" y="37"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-3" y="-5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentTagName" fonttype="BlackFont21" lineInterval="1" text="买一送一" justifyH="center">
+					<Color r="255" g="252" b="0"/>
+					<Size>
+						<AbsDimension x="70" y="22"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentTag">
+							<Offset>
+								<AbsDimension x="-2" y="-2"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentCost" fonttype="BlackFont24" lineInterval="2" fontStyle="border" text="1000钻" justifyH="right">
+					<Color r="255" g="246" b="0"/>
+					<Size>
+						<AbsDimension x="130" y="25"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottomright" relativePoint="bottomright" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-20" y="-10"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentCurrencyIcon" file="ui/mobile/texture/uitex3.xml" uvname="jyzw_icon_minibi.png">
+					<Size>
+						<AbsDimension x="33" y="33"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentCost">
+							<Offset>
+								<AbsDimension x="-5" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentVipIcon" file="ui/mobile/texture/uitex.xml" uvname="vip_qq_blue_0_x34" hidden="true">
+					<Size>
+						<AbsDimension x="34" y="34"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottomright" relativePoint="topright" relativeTo="$parentCost">
+							<Offset>
+								<AbsDimension x="0" y="-2"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentTransparentBkg" file="ui/mobile/texture/uitex2.xml" uvname="shop_bd_icon_w.png" hidden="true">
+					<Size>
+						<AbsDimension x="479" y="122"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topright" relativePoint="topright" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentVipCost" fonttype="BlackFont24" lineInterval="2" fontStyle="border" text="0.8元" justifyH="right" hidden="true">
+					<Color r="45" g="235" b="17"/>
+					<Size>
+						<AbsDimension x="110" y="25"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottomright" relativePoint="topright" relativeTo="$parentCost">
+							<Offset>
+								<AbsDimension x="-0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<RichText name="$parentDesc" lineInterval="3" multiLine="false" fonttype="BlackFont18" input_transparent="true" autoextend="true">
+				<Size>
+					<AbsDimension x="222" y="44"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentName">
+						<Offset>
+							<AbsDimension x="0" y="5"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</RichText>
+			<Button name="$parentBuyBtn" hidden="true">
+				<Size>
+					<AbsDimension x="116" y="51" />
+				</Size>
+				<Anchors>
+					<Anchor point="right" relativeTo="$parent" relativePoint="right">
+						<Offset>
+							<AbsDimension x="-12" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentName" fonttype="BlackFont24" justifyH="center" fontStyle="border" text="$3045">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="108" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal"   file="ui/mobile/texture/uitcomm1.xml" uvname="ggjr_btn01" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="ggjr_btn01" >
+					<Size>
+						<AbsDimension x="113" y="48"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>MiniCoinItemBuyBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="$parentShopMove"   hidden="false">
+				<Size>
+					<AbsDimension x="43" y="121" />
+				</Size>
+				<Anchors>
+					<Anchor point="bottomleft" relativeTo="$parent" relativePoint="bottomleft">
+						<Offset>
+							<AbsDimension x="0" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<!-- <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex2.xml" uvname="shop_move.png"/> -->
+				<Scripts>
+					<OnClick>ItemMoveOpenBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="$parentSwapMoveBtn" hidden="true" >
+				<Size>
+					<AbsDimension x="52" y="54" />
+				</Size>
+				<Anchors>
+					<Anchor point="center" relativeTo="$parent" relativePoint="center">
+						<Offset>
+							<AbsDimension x="0" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex2.xml" uvname="shop_jiaohuan.png"/>
+				<Scripts>
+					<OnClick>ItemSwapBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+		</Frames>
+		<Scripts>
+			<OnClick>DeveloperStoreItem_OnClick();</OnClick>
+		</Scripts>
+	</Button>
+
+		<!--仓库提取物品面板-->
+	<Frame name="DeveloperExtractPropFrame" parent="UIClient" frameStrata="HIGH" hidden="true" framelevel="2000">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0" />
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/white.png" stretchedge="true" color="80000000"/>
+				<Texture name="$parentChenDi" inherits="BkgTemplate6">
+					<Size>
+						<AbsDimension x="423" y="401"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentIconBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_gezi04">
+					<Size>
+						<AbsDimension x="103" y="103" />
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentChenDi">
+							<Offset>
+								<AbsDimension x="40" y="30" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentIcon" file="items/ruby.png" >
+					<Size>
+						<AbsDimension x="85" y="85" />
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentIconBkg">
+							<Offset>
+								<AbsDimension x="0" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentNum" fonttype="BlackFont24" lineInterval="2" fontStyle="border" text="10" justifyH="right">
+					<Color r="255" g="255" b="255"/>
+					<Size>
+						<AbsDimension x="100" y="25"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentIconBkg">
+							<Offset>
+								<AbsDimension x="0" y="-3"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentChipIcon" file="ui/mobile/texture/uitex4.xml" uvname="lzy_17">
+					<Size>
+						<AbsDimension x="25" y="25" />
+					</Size>
+					<Anchors>
+						<Anchor point="topright" relativePoint="topright" relativeTo="$parentIconBkg">
+							<Offset>
+								<AbsDimension x="-7" y="6" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentName" fonttype="BlackFont24" lineInterval="2" fontStyle="border" text="红宝石">
+					<Color r="185" g="255" b="0"/>
+					<Size>
+						<AbsDimension x="233" y="25"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topright" relativeTo="$parentIconBkg">
+							<Offset>
+								<AbsDimension x="35" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentProTitle" fonttype="BlackFont" lineInterval="2" fontStyle="border" text="$380">
+					<Color r="255" g="255" b="255"/>
+					<Size>
+						<AbsDimension x="70" y="17"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentName">
+							<Offset>
+								<AbsDimension x="0" y="56"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentProBkg" file="ui/mobile/texture/uitex3.xml" uvname="tjjm_jindutiao01" hidden="false">
+					<Size>
+						<AbsDimension x="59" y="15"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentProTitle">
+							<Offset>
+								<AbsDimension x="-4" y="4"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentPro" file="ui/mobile/texture/uitex3.xml" uvname="tjjm_jindutiao02"  hidden="false">
+					<Size>
+						<AbsDimension x="57" y="13"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentProBkg">
+							<Offset>
+								<AbsDimension x="3" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentCount" fonttype="BlackFont" fontStyle="border" justifyH="center" text="999/999">
+					<Color r="255" g="255" b="255" />
+					<Size>
+						<AbsDimension x="81" y="17" />
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentProBkg">
+							<Offset>
+								<AbsDimension x="0" y="-1" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentDesc" lineInterval="15" multiLine="false" fonttype="BlackFont24" fontStyle="border" autowrap="true">
+				<Size>
+					<AbsDimension x="360" y="110"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentLine">
+						<Offset>
+							<AbsDimension x="11" y="20"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				</FontString>
+				<Texture name="$parentLine" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_fengexian.png" >
+					<Size>
+						<AbsDimension x="385" y="5"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentChenDi">
+							<Offset>
+								<AbsDimension x="0" y="160"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Frames>
+<!-- 			<RichText name="$parentDesc" lineInterval="15" multiLine="false" fonttype="BlackFont24" fontStyle="border">
+				<Size>
+					<AbsDimension x="360" y="110"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentLine">
+						<Offset>
+							<AbsDimension x="11" y="20"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</RichText> -->
+			<Button name="$parentCloseBtn">
+				<Size>
+					<AbsDimension x="45" y="46" />
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentChenDi" relativePoint="topright">
+						<Offset>
+							<AbsDimension x="-5" y="5" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi02">
+					<Size>
+						<AbsDimension x="31" y="32"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</NormalTexture>
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi02">
+					<Size>
+						<AbsDimension x="25" y="26"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>DeveloperExtractPropFrameCloseBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="$parentConfirmBtn" inherits="BtnTemplate1">
+				<Anchors>
+					<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentChenDi">
+						<Offset>
+							<AbsDimension x="0" y="-18"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentName" fonttype="BlackFont24" lineInterval="2" justifyH="center" fontStyle="border" text="提取">
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="100" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Scripts><!-- ExtractPropFrameConfirmBtn_OnClick() -->
+					<OnClick>DeveloperExtractPropFrameConfirmBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+
+		</Frames>
+		<Scripts>
+<!-- 			<OnLoad>ExtractPropFrame_OnLoad();</OnLoad>
+			<OnEvent>ExtractPropFrame_OnEvent();</OnEvent> -->
+			<OnShow>DeveloperExtractPropFrame_OnShow();</OnShow>
+			<OnHide>DeveloperExtractPropFrame_OnHide();</OnHide>
+		</Scripts>
+	</Frame>
+
+
+
+
+	<!-- 玩家看到的商城 -->
+	<Frame name="DeveloperStoreFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="1010" abs_x="1280" abs_y="720">
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0" />
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" inherits="BkgTemplate85" />
+				#头像
+				<Texture name="$parentHead" file="ui/mobile/texture/uitex4.xml"  uvname="grzx_icon08.png" hidden="true">
+					<Size>
+						<AbsDimension x="227" y="175"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent" >
+						</Anchor>
+					</Anchors>
+				</Texture>
+
+				<FontString name="$parentTxt" fonttype="BlackFont34"  lineInterval="2" text="网络请求失败"  hidden="true">
+					<Color r="118" g="90" b="62"/>
+					<Size>
+						<AbsDimension x="255" y="34"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="130"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+				
+		
+
+		<Frames>
+			<Frame name="$parentTop" abs_x="1280" abs_y="60">
+				<Anchors>
+					<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban01.png" abs_x="355" abs_y="60">
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="3" y="3"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+						<FontString name="$parentTitle" fonttype="BlackFont46" fontStyle="border" shadowcolor="ff4e2b09" text="$3745" abs_x="355" abs_y="58">
+							<Color r="255" g="245" b="245"/>
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="45" y="10"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Frames>
+					##1. 关闭按钮
+					<Button name="$parentCloseBtn" abs_x="53" abs_y="53">
+						<Anchors>
+							<Anchor point="topright" relativeTo="$parent" relativePoint="topright">
+								<Offset>
+										<AbsDimension x="-17" y="10"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+						<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" abs_x="48" abs_y="48">
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+								</Anchor>
+							</Anchors>
+						</PushedTexture>
+						<Scripts>
+							<OnClick>DeveloperstoreStoreFrameCloseBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+
+					##1.2迷你豆
+					<Frame name="$parentMyMiniBean" abs_x="203" abs_y="54">
+						<Anchors>
+							<Anchor point="left" relativeTo="$parent" relativePoint="topleft">
+								<Offset>
+									<AbsDimension x="413" y="38"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<Texture name="$parentBkg" file="ui/mobile/texture/uitex3.xml" uvname="jyzw_diban_huobi.png" />
+								<Texture name="$parentUvA" file="ui/mobile/effect/minicoinbuy.png" alphamode="add" hidden="true" abs_x="250" abs_y="110">
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>	
+									<UVAnimation texrows="4" texcols="4" />
+								</Texture>
+								<Texture name="$parentIcon" file="ui/mobile/texture/uitex3.xml" uvname="jyzw_icon_minidou" abs_x="49" abs_y="54">
+									<Anchors>
+										<Anchor point="center" relativePoint="left" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+								<Texture name="$parentAddIcon" file="ui/mobile/texture/uitex3.xml" uvname="jyzw_button_jiahao" abs_x="51" abs_y="54">
+									<Anchors>
+										<Anchor point="right" relativePoint="right" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+								<FontString name="$parentFont" fonttype="BlackFont24" lineInterval="1" text="1234567" fontStyle="border" abs_x="170" abs_y="25">
+									<Color r="249" g="236" b="220"/>
+									<Anchors>
+										<Anchor point="left" relativePoint="left" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="28" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Scripts>
+							<OnClick>NewStoreFrameTopMyMiniBean_OnClick();</OnClick>
+						</Scripts>
+					</Frame>
+					##1.3迷你币
+					<Button name="$parentMyMiniCoin" abs_x="203" abs_y="54">
+						<Anchors>
+							<Anchor point="left" relativeTo="$parentMyMiniBean" relativePoint="right">
+								<Offset>
+									<AbsDimension x="80" y="-3"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<Texture name="$parentBkg" file="ui/mobile/texture/uitex3.xml" uvname="jyzw_diban_huobi.png" />
+								<Texture name="$parentUvA" file="ui/mobile/effect/minicoinbuy.png" alphamode="add" hidden="true" abs_x="250" abs_y="110">
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>	
+									<UVAnimation texrows="4" texcols="4" />
+								</Texture>
+								<Texture name="$parentIcon" file="ui/mobile/texture/uitex3.xml" uvname="jyzw_icon_minibi" abs_x="54" abs_y="57">
+									<Anchors>
+										<Anchor point="center" relativePoint="left" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+								<Texture name="$parentAddIcon" file="ui/mobile/texture/uitex3.xml" uvname="jyzw_button_jiahao" abs_x="51" abs_y="54">
+									<Anchors>
+										<Anchor point="right" relativePoint="right" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+								<FontString name="$parentFont" fonttype="BlackFont24" lineInterval="1"  text="1234567" fontStyle="border" abs_x="170" abs_y="25">
+									<Color r="249" g="236" b="220"/>
+									<Anchors>
+										<Anchor point="left" relativePoint="left" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="28" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Scripts>
+							<OnClick>NewStoreFrameTopMyMiniCoin_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+				</Frames>
+			</Frame>
+
+
+			##2. 左侧面板
+			<Frame name="$parentLeftFrame" abs_x="160" abs_y="460">
+				<Anchors>
+					<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+						<Offset>
+							<AbsDimension x="10" y="75" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentBkg" inherits="NewStoreFrameDiban01" />
+					</Layer>
+				</Layers>
+				<Frames>
+					<Button name="$parentBtn1" inherits="DeveloperStoreFrameLeftBtnTemplate" id="1" />
+					<!-- <Button name="$parentBtn2" inherits="NewStoreFrameLeftBtnTemplate" id="2" />
+					<Button name="$parentBtn3" inherits="NewStoreFrameLeftBtnTemplate" id="3" />
+					<Button name="$parentBtn4" inherits="NewStoreFrameLeftBtnTemplate" id="4" />
+					<Button name="$parentBtn5" inherits="NewStoreFrameLeftBtnTemplate" id="5" />
+					<Button name="$parentBtn6" inherits="NewStoreFrameLeftBtnTemplate" id="6" /> -->
+				</Frames>
+			</Frame>
+
+			##3. 仓库按钮
+			<Button name="$parentStashBtn" abs_x="150" abs_y="72">
+				<Anchors>
+					<Anchor point="bottomleft" relativeTo="$parent" relativePoint="bottomleft">
+						<Offset>
+							<AbsDimension x="15" y="-20"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<Texture name="$parentBkg" file="ui/mobile/texture/uitex4.xml" uvname="sdjm_btn02.png" DrawType="ninesquare" >
+							<NineSquare>
+								<Topleft		offsetX="0"  offsetY="0"	w="50"	h="27"/>
+								<Top			offsetX="50" offsetY="0"	w="126" h="27"/>
+								<Topright		offsetX="176" offsetY="0"	w="50"	h="27"/>
+								<Left			offsetX="0"  offsetY="27"	w="50"	h="27"/>
+								<Center			offsetX="50" offsetY="27"	w="126"	h="27"/>
+								<Right			offsetX="176" offsetY="27"	w="50"	h="27"/>
+								<Bottomleft		offsetX="0"  offsetY="54"	w="50"	h="27"/>
+								<Bottom			offsetX="50" offsetY="54"	w="126"	h="27"/>
+								<Bottomright	offsetX="176" offsetY="54"	w="50"	h="27"/>
+								<OffSet x="50" y="27" />
+							</NineSquare>
+						</Texture>
+						<Texture name="$parentIcon" file="ui/mobile/texture/uitex4.xml" uvname="sdjm_icon01" abs_x="52" abs_y="45" hidden="false">
+							<Anchors>
+								<Anchor point="left" relativePoint="left" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="10" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<FontString name="$parentName" justifyH="center" fonttype="BlackFont24" fontStyle="border" text="$3056" abs_x="100" abs_y="24" hidden="false">
+							<Color r="254" g="244" b="204"/>
+							<Anchors>
+								<Anchor point="left" relativePoint="left" relativeTo="$parentIcon">
+									<Offset>
+										<AbsDimension x="35" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<Texture name="$parentCheck" file="ui/mobile/texture/uitex4.xml" uvname="sdjm_xuanzhong02" hidden="true" DrawType="ninesquare">
+							<NineSquare>
+								<Topleft		offsetX="0"  offsetY="0"	w="50"	h="26"/>
+								<Top			offsetX="50" offsetY="0"	w="126" h="26"/>
+								<Topright		offsetX="176" offsetY="0"	w="50"	h="26"/>
+								<Left			offsetX="0"  offsetY="26"	w="50"	h="26"/>
+								<Center			offsetX="50" offsetY="26"	w="126"	h="26"/>
+								<Right			offsetX="176" offsetY="26"	w="50"	h="26"/>
+								<Bottomleft		offsetX="0"  offsetY="52"	w="50"	h="26"/>
+								<Bottom			offsetX="50" offsetY="52"	w="126"	h="26"/>
+								<Bottomright	offsetX="176" offsetY="52"	w="50"	h="26"/>
+								<OffSet x="50" y="26" />
+							</NineSquare>
+						</Texture>
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnClick>DeveloperStoreFrameStashBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+								##7. 仓库商城
+			<Frame name="DeveloperStoreFrameStash" rel_x="1.0" rel_y="1.0" hidden="true">
+				<Anchors>
+					<Anchor point="center" relativePoint="center" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="167" y="79"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentChenDi" inherits="BkgTemplate18" color="00000000"/>
+						<Texture name="$parentChenDiBkg" file="ui/mobile/texture/bigtex_comm/ckjm_diban04.png" abs_x="990" abs_y="590">
+							<Anchors>
+								<Anchor point="top" relativePoint="top" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="85"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<Texture name="$parentNoItemIcon" file="ui/mobile/texture/uitex3.xml" uvname="ckjm_diban05" hidden="true" abs_x="252" abs_y="145">
+							<Anchors>
+								<Anchor point="top" relativePoint="top" relativeTo="$parentChenDiBkg">
+									<Offset>
+										<AbsDimension x="0" y="75"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<FontString name="$parentNoItemTips" fonttype="BlackFont30" justifyH="center" text="还有没有任何物品，可前往地图商店购买" hidden="true" abs_x="600" abs_y="30">
+							<Color r="140" g="110" b="76"/>
+							<Anchors>
+								<Anchor point="top" relativePoint="bottom" relativeTo="$parentNoItemIcon">
+									<Offset>
+										<AbsDimension x="0" y="10"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentDescTips" fonttype="BlackFont22" justifyH="center" lineInterval="1" text="当前地图仓库物品，可在此地图的任意存档中提取使用" abs_x="600" abs_y="27">
+							<Color r="201" g="109" b="19"/>
+							<Anchors>
+								<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="-329" y="-98"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentCapacity" fonttype="BlackFont24" justifyH="right" lineInterval="1" text="$7309" abs_x="210" abs_y="27" hidden = "true">
+							<Color r="110" g="80" b="65"/>
+							<Anchors>
+								<Anchor point="topright" relativePoint="topright" relativeTo="$parentChenDi">
+									<Offset>
+										<AbsDimension x="-125" y="36"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Frames>
+					<Button name="$parentChipShowSwitch" inherits="SwitchBtnTemplate" hidden="true">
+						<Anchors>
+							<Anchor point="bottomright" relativeTo="$parentChenDi" relativePoint="bottomright">
+								<Offset>
+									<AbsDimension x="-10" y="-10"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<FontString name="$parentTitle" fonttype="BlackFont18" justifyH="right" lineInterval="2" fontStyle="border" text="$408" hidden="false" abs_x="200" abs_y="19">
+									<Color r="98" g="65" b="48"/>
+									<Anchors>
+										<Anchor point="right" relativePoint="left" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="-5" y="-1"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+					</Button>
+					
+					<SlidingFrame name="DeveloperStashBox" slidingY="true" slideplane="$parentPlane" abs_x="972" abs_y="533">
+						<Anchors>
+							<Anchor point="top" relativePoint="top" relativeTo="$parentChenDi">
+								<Offset>
+									<AbsDimension x="-89" y="8"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Frames>
+							<Frame name="$parentPlane" hidden="false" abs_x="972" abs_y="720">
+							</Frame>
+							<Button name="DeveloperStashItem1" inherits="DeveloperItemTemplate" id="1" />
+							<Button name="DeveloperStashItem2" inherits="DeveloperItemTemplate" id="2" />
+							<Button name="DeveloperStashItem3" inherits="DeveloperItemTemplate" id="3" />
+							<Button name="DeveloperStashItem4" inherits="DeveloperItemTemplate" id="4" />
+							<Button name="DeveloperStashItem5" inherits="DeveloperItemTemplate" id="5" />
+							<Button name="DeveloperStashItem6" inherits="DeveloperItemTemplate" id="6" />
+							<Button name="DeveloperStashItem7" inherits="DeveloperItemTemplate" id="7" />
+							<Button name="DeveloperStashItem8" inherits="DeveloperItemTemplate" id="8" />
+							<Button name="DeveloperStashItem9" inherits="DeveloperItemTemplate" id="9" />
+							<Button name="DeveloperStashItem10" inherits="DeveloperItemTemplate" id="10" />
+							<Button name="DeveloperStashItem11" inherits="DeveloperItemTemplate" id="11" />
+							<Button name="DeveloperStashItem12" inherits="DeveloperItemTemplate" id="12" />
+							<Button name="DeveloperStashItem13" inherits="DeveloperItemTemplate" id="13" />
+							<Button name="DeveloperStashItem14" inherits="DeveloperItemTemplate" id="14" />
+							<Button name="DeveloperStashItem15" inherits="DeveloperItemTemplate" id="15" />
+							<Button name="DeveloperStashItem16" inherits="DeveloperItemTemplate" id="16" />
+							<Button name="DeveloperStashItem17" inherits="DeveloperItemTemplate" id="17" />
+							<Button name="DeveloperStashItem18" inherits="DeveloperItemTemplate" id="18" />
+							<Button name="DeveloperStashItem19" inherits="DeveloperItemTemplate" id="19" />
+							<Button name="DeveloperStashItem20" inherits="DeveloperItemTemplate" id="20" />
+							<Button name="DeveloperStashItem21" inherits="DeveloperItemTemplate" id="21" />
+							<Button name="DeveloperStashItem22" inherits="DeveloperItemTemplate" id="22" />
+							<Button name="DeveloperStashItem23" inherits="DeveloperItemTemplate" id="23" />
+							<Button name="DeveloperStashItem24" inherits="DeveloperItemTemplate" id="24" />
+							<Button name="DeveloperStashItem25" inherits="DeveloperItemTemplate" id="25" />
+							<Button name="DeveloperStashItem26" inherits="DeveloperItemTemplate" id="26" />
+							<Button name="DeveloperStashItem27" inherits="DeveloperItemTemplate" id="27" />
+							<Button name="DeveloperStashItem28" inherits="DeveloperItemTemplate" id="28" />
+							<Button name="DeveloperStashItem29" inherits="DeveloperItemTemplate" id="29" />
+							<Button name="DeveloperStashItem30" inherits="DeveloperItemTemplate" id="30" />
+							<Button name="DeveloperStashItem31" inherits="DeveloperItemTemplate" id="31" />
+							<Button name="DeveloperStashItem32" inherits="DeveloperItemTemplate" id="32" />
+							<Button name="DeveloperStashItem33" inherits="DeveloperItemTemplate" id="33" />
+							<Button name="DeveloperStashItem34" inherits="DeveloperItemTemplate" id="34" />
+							<Button name="DeveloperStashItem35" inherits="DeveloperItemTemplate" id="35" />
+							<Button name="DeveloperStashItem36" inherits="DeveloperItemTemplate" id="36" />
+							<Button name="DeveloperStashItem37" inherits="DeveloperItemTemplate" id="37" />
+							<Button name="DeveloperStashItem38" inherits="DeveloperItemTemplate" id="38" />
+							<Button name="DeveloperStashItem39" inherits="DeveloperItemTemplate" id="39" />
+							<Button name="DeveloperStashItem40" inherits="DeveloperItemTemplate" id="40" />
+							<Button name="DeveloperStashItem41" inherits="DeveloperItemTemplate" id="41" />
+							<Button name="DeveloperStashItem42" inherits="DeveloperItemTemplate" id="42" />
+							<Button name="DeveloperStashItem43" inherits="DeveloperItemTemplate" id="43" />
+							<Button name="DeveloperStashItem44" inherits="DeveloperItemTemplate" id="44" />
+							<Button name="DeveloperStashItem45" inherits="DeveloperItemTemplate" id="45" />
+							<Button name="DeveloperStashItem46" inherits="DeveloperItemTemplate" id="46" />
+							<Button name="DeveloperStashItem47" inherits="DeveloperItemTemplate" id="47" />
+							<Button name="DeveloperStashItem48" inherits="DeveloperItemTemplate" id="48" />
+							<Button name="DeveloperStashItem49" inherits="DeveloperItemTemplate" id="49" />
+							<Button name="DeveloperStashItem50" inherits="DeveloperItemTemplate" id="50" />
+							<Button name="DeveloperStashItem51" inherits="DeveloperItemTemplate" id="51" />
+							<Button name="DeveloperStashItem52" inherits="DeveloperItemTemplate" id="52" />
+							<Button name="DeveloperStashItem53" inherits="DeveloperItemTemplate" id="53" />
+							<Button name="DeveloperStashItem54" inherits="DeveloperItemTemplate" id="54" />
+							<Button name="DeveloperStashItem55" inherits="DeveloperItemTemplate" id="55" />
+							<Button name="DeveloperStashItem56" inherits="DeveloperItemTemplate" id="56" />
+							<Button name="DeveloperStashItem57" inherits="DeveloperItemTemplate" id="57" />
+							<Button name="DeveloperStashItem58" inherits="DeveloperItemTemplate" id="58" />
+							<Button name="DeveloperStashItem59" inherits="DeveloperItemTemplate" id="59" />
+							<Button name="DeveloperStashItem60" inherits="DeveloperItemTemplate" id="60" />
+							<Button name="DeveloperStashItem61" inherits="DeveloperItemTemplate" id="61" />
+							<Button name="DeveloperStashItem62" inherits="DeveloperItemTemplate" id="62" />
+							<Button name="DeveloperStashItem63" inherits="DeveloperItemTemplate" id="63" />
+							<Button name="DeveloperStashItem64" inherits="DeveloperItemTemplate" id="64" />
+							<Button name="DeveloperStashItem65" inherits="DeveloperItemTemplate" id="65" />
+							<Button name="DeveloperStashItem66" inherits="DeveloperItemTemplate" id="66" />
+							<Button name="DeveloperStashItem67" inherits="DeveloperItemTemplate" id="67" />
+							<Button name="DeveloperStashItem68" inherits="DeveloperItemTemplate" id="68" />
+							<Button name="DeveloperStashItem69" inherits="DeveloperItemTemplate" id="69" />
+							<Button name="DeveloperStashItem70" inherits="DeveloperItemTemplate" id="70" />						
+							<Button name="DeveloperStashItem71" inherits="DeveloperItemTemplate" id="71" />
+							<Button name="DeveloperStashItem72" inherits="DeveloperItemTemplate" id="72" />
+							<Button name="DeveloperStashItem73" inherits="DeveloperItemTemplate" id="73" />
+							<Button name="DeveloperStashItem74" inherits="DeveloperItemTemplate" id="74" />
+							<Button name="DeveloperStashItem75" inherits="DeveloperItemTemplate" id="75" />
+							<Button name="DeveloperStashItem76" inherits="DeveloperItemTemplate" id="76" />
+							<Button name="DeveloperStashItem77" inherits="DeveloperItemTemplate" id="77" />
+							<Button name="DeveloperStashItem78" inherits="DeveloperItemTemplate" id="78" />
+							<Button name="DeveloperStashItem79" inherits="DeveloperItemTemplate" id="79" />
+							<Button name="DeveloperStashItem80" inherits="DeveloperItemTemplate" id="80" />
+							<Button name="DeveloperStashItem81" inherits="DeveloperItemTemplate" id="81" />
+							<Button name="DeveloperStashItem82" inherits="DeveloperItemTemplate" id="82" />
+							<Button name="DeveloperStashItem83" inherits="DeveloperItemTemplate" id="83" />
+							<Button name="DeveloperStashItem84" inherits="DeveloperItemTemplate" id="84" />
+							<Button name="DeveloperStashItem85" inherits="DeveloperItemTemplate" id="85" />
+							<Button name="DeveloperStashItem86" inherits="DeveloperItemTemplate" id="86" />
+							<Button name="DeveloperStashItem87" inherits="DeveloperItemTemplate" id="87" />
+							<Button name="DeveloperStashItem88" inherits="DeveloperItemTemplate" id="88" />
+							<Button name="DeveloperStashItem89" inherits="DeveloperItemTemplate" id="89" />
+							<Button name="DeveloperStashItem90" inherits="DeveloperItemTemplate" id="90" />
+							<Button name="DeveloperStashItem91" inherits="DeveloperItemTemplate" id="91" />
+							<Button name="DeveloperStashItem92" inherits="DeveloperItemTemplate" id="92" />
+							<Button name="DeveloperStashItem93" inherits="DeveloperItemTemplate" id="93" />
+							<Button name="DeveloperStashItem94" inherits="DeveloperItemTemplate" id="94" />
+							<Button name="DeveloperStashItem95" inherits="DeveloperItemTemplate" id="95" />
+							<Button name="DeveloperStashItem96" inherits="DeveloperItemTemplate" id="96" />
+							<Button name="DeveloperStashItem97" inherits="DeveloperItemTemplate" id="97" />
+							<Button name="DeveloperStashItem98" inherits="DeveloperItemTemplate" id="98" />
+							<Button name="DeveloperStashItem99" inherits="DeveloperItemTemplate" id="99" />
+							<Button name="DeveloperStashItem100" inherits="DeveloperItemTemplate" id="100" />
+							<Button name="DeveloperStashItem101" inherits="DeveloperItemTemplate" id="101" />
+							<Button name="DeveloperStashItem102" inherits="DeveloperItemTemplate" id="102" />
+							<Button name="DeveloperStashItem103" inherits="DeveloperItemTemplate" id="103" />
+							<Button name="DeveloperStashItem104" inherits="DeveloperItemTemplate" id="104" />
+							<Button name="DeveloperStashItem105" inherits="DeveloperItemTemplate" id="105" />
+							<Button name="DeveloperStashItem106" inherits="DeveloperItemTemplate" id="106" />
+							<Button name="DeveloperStashItem107" inherits="DeveloperItemTemplate" id="107" />
+							<Button name="DeveloperStashItem108" inherits="DeveloperItemTemplate" id="108" />
+							<Button name="DeveloperStashItem109" inherits="DeveloperItemTemplate" id="109" />
+							<Button name="DeveloperStashItem110" inherits="DeveloperItemTemplate" id="110" />
+							<Button name="DeveloperStashItem111" inherits="DeveloperItemTemplate" id="111" />
+							<Button name="DeveloperStashItem112" inherits="DeveloperItemTemplate" id="112" />
+							<Button name="DeveloperStashItem113" inherits="DeveloperItemTemplate" id="113" />
+							<Button name="DeveloperStashItem114" inherits="DeveloperItemTemplate" id="114" />
+							<Button name="DeveloperStashItem115" inherits="DeveloperItemTemplate" id="115" />
+							<Button name="DeveloperStashItem116" inherits="DeveloperItemTemplate" id="116" />
+							<Button name="DeveloperStashItem117" inherits="DeveloperItemTemplate" id="117" />
+							<Button name="DeveloperStashItem118" inherits="DeveloperItemTemplate" id="118" />
+							<Button name="DeveloperStashItem119" inherits="DeveloperItemTemplate" id="119" />
+							<Button name="DeveloperStashItem120" inherits="DeveloperItemTemplate" id="120" />
+							<Button name="DeveloperStashItem121" inherits="DeveloperItemTemplate" id="121" />
+							<Button name="DeveloperStashItem122" inherits="DeveloperItemTemplate" id="122" />
+							<Button name="DeveloperStashItem123" inherits="DeveloperItemTemplate" id="123" />
+							<Button name="DeveloperStashItem124" inherits="DeveloperItemTemplate" id="124" />
+							<Button name="DeveloperStashItem125" inherits="DeveloperItemTemplate" id="125" />
+							<Button name="DeveloperStashItem126" inherits="DeveloperItemTemplate" id="126" />
+							<Button name="DeveloperStashItem127" inherits="DeveloperItemTemplate" id="127" />
+							<Button name="DeveloperStashItem128" inherits="DeveloperItemTemplate" id="128" />
+						</Frames>
+					</SlidingFrame>
+
+					<Frame name="$parentChipClassificationDropFrame" abs_x="172" abs_y="256" hidden="true" framelevel="1997">
+						<Anchors>
+							<Anchor point="top" relativeTo="$parentChipClassification" relativePoint="bottom">
+								<Offset>
+									<AbsDimension x="0" y="-42" />
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<texture name="$parentBkg" file="ui/mobile/texture/uitex.xml" uvname="ckrl_diban01.png">
+									<Size>
+										<AbsDimension x="172" y="256"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</texture>
+							</Layer>
+						</Layers>
+						<Frames>
+							<Button name="$parentBtn1" inherits="CKXL_XLKBtnTemplate2">
+								<Anchors>
+									<Anchor point="top" relativeTo="$parentBkg" relativePoint="top">
+										<Offset>
+											<AbsDimension x="0" y="40"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Scripts>
+									<OnClick>CKXL_XLKBtnTemplate2(1);</OnClick>
+								</Scripts>
+							</Button>
+							<Button name="$parentBtn2" inherits="CKXL_XLKBtnTemplate2">
+								<Anchors>
+									<Anchor point="top" relativeTo="$parentBtn1" relativePoint="bottom">
+										<Offset>
+											<AbsDimension x="0" y="0"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Scripts>
+									<OnClick>CKXL_XLKBtnTemplate2(2);</OnClick>
+								</Scripts>
+							</Button>
+							<Button name="$parentBtn3" inherits="CKXL_XLKBtnTemplate2">
+								<Anchors>
+									<Anchor point="top" relativeTo="$parentBtn2" relativePoint="bottom">
+										<Offset>
+											<AbsDimension x="0" y="0"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Scripts>
+									<OnClick>CKXL_XLKBtnTemplate2(3);</OnClick>
+								</Scripts>
+							</Button>
+							<Button name="$parentBtn4" inherits="CKXL_XLKBtnTemplate2">
+								<Anchors>
+									<Anchor point="top" relativeTo="$parentBtn3" relativePoint="bottom">
+										<Offset>
+											<AbsDimension x="0" y="0"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Scripts>
+									<OnClick>CKXL_XLKBtnTemplate2(4);</OnClick>
+								</Scripts>
+							</Button>
+						</Frames>
+
+						<Scripts>
+							<OnShow>StoreFrameStashChipClassificationDropFrame_OnShow();</OnShow>
+							<OnHide>StoreFrameStashChipClassificationDropFrame_OnHide();</OnHide>
+						</Scripts>
+					</Frame>
+
+				
+
+					<Frame name="$parentChipRecycleAll"  hidden="true" framelevel="1997">
+						<Size>
+							<AbsDimension x="180" y="70"/>
+						</Size>
+						<Anchors>
+							<Anchor point="top" relativeTo="$parentRecycle" relativePoint="bottom">
+								<Offset>
+									<AbsDimension x="-42" y="17" />
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<texture name="$parentBkg" inherits="BkgTemplate6">
+									<Size>
+										<AbsDimension x="180" y="70"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</texture>
+								<texture name="$parentUpArrow" file="ui/mobile/texture/uitex4.xml" uvname="hyxt_jiantou01">
+									<Size>
+										<AbsDimension x="29" y="17"/>
+									</Size>
+									<Anchors>
+										<Anchor point="bottom" relativePoint="topright" relativeTo="$parentBkg">
+											<Offset>
+												<AbsDimension x="-50" y="6"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</texture>
+							</Layer>
+						</Layers>
+						<Frames>
+							<Button name="$parentBtn" hidden="false">
+								<Size>
+									<AbsDimension x="160" y="50"/>
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativeTo="$parentBkg" relativePoint="top">
+										<Offset>
+											<AbsDimension x="0" y="0"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_anniu_huang">
+									<Size>
+										<AbsDimension x="160" y="50"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="10"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</NormalTexture>
+								<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_anniu_huang">	
+									<Size>
+										<AbsDimension x="150" y="47"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="10"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</PushedTexture>
+								<FontString name="$parentName" fonttype="BlackFont24" justifyH="center" text="$387" >
+									<Color r="255" g="249" b="226"/>
+									<Size>
+										<AbsDimension x="140" y="22"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parentNormal">
+											<Offset>
+												<AbsDimension x="0" y="-3"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<Scripts>
+									<OnClick>StashChipRecycleAll_OnClick();</OnClick>
+								</Scripts>
+							</Button>
+						</Frames>
+
+						<Scripts>
+							<OnShow>StoreFrameStashChipClassificationDropFrame_OnShow();</OnShow>
+							<OnHide>StoreFrameStashChipClassificationDropFrame_OnHide();</OnHide>
+						</Scripts>
+					</Frame>
+
+				</Frames>
+				<Scripts><!-- StoreFrameStash_OnShow() -->
+					<OnLoad>DeveloperStoreFrameStash_OnLoad();</OnLoad>
+					<OnShow>DeveloperStoreFrameStash_OnShow();</OnShow>
+					<OnHide>StoreFrameStash_OnHide();</OnHide>
+				</Scripts>
+			</Frame>
+			
+
+				<!--道具购买面板-->
+			<Frame name="DeveloperStoreBuyItemFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="2000">
+				<Size>
+					<RelDimension x="1.0" y="1.0"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="0" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentBkg" file="ui/white.png" stretchedge="true" color="80000000"/>
+						<Texture name="$parentChenDi" inherits="BkgTemplate6">
+							<Size>
+								<AbsDimension x="423" y="401"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<Texture name="$parentIconBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_gezi04" >
+							<Size>
+								<AbsDimension x="103" y="103" />
+							</Size>
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentChenDi">
+									<Offset>
+										<AbsDimension x="40" y="30" />
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<Texture name="$parentIcon" file="items/ruby.png" >
+							<Size>
+								<AbsDimension x="85" y="85" />
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parentIconBkg">
+									<Offset>
+										<AbsDimension x="0" y="0" />
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<FontString name="$parentNum" fonttype="BlackFont24" lineInterval="2" fontStyle="border" text="10" justifyH="right">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="100" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentIconBkg">
+									<Offset>
+										<AbsDimension x="0" y="-3"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentName" fonttype="BlackFont24" lineInterval="2" fontStyle="border" text="红宝石" autowrap="true">
+							<Color r="185" g="255" b="0"/>
+							<Size>
+								<AbsDimension x="220" y="50"/>
+							</Size>
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topright" relativeTo="$parentIconBkg">
+									<Offset>
+										<AbsDimension x="20" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<Texture name="$parentCurrencyIcon" file="ui/mobile/texture/uitex3.xml" uvname="jyzw_icon_minibi" >
+							<Size>
+								<AbsDimension x="30" y="35"/>
+							</Size>
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentName">
+									<Offset>
+										<AbsDimension x="0" y="40"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<FontString name="$parentCost" fonttype="BlackFont24" lineInterval="2" text="50元" fontStyle="border" >
+							<Color r="253" g="230" b="66"/>
+							<Size>
+								<AbsDimension x="100" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="left" relativePoint="right" relativeTo="$parentCurrencyIcon">
+									<Offset>
+										<AbsDimension x="5" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<Texture name="$parentLine" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_fengexian.png" >
+							<Size>
+								<AbsDimension x="385" y="5"/>
+							</Size>
+							<Anchors>
+								<Anchor point="top" relativePoint="top" relativeTo="$parentChenDi">
+									<Offset>
+										<AbsDimension x="0" y="160"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<FontString name="$parentCostTips" fonttype="BlackFont21" justifyH="center" text="$3782" fontStyle="border" >
+							<Color r="253" g="230" b="66"/>
+							<Size>
+								<AbsDimension x="270" y="22"/>
+							</Size>
+							<Anchors>
+								<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentChenDi">
+									<Offset>
+										<AbsDimension x="0" y="-76"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Frames>
+					<Button name="$parentCloseBtn">
+						<Size>
+							<AbsDimension x="45" y="46" />
+						</Size>
+						<Anchors>
+							<Anchor point="topright" relativeTo="$parentChenDi" relativePoint="topright">
+								<Offset>
+									<AbsDimension x="-5" y="5" />
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi02">
+							<Size>
+								<AbsDimension x="31" y="32"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</NormalTexture>
+						<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi02">
+							<Size>
+								<AbsDimension x="25" y="26"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</PushedTexture>
+						<Scripts>
+							<OnClick>DeveloperStoreBuyItemFrameCloseBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+					<RichText name="$parentDesc" lineInterval="15" multiLine="false" fonttype="BlackFont24" fontStyle="border">
+						<Size>
+							<AbsDimension x="360" y="110"/>
+						</Size>
+						<Anchors>
+							<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentLine">
+								<Offset>
+									<AbsDimension x="11" y="20"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</RichText>
+					<Button name="$parentBuyBtn" inherits="BtnTemplate1">
+						<Anchors>
+							<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentChenDi">
+								<Offset>
+									<AbsDimension x="0" y="-20"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<FontString name="$parentName" fonttype="BlackFont24" lineInterval="2" justifyH="center" fontStyle="border" text="$639">
+									<Color r="255" g="253" b="233"/>
+									<Size>
+										<AbsDimension x="100" y="25"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Scripts>
+							<OnClick>DeveloperStoreBuyItemFrameBuyBtn_OnClick();</OnClick>
+						</Scripts><!-- BuyItemFrameBuyBtn_OnClick() -->
+					</Button>
+				</Frames>
+				<Scripts>
+					<OnShow>DeveloperStoreBuyItemFrame_OnShow();</OnShow> 
+					<OnHide>DeveloperStoreBuyItemFrame_OnHide();</OnHide> 
+				</Scripts>
+			</Frame>
+
+			<Frame name="DeveloperStoreFrameProp" rel_x="1.0" rel_y="1.0" hidden="false">
+				<Anchors>
+					<Anchor point="center" relativePoint="center" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="167" y="79"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentChenDi" inherits="BkgTemplate18" color="00000000" />
+						<FontString name="$parentDescTips1" fonttype="BlackFont22" justifyH="center" lineInterval="1" text="1.购买的物品将存储到左下角仓库内" abs_x="460" abs_y="27">
+							<Color r="201" g="109" b="19"/>
+							<Anchors>
+								<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="-416" y="-129"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentDescTips2" fonttype="BlackFont22" justifyH="center" lineInterval="1" text="2.所购买的物品，以当前地图开设的任意存档内部都可提取使用" abs_x="700" abs_y="27">
+							<Color r="201" g="109" b="19"/>
+							<Anchors>
+								<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="-283" y="-101"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentConsumeTips" fonttype="BlackFont18" justifyH="right" lineInterval="1" text="$3782" abs_x="250" abs_y="27">
+							<Color r="98" g="65" b="48"/>
+							<Anchors>
+								<Anchor point="bottomright" relativePoint="bottomright" relativeTo="$parentChenDi">
+									<Offset>
+										<AbsDimension x="-180" y="-100"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Frames>
+					<SlidingFrame name="DeveloperStoreFramePropBox" slidingY="true" slideplane="$parentPlane" abs_x="972" abs_y="533">
+						<Anchors>
+							<Anchor point="top" relativePoint="top" relativeTo="$parentChenDi">
+								<Offset>
+									<AbsDimension x="-89" y="8"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Frames>
+							<Frame name="$parentPlane" hidden="true" abs_x="972" abs_y="720">
+							</Frame>
+							<Button name="$parentPropItem1" inherits="DeveloperStoreItemTemplate" id="1" />
+							<Button name="$parentPropItem2" inherits="DeveloperStoreItemTemplate" id="2" />
+							<Button name="$parentPropItem3" inherits="DeveloperStoreItemTemplate" id="3" />
+							<Button name="$parentPropItem4" inherits="DeveloperStoreItemTemplate" id="4" />
+							<Button name="$parentPropItem5" inherits="DeveloperStoreItemTemplate" id="5" />
+							<Button name="$parentPropItem6" inherits="DeveloperStoreItemTemplate" id="6" />
+							<Button name="$parentPropItem7" inherits="DeveloperStoreItemTemplate" id="7" />
+							<Button name="$parentPropItem8" inherits="DeveloperStoreItemTemplate" id="8" />
+							<Button name="$parentPropItem9" inherits="DeveloperStoreItemTemplate" id="9" />
+							<Button name="$parentPropItem10" inherits="DeveloperStoreItemTemplate" id="10" />
+							<Button name="$parentPropItem11" inherits="DeveloperStoreItemTemplate" id="11" />
+							<Button name="$parentPropItem12" inherits="DeveloperStoreItemTemplate" id="12" />
+							<Button name="$parentPropItem13" inherits="DeveloperStoreItemTemplate" id="13" />
+							<Button name="$parentPropItem14" inherits="DeveloperStoreItemTemplate" id="14" />
+							<Button name="$parentPropItem15" inherits="DeveloperStoreItemTemplate" id="15" />
+							<Button name="$parentPropItem16" inherits="DeveloperStoreItemTemplate" id="16" />
+							<Button name="$parentPropItem17" inherits="DeveloperStoreItemTemplate" id="17" />
+							<Button name="$parentPropItem18" inherits="DeveloperStoreItemTemplate" id="18" />
+							<Button name="$parentPropItem19" inherits="DeveloperStoreItemTemplate" id="19" />
+							<Button name="$parentPropItem20" inherits="DeveloperStoreItemTemplate" id="20" />
+							<Button name="$parentPropItem21" inherits="DeveloperStoreItemTemplate" id="21" />
+							<Button name="$parentPropItem22" inherits="DeveloperStoreItemTemplate" id="22" />
+							<Button name="$parentPropItem23" inherits="DeveloperStoreItemTemplate" id="23" />
+							<Button name="$parentPropItem24" inherits="DeveloperStoreItemTemplate" id="24" />
+							<Button name="$parentPropItem25" inherits="DeveloperStoreItemTemplate" id="25" />
+							<Button name="$parentPropItem26" inherits="DeveloperStoreItemTemplate" id="26" />
+							<Button name="$parentPropItem27" inherits="DeveloperStoreItemTemplate" id="27" />
+							<Button name="$parentPropItem28" inherits="DeveloperStoreItemTemplate" id="28" />
+							<Button name="$parentPropItem29" inherits="DeveloperStoreItemTemplate" id="29" />
+							<Button name="$parentPropItem30" inherits="DeveloperStoreItemTemplate" id="30" />
+							<Button name="$parentPropItem31" inherits="DeveloperStoreItemTemplate" id="31" />
+							<Button name="$parentPropItem32" inherits="DeveloperStoreItemTemplate" id="32" />
+							<Button name="$parentPropItem33" inherits="DeveloperStoreItemTemplate" id="33" />
+							<Button name="$parentPropItem34" inherits="DeveloperStoreItemTemplate" id="34" />
+							<Button name="$parentPropItem35" inherits="DeveloperStoreItemTemplate" id="35" />
+							<Button name="$parentPropItem36" inherits="DeveloperStoreItemTemplate" id="36" />
+							<Button name="$parentPropItem37" inherits="DeveloperStoreItemTemplate" id="37" />
+							<Button name="$parentPropItem38" inherits="DeveloperStoreItemTemplate" id="38" />
+							<Button name="$parentPropItem39" inherits="DeveloperStoreItemTemplate" id="39" />
+							<Button name="$parentPropItem40" inherits="DeveloperStoreItemTemplate" id="40" />
+							<Button name="$parentPropItem41" inherits="DeveloperStoreItemTemplate" id="41" />
+							<Button name="$parentPropItem42" inherits="DeveloperStoreItemTemplate" id="42" />
+							<Button name="$parentPropItem43" inherits="DeveloperStoreItemTemplate" id="43" />
+							<Button name="$parentPropItem44" inherits="DeveloperStoreItemTemplate" id="44" />
+							<Button name="$parentPropItem45" inherits="DeveloperStoreItemTemplate" id="45" />
+							<Button name="$parentPropItem46" inherits="DeveloperStoreItemTemplate" id="46" />
+							<Button name="$parentPropItem47" inherits="DeveloperStoreItemTemplate" id="47" />
+							<Button name="$parentPropItem48" inherits="DeveloperStoreItemTemplate" id="48" />
+							<Button name="$parentPropItem49" inherits="DeveloperStoreItemTemplate" id="49" />
+							<Button name="$parentPropItem50" inherits="DeveloperStoreItemTemplate" id="50" />
+						</Frames>
+					</SlidingFrame>
+
+				</Frames>
+				<Scripts>
+					<OnLoad>DeveloperStoreFrameProp_OnLoad();</OnLoad>
+					<OnShow>DeveloperStoreFrameProp_OnShow();</OnShow>
+					<!-- <OnHide>StoreFrameProp_OnHide();</OnHide> -->
+				</Scripts>
+			</Frame>
+
+		</Frames>
+
+
+
+
+
+
+		<Scripts>
+			<OnLoad>DeveloperStoreFrame_OnLoad();</OnLoad>
+			<OnShow>DeveloperStoreFrame_OnShow();</OnShow>
+			<OnHide>DeveloperStoreFrame_OnHide();</OnHide>
+			<OnUpdate>DeveloperStoreFrame_OnUpdate();</OnUpdate>
+		</Scripts>
+
+
+	</Frame>
+
+
+
+
+
+
+
+	<!-- 开发者看到的商城 -->
+	<Frame name="DeveloperStoreMapPurchaseFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="1010" >
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>	
+		</Size>
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0" />
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" inherits="BkgTemplate72" abs_x="1011" abs_y="602">
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="131" y="29"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentNumberTips" justifyW="center" justifyH="center" default="true" fonttype="BlackFont24" text="货架容量：20/20" >
+	            	<Color r="138" g="87" b="43"/>
+        			<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-394" y="573"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+	            </FontString>
+
+	            #头像
+				<Texture name="$parentHead" file="ui/mobile/texture/uitex4.xml"  uvname="grzx_icon08.png" hidden="true">
+					<Size>
+						<AbsDimension x="227" y="175"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent" >
+						</Anchor>
+					</Anchors>
+				</Texture>
+
+				<FontString name="$parentTxt" fonttype="BlackFont34"  lineInterval="2" text="网络请求失败" hidden="true">
+					<Color r="118" g="90" b="62"/>
+					<Size>
+						<AbsDimension x="255" y="34"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="130"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+
+
+		<Frames>
+			<Frame name="$parentTop" abs_x="1280" abs_y="60">
+				<Anchors>
+					<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+							<Offset>
+								<AbsDimension x="132" y="28"/>
+							</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban01.png" abs_x="355" abs_y="60">
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="3" y="3"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+						<FontString name="$parentTitle" fonttype="BlackFont46" fontStyle="border" shadowcolor="ff4e2b09" text="$3745" abs_x="355" abs_y="58">
+							<Color r="255" g="245" b="245"/>
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="45" y="10"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Frames>
+					##1. 关闭按钮
+					<Button name="$parentCloseBtn" abs_x="53" abs_y="53">
+						<Anchors>
+							<Anchor point="topright" relativeTo="$parent" relativePoint="topright">
+								<Offset>
+										<AbsDimension x="-284" y="12"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+						<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" abs_x="48" abs_y="48">
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+								</Anchor>
+							</Anchors>
+						</PushedTexture>
+						<Scripts>
+							<OnClick>DeveloperStoreMapPurchaseFrameCloseBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+				</Frames>
+			</Frame>
+			
+			<!-- 保存 -->
+			<Button name="$parentSaveDeveloperItem" abs_x="190" abs_y="63">
+				<Anchors>
+					<Anchor point="bottomleft" relativeTo="$parent" relativePoint="bottomleft">
+						<Offset>
+							<AbsDimension x="525" y="-103" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentName" fonttype="BlackFont26" fontStyle="border" justifyH="center" text="$9192" abs_x="100" abs_y="26">
+							<Color r="254" g="248" b="219" />
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="ggjr_btn01" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="ggjr_btn01" abs_x="187" abs_y="55">
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>DeveloperStoreSaveBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+
+			<Frame name="DeveloperStoreMapPurchaseFrameProp" abs_x="972" abs_y="400" hidden="false">
+				<Anchors>
+					<Anchor point="center" relativePoint="center" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="90" y="-20"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentChenDi" inherits="BkgTemplate18" color="00000000" />
+					</Layer>
+				</Layers>
+				<Frames>
+					<SlidingFrame name="DeveloperStoreMapPurchaseFramePropBox" slidingY="true" slideplane="$parentPlane" abs_x="972" abs_y="400">
+						<Anchors>
+							<Anchor point="top" relativePoint="top" relativeTo="$parentChenDi">
+								<Offset>
+									<AbsDimension x="-89" y="-24"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Frames>
+							<Frame name="$parentPlane" hidden="true" abs_x="972" abs_y="720">
+							</Frame>
+							<Button name="$parentPropItem1" inherits="DeveloperStoreItemTemplate" id="1" />
+							<Button name="$parentPropItem2" inherits="DeveloperStoreItemTemplate" id="2" />
+							<Button name="$parentPropItem3" inherits="DeveloperStoreItemTemplate" id="3" />
+							<Button name="$parentPropItem4" inherits="DeveloperStoreItemTemplate" id="4" />
+							<Button name="$parentPropItem5" inherits="DeveloperStoreItemTemplate" id="5" />
+							<Button name="$parentPropItem6" inherits="DeveloperStoreItemTemplate" id="6" />
+							<Button name="$parentPropItem7" inherits="DeveloperStoreItemTemplate" id="7" />
+							<Button name="$parentPropItem8" inherits="DeveloperStoreItemTemplate" id="8" />
+							<Button name="$parentPropItem9" inherits="DeveloperStoreItemTemplate" id="9" />
+							<Button name="$parentPropItem10" inherits="DeveloperStoreItemTemplate" id="10" />
+							<Button name="$parentPropItem11" inherits="DeveloperStoreItemTemplate" id="11" />
+							<Button name="$parentPropItem12" inherits="DeveloperStoreItemTemplate" id="12" />
+							<Button name="$parentPropItem13" inherits="DeveloperStoreItemTemplate" id="13" />
+							<Button name="$parentPropItem14" inherits="DeveloperStoreItemTemplate" id="14" />
+							<Button name="$parentPropItem15" inherits="DeveloperStoreItemTemplate" id="15" />
+							<Button name="$parentPropItem16" inherits="DeveloperStoreItemTemplate" id="16" />
+							<Button name="$parentPropItem17" inherits="DeveloperStoreItemTemplate" id="17" />
+							<Button name="$parentPropItem18" inherits="DeveloperStoreItemTemplate" id="18" />
+							<Button name="$parentPropItem19" inherits="DeveloperStoreItemTemplate" id="19" />
+							<Button name="$parentPropItem20" inherits="DeveloperStoreItemTemplate" id="20" />
+							<Button name="$parentPropItem21" inherits="DeveloperStoreItemTemplate" id="21" />
+							<Button name="$parentPropItem22" inherits="DeveloperStoreItemTemplate" id="22" />
+							<Button name="$parentPropItem23" inherits="DeveloperStoreItemTemplate" id="23" />
+							<Button name="$parentPropItem24" inherits="DeveloperStoreItemTemplate" id="24" />
+							<Button name="$parentPropItem25" inherits="DeveloperStoreItemTemplate" id="25" />
+							<Button name="$parentPropItem26" inherits="DeveloperStoreItemTemplate" id="26" />
+							<Button name="$parentPropItem27" inherits="DeveloperStoreItemTemplate" id="27" />
+							<Button name="$parentPropItem28" inherits="DeveloperStoreItemTemplate" id="28" />
+							<Button name="$parentPropItem29" inherits="DeveloperStoreItemTemplate" id="29" />
+							<Button name="$parentPropItem30" inherits="DeveloperStoreItemTemplate" id="30" />
+							<Button name="$parentPropItem31" inherits="DeveloperStoreItemTemplate" id="31" />
+							<Button name="$parentPropItem32" inherits="DeveloperStoreItemTemplate" id="32" />
+							<Button name="$parentPropItem33" inherits="DeveloperStoreItemTemplate" id="33" />
+							<Button name="$parentPropItem34" inherits="DeveloperStoreItemTemplate" id="34" />
+							<Button name="$parentPropItem35" inherits="DeveloperStoreItemTemplate" id="35" />
+							<Button name="$parentPropItem36" inherits="DeveloperStoreItemTemplate" id="36" />
+							<Button name="$parentPropItem37" inherits="DeveloperStoreItemTemplate" id="37" />
+							<Button name="$parentPropItem38" inherits="DeveloperStoreItemTemplate" id="38" />
+							<Button name="$parentPropItem39" inherits="DeveloperStoreItemTemplate" id="39" />
+							<Button name="$parentPropItem40" inherits="DeveloperStoreItemTemplate" id="40" />
+							<Button name="$parentPropItem41" inherits="DeveloperStoreItemTemplate" id="41" />
+							<Button name="$parentPropItem42" inherits="DeveloperStoreItemTemplate" id="42" />
+							<Button name="$parentPropItem43" inherits="DeveloperStoreItemTemplate" id="43" />
+							<Button name="$parentPropItem44" inherits="DeveloperStoreItemTemplate" id="44" />
+							<Button name="$parentPropItem45" inherits="DeveloperStoreItemTemplate" id="45" />
+							<Button name="$parentPropItem46" inherits="DeveloperStoreItemTemplate" id="46" />
+							<Button name="$parentPropItem47" inherits="DeveloperStoreItemTemplate" id="47" />
+							<Button name="$parentPropItem48" inherits="DeveloperStoreItemTemplate" id="48" />
+							<Button name="$parentPropItem49" inherits="DeveloperStoreItemTemplate" id="49" />
+							<Button name="$parentPropItem50" inherits="DeveloperStoreItemTemplate" id="50" />
+
+							<Button name="$parentAddItem" inherits="DeveloperPropAddGridTemplate" id="51" />
+							
+						</Frames>
+					</SlidingFrame>
+
+				</Frames>
+				<Scripts>
+					<OnLoad>DeveloperStoreMapPurchaseFrameProp_OnLoad();</OnLoad>
+					<OnShow>DeveloperStoreMapPurchaseFrameProp_OnShow();</OnShow>
+					<!-- <OnHide>StoreFrameProp_OnHide();</OnHide> -->
+				</Scripts>
+			</Frame>
+
+
+
+			<!-- 商品设置页 -->
+			<Frame name="DeveloperStoreItemSetFrame" parent="UIClient"  hidden="true" framelevel="1020" abs_x="954" abs_y="555">
+				<Anchors>
+					<Anchor point="center" relativePoint="center" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="0" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentBkg" inherits="BkgTemplate72" />
+						<Texture name="$parentLeftBkg" inherits="BkgTemplate3" abs_x="265" abs_y="382">
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+											<AbsDimension x="-339" y="-15" />
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+							<FontString name="$parentDescription" justifyH="center" fonttype="BlackFont18" lineInterval="2" text="物品描述物品描述物品描述物品描述物品描述物品描述" autowrap="true" hidden="false" >
+								<Color r="98" g="65" b="48"/>
+								<Size>
+									<AbsDimension x="230" y="200"/>
+								</Size>
+								<Anchors>
+									<Anchor point="center" relativePoint="center" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="-338" y="101"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+							<FontString name="$parentItemName" justifyH="center" fonttype="BlackFont26"  text="物品名称" >
+								<Color r="98" g="65" b="48"/>
+								<Anchors>
+									<Anchor point="center" relativePoint="center" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="-338" y="235"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+					</Layer>
+				</Layers>
+
+				
+				<Frames>
+					<Frame name="$parentTop" abs_x="1280" abs_y="60">
+						<Anchors>
+							<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban01.png" abs_x="355" abs_y="60">
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="3" y="3"/>
+											</Offset>
+										</Anchor>
+									</Anchors>	
+								</Texture>
+								<FontString name="$parentTitle" fonttype="BlackFont46" fontStyle="border" shadowcolor="ff4e2b09" text="商品配置" abs_x="355" abs_y="58">
+									<Color r="255" g="245" b="245"/>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="45" y="10"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Frames>
+							##1. 关闭按钮
+							<Button name="$parentCloseBtn" abs_x="53" abs_y="53">
+								<Anchors>
+									<Anchor point="topright" relativeTo="$parent" relativePoint="topright">
+										<Offset>
+												<AbsDimension x="-337" y="12"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+								<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" abs_x="48" abs_y="48">
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+										</Anchor>
+									</Anchors>
+								</PushedTexture>
+								<Scripts>
+									<OnClick>DeveloperStoreItemSetFrameCloseBtn_OnClick();</OnClick>
+								</Scripts>
+							</Button>
+						</Frames>
+					</Frame>
+
+					<Button name="$parentDelBtn">
+		                <Size>
+		                    <AbsDimension x="195" y="60"/>
+		                </Size>
+		                <Anchors>
+		                    <Anchor point="bottomleft" relativePoint="bottomleft" relativeTo="$parentBkg">
+		                        <Offset>
+		                            <AbsDimension x="60" y="-18"/>
+		                        </Offset>
+		                    </Anchor>
+		                </Anchors>
+		                <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="fhjm_btn01.png"/>
+		                <PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="fhjm_btn01.png" abs_x="185" abs_y="55">
+		                    <Anchors>
+		                        <Anchor point="right" relativePoint="right" relativeTo="$parent">
+		                            <Offset>
+		                                <AbsDimension x="0" y="0"/>
+		                            </Offset>
+		                        </Anchor>
+		                    </Anchors>
+		                </PushedTexture>
+		                <FontString name="$parentName" fonttype="BlackFont26" justifyH="center"  text="$3017" >
+		                    <Color r="254" g="244" b="204"/>
+		                    <Size>
+		                        <AbsDimension x="175" y="27"/>
+		                     </Size>
+		                    <Anchors>
+		                        <Anchor point="center" relativePoint="center" relativeTo="$parent">
+		                            <Offset>
+		                                <AbsDimension x="0" y="0"/>
+		                            </Offset>
+		                        </Anchor>
+		                    </Anchors>
+		                </FontString>
+		                <Scripts>
+		                    <OnClick>DeveloperStoreItemSetFrameDelBtn_OnClick();</OnClick>
+		                </Scripts>
+		            </Button>
+
+		            <Button name="$parentDetermineBtn">
+		                <Size>
+		                    <AbsDimension x="195" y="60"/>
+		                </Size>
+		                <Anchors>
+		                    <Anchor point="bottomright" relativePoint="bottomright" relativeTo="$parent">
+		                        <Offset>
+		                            <AbsDimension x="-36" y="-15"/>
+		                        </Offset>
+		                    </Anchor>
+		                </Anchors>
+		                <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="fhjm_btn02" />
+		                <PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="fhjm_btn02" >
+		                    <Size>
+		                        <AbsDimension x="182" y="58"/>
+		                    </Size>
+		                    <Anchors>
+		                        <Anchor point="center" relativePoint="center" relativeTo="$parent">
+		                            <Offset>
+		                                <AbsDimension x="0" y="0"/>
+		                            </Offset>
+		                        </Anchor>
+		                    </Anchors>
+		                </PushedTexture>
+		                <FontString name="$parentTxt" fonttype="BlackFont30" justifyH="center" text="确定" fontStyle="border" shadowcolor="ff6A3A0C">
+		                    <Color r="255" g="253" b="233"/>
+		                    <Size>
+		                        <AbsDimension x="180" y="30"/>
+		                    </Size>
+		                    <Anchors>
+		                        <Anchor point="center" relativePoint="center" relativeTo="$parent">
+		                            <Offset>
+		                                <AbsDimension x="0" y="0"/>
+		                            </Offset>
+		                        </Anchor>
+		                    </Anchors>
+		                </FontString>
+		                <Scripts>
+		                    <!-- <OnClick>MapMaterialFrameStartGameBtn_OnClick();</OnClick> -->
+		                    <OnClick>DeveloperStoreItemSetFrameDetermineBtn_OnClick();</OnClick>
+		                </Scripts>
+		            </Button>
+					
+
+					<!-- 价格滑动框 -->
+					<Frame name="$parentValue" abs_x="521" abs_y="60" hidden="false">
+						<Anchors>
+						  <Anchor point="left" relativePoint="left" relativeTo="$parent">
+							<Offset>
+							  <AbsDimension x="318" y="-6"/>
+							</Offset>
+						  </Anchor>
+						</Anchors>
+						  <Layers>
+							  <Layer level="BACKGROUND">
+								<FontString name="$parentName" fonttype="BlackFont26" justifyH="center" text="出售价格">
+									<Color r="98" g="65" b="48"/>
+									<Size>
+										<AbsDimension x="190" y="26"/>
+									</Size>
+								    <Anchors>
+										<Anchor point="left" relativePoint="left" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="-71" y="-1"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentVal" fonttype="BlackFont26" justifyH="right" text="50">
+									<Color r="98" g="65" b="48"/>
+									<Size>
+										<AbsDimension x="100" y="26"/>
+									</Size>
+									<Anchors>
+										<Anchor point="top" relativePoint="top" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="270" y="17"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							 </Layer>
+						 </Layers>
+
+						 <Frames>
+							<Button name="$parentLeftBtn" abs_x="33" abs_y="46">
+								<Anchors>
+									<Anchor point="left" relativePoint="left" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="100" y="0"/>
+										 </Offset>
+									 </Anchor>
+								 </Anchors>
+								 <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="cjk_jiantou01.png"/>
+								 <PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="cjk_jiantou01.png">
+									<Size>
+										<AbsDimension x="30" y="43"/>
+									 </Size>
+									  <Anchors>
+										  <Anchor point="right" relativePoint="right" relativeTo="$parent">
+											  <Offset>
+												  <AbsDimension x="0" y="0"/>
+											  </Offset>
+										  </Anchor>
+									  </Anchors>
+								  </PushedTexture>
+								  <Scripts>
+									  <!-- <OnClick>SignalParserAnalysisSpeedTemplateLeftBtn_OnClick();</OnClick> -->
+									  <OnClick>DeveloperAnalysisSpeedTemplateLeftBtn_OnClick();</OnClick>
+								  </Scripts>
+							  </Button>
+							  <Slider name="$parentBar" orientation="HORIZONTAL" minValue="0" maxValue="100" valueStep="1" defaultValue="0">
+								  <Size>
+									  <AbsDimension x="310" y="52"/>
+								  </Size>
+								  <Anchors>
+									  <Anchor point="left" relativeTo="$parentLeftBtn" relativePoint="right">
+										  <Offset>
+											  <AbsDimension x="15" y="0"/>
+										  </Offset>
+									  </Anchor>
+								  </Anchors>
+								  <Layers>
+									  <Layer level="BACKGROUND">
+										  <Texture name="$parentBkg" file="ui/mobile/texture/uitex3.xml" uvname="szjm_diban04">
+											  <Size>
+												  <AbsDimension x="310" y="26"/>
+											  </Size>
+											  <Anchors>
+												  <Anchor point="center" relativePoint="center" relativeTo="$parent">
+													  <Offset>
+														  <AbsDimension x="0" y="0"/>
+													  </Offset>
+												  </Anchor>
+											  </Anchors>
+										  </Texture>
+										  <Texture name="$parentPro" file="ui/mobile/texture/uitex3.xml" uvname="szjm_diban05">
+											  <Size>
+												  <AbsDimension x="310" y="26"/>
+											  </Size>
+											  <Anchors>
+												  <Anchor point="left" relativePoint="left" relativeTo="$parentBkg">
+													  <Offset>
+														  <AbsDimension x="0" y="0"/>
+													  </Offset>
+												  </Anchor>
+											  </Anchors>
+										  </Texture>
+									  </Layer>
+								  </Layers>
+								  <ThumbTexture name="$parentThumbTexture" file="ui/mobile/texture/uitex3.xml" uvname="szjm_btn_huadong">
+									  <Size>
+										  <AbsDimension x="47" y="52"/>
+									  </Size>
+								  </ThumbTexture>
+								  <Scripts>
+									  <!-- <OnValueChanged>SignalParserAnalysisSpeedTemplateBar_OnValueChanged()</OnValueChanged> -->
+									  <OnValueChanged>DeveloperAnalysisSpeedTemplateBar_OnValueChanged()</OnValueChanged>
+								  </Scripts>
+							  </Slider>
+							  <Button name="$parentRightBtn" abs_x="33" abs_y="46">
+								  <Anchors>
+									  <Anchor point="left" relativePoint="right" relativeTo="$parentBar">
+										  <Offset>
+											  <AbsDimension x="15" y="0"/>
+										  </Offset>
+									  </Anchor>
+								  </Anchors>
+								  <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="cjk_jiantou01.png" UVType="mirroeu"/>
+								  <PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="cjk_jiantou01.png" UVType="mirroeu">
+									  <Size>
+										  <AbsDimension x="30" y="43"/>
+									  </Size>
+									  <Anchors>
+										  <Anchor point="left" relativePoint="left" relativeTo="$parent">
+											  <Offset>
+												  <AbsDimension x="0" y="0"/>
+											  </Offset>
+										  </Anchor>
+									  </Anchors>
+								  </PushedTexture>
+								  <Scripts>
+									  <!-- <OnClick>SignalParserAnalysisSpeedTemplateRightBtn_OnClick();</OnClick> -->
+									  <OnClick>DeveloperAnalysisSpeedTemplateRightBtn_OnClick();</OnClick>
+								  </Scripts>
+							  </Button>
+						  </Frames>
+					</Frame>
+
+					<Button name="$parentItemLable" abs_x="258" abs_y="41">
+						<Anchors>
+							<Anchor point="left" relativePoint="right" relativeTo="$parentMusic">
+								<Offset>
+									<AbsDimension x="-634" y="-79"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<FontString name="$parentName" fonttype="BlackFont22" justifyH="center" justifyV="middle" text="无">
+									<Color r="171" g="84" b="13"/>
+									<Size>
+										<AbsDimension x="160" y="35"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+
+								<FontString name="$parentMoneyName" justifyH="center" fonttype="BlackFont26"  text="增加标签" >
+									<Color r="98" g="65" b="48"/>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="-268" y="6"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<NormalTexture name="$parentNormal" inherits="BkgTemplate63" />
+						<PushedTexture name="$parentPushedBG" inherits="BkgTemplate63" abs_x="250" abs_y="38">
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</PushedTexture>
+						<Scripts>
+							<OnClick>ItemLableFrameBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+
+					<Button name="$parentMoneyType" abs_x="258" abs_y="41">
+						<Anchors>
+							<Anchor point="left" relativePoint="right" relativeTo="$parentMusic">
+								<Offset>
+									<AbsDimension x="-634" y="-163"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<FontString name="$parentName" fonttype="BlackFont22" justifyH="center" justifyV="middle" text="迷你币">
+									<Color r="171" g="84" b="13"/>
+									<Size>
+										<AbsDimension x="160" y="35"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentAddLable" justifyH="center" fonttype="BlackFont26"  text="货币类型" >
+									<Color r="98" g="65" b="48"/>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="-268" y="6"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<NormalTexture name="$parentNormal" inherits="BkgTemplate63" />
+						<PushedTexture name="$parentPushedBG" inherits="BkgTemplate63" abs_x="250" abs_y="38">
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</PushedTexture>
+						<Scripts>
+							<OnClick>MoneyTypeFrameBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+					
+					<Button name="$parentSelectItemBtn" inherits="NewEditorSelBtnTemplate" id="1">
+		                <Anchors>
+		                    <Anchor point="left" relativePoint="left" relativeTo="$parent">
+		                        <Offset>
+		                            <AbsDimension x="92" y="-107"/>
+		                        </Offset>
+		                    </Anchor>
+		                </Anchors>
+		                 <Layers>
+							  <Layer level="BACKGROUND">
+
+								<Texture name="$parentBkg" inherits="BkgTemplate3"/>
+							 </Layer>
+
+						 </Layers>
+						 <Scripts>
+							<OnClick>DeveloperStoreItemSetFrameSelectItemBtn_OnClick();</OnClick>
+						</Scripts>
+		            </Button>
+
+
+		            <!-- ----------------------------------------------------------------------- -->
+
+		            <Frame name="$parentMoneyTypeFrame" hidden="true" >
+						<Size>
+							<RelDimension x="2.0" y="2.0"/>
+						</Size>
+						<Anchors>
+							<Anchor point="center" relativeTo="ReplayTheaterFrame" relativePoint="center">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<Texture name="$parentBkg" file="ui/white.png" stretchedge="true" color="4c000000" />
+								<Texture name="$parentChenDi" inherits="BkgTemplate8">
+									<Size>
+										<AbsDimension x="500" y="560"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="73"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+								<Texture name="$parentBkg2" inherits="BkgTemplate93">
+									<Size>
+										<AbsDimension x="470" y="450"/>
+									</Size>
+									<Anchors>
+										<Anchor point="top" relativePoint="top" relativeTo="$parentChenDi">
+											<Offset>
+												<AbsDimension x="0" y="100"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+								<FontString name="$parentTitle" fonttype="BlackFont30" justifyH="center" justifyV="middle" text="$7556">
+									<Color r="98" g="65" b="48"/>
+									<Size>
+										<AbsDimension x="140" y="30"/>
+									</Size>
+									<Anchors>
+										<Anchor point="top" relativePoint="top" relativeTo="$parentChenDi">
+											<Offset>
+												<AbsDimension x="0" y="25"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentTitle2" fonttype="BlackFont20" justifyH="center" justifyV="middle" text="$7557">
+									<Color r="98" g="65" b="48"/>
+									<Size>
+										<AbsDimension x="160" y="20"/>
+									</Size>
+									<Anchors>
+										<Anchor point="top" relativePoint="bottom" relativeTo="$parentTitle">
+											<Offset>
+												<AbsDimension x="0" y="15"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Frames>
+							##货币选项
+							<SlidingFrame name="$parentMoneyTypeList" slidingY="true" slideplane="$parentPlane">
+								<Size>
+									<AbsDimension x="462" y="430" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativeTo="$parentBkg2" relativePoint="top">
+										<Offset>
+											<AbsDimension x="0" y="6" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Frames>
+									<Frame name="$parentPlane" hidden="true" abs_x="460" abs_y="800" />
+									<Button name="$parentBtn1" inherits="MoneyItemType" id="1" hidden="true"/>
+									<Button name="$parentBtn2" inherits="MoneyItemType" id="2" hidden="true"/>
+									<Button name="$parentBtn3" inherits="MoneyItemType" id="3" hidden="true"/>
+									<Button name="$parentBtn4" inherits="MoneyItemType" id="4" hidden="true"/>
+									<Button name="$parentBtn5" inherits="MoneyItemType" id="5" hidden="true"/>
+									<Button name="$parentBtn6" inherits="MoneyItemType" id="6" hidden="true"/>
+									<Button name="$parentBtn7" inherits="MoneyItemType" id="7" hidden="true"/>
+									<Button name="$parentBtn8" inherits="MoneyItemType" id="8" hidden="true"/>
+									<Button name="$parentBtn9" inherits="MoneyItemType" id="9" hidden="true"/>
+									<Button name="$parentBtn10" inherits="MoneyItemType" id="10" hidden="true"/>
+								</Frames>
+							</SlidingFrame>
+							<Button name="$parentCloseBtn">
+								<Size>
+									<AbsDimension x="43" y="43"/>
+								</Size>
+								<Anchors>
+									<Anchor point="topright" relativePoint="topright" relativeTo="$parentChenDi">
+										<Offset>
+											<AbsDimension x="-10" y="7"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01" />
+								<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01" >
+									<Size>
+										<AbsDimension x="35" y="35"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</PushedTexture>
+								<Scripts>
+									<OnClick>MoneyTypeFrameCloseBtn_OnClick();</OnClick>
+								</Scripts>
+							</Button>
+						</Frames>
+						<Scripts>
+							<OnLoad>MoneyTypeFrame_OnLoad();</OnLoad>
+							<OnHide>MoneyTypeFrame_OnHide();</OnHide>
+						</Scripts>
+					</Frame>
+
+
+					<Frame name="$parentItemLableFrame" hidden="true" >
+						<Size>
+							<RelDimension x="2.0" y="2.0"/>
+						</Size>
+						<Anchors>
+							<Anchor point="center" relativeTo="ReplayTheaterFrame" relativePoint="center">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<Texture name="$parentBkg" file="ui/white.png" stretchedge="true" color="4c000000" />
+								<Texture name="$parentChenDi" inherits="BkgTemplate8">
+									<Size>
+										<AbsDimension x="500" y="560"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="73"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+								<Texture name="$parentBkg2" inherits="BkgTemplate93">
+									<Size>
+										<AbsDimension x="470" y="450"/>
+									</Size>
+									<Anchors>
+										<Anchor point="top" relativePoint="top" relativeTo="$parentChenDi">
+											<Offset>
+												<AbsDimension x="0" y="100"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+								<FontString name="$parentTitle" fonttype="BlackFont30" justifyH="center" justifyV="middle" text="$7556">
+									<Color r="98" g="65" b="48"/>
+									<Size>
+										<AbsDimension x="140" y="30"/>
+									</Size>
+									<Anchors>
+										<Anchor point="top" relativePoint="top" relativeTo="$parentChenDi">
+											<Offset>
+												<AbsDimension x="0" y="25"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentTitle2" fonttype="BlackFont20" justifyH="center" justifyV="middle" text="$7557">
+									<Color r="98" g="65" b="48"/>
+									<Size>
+										<AbsDimension x="160" y="20"/>
+									</Size>
+									<Anchors>
+										<Anchor point="top" relativePoint="bottom" relativeTo="$parentTitle">
+											<Offset>
+												<AbsDimension x="0" y="15"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Frames>
+							##标签选项
+							<SlidingFrame name="$parentItemLableList" slidingY="true" slideplane="$parentPlane">
+								<Size>
+									<AbsDimension x="462" y="430" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativeTo="$parentBkg2" relativePoint="top">
+										<Offset>
+											<AbsDimension x="0" y="6" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Frames>
+									<Frame name="$parentPlane" hidden="true" abs_x="460" abs_y="800" />
+									<Button name="$parentBtn1" inherits="MoneyItemType" id="1" hidden="true"/>
+									<Button name="$parentBtn2" inherits="MoneyItemType" id="2" hidden="true"/>
+									<Button name="$parentBtn3" inherits="MoneyItemType" id="3" hidden="true"/>
+									<Button name="$parentBtn4" inherits="MoneyItemType" id="4" hidden="true"/>
+									<Button name="$parentBtn5" inherits="MoneyItemType" id="5" hidden="true"/>
+									<Button name="$parentBtn6" inherits="MoneyItemType" id="6" hidden="true"/>
+									<Button name="$parentBtn7" inherits="MoneyItemType" id="7" hidden="true"/>
+									<Button name="$parentBtn8" inherits="MoneyItemType" id="8" hidden="true"/>
+									<Button name="$parentBtn9" inherits="MoneyItemType" id="9" hidden="true"/>
+									<Button name="$parentBtn10" inherits="MoneyItemType" id="10" hidden="true"/>
+								</Frames>
+							</SlidingFrame>
+							<Button name="$parentCloseBtn">
+								<Size>
+									<AbsDimension x="43" y="43"/>
+								</Size>
+								<Anchors>
+									<Anchor point="topright" relativePoint="topright" relativeTo="$parentChenDi">
+										<Offset>
+											<AbsDimension x="-10" y="7"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01" />
+								<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01" >
+									<Size>
+										<AbsDimension x="35" y="35"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</PushedTexture>
+								<Scripts>
+									<OnClick>ItemLableFrameCloseBtn_OnClick();</OnClick>
+								</Scripts>
+							</Button>
+						</Frames>
+						<Scripts>
+							<OnLoad>ItemLableFrame_OnLoad();</OnLoad>
+							<OnHide>ItemLableFrame_OnHide();</OnHide>
+						</Scripts>
+					</Frame>		
+				</Frames>
+				<Scripts>
+					<OnLoad>DeveloperStoreItemSetFrame_OnLoad();</OnLoad>
+					<OnShow>DeveloperStoreItemSetFrame_OnShow();</OnShow>
+					<OnHide>DeveloperStoreItemSetFrame_OnHide();</OnHide>
+				</Scripts>
+			</Frame>
+
+
+			<!-- 选择游戏道具 -->
+			<Frame name="DeveloperChooseOriginalFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="3000" input_transparent="false">
+				<Size>
+					<RelDimension x="1.0" y="1.0"/>
+				</Size>
+				<Anchors>
+					<Anchor point="center" relativePoint="center" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="0" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<!-- <Texture name="$parentMask" file="ui/white.png" color="80000000" stretchedge="true"/> -->
+						<Texture name="$parentBkg" inherits="BkgTemplate1">
+							<Size>
+								<AbsDimension x="967" y="552"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+						<Texture name="$parentBkg2" inherits="BkgTemplate2" >
+							<Size>
+								<AbsDimension x="960" y="405"/>
+							</Size>
+							<Anchors>
+								<Anchor point="top" relativePoint="top" relativeTo="$parentBkg">
+									<Offset>
+										<AbsDimension x="0" y="62"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+						<Texture name="$parentBkg3" inherits="BkgTemplate3" >
+							<Size>
+								<AbsDimension x="774" y="384"/>
+							</Size>
+							<Anchors>
+								<Anchor point="right" relativePoint="right" relativeTo="$parentBkg">
+									<Offset>
+										<AbsDimension x="-14" y="-10"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+						<Texture name="$parentTitleBkg" inherits="BkgTemplate80" >
+							<Size>
+								<AbsDimension x="450" y="60"/>
+							</Size>
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+									<Offset>
+										<AbsDimension x="3" y="3"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+						<FontString name="$parentTitle" fonttype="BlackFont40" fontStyle="border" shadowcolor="ff4e2b09" text="$3960">
+							<Color r="255" g="245" b="245"/>
+							<Size>
+								<AbsDimension x="400" y="40"/>
+							</Size>
+							<Anchors>
+								<Anchor point="left" relativePoint="left" relativeTo="$parentTitleBkg">
+									<Offset>
+										<AbsDimension x="15" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Frames>
+					<Button name="$parentCloseBtn">
+						<Size>
+							<AbsDimension x="53" y="53"/>
+						</Size>
+						<Anchors>
+							<Anchor point="topright" relativeTo="$parentBkg" relativePoint="topright">
+								<Offset>
+									<AbsDimension x="-17" y="10"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+						<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" >
+							<Size>
+								<AbsDimension x="41" y="41"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</PushedTexture>
+						<Scripts>
+							<OnClick>DeveloperChooseOriginalFrameClose_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+					<Button name="$parentOkBtn" inherits="BtnTemplate7" >
+						<Anchors>
+							<Anchor point="bottomright" relativeTo="$parentBkg" relativePoint="bottomright">
+								<Offset>
+									<AbsDimension x="-20" y="-10"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<FontString name="$parentName" fonttype="BlackFont30" justifyH="center" fontStyle="border" text="$3010">
+									<Color r="254" g="249" b="224"/>
+									<Size>
+										<AbsDimension x="160" y="31"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Scripts><!-- ChooseOriginalFrameOkBtn_OnClick() -->
+							<OnClick>DeveloperChooseOriginalFrameOkBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+					<Frame name="$parentTabs" hidden="false">
+						<Size>
+							<AbsDimension x="145" y="376"/>
+						</Size>
+						<Anchors>
+							<Anchor point="right" relativePoint="left" relativeTo="$parentBkg3">
+								<Offset>
+									<AbsDimension x="-15" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<Texture name="$parentBkg" inherits="BkgTemplate79" />
+							</Layer>
+						</Layers>
+						<Frames>
+							<Button name="$parentUpBtn" hidden="false">
+								<Size>
+									<AbsDimension x="64" y="42"/>					
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="top" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="5" y="-15"/>
+										</Offset>
+									</Anchor>
+								</Anchors>	
+								<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="cjk_anniu10.png"/>
+								<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="cjk_anniu09.png" >
+									<Size>
+										<AbsDimension x="64" y="42"/>					
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>	
+								</PushedTexture>
+								<Scripts>
+									<!-- <OnClick>ChooseOriginalFrameUpBtn_OnClick();</OnClick> -->
+									<OnClick>DeveloperChooseOriginalFrameUpBtn_OnClick();</OnClick>
+								</Scripts>
+							</Button>
+							<Button name="$parentDownBtn" hidden="false">
+								<Size>
+									<AbsDimension x="64" y="42"/>					
+								</Size>
+								<Anchors>
+									<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="5" y="20"/>
+										</Offset>
+									</Anchor>
+								</Anchors>	
+								<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="cjk_anniu10.png" UVType="mirroev"/>
+								<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="cjk_anniu09.png" UVType="mirroev">
+									<Size>
+										<AbsDimension x="64" y="42"/>					
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>	
+								</PushedTexture>
+								<Scripts>
+									<!-- <OnClick>ChooseOriginalFrameDownBtn_OnClick();</OnClick> -->
+									<OnClick>DeveloperChooseOriginalFrameDownBtn_OnClick();</OnClick>
+								</Scripts>
+							</Button>				
+							<Button name="$parent1" inherits="DeveloperItemSelectTabTemplate" id="1">
+								<Anchors>
+									<Anchor point="top" relativeTo="$parent" relativePoint="top">
+										<Offset>
+											<AbsDimension x="0" y="39"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</Button>
+							<Button name="$parent2" inherits="DeveloperItemSelectTabTemplate" id="2">
+								<Anchors>
+									<Anchor point="top" relativeTo="$parent1" relativePoint="top">
+										<Offset>
+											<AbsDimension x="0" y="72"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</Button>
+							<Button name="$parent3" inherits="DeveloperItemSelectTabTemplate" id="3">
+								<Anchors>
+									<Anchor point="top" relativeTo="$parent2" relativePoint="top">
+										<Offset>
+											<AbsDimension x="0" y="72"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</Button>
+							<Button name="$parent4" inherits="DeveloperItemSelectTabTemplate" id="4">
+								<Anchors>
+									<Anchor point="top" relativeTo="$parent3" relativePoint="top">
+										<Offset>
+											<AbsDimension x="0" y="72"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</Button>
+							<Button name="$parent5" inherits="DeveloperItemSelectTabTemplate" id="5">
+								<Anchors>
+								  <Anchor point="top" relativeTo="$parent4" relativePoint="top">
+									<Offset>
+									  <AbsDimension x="0" y="72"/>
+									</Offset>
+								  </Anchor>
+								</Anchors>
+							</Button>
+							<Button name="$parent6" inherits="DeveloperItemSelectTabTemplate" id="6">
+								<Anchors>
+								  <Anchor point="top" relativeTo="$parent5" relativePoint="top">
+									<Offset>
+									  <AbsDimension x="0" y="72"/>
+									</Offset>
+								  </Anchor>
+								</Anchors>
+							</Button>
+							<Button name="$parent7" inherits="DeveloperItemSelectTabTemplate" id="7">
+								<Anchors>
+								  <Anchor point="top" relativeTo="$parent6" relativePoint="top">
+									<Offset>
+									  <AbsDimension x="0" y="72"/>
+									</Offset>
+								  </Anchor>
+								</Anchors>
+							</Button>
+							<Button name="$parent8" inherits="DeveloperItemSelectTabTemplate" id="8">
+								<Anchors>
+								  <Anchor point="top" relativeTo="$parent7" relativePoint="top">
+									<Offset>
+									  <AbsDimension x="0" y="72"/>
+									</Offset>
+								  </Anchor>
+								</Anchors>
+							</Button>
+						</Frames>
+					</Frame>
+					
+					<SlidingFrame name="DeveloperOriginalGridBox" slidingY="true" slideplane="$parentPlane">
+						<Size>
+							<AbsDimension x="755" y="333"/>
+						</Size>
+						<Anchors>
+							<Anchor point="top" relativePoint="top" relativeTo="$parentBkg3">
+								<Offset>
+									<AbsDimension x="0" y="26"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Frames>
+							<Frame name="$parentPlane" hidden="true">
+								<Size>
+									<AbsDimension x="755" y="800"/>
+								</Size>
+							</Frame>
+		          <Button name="DeveloperOriginalGrid1" inherits="DeveloperOriginalGridTemplate"  />
+		          <Button name="DeveloperOriginalGrid2" inherits="DeveloperOriginalGridTemplate"  />
+		          <Button name="DeveloperOriginalGrid3" inherits="DeveloperOriginalGridTemplate"  />
+		          <Button name="DeveloperOriginalGrid4" inherits="DeveloperOriginalGridTemplate"  />
+		          <Button name="DeveloperOriginalGrid5" inherits="DeveloperOriginalGridTemplate"  />
+		          <Button name="DeveloperOriginalGrid6" inherits="DeveloperOriginalGridTemplate"  />
+		          <Button name="DeveloperOriginalGrid7" inherits="DeveloperOriginalGridTemplate"  />
+		          <Button name="DeveloperOriginalGrid8" inherits="DeveloperOriginalGridTemplate"  />
+		          <Button name="DeveloperOriginalGrid9" inherits="DeveloperOriginalGridTemplate"  />
+		          <Button name="DeveloperOriginalGrid10" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid11" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid12" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid13" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid14" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid15" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid16" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid17" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid18" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid19" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid20" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid21" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid22" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid23" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid24" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid25" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid26" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid27" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid28" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid29" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid30" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid31" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid32" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid33" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid34" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid35" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid36" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid37" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid38" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid39" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid40" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid41" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid42" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid43" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid44" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid45" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid46" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid47" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid48" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid49" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid50" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid51" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid52" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid53" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid54" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid55" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid56" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid57" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid58" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid59" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid60" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid61" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid62" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid63" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid64" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid65" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid66" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid67" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid68" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid69" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid70" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid71" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid72" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid73" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid74" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid75" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid76" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid77" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid78" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid79" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid80" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid81" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid82" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid83" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid84" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid85" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid86" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid87" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid88" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid89" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid90" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid91" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid92" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid93" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid94" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid95" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid96" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid97" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid98" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid99" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid100" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid101" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid102" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid103" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid104" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid105" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid106" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid107" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid108" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid109" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid110" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid111" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid112" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid113" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid114" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid115" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid116" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid117" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid118" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid119" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid120" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid121" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid122" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid123" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid124" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid125" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid126" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid127" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid128" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid129" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid130" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid131" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid132" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid133" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid134" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid135" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid136" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid137" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid138" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid139" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid140" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid141" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid142" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid143" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid144" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid145" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid146" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid147" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid148" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid149" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid150" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid151" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid152" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid153" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid154" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid155" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid156" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid157" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid158" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid159" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid160" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid161" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid162" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid163" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid164" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid165" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid166" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid167" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid168" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid169" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid170" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid171" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid172" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid173" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid174" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid175" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid176" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid177" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid178" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid179" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid180" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid181" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid182" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid183" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid184" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid185" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid186" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid187" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid188" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid189" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid190" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid191" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid192" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid193" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid194" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid195" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid196" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid197" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid198" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid199" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid200" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid201" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid202" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid203" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid204" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid205" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid206" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid207" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid208" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid209" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid210" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid211" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid212" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid213" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid214" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid215" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid216" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid217" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid218" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid219" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid220" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid221" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid222" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid223" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid224" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid225" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid226" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid227" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid228" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid229" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid230" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid231" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid232" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid233" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid234" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid235" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid236" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid237" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid238" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid239" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid240" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid241" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid242" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid243" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid244" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid245" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid246" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid247" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid248" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid249" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid250" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid251" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid252" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid253" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid254" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid255" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid256" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid257" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid258" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid259" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid260" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid261" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid262" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid263" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid264" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid265" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid266" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid267" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid268" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid269" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid270" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid271" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid272" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid273" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid274" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid275" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid276" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid277" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid278" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid279" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid280" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid281" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid282" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid283" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid284" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid285" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid286" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid287" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid288" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid289" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid290" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid291" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid292" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid293" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid294" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid295" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid296" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid297" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid298" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid299" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid300" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid301" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid302" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid303" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid304" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid305" inherits="DeveloperOriginalGridTemplate" />
+		          <Button name="DeveloperOriginalGrid306" inherits="DeveloperOriginalGridTemplate" />
+						</Frames>
+					</SlidingFrame>
+				</Frames>
+				<Scripts>
+					<OnLoad>DeveloperChooseOriginalFrame_OnLoad();</OnLoad>
+					<OnShow>DeveloperChooseOriginalFrame_OnShow();</OnShow>
+					<OnHide>DeveloperChooseOriginalFrame_OnHide();</OnHide>
+					<!-- <OnLoad>ChooseOriginalFrame_OnLoad();</OnLoad>
+					<OnShow>ChooseOriginalFrame_OnShow();</OnShow>
+					<OnHide>ChooseOriginalFrame_OnHide();</OnHide> -->
+				</Scripts>
+			</Frame>
+		</Frames>
+
+
+
+		<Scripts>
+			<OnLoad>DeveloperStoreMapPurchaseFrame_OnLoad();</OnLoad>
+			<OnShow>DeveloperStoreMapPurchaseFrame_OnShow();</OnShow>
+			<OnHide>DeveloperStoreMapPurchaseFrame_OnHide();</OnHide>
+		</Scripts>
+	</Frame>
+
+</Ui>
+

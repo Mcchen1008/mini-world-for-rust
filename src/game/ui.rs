@@ -1,0 +1,2195 @@
+//! `GameUI` — the WoW-FrameXML-style user interface: XML layout files,
+//! frames / regions, Lua handler scripts, software rendering and hit testing.
+//!
+//! The original engine used a CEGUI-derived `Ogre::UIRenderer` with a
+//! `FrameManager` (`UIFrameMgr` in Lua). Coordinates are top-left origin, y
+//! downwards (CEGUI unified axes); the design size is the 1280×720 window of
+//! `iworld.cfg`, scaled to the real window.
+//!
+//! Frame objects exposed to Lua carry a handle (`handles::frame`); their
+//! handlers run through [`crate::ogre::script_vm::ScriptVm::call_handler`].
+
+use std::borrow::Cow;
+use std::collections::HashMap;
+
+use crate::game::def::DefManager;
+use crate::game::event::GameEvent;
+use crate::ogre::filesystem::FileSystem;
+use crate::ogre::math::Color;
+use crate::ogre::render::font::{FontId, FontManager};
+use crate::ogre::render::{Canvas, IntRect};
+use crate::ogre::resource::{Image, TextureCache};
+use crate::ogre::script_vm::ScriptVm;
+use crate::ogre::xml::XmlNode;
+
+pub type FrameId = u32;
+pub type RegionId = u32;
+
+/// Name of the implicit parent of every top-level frame.
+pub const ROOT_NAME: &str = "UIClient";
+/// Default `fonttype` when a `FontString` names none.
+pub const FONT_DEFAULT: &str = "BlackFont";
+
+/// Handles of UI objects (see `lua_bindings` for the object kinds).
+pub mod handles {
+    use super::{FrameId, RegionId};
+    pub const FRAME_BASE: u64 = 1 << 40;
+    pub const REGION_BASE: u64 = 1 << 41;
+    pub fn frame(id: FrameId) -> u64 {
+        FRAME_BASE | id as u64
+    }
+    pub fn region(id: RegionId) -> u64 {
+        REGION_BASE | id as u64
+    }
+    pub fn frame_of(h: u64) -> Option<FrameId> {
+        (h & FRAME_BASE != 0 && h & REGION_BASE == 0).then_some((h & 0xFFFF_FFFF) as FrameId)
+    }
+    pub fn region_of(h: u64) -> Option<RegionId> {
+        (h & REGION_BASE != 0).then_some((h & 0xFFFF_FFFF) as RegionId)
+    }
+}
+
+/// Frame strata (`frameStrata` attribute), drawn in this order.
+pub fn strata_of(name: &str) -> i32 {
+    match name.to_ascii_uppercase().as_str() {
+        "BACKGROUND" => 0,
+        "LOW" => 1,
+        "MEDIUM" => 2,
+        "HIGH" => 3,
+        "DIALOG" => 4,
+        "OVERLAY" => 5,
+        "TOOLTIP" => 6,
+        "FULLSCREEN" => 7,
+        _ => 2,
+    }
+}
+
+fn layer_level(name: &str) -> i32 {
+    match name.to_ascii_uppercase().as_str() {
+        "BACKGROUND" => 0,
+        "ARTWORK" => 1,
+        "OVERLAY" => 2,
+        "HIGHLIGHT" => 3,
+        _ => 1,
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Anchor {
+    pub point: String,
+    /// Frame name or `$parent`.
+    pub relative_to: String,
+    pub relative_point: String,
+    pub x: f32,
+    pub y: f32,
+}
+
+impl Anchor {
+    pub fn topleft() -> Anchor {
+        Anchor { point: "topleft".into(), relative_to: "$parent".into(), relative_point: "topleft".into(), x: 0.0, y: 0.0 }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Side {
+    Left,
+    Right,
+    Top,
+    Bottom,
+    Center,
+}
+
+/// Split an anchor point name into (horizontal, vertical) parts.
+fn sides(point: &str) -> (Option<Side>, Option<Side>) {
+    let p = point.to_ascii_lowercase();
+    let h = if p.contains("left") { Some(Side::Left) } else if p.contains("right") { Some(Side::Right) } else if p.contains("center") || p.contains("middle") { Some(Side::Center) } else { None };
+    let v = if p.contains("top") { Some(Side::Top) } else if p.contains("bottom") { Some(Side::Bottom) } else if p.contains("center") || p.contains("middle") { Some(Side::Center) } else { None };
+    (h.or(Some(Side::Left)), v.or(Some(Side::Top)))
+}
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Size {
+    pub w: f32,
+    pub h: f32,
+    /// `RelDimension` — fraction of the parent size added to w / h.
+    pub rel_w: f32,
+    pub rel_h: f32,
+    pub explicit: bool,
+}
+
+impl Size {
+    fn of(&self, parent: (f32, f32)) -> (f32, f32) {
+        (self.w + self.rel_w * parent.0, self.h + self.rel_h * parent.1)
+    }
+    pub fn fixed(w: f32, h: f32) -> Size {
+        Size { w, h, rel_w: 0.0, rel_h: 0.0, explicit: true }
+    }
+    pub fn fill() -> Size {
+        Size { w: 0.0, h: 0.0, rel_w: 1.0, rel_h: 1.0, explicit: false }
+    }
+}
+
+/// One sub-rectangle of a nine-slice texture (`<Center><Left …/>`).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Slice {
+    pub name: String,
+    pub offset_x: f32,
+    pub offset_y: f32,
+    pub w: f32,
+    pub h: f32,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Texture {
+    /// Resource path: an image, or a TexturePacker `.xml` atlas (then
+    /// `uvname` names the sprite).
+    pub file: String,
+    pub uvname: String,
+    /// `x y w h` attributes: sub-rectangle in texels.
+    pub sub: Option<(f32, f32, f32, f32)>,
+    pub color: Color,
+    pub alpha: f32,
+    pub draw_type: String,
+    pub stretch_edge: bool,
+    pub slices: Vec<Slice>,
+}
+
+impl Default for Texture {
+    fn default() -> Self {
+        Texture { file: String::new(), uvname: String::new(), sub: None, color: Color::WHITE, alpha: 1.0, draw_type: String::new(), stretch_edge: false, slices: Vec::new() }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct FontString {
+    pub text: String,
+    pub font: String,
+    pub color: Color,
+    pub shadow: Option<Color>,
+    pub justify_h: String,
+    pub justify_v: String,
+    /// Extra pixels between lines (`lineInterval`).
+    pub line_interval: f32,
+    pub wrap: bool,
+    pub multiline: bool,
+    pub alpha: f32,
+    pub scale: f32,
+}
+
+impl Default for FontString {
+    fn default() -> Self {
+        FontString { text: String::new(), font: "BlackFont".into(), color: Color::WHITE, shadow: None, justify_h: "left".into(), justify_v: "top".into(), line_interval: 0.0, wrap: false, multiline: false, alpha: 1.0, scale: 1.0 }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum RegionKind {
+    Texture(Texture),
+    FontString(FontString),
+}
+
+#[derive(Clone, Debug)]
+pub struct Region {
+    pub id: RegionId,
+    pub name: String,
+    pub owner: FrameId,
+    pub kind: RegionKind,
+    pub anchors: Vec<Anchor>,
+    pub size: Size,
+    pub rect: IntRect,
+    pub shown: bool,
+    pub layer: i32,
+    /// `NormalTexture` / `PushedTexture` / `CheckedTexture` / `ThumbTexture` of buttons.
+    pub role: String,
+}
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Backdrop {
+    pub color: Option<Color>,
+    pub edge_file: String,
+    pub border_file: String,
+    pub tile: bool,
+}
+
+#[derive(Clone, Debug)]
+pub struct UiFrame {
+    pub id: FrameId,
+    pub name: String,
+    /// XML element name: `Frame`, `Button`, `EditBox`, `Slider`, …
+    pub kind: String,
+    pub parent: Option<FrameId>,
+    pub children: Vec<FrameId>,
+    pub regions: Vec<RegionId>,
+    pub shown: bool,
+    pub alpha: f32,
+    pub scale: f32,
+    pub strata: i32,
+    pub frame_level: i32,
+    pub anchors: Vec<Anchor>,
+    pub size: Size,
+    pub rect: IntRect,
+    pub input_transparent: bool,
+    pub clipped: bool,
+    /// Handler name → Lua body.
+    pub scripts: HashMap<String, String>,
+    /// Names registered with `RegisterEvent`.
+    pub registered: Vec<String>,
+    pub update_time: Option<f32>,
+    pub update_accum: f32,
+    /// Generic text of `Button` / `EditBox`-like frames.
+    pub text: String,
+    pub default_text: String,
+    pub text_color: Color,
+    pub enabled: bool,
+    pub checked: bool,
+    pub highlighted: bool,
+    pub pushed: bool,
+    pub client_id: i32,
+    pub client_string: String,
+    pub max_chars: i32,
+    pub password: bool,
+    pub history: Vec<String>,
+    pub backdrop: Option<Backdrop>,
+    pub slider_min: f32,
+    pub slider_max: f32,
+    pub slider_value: f32,
+    pub slider_step: f32,
+    pub slider_vertical: bool,
+    pub thumb: Option<RegionId>,
+    /// `ScrollFrame` / `SlidingFrame` child offset.
+    pub scroll_x: f32,
+    pub scroll_y: f32,
+    pub scroll_range_x: f32,
+    pub scroll_range_y: f32,
+    pub scroll_step: f32,
+    pub cursor: usize,
+    pub tips: String,
+    /// `id` attribute.
+    pub xml_id: i32,
+    pub checked_tex: Option<RegionId>,
+    pub normal_tex: Option<RegionId>,
+    pub pushed_tex: Option<RegionId>,
+    /// `SlidingFrame` drag plane size.
+    pub slide_plane: (f32, f32),
+}
+
+impl UiFrame {
+    fn new(id: FrameId, kind: &str, name: &str, parent: Option<FrameId>) -> UiFrame {
+        UiFrame {
+            id,
+            name: name.to_string(),
+            kind: kind.to_string(),
+            parent,
+            children: Vec::new(),
+            regions: Vec::new(),
+            shown: true,
+            alpha: 1.0,
+            scale: 1.0,
+            strata: 2,
+            frame_level: 0,
+            anchors: vec![Anchor::topleft()],
+            size: Size::default(),
+            rect: IntRect::default(),
+            input_transparent: false,
+            clipped: false,
+            scripts: HashMap::new(),
+            registered: Vec::new(),
+            update_time: None,
+            update_accum: 0.0,
+            text: String::new(),
+            default_text: String::new(),
+            text_color: Color::WHITE,
+            enabled: true,
+            checked: false,
+            highlighted: false,
+            pushed: false,
+            client_id: 0,
+            client_string: String::new(),
+            max_chars: 0,
+            password: false,
+            history: Vec::new(),
+            backdrop: None,
+            slider_min: 0.0,
+            slider_max: 100.0,
+            slider_value: 0.0,
+            slider_step: 1.0,
+            slider_vertical: false,
+            thumb: None,
+            scroll_x: 0.0,
+            scroll_y: 0.0,
+            scroll_range_x: 0.0,
+            scroll_range_y: 0.0,
+            scroll_step: 10.0,
+            cursor: 0,
+            tips: String::new(),
+            xml_id: 0,
+            checked_tex: None,
+            normal_tex: None,
+            pushed_tex: None,
+            slide_plane: (0.0, 0.0),
+        }
+    }
+    pub fn is_edit_box(&self) -> bool {
+        self.kind == "EditBox" || self.kind == "MultiEditBox"
+    }
+    pub fn is_button(&self) -> bool {
+        self.kind == "Button" || self.scripts.contains_key("OnClick")
+    }
+    pub fn is_scroll_frame(&self) -> bool {
+        self.kind == "ScrollFrame" || self.kind == "SlidingFrame"
+    }
+    pub fn handler(&self, name: &str) -> Option<&str> {
+        self.scripts.get(name).map(String::as_str)
+    }
+    pub fn anchor(&self) -> &Anchor {
+        self.anchors.first().unwrap_or(&ROOT_ANCHOR)
+    }
+}
+
+static ROOT_ANCHOR: Anchor = Anchor { point: String::new(), relative_to: String::new(), relative_point: String::new(), x: 0.0, y: 0.0 };
+
+#[derive(Clone, Debug)]
+pub struct FontDef {
+    pub file: String,
+    pub px: u32,
+    pub id: Option<FontId>,
+}
+
+/// A parsed TexturePacker atlas (`ui/mobile/texture/uitex2.xml`).
+#[derive(Clone, Debug, Default)]
+pub struct Atlas {
+    pub image: String,
+    pub width: f32,
+    pub height: f32,
+    pub sprites: HashMap<String, (f32, f32, f32, f32)>,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct UiLoad {
+    /// `<Script file=…>` files to execute before the frames' `OnLoad`.
+    pub scripts: Vec<String>,
+    pub frames: Vec<FrameId>,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct UiStats {
+    pub frames: u32,
+    pub regions: u32,
+    pub visible: u32,
+    pub draw_calls: u64,
+    pub missing_textures: Vec<String>,
+}
+
+/// `FrameManager`.
+pub struct FrameManager {
+    pub frames: Vec<UiFrame>,
+    pub regions: Vec<Region>,
+    by_name: HashMap<String, FrameId>,
+    regions_by_name: HashMap<String, RegionId>,
+    /// `virtual="true"` element templates: name → node.
+    templates: HashMap<String, XmlNode>,
+    pub fonts: HashMap<String, FontDef>,
+    pub font_mgr: FontManager,
+    atlases: HashMap<String, Option<Atlas>>,
+    pub design_w: u32,
+    pub design_h: u32,
+    pub screen_w: u32,
+    pub screen_h: u32,
+    pub cur_edit_box: Option<FrameId>,
+    /// `lang_ver` code the elements are created for (`set_language`).
+    pub language: String,
+    pub draw_order: Vec<FrameId>,
+    pub layout_dirty: bool,
+    pub stats: UiStats,
+    pub errors: Vec<String>,
+    pub file: String,
+    pending_scripts: Vec<String>,
+}
+
+impl FrameManager {
+    pub fn new(design_w: u32, design_h: u32) -> FrameManager {
+        let mut ui = FrameManager {
+            frames: Vec::new(),
+            regions: Vec::new(),
+            by_name: HashMap::new(),
+            regions_by_name: HashMap::new(),
+            templates: HashMap::new(),
+            fonts: HashMap::new(),
+            font_mgr: FontManager::new(),
+            atlases: HashMap::new(),
+            design_w: design_w.max(1),
+            design_h: design_h.max(1),
+            screen_w: design_w.max(1),
+            screen_h: design_h.max(1),
+            cur_edit_box: None,
+            language: "cn".into(),
+            draw_order: Vec::new(),
+            layout_dirty: true,
+            stats: UiStats::default(),
+            errors: Vec::new(),
+            file: String::new(),
+            pending_scripts: Vec::new(),
+        };
+        ui.fonts.insert(FONT_DEFAULT.into(), FontDef { file: "ui/fonts/heiti.ttf".into(), px: 16, id: None });
+        ui.push_frame(UiFrame::new(0, "Frame", ROOT_NAME, None), false);
+        ui.frames[0].strata = -1;
+        ui.frames[0].size = Size::fill();
+        ui.layout();
+        ui
+    }
+
+    fn push_frame(&mut self, f: UiFrame, register: bool) -> FrameId {
+        let id = f.id;
+        if register && !f.name.is_empty() {
+            self.by_name.insert(f.name.clone(), id);
+        }
+        self.frames.push(f);
+        self.layout_dirty = true;
+        id
+    }
+
+    fn push_region(&mut self, r: Region) -> RegionId {
+        let id = r.id;
+        if !r.name.is_empty() {
+            self.regions_by_name.insert(r.name.clone(), id);
+        }
+        self.regions.push(r);
+        self.layout_dirty = true;
+        id
+    }
+
+    pub fn screen_scale_x(&self) -> f32 {
+        self.screen_w as f32 / self.design_w as f32
+    }
+    pub fn screen_scale_y(&self) -> f32 {
+        self.screen_h as f32 / self.design_h as f32
+    }
+    /// Set the real window size; layout coordinates stay in design space.
+    pub fn set_screen(&mut self, w: u32, h: u32) {
+        self.screen_w = w.max(1);
+        self.screen_h = h.max(1);
+    }
+
+    /// Language for `lang_ver` elements ("cn", "tw", "en", …), read when a
+    /// UI XML is loaded.
+    pub fn set_language(&mut self, code: &str) {
+        set_ui_language(code);
+        self.language = ui_language();
+    }
+
+    pub fn frame(&self, id: FrameId) -> Option<&UiFrame> {
+        self.frames.get(id as usize).filter(|f| f.id == id)
+    }
+    /// Mutable access: anchors / size may change, so the layout is re-run
+    /// before the next draw.
+    pub fn frame_mut(&mut self, id: FrameId) -> Option<&mut UiFrame> {
+        self.layout_dirty = true;
+        self.frames.get_mut(id as usize).filter(|f| f.id == id)
+    }
+    pub fn region(&self, id: RegionId) -> Option<&Region> {
+        self.regions.get(id as usize).filter(|r| r.id == id)
+    }
+    pub fn region_mut(&mut self, id: RegionId) -> Option<&mut Region> {
+        self.layout_dirty = true;
+        self.regions.get_mut(id as usize).filter(|r| r.id == id)
+    }
+    pub fn find(&self, name: &str) -> Option<FrameId> {
+        self.by_name.get(name).copied()
+    }
+    /// Frames by kind, in creation order.
+    pub fn frames_of_kind(&self, kind: &str) -> Vec<FrameId> {
+        self.frames.iter().filter(|f| f.kind == kind).map(|f| f.id).collect()
+    }
+    pub fn find_region(&self, name: &str) -> Option<RegionId> {
+        self.regions_by_name.get(name).copied()
+    }
+    pub fn frame_count(&self) -> usize {
+        self.frames.len()
+    }
+    pub fn region_count(&self) -> usize {
+        self.regions.len()
+    }
+    pub fn named_frames(&self) -> impl Iterator<Item = &str> {
+        self.by_name.keys().map(String::as_str)
+    }
+    pub fn root(&self) -> FrameId {
+        0
+    }
+    pub fn frames_mut(&mut self) -> &mut Vec<UiFrame> {
+        self.layout_dirty = true;
+        &mut self.frames
+    }
+    /// A frame was renamed: keep the name index in sync.
+    pub fn rename_frame(&mut self, id: FrameId, old_name: &str) {
+        if old_name != self.frame(id).map(|f| f.name.as_str()).unwrap_or("") {
+            self.by_name.remove(old_name);
+            if let Some(f) = self.frame(id) {
+                self.by_name.insert(f.name.clone(), id);
+            }
+        }
+    }
+    /// Number of handler scripts in all frames.
+    pub fn scripts_count(&self) -> usize {
+        self.frames.iter().map(|f| f.scripts.len()).sum()
+    }
+
+    /// Create a frame at run time (`CreateButton`, `CreateFrame`).
+    pub fn create_frame(&mut self, kind: &str, name: &str, parent: Option<FrameId>, w: f32, h: f32, x: f32, y: f32) -> FrameId {
+        let id = self.frames.len() as FrameId;
+        let parent = parent.filter(|p| self.frame(*p).is_some()).unwrap_or(0);
+        let mut f = UiFrame::new(id, kind, name, Some(parent));
+        f.anchors = vec![Anchor { x, y, ..Anchor::topleft() }];
+        f.size = Size::fixed(w, h);
+        f.strata = self.frames[parent as usize].strata;
+        self.push_frame(f, true);
+        self.frames[parent as usize].children.push(id);
+        self.layout();
+        id
+    }
+    /// Create a region in a frame (`CreateTexture`, `CreateFontString`).
+    pub fn create_region(&mut self, owner: FrameId, name: &str, kind: RegionKind) -> RegionId {
+        if self.frame(owner).is_none() {
+            return u32::MAX;
+        }
+        let id = self.regions.len() as RegionId;
+        let layer = self.regions.iter().filter(|r| r.owner == owner).map(|r| r.layer).max().unwrap_or(0);
+        self.push_region(Region { id, name: name.to_string(), owner, kind, anchors: vec![Anchor::topleft()], size: Size::default(), rect: IntRect::default(), shown: true, layer, role: String::new() });
+        self.frames[owner as usize].regions.push(id);
+        self.layout();
+        id
+    }
+    /// Remove a frame and its descendants.
+    pub fn remove_frame(&mut self, id: FrameId) -> bool {
+        let Some(f) = self.frame(id).filter(|f| f.parent.is_some()) else { return false };
+        let parent = f.parent;
+        let mut doomed = vec![id];
+        let mut i = 0;
+        while i < doomed.len() {
+            doomed.extend_from_slice(&self.frames[doomed[i] as usize].children);
+            i += 1;
+        }
+        for d in &doomed {
+            if let Some(f) = self.frames.get_mut(*d as usize) {
+                f.shown = false;
+                f.scripts.clear();
+                f.registered.clear();
+                self.by_name.remove(&f.name);
+                for r in f.regions.clone() {
+                    if let Some(n) = self.regions.get(r as usize).map(|r| r.name.clone()) {
+                        self.regions_by_name.remove(&n);
+                    }
+                }
+                f.children.clear();
+            }
+        }
+        self.cur_edit_box = self.cur_edit_box.filter(|c| !doomed.contains(c));
+        if let Some(p) = parent {
+            self.frames[p as usize].children.retain(|c| *c != id);
+        }
+        self.layout_dirty = true;
+        true
+    }
+
+    pub fn set_handler(&mut self, id: FrameId, name: &str, code: &str) -> bool {
+        match self.frames.get_mut(id as usize) {
+            Some(f) => {
+                f.scripts.insert(name.to_string(), code.to_string());
+                true
+            }
+            None => false,
+        }
+    }
+    pub fn register_event(&mut self, id: FrameId, name: &str) -> bool {
+        match self.frames.get_mut(id as usize) {
+            Some(f) => {
+                if !f.registered.iter().any(|n| n.eq_ignore_ascii_case(name)) {
+                    f.registered.push(name.to_string());
+                }
+                true
+            }
+            None => false,
+        }
+    }
+    pub fn unregister_event(&mut self, id: FrameId, name: &str) -> bool {
+        match self.frames.get_mut(id as usize) {
+            Some(f) => {
+                let n = f.registered.len();
+                f.registered.retain(|n| !n.eq_ignore_ascii_case(name));
+                n != f.registered.len()
+            }
+            None => false,
+        }
+    }
+    pub fn set_update_time(&mut self, id: FrameId, dt: f32) -> bool {
+        match self.frames.get_mut(id as usize) {
+            Some(f) => {
+                f.update_time = (dt > 0.0).then_some(dt);
+                true
+            }
+            None => false,
+        }
+    }
+    pub fn set_text_color(&mut self, id: FrameId, color: Color) -> bool {
+        let regions: Vec<RegionId> = self.frame(id).map(|f| f.regions.clone()).unwrap_or_default();
+        let mut any = false;
+        for r in regions {
+            if let Some(RegionKind::FontString(fs)) = self.region_mut(r).map(|r| &mut r.kind) {
+                fs.color = color;
+                any = true;
+            }
+        }
+        if let Some(f) = self.frames.get_mut(id as usize) {
+            f.text_color = color;
+            any = true;
+        }
+        any
+    }
+
+    pub fn show(&mut self, id: FrameId, shown: bool) -> bool {
+        match self.frames.get_mut(id as usize) {
+            Some(f) => {
+                let was = f.shown;
+                f.shown = shown;
+                was != shown
+            }
+            None => false,
+        }
+    }
+    /// Is the frame and every ancestor shown?
+    pub fn is_shown_chain(&self, id: FrameId) -> bool {
+        let mut cur = Some(id);
+        let mut guard = 0;
+        while let Some(i) = cur {
+            let Some(f) = self.frame(i) else { return false };
+            if !f.shown {
+                return false;
+            }
+            cur = f.parent;
+            guard += 1;
+            if guard > 256 {
+                return false;
+            }
+        }
+        true
+    }
+
+    /// The first font string region of a frame (its "text").
+    fn text_region(&self, f: &UiFrame) -> Option<RegionId> {
+        f.regions.iter().copied().find(|r| matches!(self.region(*r).map(|r| &r.kind), Some(RegionKind::FontString(_))))
+    }
+    pub fn get_text(&self, id: FrameId) -> Option<String> {
+        let f = self.frame(id)?;
+        if let Some(r) = self.text_region(f).and_then(|r| self.region(r)) {
+            if let RegionKind::FontString(fs) = &r.kind {
+                return Some(fs.text.clone());
+            }
+        }
+        Some(f.text.clone())
+    }
+    pub fn set_text(&mut self, id: FrameId, text: &str) -> bool {
+        if let Some(r) = self.frame(id).and_then(|f| self.text_region(f)).and_then(|r| self.region_mut(r)) {
+            if let RegionKind::FontString(fs) = &mut r.kind {
+                fs.text = text.to_string();
+                return true;
+            }
+        }
+        match self.frames.get_mut(id as usize) {
+            Some(f) => {
+                f.text = text.to_string();
+                if f.is_edit_box() {
+                    f.cursor = text.chars().count();
+                }
+                true
+            }
+            None => false,
+        }
+    }
+    pub fn region_text(&self, r: RegionId) -> Option<String> {
+        match &self.region(r)?.kind {
+            RegionKind::FontString(fs) => Some(fs.text.clone()),
+            RegionKind::Texture(_) => None,
+        }
+    }
+    pub fn set_region_text(&mut self, r: RegionId, text: &str) -> bool {
+        match self.regions.get_mut(r as usize).map(|r| &mut r.kind) {
+            Some(RegionKind::FontString(fs)) => {
+                fs.text = text.to_string();
+                true
+            }
+            _ => false,
+        }
+    }
+    /// Text of a region or of the frame's first font string.
+    pub fn object_text(&self, h: u64) -> Option<String> {
+        if let Some(r) = handles::region_of(h) {
+            return self.region_text(r);
+        }
+        self.frame(handles::frame_of(h)?).and_then(|f| self.get_text(f.id))
+    }
+    pub fn set_object_text(&mut self, h: u64, text: &str) -> bool {
+        if let Some(r) = handles::region_of(h) {
+            if self.set_region_text(r, text) {
+                return true;
+            }
+            if let Some(reg) = self.region(r) {
+                let owner = reg.owner;
+                return self.set_text(owner, text);
+            }
+            return false;
+        }
+        let Some(fid) = handles::frame_of(h) else { return false };
+        self.set_text(fid, text)
+    }
+
+    // ---- layout ----------------------------------------------------------
+    fn anchor_offset(point: &str, w: f32, h: f32) -> (f32, f32) {
+        let (h_side, v_side) = sides(point);
+        let (hw, hh) = (w / 2.0, h / 2.0);
+        let x = match h_side.unwrap_or(Side::Left) {
+            Side::Left => 0.0,
+            Side::Right => w,
+            Side::Center => hw,
+            _ => hw,
+        };
+        let y = match v_side.unwrap_or(Side::Top) {
+            Side::Top => 0.0,
+            Side::Bottom => h,
+            Side::Center => hh,
+            _ => hh,
+        };
+        (x, y)
+    }
+
+    fn relative_rect(&self, relative_to: &str, parent: Option<FrameId>, own: Option<FrameId>) -> IntRect {
+        let name = relative_to.trim();
+        let default = IntRect::new(0, 0, self.design_w as i32, self.design_h as i32);
+        if name.is_empty() || name == "$parent" {
+            return match parent {
+                Some(p) => self.frames.get(p as usize).map(|f| f.rect).unwrap_or(default),
+                None => default,
+            };
+        }
+        if name == "$screen" || name == ROOT_NAME {
+            return default;
+        }
+        if let Some(&id) = self.by_name.get(name) {
+            return self.frames[id as usize].rect;
+        }
+        if let Some(o) = own {
+            if let Some(f) = self.frames.get(o as usize) {
+                if f.name == name {
+                    return f.rect;
+                }
+            }
+        }
+        default
+    }
+
+    /// Absolute rect from anchors and size.
+    fn compute_rect(&self, anchors: &[Anchor], size: &Size, parent: Option<FrameId>, own: Option<FrameId>) -> IntRect {
+        let mut left: Option<f32> = None;
+        let mut right: Option<f32> = None;
+        let mut top: Option<f32> = None;
+        let mut bottom: Option<f32> = None;
+        let mut cx: Option<f32> = None;
+        let mut cy: Option<f32> = None;
+        let mut pw = self.design_w as f32;
+        let mut ph = self.design_h as f32;
+        let n = anchors.len().max(1);
+        for i in 0..n {
+            let a = anchors.get(i).unwrap_or(&ROOT_ANCHOR);
+            let rel = self.relative_rect(&a.relative_to, parent, own);
+            let (rw, rh) = (rel.w as f32, rel.h as f32);
+            if i == 0 {
+                pw = rw;
+                ph = rh;
+            }
+            let (ox, oy) = Self::anchor_offset(&a.relative_point, rw, rh);
+            let (px, py) = (rel.x as f32 + ox + a.x, rel.y as f32 + oy + a.y);
+            let (hs, vs) = sides(&a.point);
+            match hs.unwrap_or(Side::Left) {
+                Side::Left => left = Some(px),
+                Side::Right => right = Some(px),
+                Side::Center => cx = Some(px),
+                _ => cx = Some(px),
+            }
+            match vs.unwrap_or(Side::Top) {
+                Side::Top => top = Some(py),
+                Side::Bottom => bottom = Some(py),
+                Side::Center => cy = Some(py),
+                _ => cy = Some(py),
+            }
+        }
+        let (sw, sh) = size.of((pw, ph));
+        let w = match (left, right) {
+            (Some(l), Some(r)) => (r - l).max(0.0),
+            _ => sw.max(0.0),
+        };
+        let h = match (top, bottom) {
+            (Some(t), Some(b)) => (b - t).max(0.0),
+            _ => sh.max(0.0),
+        };
+        let x = left.or_else(|| right.map(|r| r - w)).or_else(|| cx.map(|c| c - w / 2.0)).unwrap_or(0.0);
+        let y = top.or_else(|| bottom.map(|b| b - h)).or_else(|| cy.map(|c| c - h / 2.0)).unwrap_or(0.0);
+        IntRect::new(x.round() as i32, y.round() as i32, w.round() as i32, h.round() as i32)
+    }
+
+    /// Recompute all absolute rectangles and the draw order.
+    pub fn layout(&mut self) {
+        for i in 0..self.frames.len() {
+            let (anchors, size, parent) = {
+                let f = &self.frames[i];
+                (f.anchors.clone(), f.size.clone(), f.parent)
+            };
+            self.frames[i].rect = self.compute_rect(&anchors, &size, parent, Some(i as FrameId));
+        }
+        for r in 0..self.regions.len() {
+            let (anchors, size, owner) = {
+                let reg = &self.regions[r];
+                (reg.anchors.clone(), reg.size.clone(), reg.owner)
+            };
+            let (dx, dy) = self.frames.get(owner as usize).filter(|f| f.is_scroll_frame()).map(|f| (f.scroll_x, f.scroll_y)).unwrap_or((0.0, 0.0));
+            let mut rect = self.compute_rect(&anchors, &size, Some(owner), None);
+            rect = rect.translated(dx.round() as i32, dy.round() as i32);
+            self.regions[r].rect = rect;
+        }
+        self.draw_order.clear();
+        let mut roots: Vec<FrameId> = (0..self.frames.len() as FrameId).filter(|i| self.frames[*i as usize].parent.is_none()).collect();
+        roots.sort_by_key(|i| (self.frames[*i as usize].strata, self.frames[*i as usize].frame_level, *i));
+        let mut order = Vec::with_capacity(self.frames.len());
+        for r in roots {
+            self.push_order(r, &mut order, 0);
+        }
+        self.draw_order = order;
+        self.layout_dirty = false;
+        self.stats.frames = self.frames.len() as u32;
+        self.stats.regions = self.regions.len() as u32;
+    }
+
+    fn push_order(&self, id: FrameId, out: &mut Vec<FrameId>, depth: u32) {
+        if depth > 64 {
+            return;
+        }
+        out.push(id);
+        let children = self.frames[id as usize].children.clone();
+        for c in children {
+            self.push_order(c, out, depth + 1);
+        }
+    }
+
+    // ---- XML --------------------------------------------------------------
+    fn parse_anchor(node: &XmlNode) -> Anchor {
+        let point = node.attr("point").unwrap_or("topleft").to_ascii_lowercase();
+        let relative_point = node.attr("relativePoint").unwrap_or(node.attr("potint").unwrap_or(&point)).to_ascii_lowercase();
+        let (x, y) = offset_of(node);
+        Anchor { point, relative_to: node.attr_or("relativeTo", "$parent").to_string(), relative_point, x, y }
+    }
+
+    fn parse_size(node: &XmlNode) -> Size {
+        let mut s = Size::default();
+        if let Some(sz) = node.first_child("Size") {
+            s.explicit = true;
+            if let Some((x, y)) = sz.child_xy("AbsDimension") {
+                s.w = x;
+                s.h = y;
+            }
+            if let Some((x, y)) = sz.child_xy("RelDimension") {
+                s.rel_w = x;
+                s.rel_h = y;
+            }
+            if s.w == 0.0 && s.h == 0.0 && s.rel_w == 0.0 && s.rel_h == 0.0 {
+                s.explicit = false;
+            }
+        } else if let Some((x, y)) = node.child_xy("AbsDimension") {
+            s = Size::fixed(x, y);
+        }
+        s
+    }
+
+    fn parse_slices(tex: &mut Texture, node: &XmlNode) {
+        for center in node.children_named("Center") {
+            for child in &center.children {
+                if matches!(child.name.as_str(), "Offset" | "Size" | "OffSet") {
+                    continue;
+                }
+                let (ox, oy) = offset_of(child);
+                tex.slices.push(Slice { name: child.name.clone(), offset_x: child.attr_f32("offsetX", ox), offset_y: child.attr_f32("offsetY", oy), w: child.attr_f32("w", 0.0), h: child.attr_f32("h", 0.0) });
+            }
+        }
+    }
+
+    fn parse_texture(node: &XmlNode) -> Texture {
+        let mut t = Texture::default();
+        for (k, v) in &node.attrs {
+            match k.as_str() {
+                "file" | "Path" => t.file = v.trim().to_string(),
+                "uvname" => t.uvname = v.trim().to_string(),
+                "DrawType" => t.draw_type = v.to_ascii_lowercase(),
+                "stretchedge" => t.stretch_edge = v == "true",
+                "alpha" => t.alpha = v.parse().unwrap_or(1.0),
+                "color" => t.color = parse_color_str(v),
+                _ => {}
+            }
+        }
+        let (x, y, w, h) = (node.attr_f32("x", 0.0), node.attr_f32("y", 0.0), node.attr_f32("w", 0.0), node.attr_f32("h", 0.0));
+        if w > 0.0 && h > 0.0 {
+            t.sub = Some((x, y, w, h));
+        }
+        if let Some(c) = color_of(node) {
+            t.color = c;
+        }
+        Self::parse_slices(&mut t, node);
+        t
+    }
+
+    fn parse_font_string(node: &XmlNode) -> FontString {
+        let mut fs = FontString::default();
+        fs.text = node.attr_or("text", "").to_string();
+        fs.font = node.attr_or("fonttype", "BlackFont").to_string();
+        fs.justify_h = node.attr("justifyH").unwrap_or(node.attr("jjustifyH").or(node.attr("justifyW")).unwrap_or("left")).to_ascii_lowercase();
+        fs.justify_v = node.attr("justifyV").map(|v| v.to_ascii_lowercase()).unwrap_or_else(|| "top".into());
+        fs.multiline = node.attr_bool("multiLine", false);
+        fs.wrap = node.attr_bool("autowrap", node.attr_bool("autoextend", false)) || fs.multiline;
+        fs.line_interval = node.attr_f32("lineInterval", 0.0);
+        fs.alpha = node.attr_f32("alpha", 1.0);
+        if let Some(c) = color_of(node) {
+            fs.color = c;
+        }
+        if let Some(n) = node.first_child("ShadowColor").and_then(color_of) {
+            fs.shadow = Some(n);
+        }
+        fs
+    }
+
+    /// `<Font name="…" type="ui/fonts/x.ttf" height="30"/>`
+    pub fn parse_font(&mut self, node: &XmlNode) {
+        let name = match node.attr("name") {
+            Some(n) if !n.is_empty() => n.to_string(),
+            _ => return,
+        };
+        let file = node.attr_or("type", "ui/fonts/heiti.ttf").to_string();
+        let px = node.attr_f32("height", 16.0).round().max(1.0) as u32;
+        self.fonts.insert(name, FontDef { file, px, id: None });
+    }
+
+    fn role_of(tag: &str) -> &'static str {
+        match tag {
+            "NormalTexture" => "NormalTexture",
+            "PushedTexture" => "PushedTexture",
+            "CheckedTexture" => "CheckedTexture",
+            "HighlightTexture" => "HighlightTexture",
+            "ThumbTexture" => "ThumbTexture",
+            "DisabledTexture" => "DisabledTexture",
+            _ => "",
+        }
+    }
+
+    /// Parse a `<Ui>` document.
+    pub fn load_xml(&mut self, fs: &mut FileSystem, path: &str) -> Result<UiLoad, String> {
+        let Some(bytes) = fs.read_bytes(path) else {
+            return Err(format!("ui xml not found: {}", path));
+        };
+        self.file = path.to_string();
+        let text = crate::util::text::decode_text(&bytes);
+        let root = XmlNode::parse_str(&text).map_err(|e| format!("{}: {:?}", path, e))?;
+        let mut load = UiLoad::default();
+        if root.name != "Ui" {
+            return Err(format!("{}: root element is <{}>, expected <Ui>", path, root.name));
+        }
+        collect_virtual(&root, &mut self.templates);
+        for child in &root.children {
+            if child.name == "Script" {
+                if let Some(f) = child.attr("file") {
+                    load.scripts.push(f.trim().to_string());
+                }
+            }
+        }
+        self.pending_scripts.clear();
+        for child in &root.children {
+            if matches!(child.name.as_str(), "Script" | "Font" | "Cursor" | "Accel") {
+                if child.name == "Font" {
+                    self.parse_font(child);
+                }
+                continue;
+            }
+            if child.attr_bool("virtual", false) {
+                continue;
+            }
+            let root = self.root();
+            load.frames.extend(self.instantiate(child, root));
+        }
+        load.scripts.append(&mut self.pending_scripts);
+        self.layout();
+        Ok(load)
+    }
+
+    /// Create the frame tree of an element (applying `inherits`).
+    fn instantiate(&mut self, node: &XmlNode, parent: FrameId) -> Vec<FrameId> {
+        if !platform_ok(node) {
+            return Vec::new();
+        }
+        let merged = self.merge_template(node, false);
+        let node_ref = merged.as_ref().unwrap_or(node);
+        let kind = node_ref.name.clone();
+        let parent_name = self.frames[parent as usize].name.clone();
+        let name = node_ref.attr("name").map(|n| n.replace("$parent", &parent_name)).unwrap_or_default();
+        let id = self.frames.len() as FrameId;
+        let mut frame = UiFrame::new(id, &kind, &name, Some(parent));
+        let parent_strata = self.frames[parent as usize].strata;
+        frame.strata = node_ref.attr("frameStrata").or_else(|| node_ref.attr("frameStrat")).map(|s| strata_of(s)).unwrap_or(parent_strata);
+        frame.frame_level = node_ref.attr_int("framelevel", self.frames[parent as usize].frame_level);
+        frame.shown = !node_ref.attr_bool("hidden", false);
+        frame.input_transparent = node_ref.attr_bool("input_transparent", false);
+        frame.alpha = node_ref.attr_f32("alpha", 1.0);
+        frame.scale = node_ref.attr_f32("scale", 1.0);
+        frame.tips = node_ref.attr_or("tipsTex", "").to_string();
+        frame.xml_id = node_ref.attr("id").and_then(|v| v.parse().ok()).unwrap_or(0);
+        frame.clipped = node_ref.attr_bool("clipped", false) && !node_ref.attr_bool("notclipped", false);
+        match kind.as_str() {
+            "Slider" => {
+                frame.slider_min = node_ref.attr_f32("minValue", 0.0);
+                frame.slider_max = node_ref.attr_f32("maxValue", 100.0);
+                frame.slider_value = node_ref.attr_f32("defaultValue", node_ref.attr_f32("value", frame.slider_min));
+                frame.slider_step = node_ref.attr_f32("valueStep", 1.0);
+                frame.slider_vertical = node_ref.attr_or("orientation", "horizontal").to_ascii_lowercase().starts_with('v');
+            }
+            "EditBox" | "MultiEditBox" => {
+                frame.max_chars = node_ref.attr("letters").and_then(|v| v.parse().ok()).unwrap_or(0);
+                frame.password = node_ref.attr("editMethod") == Some("password");
+                frame.text = node_ref.attr_or("text", "").to_string();
+                frame.default_text = node_ref.attr_or("default", "").to_string();
+                frame.cursor = frame.text.chars().count();
+                if let Some(c) = node_ref.attr("cursorColor").map(parse_color_str) {
+                    frame.text_color = c;
+                }
+            }
+            "SlidingFrame" => {
+                frame.slide_plane = (node_ref.attr_f32("slidingX", 0.0), node_ref.attr_f32("slidingY", 0.0));
+            }
+            _ => {}
+        }
+        if let Some(t) = node_ref.attr("text") {
+            frame.text = t.replace("$parent", &parent_name);
+        }
+        if let Some(b) = node_ref.first_child("Backdrop") {
+            frame.backdrop = Some(Backdrop { color: b.first_child("BgColor").and_then(color_of).or_else(|| node_ref.first_child("Color").and_then(color_of)), edge_file: b.attr_or("edgeFile", "").to_string(), border_file: b.attr_or("borderFile", "").to_string(), tile: b.attr_bool("tile", false) });
+        }
+        let mut anchor_nodes = Vec::new();
+        collect_platform_children(node_ref, "Anchors", "Anchor", &mut anchor_nodes);
+        let mut anchors: Vec<Anchor> = anchor_nodes.iter().map(|n| Self::parse_anchor(n)).collect();
+        if anchors.is_empty() {
+            if let Some((x, y)) = node_ref.child_xy("AbsDimension") {
+                anchors.push(Anchor { x, y, ..Anchor::topleft() });
+            }
+        }
+        frame.anchors = anchors;
+        frame.size = Self::parse_size(node_ref);
+        if let Some(scripts) = node_ref.first_child("Scripts") {
+            for h in &scripts.children {
+                if h.name == "Script" {
+                    if let Some(f) = h.attr("file") {
+                        self.pending_scripts.push(f.trim().to_string());
+                    }
+                } else if platform_ok(h) {
+                    frame.scripts.insert(h.name.clone(), h.text_trim().to_string());
+                }
+            }
+        }
+        self.push_frame(frame, true);
+        self.frames[parent as usize].children.push(id);
+        let mut created = vec![id];
+        // button / slider textures
+        for tag in ["NormalTexture", "PushedTexture", "CheckedTexture", "HighlightTexture", "DisabledTexture", "ThumbTexture"] {
+            for tn in node_ref.children_named(tag) {
+                if !platform_ok(tn) {
+                    continue;
+                }
+                let merged = self.merge_template(tn, true);
+                let rn = merged.as_ref().unwrap_or(tn);
+                let mut tex = Self::parse_texture(rn);
+                Self::parse_slices(&mut tex, rn);
+                let rname = tn.attr("name").map(|n| n.replace("$parent", &name)).unwrap_or_default();
+                let mut r = Region { id: 0, name: rname, owner: id, kind: RegionKind::Texture(tex), anchors: vec![Anchor::topleft()], size: Size::fill(), rect: IntRect::default(), shown: !tn.attr_bool("hidden", false), layer: 0, role: Self::role_of(tag).to_string() };
+                if rn.first_child("Size").is_some() {
+                    r.size = Self::parse_size(rn);
+                }
+                if let Some(a) = tn.first_child("Anchors").and_then(|an| an.first_child("Anchor")) {
+                    r.anchors = vec![Self::parse_anchor(a)];
+                }
+                r.id = self.regions.len() as RegionId;
+                self.push_region(r);
+                self.frames[id as usize].regions.push(self.regions.len() as RegionId - 1);
+                let rid = self.regions.len() as RegionId - 1;
+                let frame = &mut self.frames[id as usize];
+                match tag {
+                    "NormalTexture" => frame.normal_tex = Some(rid),
+                    "PushedTexture" => frame.pushed_tex = Some(rid),
+                    "CheckedTexture" => frame.checked_tex = Some(rid),
+                    "ThumbTexture" => frame.thumb = Some(rid),
+                    _ => {}
+                }
+            }
+        }
+        // layers
+        if let Some(layers) = node_ref.first_child("Layers") {
+            for layer in layers.children_named("Layer") {
+                let level = layer_level(layer.attr_or("level", "ARTWORK"));
+                for reg in &layer.children {
+                    if !platform_ok(reg) {
+                        continue;
+                    }
+                    let (kind, rname) = match reg.name.as_str() {
+                        "Texture" | "texture" => {
+                            let merged = self.merge_template(reg, true);
+                            let rn = merged.as_ref().unwrap_or(reg);
+                            let mut tex = Self::parse_texture(rn);
+                            Self::parse_slices(&mut tex, rn);
+                            let nm = rn.attr("name").map(|n| n.replace("$parent", &name)).unwrap_or_default();
+                            (RegionKind::Texture(tex), nm)
+                        }
+                        "FontString" | "RichText" | "text" => {
+                            let mut fsn = Self::parse_font_string(reg);
+                            fsn.text = fsn.text.replace("$parent", &name);
+                            let nm = reg.attr("name").map(|n| n.replace("$parent", &name)).unwrap_or_default();
+                            (RegionKind::FontString(fsn), nm)
+                        }
+                        _ => continue,
+                    };
+                    let mut r = Region { id: 0, name: rname, owner: id, kind, anchors: vec![Anchor::topleft()], size: Size::default(), rect: IntRect::default(), shown: !reg.attr_bool("hidden", false), layer: level, role: String::new() };
+                    let node_for_size = reg.first_child("Anchors").is_none().then(|| reg).unwrap_or(reg);
+                    r.size = Self::parse_size(node_for_size);
+                    if let Some(a) = reg.first_child("Anchors").and_then(|an| an.first_child("Anchor")) {
+                        r.anchors = vec![Self::parse_anchor(a)];
+                    }
+                    // a texture without size fills its frame
+                    if !r.size.explicit && matches!(r.kind, RegionKind::Texture(_)) && r.anchors[0].point.is_empty() {
+                        r.size = Size::fill();
+                    } else if !r.size.explicit && matches!(r.kind, RegionKind::Texture(_)) && r.anchors.len() == 1 && r.anchors[0].relative_point == "topleft" && r.anchors[0].point == "topleft" {
+                        r.size = Size::fill();
+                    }
+                    r.id = self.regions.len() as RegionId;
+                    self.push_region(r);
+                    self.frames[id as usize].regions.push(self.regions.len() as RegionId - 1);
+                }
+            }
+        }
+        // child frames
+        if let Some(frames_node) = node_ref.first_child("Frames") {
+            for child in &frames_node.children {
+                if child.attr_bool("virtual", false) {
+                    continue;
+                }
+                created.extend(self.instantiate(child, id));
+            }
+        }
+        created
+    }
+
+    /// Apply `inherits="Template"`: the template's element with this
+    /// element's attributes overriding; owned `<Size>`/`<Anchors>`/`<Backdrop>`
+    /// replace the template's, other children are appended.
+    fn merge_template(&self, node: &XmlNode, region: bool) -> Option<XmlNode> {
+        let tpl = node.attr("inherits")?;
+        let base = if region { self.templates.get(tpl) } else { self.templates.get(tpl) }?;
+        let mut merged = base.clone();
+        for (k, v) in &node.attrs {
+            if k == "inherits" {
+                continue;
+            }
+            match merged.attrs.iter_mut().find(|(ek, _)| ek == k) {
+                Some(e) => e.1 = v.clone(),
+                None => merged.attrs.push((k.clone(), v.clone())),
+            }
+        }
+        for own in &node.children {
+            match own.name.as_str() {
+                "Size" | "Anchors" | "Backdrop" | "Center" | "Offset" | "OffSet" => {
+                    match merged.children.iter_mut().find(|c| c.name == own.name) {
+                        Some(t) => *t = own.clone(),
+                        None => merged.children.push(own.clone()),
+                    }
+                }
+                "Color" | "ShadowColor" => match merged.children.iter_mut().find(|c| c.name == own.name) {
+                    Some(t) => *t = own.clone(),
+                    None => merged.children.push(own.clone()),
+                },
+                _ => match merged.children.iter_mut().find(|c| c.name == own.name) {
+                    Some(t) => {
+                        for (k, v) in &own.attrs {
+                            match t.attrs.iter_mut().find(|(tk, _)| tk == k) {
+                                Some(e) => e.1 = v.clone(),
+                                None => t.attrs.push((k.clone(), v.clone())),
+                            }
+                        }
+                        t.children.extend(own.children.clone());
+                    }
+                    None => merged.children.push(own.clone()),
+                },
+            }
+        }
+        Some(merged)
+    }
+
+    // ---- atlases and textures -------------------------------------------
+    fn atlas(&mut self, fs: &mut FileSystem, xml: &str) -> Option<Atlas> {
+        if let Some(a) = self.atlases.get(xml) {
+            return a.clone();
+        }
+        let parsed = (|| -> Option<Atlas> {
+            let bytes = fs.read_bytes(xml)?;
+            let text = crate::util::text::decode_text(&bytes);
+            let root = XmlNode::parse_str(&text).ok()?;
+            let atlas = root.first_child("TextureAtlas").unwrap_or(&root);
+            let dir = crate::util::text::parent_dir(xml).to_string();
+            let image = atlas.attr("imagePath").map(|p| if p.starts_with('/') { p.to_string() } else { format!("{}/{}", dir, p) }).unwrap_or_default();
+            let mut a = Atlas { image, width: atlas.attr_f32("width", 0.0), height: atlas.attr_f32("height", 0.0), sprites: HashMap::new() };
+            for s in atlas.children_named("sprite") {
+                if let Some(name) = s.attr("n") {
+                    a.sprites.insert(name.to_string(), (s.attr_f32("x", 0.0), s.attr_f32("y", 0.0), s.attr_f32("w", 0.0), s.attr_f32("h", 0.0)));
+                }
+            }
+            Some(a)
+        })();
+        self.atlases.insert(xml.to_string(), parsed.clone());
+        parsed
+    }
+
+    /// Resolve a texture to (image resource, source rect in texels).
+    pub fn resolve_texture(&mut self, fs: &mut FileSystem, t: &Texture) -> Option<(String, Option<(f32, f32, f32, f32)>)> {
+        if t.file.is_empty() {
+            return None;
+        }
+        let lower = t.file.to_ascii_lowercase();
+        if lower.ends_with(".xml") || lower.ends_with(".txt") {
+            let a = self.atlas(fs, &t.file)?;
+            if t.uvname.is_empty() {
+                return Some((a.image, t.sub.filter(|(_, _, w, h)| *w > 0.0 && *h > 0.0).or(Some((0.0, 0.0, a.width, a.height)))));
+            }
+            let s = a.sprites.get(&t.uvname).or_else(|| a.sprites.get(&t.uvname.to_ascii_lowercase()))?;
+            return Some((a.image, Some(*s)));
+        }
+        Some((t.file.clone(), t.sub))
+    }
+
+    /// Load a font by `fonttype` name.
+    pub fn font(&mut self, fs: &mut FileSystem, name: &str) -> Option<(FontId, u32)> {
+        let def = self.fonts.get(name).cloned().or_else(|| self.fonts.get("BlackFont").cloned())?;
+        if let Some(id) = def.id {
+            return Some((id, def.px));
+        }
+        let bytes = fs.read_bytes(&def.file).or_else(|| fs.read_bytes("ui/fonts/heiti.ttf"))?;
+        let id = self.font_mgr.load(&def.file, bytes).ok()?;
+        let px = def.px;
+        if let Some(d) = self.fonts.get_mut(name) {
+            d.id = Some(id);
+        }
+        Some((id, px))
+    }
+
+    // ---- text --------------------------------------------------------------
+    /// `$3201` references resolved through `stringdef`.
+    pub fn resolve_text<'a>(&self, raw: &'a str, defs: &'a DefManager) -> Cow<'a, str> {
+        if let Some(rest) = raw.strip_prefix('$') {
+            if let Ok(id) = rest.trim().parse::<i32>() {
+                if let Some(t) = defs.get_string(id) {
+                    return Cow::Owned(t);
+                }
+            }
+        }
+        Cow::Borrowed(raw)
+    }
+
+    fn wrap_lines(text: &str, width: f32, measure: &mut dyn FnMut(&str) -> f32) -> Vec<String> {
+        let mut lines = Vec::new();
+        for raw in text.split('\n') {
+            if width <= 0.0 || measure(raw) <= width {
+                lines.push(raw.to_string());
+                continue;
+            }
+            let mut cur = String::new();
+            for ch in raw.chars() {
+                let mut next = cur.clone();
+                next.push(ch);
+                if !cur.is_empty() && measure(&next) > width {
+                    lines.push(std::mem::take(&mut cur));
+                }
+                cur.push(ch);
+            }
+            lines.push(cur);
+        }
+        lines
+    }
+
+    // ---- rendering ---------------------------------------------------------
+    pub fn draw(&mut self, canvas: &mut Canvas, textures: &mut TextureCache, fs: &mut FileSystem, defs: &DefManager) {
+        if self.layout_dirty {
+            self.layout();
+        }
+        let (sx, sy) = (self.screen_scale_x(), self.screen_scale_y());
+        let order = self.draw_order.clone();
+        let mut visible = 0u32;
+        let mut calls = 0u64;
+        for id in order {
+            let Some(f) = self.frames.get(id as usize) else { continue };
+            if f.parent.is_none() || !self.is_shown_chain(id) {
+                continue;
+            }
+            visible += 1;
+            let rect = IntRect::new((f.rect.x as f32 * sx).round() as i32, (f.rect.y as f32 * sy).round() as i32, (f.rect.w as f32 * sx).round() as i32, (f.rect.h as f32 * sy).round() as i32);
+            // copy everything needed so the frame borrow ends before drawing
+            let clipped = f.clipped;
+            let alpha = f.alpha;
+            let backdrop_color = f.backdrop.as_ref().and_then(|b| b.color);
+            let pushed = f.pushed && f.pushed_tex.is_none();
+            let normal_tex = f.normal_tex;
+            let pushed_tex = f.pushed_tex.filter(|_| f.pushed);
+            let checked = f.checked;
+            let checked_tex = f.checked_tex;
+            let thumb = f.thumb;
+            let default_text = if f.is_edit_box() && f.text.is_empty() && !f.default_text.is_empty() { Some(f.default_text.clone()) } else { None };
+            let mut sorted: Vec<RegionId> = f.regions.iter().copied().filter(|r| Some(*r) != f.normal_tex && Some(*r) != f.pushed_tex && Some(*r) != f.checked_tex && Some(*r) != f.thumb).collect();
+            sorted.sort_by_key(|r| self.regions.get(*r as usize).map(|r| r.layer).unwrap_or(0));
+            if clipped {
+                canvas.push_clip(rect);
+            }
+            if let Some(c) = backdrop_color {
+                canvas.fill_rect_alpha(rect, c, alpha);
+            }
+            if pushed {
+                canvas.fill_rect_alpha(rect, Color::new(1.0, 1.0, 1.0, 0.25), alpha);
+            }
+            for r in normal_tex.into_iter().chain(pushed_tex).chain(sorted) {
+                calls += self.draw_region(r, canvas, textures, fs, defs, (sx, sy), alpha);
+            }
+            if checked {
+                match checked_tex {
+                    Some(c) => calls += self.draw_region(c, canvas, textures, fs, defs, (sx, sy), alpha),
+                    None => canvas.stroke_rect(rect, Color::WHITE.with_alpha(0.6 * alpha), 2),
+                }
+            }
+            if let Some(t) = thumb {
+                calls += self.draw_region(t, canvas, textures, fs, defs, (sx, sy), alpha);
+            }
+            if let Some(text) = default_text {
+                let mut r = rect;
+                r.x += 4;
+                self.draw_text_line(canvas, fs, &text, r, Color::new(0.6, 0.6, 0.6, alpha), "left", "middle", "BlackFont", 16.0);
+            }
+            if clipped {
+                canvas.pop_clip();
+            }
+        }
+        canvas.reset_clip();
+        self.stats.visible = visible;
+        self.stats.draw_calls = calls;
+    }
+
+    fn draw_region(&mut self, r: RegionId, canvas: &mut Canvas, textures: &mut TextureCache, fs: &mut FileSystem, defs: &DefManager, scale: (f32, f32), alpha: f32) -> u64 {
+        let Some(region) = self.regions.get(r as usize).cloned() else { return 0 };
+        if !region.shown || !self.is_shown_chain(region.owner) {
+            return 0;
+        }
+        let dst = IntRect::new((region.rect.x as f32 * scale.0).round() as i32, (region.rect.y as f32 * scale.1).round() as i32, (region.rect.w as f32 * scale.0).round() as i32, (region.rect.h as f32 * scale.1).round() as i32);
+        if dst.is_empty() {
+            return 0;
+        }
+        let a = alpha.clamp(0.0, 1.0);
+        match &region.kind {
+            RegionKind::Texture(t) => match self.resolve_texture(fs, t) {
+                Some((image_path, sub)) => match textures.load(fs, &image_path) {
+                    Some(img) => {
+                        if textures.info(&image_path).map(|i| i.placeholder).unwrap_or(false) {
+                            self.missing(&image_path);
+                        }
+                        let a = a * t.alpha;
+                        if a <= 0.0 {
+                            return 0;
+                        }
+                        let (sw, sh) = (img.width as i32, img.height as i32);
+                        let src = sub.map(|(x, y, w, h)| IntRect::new(x as i32, y as i32, w as i32, h as i32)).unwrap_or(IntRect::new(0, 0, sw, sh));
+                        let src = src.intersect(&IntRect::new(0, 0, sw, sh));
+                        if src.is_empty() {
+                            return 0;
+                        }
+                        if t.draw_type == "center" && t.slices.iter().any(|s| s.w > 0.0 && s.h > 0.0) {
+                            return self.draw_nine_slice(&img, t, src, dst, canvas, a);
+                        }
+                        if t.stretch_edge || t.color != Color::WHITE {
+                            canvas.draw_image_tinted(&img, dst, t.color, a);
+                        } else {
+                            canvas.draw_image(&img, Some(src), dst, a);
+                        }
+                        1
+                    }
+                    None => {
+                        self.missing(&image_path);
+                        canvas.fill_rect_alpha(dst, Color::new(1.0, 0.0, 1.0, 0.25), a);
+                        1
+                    }
+                },
+                None => self.missing(&t.file),
+            },
+            RegionKind::FontString(fs_) => {
+                let font = fs_.font.clone();
+                let text = self.resolve_text(&fs_.text, defs).into_owned();
+                self.draw_text_block(canvas, fs, &font, &text, dst, fs_.color.with_alpha(fs_.color.a * fs_.alpha * a), fs_.justify_h.clone(), fs_.justify_v.clone(), fs_.wrap, fs_.line_interval, fs_.shadow, fs_.scale);
+                1
+            }
+        }
+    }
+
+    /// `DrawType="center"`: corner/edge slices keep their size, the middle stretches.
+    fn draw_nine_slice(&self, img: &Image, t: &Texture, src: IntRect, dst: IntRect, canvas: &mut Canvas, a: f32) -> u64 {
+        let mut n = 0;
+        for s in t.slices.iter().filter(|s| s.w > 0.0 && s.h > 0.0) {
+            let part = IntRect::new(s.offset_x as i32 + src.x, s.offset_y as i32 + src.y, s.w as i32, s.h as i32).intersect(&IntRect::new(src.x, src.y, src.w, src.h));
+            if part.is_empty() {
+                continue;
+            }
+            let (pw, ph) = (part.w.min(dst.w), part.h.min(dst.h));
+            let place = |name: &str| -> Option<(i32, i32, i32, i32)> {
+                Some(match name {
+                    "Left" => (0, 0, pw, dst.h),
+                    "Center" => (pw, 0, (dst.w - 2 * pw).max(1), dst.h),
+                    "Right" => (dst.w - pw, 0, pw, dst.h),
+                    "Top" => (0, 0, dst.w, ph),
+                    "Bottom" => (0, dst.h - ph, dst.w, ph),
+                    "Topleft" | "TopLeft" => (0, 0, pw, ph),
+                    "Topright" | "TopRight" => (dst.w - pw, 0, pw, ph),
+                    "Bottomleft" | "BottomLeft" => (0, dst.h - ph, pw, ph),
+                    "Bottomright" | "BottomRight" => (dst.w - pw, dst.h - ph, pw, ph),
+                    _ => (0, 0, dst.w, dst.h),
+                })
+            };
+            if let Some((px, py, pw2, ph2)) = place(&s.name) {
+                let sub_dst = IntRect::new(dst.x + px, dst.y + py, pw2.max(1).min(dst.w), ph2.max(1).min(dst.h));
+                let sub_src = IntRect::new(part.x, part.y, if s.name == "Center" { part.w } else { part.w.min(sub_dst.w) }, if s.name == "Center" { part.h } else { part.h.min(sub_dst.h) });
+                canvas.draw_image(img, Some(sub_src), sub_dst, a);
+                n += 1;
+            }
+        }
+        n
+    }
+
+    fn missing(&mut self, name: &str) -> u64 {
+        if self.stats.missing_textures.len() < 64 && !self.stats.missing_textures.iter().any(|n| n == name) {
+            self.stats.missing_textures.push(name.to_string());
+        }
+        0
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn draw_text_block(&mut self, canvas: &mut Canvas, fs: &mut FileSystem, font: &str, text: &str, dst: IntRect, color: Color, justify_h: String, justify_v: String, wrap: bool, line_interval: f32, shadow: Option<Color>, scale: f32) {
+        if text.is_empty() || dst.is_empty() {
+            return;
+        }
+        let font = if font.is_empty() { "BlackFont" } else { font };
+        let Some((fid, px)) = self.font(fs, font) else { return };
+        let px = (px as f32 * scale).round().max(1.0) as u32;
+        let lh = self.font_mgr.line_height(fid, px).max(px as f32) + line_interval;
+        let wrap_w = if wrap { dst.w as f32 } else { 0.0 };
+        let lines = Self::wrap_lines(text, wrap_w, &mut |s| self.font_mgr.measure(fid, s, px));
+        let total = lh * lines.len() as f32;
+        // the em box is centred in the line; glyphs hang from the baseline
+        let top = match justify_v.as_str() {
+            "middle" | "center" => dst.y as f32 + (dst.h as f32 - total) / 2.0,
+            "bottom" => dst.y as f32 + dst.h as f32 - total,
+            _ => dst.y as f32,
+        };
+        let mut y = top + (lh - px as f32) * 0.5 + self.font_mgr.ascent(fid, px);
+        let x0 = match justify_h.as_str() {
+            "center" => dst.x as f32 + dst.w as f32 / 2.0,
+            "right" => dst.x as f32 + dst.w as f32,
+            _ => dst.x as f32,
+        };
+        canvas.push_clip(dst);
+        for line in &lines {
+            if y as i32 >= dst.bottom() {
+                break;
+            }
+            let lw = self.font_mgr.measure(fid, line, px);
+            let x = match justify_h.as_str() {
+                "center" => x0 - lw / 2.0,
+                "right" => x0 - lw,
+                _ => x0,
+            };
+            self.draw_glyphs(canvas, fid, px, line, x, y, color, shadow);
+            y += lh;
+        }
+        canvas.pop_clip();
+    }
+
+    fn draw_text_line(&mut self, canvas: &mut Canvas, fs: &mut FileSystem, text: &str, rect: IntRect, color: Color, justify_h: &str, justify_v: &str, font: &str, px: f32) {
+        self.draw_text_block(canvas, fs, font, text, rect, color, justify_h.to_string(), justify_v.to_string(), false, 0.0, None, px / 16.0);
+    }
+
+    fn draw_glyphs(&mut self, canvas: &mut Canvas, fid: FontId, px: u32, text: &str, x: f32, y: f32, color: Color, shadow: Option<Color>) {
+        let mut pen = x;
+        for ch in text.chars() {
+            match self.font_mgr.glyph(fid, ch, px) {
+                Some(g) => {
+                    let (gx, gy) = (pen as i32, y as i32);
+                    if let Some(s) = shadow {
+                        canvas.draw_glyph(&g, gx + 1, gy + 1, s, color.a);
+                    }
+                    canvas.draw_glyph(&g, gx, gy, color, color.a);
+                    pen += g.advance;
+                }
+                None => pen += px as f32 * 0.5,
+            }
+        }
+    }
+
+    // ---- hit testing / input ---------------------------------------------
+    /// Top-most interactive frame containing a design-space point.
+    pub fn hit_test(&self, x: i32, y: i32) -> Option<FrameId> {
+        for &id in self.draw_order.iter().rev() {
+            let Some(f) = self.frames.get(id as usize) else { continue };
+            if f.parent.is_none() || f.input_transparent || !self.is_shown_chain(id) || f.rect.w <= 0 || f.rect.h <= 0 {
+                continue;
+            }
+            if f.rect.contains(x, y) && (f.is_button() || f.is_edit_box() || f.kind == "Slider" || f.is_scroll_frame() || f.handler("OnMouseDown").is_some()) {
+                return Some(id);
+            }
+        }
+        None
+    }
+}
+
+/// `<Offset><AbsDimension x y/></Offset>` of an anchor.
+fn offset_of(node: &XmlNode) -> (f32, f32) {
+    for tag in ["Offset", "OffSet", "offset"] {
+        if let Some(o) = node.first_child(tag) {
+            if let Some(v) = o.child_xy("AbsDimension").or_else(|| o.child_xy("RelDimension")) {
+                return v;
+            }
+            return (o.attr_f32("x", 0.0), o.attr_f32("y", 0.0));
+        }
+    }
+    (0.0, 0.0)
+}
+
+/// Colour of a `<Color>` element or of the node's `<Color>` child.
+fn color_of(node: &XmlNode) -> Option<Color> {
+    if node.name == "Color" {
+        return Some(Color::from_rgba8(node.attr_int("r", 255) as u8, node.attr_int("g", 255) as u8, node.attr_int("b", 255) as u8, node.attr_int("a", 255) as u8));
+    }
+    if let Some(c) = node.attr("color").or_else(|| node.attr("textcolor")) {
+        return Some(parse_color_str(c));
+    }
+    node.color()
+}
+
+thread_local! {
+    /// `lang_ver` code of the UI language ("cn", "tw", "en", …); the game
+    /// ships one element per language and creates the matching one.
+    static UI_LANGUAGE: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
+}
+
+/// `FrameManager::set_language` stores it here for the element filters.
+pub fn set_ui_language(code: &str) {
+    UI_LANGUAGE.with(|l| *l.borrow_mut() = code.to_string());
+}
+/// Current `lang_ver` code.
+pub fn ui_language() -> String {
+    let l = UI_LANGUAGE.with(|l| l.borrow().clone());
+    if l.is_empty() { "cn".into() } else { l }
+}
+
+/// Is a `<… lang_ver="cn">` element created for the current language?
+/// `foreign` stands for every non-Chinese language.
+fn lang_ok(node: &XmlNode) -> bool {
+    match node.attr("lang_ver") {
+        None | Some("") => true,
+        Some(v) => {
+            let lang = ui_language();
+            let v = v.trim();
+            v == lang || (v == "foreign" && lang != "cn")
+        }
+    }
+}
+
+/// Desktop host: elements whose `platform` list names only touch / Apple /
+/// Windows-Phone platforms are not created ("pc|android" stays), and only
+/// the element of the current language is.
+fn platform_ok(node: &XmlNode) -> bool {
+    let platform = match node.attr("platform") {
+        None | Some("") => true,
+        Some(p) => !p.split('|').all(|v| matches!(v.trim(), "ios" | "android" | "mac" | "wp")),
+    };
+    platform && lang_ok(node)
+}
+
+/// Collect elements named `name` under `container` elements (or directly
+/// under the node when they are not nested), honouring `platform`.
+fn collect_platform_children<'a>(node: &'a XmlNode, container: &str, name: &str, out: &mut Vec<&'a XmlNode>) {
+    for c in &node.children {
+        if c.name == container {
+            for cc in &c.children {
+                if cc.name == name && platform_ok(cc) {
+                    out.push(cc);
+                }
+            }
+        } else if c.name == name && platform_ok(c) {
+            out.push(c);
+        }
+    }
+}
+
+fn collect_virtual(node: &XmlNode, out: &mut HashMap<String, XmlNode>) {
+    if node.attr_bool("virtual", false) {
+        if let Some(n) = node.attr("name") {
+            out.entry(n.to_string()).or_insert_with(|| node.clone());
+        }
+    }
+    for c in &node.children {
+        collect_virtual(c, out);
+    }
+}
+
+/// `color="A0000000"` (AARRGGBB) or `"FF0000"` (RRGGBB).
+pub fn parse_color_str(v: &str) -> Color {
+    let hex = v.trim().trim_start_matches('#');
+    let u = u32::from_str_radix(hex, 16).unwrap_or(0xFFFF_FFFF);
+    match hex.len() {
+        6 => Color::from_rgb255(((u >> 16) & 0xFF) as i32, ((u >> 8) & 0xFF) as i32, (u & 0xFF) as i32),
+        8 => Color::from_rgba8(((u >> 16) & 0xFF) as u8, ((u >> 8) & 0xFF) as u8, (u & 0xFF) as u8, (u >> 24) as u8),
+        3 => Color::from_rgba8(((u >> 8) & 0xF) as u8 * 17, ((u >> 4) & 0xF) as u8 * 17, (u & 0xF) as u8 * 17, 255),
+        4 => Color::from_rgba8(((u >> 12) & 0xF) as u8 * 17, ((u >> 8) & 0xF) as u8 * 17, ((u >> 4) & 0xF) as u8 * 17, (u & 0xF) as u8 * 17),
+        _ => Color::WHITE,
+    }
+}
+
+// ---- Lua dispatch ---------------------------------------------------------
+/// A handler call prepared for the VM (the engine is not borrowed while it runs).
+#[derive(Clone, Debug)]
+pub struct UiCall {
+    pub frame: FrameId,
+    pub handler: String,
+    pub code: String,
+    pub args: Vec<UiArg>,
+}
+
+/// Argument of a UI handler (plain data: the Lua value is created when run).
+#[derive(Clone, Debug, PartialEq)]
+pub enum UiArg {
+    Nil,
+    Int(i64),
+    Num(f64),
+    Str(String),
+    Bool(bool),
+}
+
+fn args4(mut values: Vec<UiArg>) -> Vec<UiArg> {
+    values.resize(4, UiArg::Nil);
+    values
+}
+
+fn call_of(f: &UiFrame, handler: &str, args: Vec<UiArg>) -> Option<UiCall> {
+    f.handler(handler).map(|code| UiCall { frame: f.id, handler: handler.to_string(), code: code.to_string(), args: args4(args) })
+}
+
+impl FrameManager {
+    /// `OnLoad` of the given frames.
+    pub fn load_calls(&self, ids: &[FrameId]) -> Vec<UiCall> {
+        ids.iter().filter_map(|&id| self.frame(id).and_then(|f| call_of(f, "OnLoad", vec![]))).collect()
+    }
+    /// `OnEvent` of every shown frame registered for the event's name.
+    pub fn event_calls(&self, ev: &GameEvent) -> Vec<UiCall> {
+        self.frames
+            .iter()
+            .filter(|f| f.shown && f.registered.iter().any(|n| n.eq_ignore_ascii_case(&ev.name)))
+            .filter_map(|f| call_of(f, "OnEvent", vec![UiArg::Str(ev.name.clone())]))
+            .collect()
+    }
+    /// `OnShow` / `OnHide` of a frame.
+    pub fn show_hide_calls(&self, id: FrameId) -> Vec<UiCall> {
+        let Some(f) = self.frame(id) else { return Vec::new() };
+        call_of(f, if f.shown { "OnShow" } else { "OnHide" }, vec![]).into_iter().collect()
+    }
+    /// `OnUpdate` of all frames whose interval elapsed.
+    pub fn update_calls(&mut self, dt: f32) -> Vec<UiCall> {
+        let mut calls = Vec::new();
+        for f in self.frames.iter_mut().filter(|f| f.update_time.is_some() && f.shown) {
+            let interval = f.update_time.unwrap_or(0.05);
+            f.update_accum += dt;
+            if f.update_accum >= interval {
+                f.update_accum = 0.0;
+                if let Some(c) = call_of(f, "OnUpdate", vec![UiArg::Num(interval.max(1e-3) as f64)]) {
+                    calls.push(c);
+                }
+            }
+        }
+        calls
+    }
+    /// Mouse press / release at a design-space point; returns the frame hit.
+    pub fn click_calls(&mut self, x: i32, y: i32) -> (Option<FrameId>, Vec<UiCall>) {
+        let Some(id) = self.hit_test(x, y) else {
+            self.cur_edit_box = None;
+            return (None, Vec::new());
+        };
+        self.cur_edit_box = self.frame(id).filter(|f| f.is_edit_box()).map(|f| f.id);
+        let mut calls = Vec::new();
+        if let Some(f) = self.frame(id) {
+            calls.extend(call_of(f, "OnMouseDown", vec![]));
+            calls.extend(call_of(f, "OnMouseUp", vec![]));
+            if f.is_button() && f.enabled {
+                calls.extend(call_of(f, "OnClick", vec![]));
+            }
+        }
+        (Some(id), calls)
+    }
+    /// Text typed into the current edit box.
+    pub fn typed_calls(&mut self, text: &str) -> Vec<UiCall> {
+        let Some(id) = self.cur_edit_box else { return Vec::new() };
+        let changed = match self.frames.get_mut(id as usize) {
+            Some(f) if f.max_chars <= 0 || (f.text.chars().count() as i32) < f.max_chars => {
+                f.text.push_str(text);
+                f.cursor = f.text.chars().count();
+                true
+            }
+            _ => false,
+        };
+        if changed {
+            if let Some(f) = self.frame(id) {
+                return call_of(f, "OnTextChanged", vec![]).into_iter().collect();
+            }
+        }
+        Vec::new()
+    }
+    /// Backspace in the current edit box.
+    pub fn backspace_calls(&mut self) -> Vec<UiCall> {
+        let Some(id) = self.cur_edit_box else { return Vec::new() };
+        if let Some(f) = self.frames.get_mut(id as usize) {
+            f.text.pop();
+            f.cursor = f.text.chars().count();
+        }
+        self.frame(id).and_then(|f| call_of(f, "OnTextChanged", vec![])).into_iter().collect()
+    }
+    /// Enter in the current edit box (`OnEnterPressed` gets the text).
+    pub fn enter_calls(&mut self) -> Vec<UiCall> {
+        let Some(id) = self.cur_edit_box else { return Vec::new() };
+        let text = self.frames.get_mut(id as usize).map(|f| {
+            f.history.push(f.text.clone());
+            f.text.clone()
+        }).unwrap_or_default();
+        self.frame(id).and_then(|f| call_of(f, "OnEnterPressed", vec![UiArg::Str(text)])).into_iter().collect()
+    }
+    /// Slider / scroll helpers used by input routing.
+    pub fn set_scroll(&mut self, id: FrameId, x: Option<f32>, y: Option<f32>) -> bool {
+        let Some(f) = self.frames.get_mut(id as usize) else { return false };
+        if let Some(y) = y {
+            f.scroll_y = y.clamp(-f.scroll_range_y.max(0.0), f.scroll_range_y.max(0.0));
+        }
+        if let Some(x) = x {
+            f.scroll_x = x.clamp(-f.scroll_range_x.max(0.0), f.scroll_range_x.max(0.0));
+        }
+        self.layout_dirty = true;
+        true
+    }
+}
+
+/// Run prepared handler calls (`this` = the frame).
+pub fn run_calls(vm: &mut ScriptVm, calls: Vec<UiCall>) -> usize {
+    let n = calls.len();
+    for c in calls {
+        let mut args = Vec::with_capacity(c.args.len());
+        for a in &c.args {
+            let v = match a {
+                UiArg::Nil => mlua::Value::Nil,
+                UiArg::Int(i) => mlua::Value::Integer(*i),
+                UiArg::Num(f) => mlua::Value::Number(*f),
+                UiArg::Bool(b) => mlua::Value::Boolean(*b),
+                UiArg::Str(s) => mlua::Value::String(match vm.lua.create_string(s.as_bytes()) {
+                    Ok(s) => s,
+                    Err(_) => return n,
+                }),
+            };
+            args.push(v);
+        }
+        let _ = vm.call_handler(c.frame, &c.handler, &c.code, Some(handles::frame(c.frame)), args);
+    }
+    n
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn ui() -> FrameManager {
+        FrameManager::new(1280, 720)
+    }
+
+    fn temp_fs(tag: &str) -> (FileSystem, std::path::PathBuf) {
+        let dir = std::env::temp_dir().join(format!("mw-ui-{}-{}", tag, std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let _ = std::fs::create_dir_all(dir.join("ui"));
+        (FileSystem::new(dir.clone(), dir.join("data")), dir)
+    }
+
+    #[test]
+    fn handles_strata_colors_and_sides() {
+        assert_eq!(handles::frame(7), handles::FRAME_BASE | 7);
+        assert_eq!(handles::frame_of(handles::frame(7)), Some(7));
+        assert_eq!(handles::region_of(handles::frame(7)), None);
+        assert_eq!(handles::region_of(handles::region(3)), Some(3));
+        assert_eq!(handles::frame_of(handles::region(3)), None);
+        assert_eq!(strata_of("TOOLTIP"), 6);
+        assert!(strata_of("BACKGROUND") < strata_of("FULLSCREEN"));
+        assert_eq!(parse_color_str("FF0000"), Color::RED);
+        assert!((parse_color_str("A0000000").a - 160.0 / 255.0).abs() < 1e-6);
+        assert_eq!(parse_color_str("F00"), Color::RED);
+        assert_eq!(parse_color_str("bogus"), Color::WHITE);
+        assert_eq!(layer_level("HIGHLIGHT"), 3);
+        assert_eq!(sides("topleft"), (Some(Side::Left), Some(Side::Top)));
+        assert_eq!(sides("bottomright"), (Some(Side::Right), Some(Side::Bottom)));
+        assert_eq!(sides("center"), (Some(Side::Center), Some(Side::Center)));
+        assert_eq!(sides("left"), (Some(Side::Left), Some(Side::Top)));
+        assert_eq!(FrameManager::anchor_offset("bottomright", 10.0, 20.0), (10.0, 20.0));
+        assert_eq!(FrameManager::anchor_offset("center", 10.0, 20.0), (5.0, 10.0));
+        assert_eq!(offset_of(&XmlNode::parse_str("<Anchor point=\"left\"><Offset><AbsDimension x=\"3\" y=\"-1\"/></Offset></Anchor>").unwrap()), (3.0, -1.0));
+        assert_eq!(offset_of(&XmlNode::parse_str("<Anchor point=\"left\"/>").unwrap()), (0.0, 0.0));
+        let c = XmlNode::parse_str("<Color r=\"1\" g=\"2\" b=\"3\"/>").unwrap();
+        assert_eq!(color_of(&c).unwrap().to_rgba8(), [1, 2, 3, 255]);
+        assert_eq!(color_of(&XmlNode::parse_str("<FontString color=\"00FF00\"/>").unwrap()).unwrap(), Color::GREEN);
+        assert!(color_of(&XmlNode::parse_str("<FontString/>").unwrap()).is_none());
+        assert!(platform_ok(&XmlNode::parse_str("<Frame platform=\"pc|android\"/>").unwrap()));
+        assert!(!platform_ok(&XmlNode::parse_str("<Frame platform=\"ios\"/>").unwrap()));
+    }
+
+    #[test]
+    fn create_frames_and_layout() {
+        let mut m = ui();
+        let a = m.create_frame("Frame", "A", None, 200.0, 100.0, 10.0, 20.0);
+        assert_eq!(m.find("A"), Some(a));
+        let b = m.create_frame("Button", "B", Some(a), 50.0, 30.0, 5.0, 5.0);
+        assert_eq!(m.frame(b).unwrap().parent, Some(a));
+        let c = m.create_frame("Frame", "C", Some(9999), 10.0, 10.0, 0.0, 0.0);
+        assert_eq!(m.frame(c).unwrap().parent, Some(0), "unknown parent falls back to the root");
+        let ra = m.frame(a).unwrap().rect;
+        let rb = m.frame(b).unwrap().rect;
+        assert_eq!((ra.x, ra.y, ra.w, ra.h), (10, 20, 200, 100));
+        assert_eq!((rb.x, rb.y, rb.w, rb.h), (15, 25, 50, 30));
+        assert!(m.draw_order.iter().position(|i| *i == a) < m.draw_order.iter().position(|i| *i == b));
+        m.frame_mut(b).unwrap().anchors = vec![Anchor { point: "center".into(), relative_point: "center".into(), ..Anchor::topleft() }];
+        m.layout();
+        let rb2 = m.frame(b).unwrap().rect;
+        assert_eq!((rb2.x, rb2.y), (10 + 100 - 25, 20 + 50 - 15));
+        assert_eq!(m.hit_test(110, 70), Some(b), "button hit at its centred position");
+        assert!(m.hit_test(600, 600).is_none(), "plain frame is not interactive");
+        assert!(m.hit_test(16, 26).is_none(), "A alone is not interactive");
+        m.show(b, false);
+        assert!(!m.is_shown_chain(b));
+        assert!(m.hit_test(110, 70).is_none());
+        m.show(a, false);
+        assert!(!m.is_shown_chain(a));
+        assert_eq!(m.remove_frame(a), true);
+        assert!(m.find("A").is_none() && m.find("B").is_none());
+        assert!(m.frame(a).unwrap().children.is_empty());
+        assert!(!m.remove_frame(99));
+        assert!(!m.remove_frame(0), "the root cannot be removed");
+        // two anchors size the frame
+        let d = m.create_frame("Frame", "D", None, 1.0, 1.0, 0.0, 0.0);
+        m.frame_mut(d).unwrap().anchors = vec![
+            Anchor { point: "topleft".into(), relative_point: "topleft".into(), x: 10.0, y: 20.0, ..Anchor::topleft() },
+            Anchor { point: "bottomright".into(), relative_point: "bottomright".into(), x: -5.0, y: -6.0, ..Anchor::topleft() },
+        ];
+        m.layout();
+        assert_eq!(m.frame(d).unwrap().rect, IntRect::new(10, 20, 1280 - 15, 720 - 26));
+        // right/bottom only: position is derived from the size
+        m.frame_mut(d).unwrap().anchors = vec![Anchor { point: "bottomright".into(), relative_point: "bottomright".into(), ..Anchor::topleft() }];
+        m.layout();
+        let rd = m.frame(d).unwrap().rect;
+        assert_eq!((rd.x + rd.w, rd.y + rd.h), (1280, 720));
+        assert!(m.create_frame("Frame", "", None, 1.0, 1.0, 0.0, 0.0) > 0);
+    }
+
+    #[test]
+    fn text_events_and_regions() {
+        let mut m = ui();
+        let a = m.create_frame("Frame", "T", None, 200.0, 50.0, 0.0, 0.0);
+        let r = m.create_region(a, "TText", RegionKind::FontString(FontString::default()));
+        assert_eq!(m.find_region("TText"), Some(r));
+        assert!(m.set_text(a, "hello"));
+        assert_eq!(m.get_text(a).as_deref(), Some("hello"));
+        assert_eq!(m.region_text(r).as_deref(), Some("hello"));
+        assert_eq!(m.object_text(handles::frame(a)).as_deref(), Some("hello"));
+        assert!(m.set_object_text(handles::region(r), "w"));
+        assert_eq!(m.object_text(handles::region(r)).as_deref(), Some("w"));
+        let mut fs = FontString::default();
+        fs.text = "x".into();
+        fs.color = Color::RED;
+        let r2 = m.create_region(a, "T2", RegionKind::FontString(fs));
+        assert_eq!(m.region_text(r2).as_deref(), Some("x"));
+        assert!(m.set_text_color(a, Color::BLUE));
+        assert_eq!(m.frame(a).unwrap().text_color, Color::BLUE);
+        match &m.region(r2).unwrap().kind {
+            RegionKind::FontString(f) => assert_eq!(f.color, Color::BLUE),
+            _ => panic!(),
+        }
+        assert_eq!(m.create_region(a, "Tex", RegionKind::Texture(Texture::default())), 2);
+        assert_eq!(m.object_text(handles::region(2)), None);
+        assert!(m.set_object_text(handles::region(2), "y"), "texture region → owner text");
+        assert_eq!(m.get_text(a).as_deref(), Some("y"));
+        assert!(!m.set_object_text(12345, "z"));
+        assert_eq!(m.create_region(999, "x", RegionKind::Texture(Texture::default())), u32::MAX);
+        assert!(m.register_event(a, "GE_LOAD_PROGRESS"));
+        assert!(m.register_event(a, "ge_load_progress"));
+        assert_eq!(m.frame(a).unwrap().registered.len(), 1);
+        assert!(m.unregister_event(a, "GE_LOAD_PROGRESS"));
+        assert!(m.frame(a).unwrap().registered.is_empty());
+        assert!(!m.register_event(50, "X"));
+        assert!(m.set_update_time(a, 0.1));
+        assert_eq!(m.frame(a).unwrap().update_time, Some(0.1));
+        assert!(m.set_update_time(a, 0.0));
+        assert!(m.frame(a).unwrap().update_time.is_none());
+        assert!(m.set_handler(a, "OnClick", "print(1)"));
+        assert_eq!(m.frame(a).unwrap().handler("OnClick"), Some("print(1)"));
+        assert!(m.frame(a).unwrap().is_button(), "OnClick script makes it a button");
+        assert_eq!(m.frame(0).unwrap().name, ROOT_NAME);
+        assert!(m.named_frames().any(|n| n == "T"));
+        assert_eq!((m.frame_count(), m.region_count()), (2, 3));
+        assert_eq!(m.frames_of_kind("Frame"), [0, a]);
+        m.set_screen(640, 360);
+        assert!((m.screen_scale_x() - 0.5).abs() < 1e-6 && (m.screen_scale_y() - 0.5).abs() < 1e-6);
+        let defs = DefManager::new();
+        assert_eq!(m.resolve_text("$3201", &defs), "$3201", "no defs loaded → unchanged");
+        assert_eq!(m.resolve_text("plain", &defs), "plain");
+        assert_eq!(FrameManager::wrap_lines("ab cd ef", 0.0, &mut |_| 0.0), ["ab cd ef"]);
+        assert_eq!(FrameManager::wrap_lines("abcdef", 3.0, &mut |s| s.len() as f32), ["abc", "def"]);
+        assert_eq!(FrameManager::wrap_lines("a\nb", 0.0, &mut |_| 0.0), ["a", "b"]);
+    }
+
+    #[test]
+    fn load_xml_templates_and_scripts() {
+        let (mut fs, dir) = temp_fs("xml");
+        std::fs::write(dir.join("ui/t.xml"), r#"<Ui><Script file="ui/t.lua"/><Font name="BlackFont12" type="ui/fonts/heiti.ttf" height="12"/>
+            <Texture name="TplBkg" virtual="true" file="ui/white.png" color="FF0000"/>
+            <Frame name="TplFrame" virtual="true"><Scripts><OnShow>tplShown = 1</OnShow></Scripts><Frames><Frame name="$parentInner"/></Frames></Frame>
+            <Frame name="A" inherits="TplFrame" hidden="false" platform="pc">
+                <Size><AbsDimension x="100" y="50"/></Size>
+                <Anchors><Anchor point="center" relativePoint="center" relativeTo="$parent"><Offset><AbsDimension x="0" y="0"/></Offset></Anchor></Anchors>
+                <Scripts><Script file="ui/inner.lua"/><OnLoad>loaded = 1</OnLoad><OnEvent>handled()</OnEvent></Scripts>
+                <Layers><Layer level="BACKGROUND"><Texture name="$parentBkg" inherits="TplBkg" file="ui/blue.png"/><FontString name="$parentText" text="$3201" fonttype="BlackFont12" justifyH="center"/></Layer></Layers>
+                <Frames><Button name="A_Btn" text="Go" platform="android"><Size><AbsDimension x="40" y="20"/></Size><Scripts><OnClick>clicked = 1</OnClick></Scripts></Button>
+                <Button name="A_Btn2" text="Go2" platform="pc|ios"/></Frames>
+            </Frame></Ui>"#).unwrap();
+        let mut m = ui();
+        let load = m.load_xml(&mut fs, "ui/t.xml").unwrap();
+        let a = m.find("A").unwrap();
+        let inner = m.find("AInner").unwrap();
+        let btn2 = m.find("A_Btn2").unwrap();
+        assert_eq!(load.scripts, ["ui/t.lua", "ui/inner.lua"]);
+        assert_eq!(load.frames, [a, inner, btn2], "android-only button skipped on pc");
+        assert!(m.find("A_Btn").is_none());
+        assert!(m.frame(a).unwrap().shown);
+        assert!(m.fonts.contains_key("BlackFont12"));
+        assert_eq!(m.frame(a).unwrap().rect, IntRect::new(590, 335, 100, 50), "centred 100x50 in 1280x720");
+        assert_eq!(m.frame(inner).unwrap().parent, Some(a));
+        assert_eq!(m.frame(a).unwrap().handler("OnShow"), Some("tplShown = 1"), "script inherited from the template");
+        let bkg = m.find_region("ABkg").unwrap();
+        let text = m.find_region("AText").unwrap();
+        match &m.region(bkg).unwrap().kind {
+            RegionKind::Texture(t) => {
+                assert_eq!(t.file, "ui/blue.png", "own file overrides the template");
+                assert_eq!(t.color, Color::RED, "colour inherited from the template");
+            }
+            _ => panic!(),
+        }
+        assert_eq!(m.region(text).unwrap().layer, 0);
+        assert_eq!(m.frame(btn2).unwrap().text, "Go2");
+        assert_eq!(m.frame(a).unwrap().handler("OnLoad"), Some("loaded = 1"));
+        let btn = m.create_frame("Button", "B", Some(a), 10.0, 10.0, 0.0, 0.0);
+        assert_eq!(m.frame(btn).unwrap().strata, m.frame(a).unwrap().strata);
+        m.frame_mut(a).unwrap().shown = false;
+        m.layout();
+        assert!(!m.is_shown_chain(btn));
+        let mut vm = ScriptVm::new().unwrap();
+        let load_calls = m.load_calls(&[a, inner, btn2]);
+        assert_eq!(load_calls.len(), 1);
+        assert_eq!(run_calls(&mut vm, load_calls), 1);
+        let loaded: i64 = vm.eval("return loaded").unwrap();
+        assert_eq!(loaded, 1);
+        m.register_event(a, "GE_LOAD_PROGRESS");
+        m.frame_mut(a).unwrap().shown = true;
+        let ev = GameEvent::new(19, vec![("loadprogress".into(), crate::game::event::EventValue::Table(vec![("progress".into(), crate::game::event::EventValue::Int(40))]))]);
+        assert_eq!(ev.name, "GE_LOAD_PROGRESS");
+        assert_eq!(run_calls(&mut vm, m.event_calls(&ev)), 1);
+        m.show(a, false);
+        assert!(m.event_calls(&ev).is_empty(), "hidden frames get no events");
+        m.frame_mut(a).unwrap().shown = true;
+        m.frame_mut(a).unwrap().scripts.insert("OnLoad".into(), "x = = 1".into());
+        run_calls(&mut vm, m.load_calls(&[a]));
+        assert!(vm.last_error.contains("syntax"), "{}", vm.last_error);
+        assert!(m.load_xml(&mut fs, "ui/none.xml").is_err());
+        std::fs::write(dir.join("ui/bad.xml"), "<Nope/>").unwrap();
+        assert!(m.load_xml(&mut fs, "ui/bad.xml").is_err());
+        std::fs::write(dir.join("ui/bad2.xml"), "<Ui><Frame><Size><AbsDimension x='10'></Size></Frame></Ui>").unwrap();
+        assert!(m.load_xml(&mut fs, "ui/bad2.xml").is_err(), "malformed xml");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn handler_calls_click_and_typing() {
+        let mut m = ui();
+        let b = m.create_frame("Button", "B", None, 40.0, 20.0, 100.0, 100.0);
+        m.set_handler(b, "OnClick", "hits = (hits or 0) + 1");
+        m.set_handler(b, "OnMouseDown", "downs = (downs or 0) + 1");
+        m.set_handler(b, "OnShow", "shows = (shows or 0) + 1");
+        m.set_handler(b, "OnHide", "hides = (hides or 0) + 1");
+        m.set_handler(b, "OnTextChanged", "changed = (changed or 0) + 1");
+        m.set_update_time(b, 0.5);
+        let mut vm = ScriptVm::new().unwrap();
+        assert!(m.update_calls(0.3).is_empty());
+        assert!(m.update_calls(0.3).is_empty(), "no OnUpdate handler");
+        m.set_handler(b, "OnUpdate", "ups = (ups or 0) + arg1");
+        let calls = m.update_calls(0.6);
+        assert_eq!(calls.len(), 1);
+        assert_eq!(run_calls(&mut vm, calls), 1);
+        let ups: f64 = vm.eval("return ups").unwrap();
+        assert_eq!(ups, 0.5);
+        assert!(m.load_calls(&[b, 999]).is_empty());
+        let (hit, calls) = m.click_calls(110, 110);
+        assert_eq!(hit, Some(b));
+        assert_eq!(calls.len(), 2, "OnMouseDown and OnClick (no OnMouseUp handler)");
+        run_calls(&mut vm, calls);
+        let hits: i64 = vm.eval("return hits").unwrap();
+        let downs: i64 = vm.eval("return downs").unwrap();
+        assert_eq!((hits, downs), (1, 1));
+        assert!(m.cur_edit_box.is_none(), "buttons do not take the text cursor");
+        let (none, calls3) = m.click_calls(500, 500);
+        assert!(none.is_none() && calls3.is_empty());
+        m.frame_mut(b).unwrap().enabled = false;
+        let (_, calls4) = m.click_calls(110, 110);
+        run_calls(&mut vm, calls4);
+        let hits3: i64 = vm.eval("return hits").unwrap();
+        assert_eq!(hits3, 1, "disabled buttons do not fire OnClick");
+        m.frame_mut(b).unwrap().enabled = true;
+        m.show(b, false);
+        run_calls(&mut vm, m.show_hide_calls(b));
+        let hides: i64 = vm.eval("return hides").unwrap();
+        assert_eq!(hides, 1);
+        m.show(b, true);
+        run_calls(&mut vm, m.show_hide_calls(b));
+        let shows: i64 = vm.eval("return shows").unwrap();
+        assert_eq!(shows, 1);
+        // edit box
+        let e = m.create_frame("EditBox", "E", None, 200.0, 30.0, 0.0, 0.0);
+        m.frame_mut(e).unwrap().max_chars = 3;
+        m.set_handler(e, "OnTextChanged", "changed = (changed or 0) + 1");
+        let (hit, _) = m.click_calls(10, 10);
+        assert_eq!(hit, Some(e));
+        assert_eq!(m.cur_edit_box, Some(e));
+        run_calls(&mut vm, m.typed_calls("ab"));
+        run_calls(&mut vm, m.typed_calls("c"));
+        run_calls(&mut vm, m.typed_calls("d"));
+        assert_eq!(m.get_text(e).as_deref(), Some("abc"), "max chars honoured");
+        let changed: i64 = vm.eval("return changed").unwrap();
+        assert_eq!(changed, 2);
+        run_calls(&mut vm, m.backspace_calls());
+        assert_eq!(m.get_text(e).as_deref(), Some("ab"));
+        run_calls(&mut vm, m.enter_calls());
+        assert_eq!(m.frame(e).unwrap().history, ["ab"]);
+        m.cur_edit_box = None;
+        assert!(m.typed_calls("x").is_empty() && m.enter_calls().is_empty() && m.backspace_calls().is_empty());
+        m.cur_edit_box = Some(e);
+        assert!(m.remove_frame(e));
+        assert!(m.cur_edit_box.is_none());
+        assert!(m.show_hide_calls(999).is_empty());
+        let sc = m.create_frame("ScrollFrame", "S", None, 100.0, 100.0, 0.0, 0.0);
+        m.frame_mut(sc).unwrap().scroll_range_y = 50.0;
+        assert!(m.set_scroll(sc, None, Some(80.0)));
+        assert_eq!(m.frame(sc).unwrap().scroll_y, 50.0);
+        assert!(m.set_scroll(sc, Some(-10.0), None) && !m.set_scroll(999, None, None));
+        vm.clear_handlers(b);
+    }
+
+    #[test]
+    fn atlas_fonts_and_drawing() {
+        let (mut fs, dir) = temp_fs("atlas");
+        std::fs::create_dir_all(dir.join("ui/tex")).unwrap();
+        std::fs::create_dir_all(dir.join("ui/fonts")).unwrap();
+        std::fs::write(dir.join("ui/tex/a.xml"), r#"<TextureAtlas imagePath="sheet.png" width="128" height="64"><sprite n="btn.png" x="0" y="0" w="32" h="16"/><sprite n="dot" x="32" y="16" w="4" h="4"/></TextureAtlas>"#).unwrap();
+        std::fs::write(dir.join("ui/tex/sheet.png"), Image::new(128, 64, [255, 0, 0, 255]).to_png().unwrap()).unwrap();
+        let font_src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/ui/fonts/heiti.ttf");
+        std::fs::copy(&font_src, dir.join("ui/fonts/heiti.ttf")).unwrap();
+        let mut m = ui();
+        let mut t = Texture { file: "ui/tex/a.xml".into(), uvname: "btn.png".into(), ..Default::default() };
+        let (image, sub) = m.resolve_texture(&mut fs, &t).unwrap();
+        assert_eq!(image, "ui/tex/sheet.png");
+        assert_eq!(sub, Some((0.0, 0.0, 32.0, 16.0)));
+        t.uvname = "dot".into();
+        assert_eq!(m.resolve_texture(&mut fs, &t).unwrap().1, Some((32.0, 16.0, 4.0, 4.0)));
+        t.uvname = "missing".into();
+        assert!(m.resolve_texture(&mut fs, &t).is_none());
+        assert!(m.atlases.contains_key("ui/tex/a.xml"));
+        assert!(m.resolve_texture(&mut fs, &t).is_none());
+        let plain = Texture { file: "items/icon1.png".into(), sub: Some((1.0, 2.0, 3.0, 4.0)), ..Default::default() };
+        assert_eq!(m.resolve_texture(&mut fs, &plain), Some(("items/icon1.png".into(), Some((1.0, 2.0, 3.0, 4.0)))));
+        assert!(m.resolve_texture(&mut fs, &Texture::default()).is_none());
+        let (fid, px) = m.font(&mut fs, "BlackFont").unwrap();
+        assert_eq!(px, 16);
+        assert!(m.font_mgr.measure(fid, "abc", px) > 0.0);
+        let again = m.font(&mut fs, "BlackFont").unwrap();
+        assert_eq!((fid, px), again, "cached");
+        let (fid2, px2) = m.font(&mut fs, "NoSuch").unwrap();
+        assert_eq!((fid2, px2), (fid, px), "unknown fonttype falls back to BlackFont");
+        // draw a frame with an atlas texture and text, then check pixels
+        fn pix(c: &Canvas, x: usize, y: usize) -> [u8; 3] {
+            let i = (y * c.width as usize + x) * 4;
+            [c.rgba8()[i], c.rgba8()[i + 1], c.rgba8()[i + 2]]
+        }
+        let f = m.create_frame("Frame", "F", None, 200.0, 100.0, 0.0, 0.0);
+        t.uvname = "btn.png".into();
+        let r = m.create_region(f, "FTex", RegionKind::Texture(t.clone()));
+        m.region_mut(r).unwrap().anchors = vec![Anchor::topleft()];
+        m.region_mut(r).unwrap().size = Size::fixed(64.0, 32.0);
+        let mut fsn = FontString::default();
+        fsn.text = "Hi".into();
+        fsn.color = Color::BLACK;
+        let tr = m.create_region(f, "FText", RegionKind::FontString(fsn));
+        m.region_mut(tr).unwrap().size = Size::fixed(100.0, 30.0);
+        m.region_mut(tr).unwrap().anchors = vec![Anchor { x: 5.0, y: 40.0, ..Anchor::topleft() }];
+        m.region_mut(tr).unwrap().layer = 1;
+        let defs = DefManager::new();
+        let mut canvas = Canvas::new(200, 100);
+        let mut textures = TextureCache::new(0);
+        m.draw(&mut canvas, &mut textures, &mut fs, &defs);
+        assert!(m.stats.draw_calls >= 2);
+        assert_eq!(pix(&canvas, 10, 10), [255, 0, 0], "atlas sprite drawn");
+        assert_eq!(pix(&canvas, 150, 80), [0, 0, 0], "untouched area stays clear");
+        let mut dark = 0;
+        for x in 5usize..60 {
+            for y in 40usize..70 {
+                let p = pix(&canvas, x, y);
+                if p[0] < 128 {
+                    dark += 1;
+                }
+            }
+        }
+        assert!(dark > 20, "text glyphs rendered: {}", dark);
+        assert!(m.stats.visible >= 1);
+        // missing texture → magenta placeholder, recorded
+        let mtex = Texture { file: "ui/missing.png".into(), ..Default::default() };
+        let mr = m.create_region(f, "FMissing", RegionKind::Texture(mtex));
+        m.region_mut(mr).unwrap().size = Size::fixed(10.0, 10.0);
+        m.region_mut(mr).unwrap().anchors = vec![Anchor { x: 150.0, y: 10.0, ..Anchor::topleft() }];
+        let mut canvas2 = Canvas::new(200, 100);
+        let mut textures2 = TextureCache::new(0);
+        m.draw(&mut canvas2, &mut textures2, &mut fs, &defs);
+        assert!(m.stats.missing_textures.contains(&"ui/missing.png".to_string()));
+        // nine-slice
+        let mut nine = Texture { file: "ui/tex/a.xml".into(), uvname: "btn.png".into(), draw_type: "center".into(), ..Default::default() };
+        nine.slices = vec![Slice { name: "Left".into(), offset_x: 0.0, offset_y: 0.0, w: 8.0, h: 16.0 }, Slice { name: "Right".into(), offset_x: 24.0, offset_y: 0.0, w: 8.0, h: 16.0 }];
+        let nr = m.create_region(f, "FNine", RegionKind::Texture(nine));
+        m.region_mut(nr).unwrap().size = Size::fixed(100.0, 30.0);
+        let mut canvas3 = Canvas::new(200, 100);
+        let mut textures3 = TextureCache::new(0);
+        m.draw(&mut canvas3, &mut textures3, &mut fs, &defs);
+        assert_eq!(pix(&canvas3, 2, 2), [255, 0, 0]);
+        assert_eq!(pix(&canvas3, 97, 2), [255, 0, 0], "right slice keeps its place");
+        assert!(m.frame(f).unwrap().regions.len() >= 4);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+}

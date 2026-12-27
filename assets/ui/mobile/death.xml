@@ -1,0 +1,648 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<Ui>
+	<Script file="ui/mobile/death.lua" />
+	<Frame name="DeathFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="5000">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0" />
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/white.png" stretchedge="true" color="8c000000">
+					<Size>
+						<RelDimension x="1.0" y="1.0" />
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+							<Offset>
+								<AbsDimension x="0" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentTombstone" file="ui/mobile/texture/uitex3.xml" uvname="fhjm_mubei">
+					<Size>
+						<AbsDimension x="257" y="307" />
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativeTo="$parent" relativePoint="top">
+							<Offset>
+								<AbsDimension x="0" y="116" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentCause" fonttype="BlackFont38" justifyH="center" text="$464" shadowcolor="ff4c094e">
+					<Color r="254" g="249" b="224" />
+					<Size>
+						<AbsDimension x="1000" y="38"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativeTo="$parentTombstone" relativePoint="bottom">
+							<Offset>
+								<AbsDimension x="0" y="12" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Button name="$parentReviveBtn" inherits="BtnTemplate2">
+				<Anchors>
+					<Anchor point="bottomright" relativePoint="bottom" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="-60" y="-140"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay" >
+						<FontString name="$parentText" fonttype="BlackFont34" fontStyle="border" justifyH="center" text="$470">
+							<Color r="254" g="249" b="224"/>
+							<Size>
+								<AbsDimension x="175" y="34"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentDesc" fonttype="BlackFont24" justifyH="right" text="$471">
+							<Color r="254" g="90" b="0"/>
+							<Size>
+								<AbsDimension x="300" y="24"/>
+							</Size>
+							<Anchors>
+								<Anchor point="topright" relativePoint="bottomright" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="2"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnClick>DeathReviveBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="$parentContinueBtn" inherits="BtnTemplate4">
+				<Anchors>
+					<Anchor point="bottomleft" relativePoint="bottom" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="60" y="-140"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay" >
+						<FontString name="$parentText" fonttype="BlackFont24" fontStyle="border" justifyH="center" text="$472">
+							<Color r="255" g="253" b="222"/>
+							<Size>
+								<AbsDimension x="175" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentDesc" fonttype="BlackFont24" text="$473">
+							<Color r="254" g="249" b="224"/>
+							<Size>
+								<AbsDimension x="400" y="52"/>
+							</Size>
+							<Anchors>
+								<Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="2"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<Texture name="$parentStarIcon" file="ui/mobile/texture/uitex.xml" uvname="juese_xingxing05.png" hidden="true">
+							<Size>
+								<AbsDimension x="24" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentText">
+									<Offset>
+										<AbsDimension x="60" y="6"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+						<FontString name="$parentStarNum" fonttype="BlackFont24" fontStyle="border" text="×1" hidden="true">
+							<Color r="254" g="249" b="224"/>
+							<Size>
+								<AbsDimension x="120" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="left" relativePoint="right" relativeTo="$parentStarIcon">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<Texture name="$parentActivityBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="universal_qipao.png" hidden="false" UVType="turn180">
+							<Size>
+								<AbsDimension x="341" y="110"/>
+							</Size>
+							<Anchors>
+								<Anchor point="left" relativePoint="right" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="-20"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+						<FontString name="$parentActivityDesc" fonttype="BlackFont21" justifyH="center" text="$1056" hidden="false">
+							<Color r="138" g="91" b="36"/>
+							<Size>
+								<AbsDimension x="255" y="55"/>
+							</Size>
+							<Anchors>
+								<Anchor point="top" relativePoint="top" relativeTo="$parentActivityBkg">
+									<Offset>
+										<AbsDimension x="10" y="37"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<Texture name="$parentActivityIcon" file="ui/mobile/texture/uitex2.xml" uvname="face1.png" hidden="false">
+							<Size>
+								<AbsDimension x="30" y="30"/>
+							</Size>
+							<Anchors>
+								<Anchor point="bottomright" relativePoint="bottomright" relativeTo="$parentActivityDesc">
+									<Offset>
+										<AbsDimension x="-35" y="-10"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+						<Texture name="$parentADIcon" file="ui/mobile/texture/uitex2.xml" uvname="ggjr_icon01" hidden="true" abs_x="26" abs_y="26">
+							<Anchors>
+								<Anchor point="left" relativePoint="left" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="25" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+					</Layer>
+				</Layers>
+				<!--
+				<Frames>
+					<RichText name="$parentActivityDesc" lineInterval="5" multiLine="false" fonttype="BlackFont21">
+						<Size>
+							<AbsDimension x="255" y="80"/>
+						</Size>
+						<Anchors>
+							<Anchor point="top" relativePoint="top" relativeTo="$parentActivityBkg">
+								<Offset>
+									<AbsDimension x="10" y="30"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</RichText>
+				</Frames>
+				-->
+				<Scripts>
+					<OnClick>DeathContinueBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="$parentBackMainMenuBtn" >
+				<Size>
+					<AbsDimension x="134" y="43" />
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativeTo="$parentChenDi" relativePoint="topleft">
+						<Offset>
+							<AbsDimension x="25" y="15"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentName" fonttype="BlackFont21" lineInterval="1" fontStyle="border" text="$3052">
+							<Color r="255" g="253" b="222"/>
+							<Size>
+								<AbsDimension x="115" y="22"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban02" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban02" abs_x="64" abs_y="50">
+					<Size>
+						<AbsDimension x="130" y="47"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>DeathBackMainMenuBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<Frame name="$parentChooseFrame">
+				<Size>
+					<RelDimension x="1.0" y="1.0" />
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+						<Offset>
+							<AbsDimension x="0" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentBkg" file="ui/white.png" stretchedge="true" color="8c000000"/>
+					</Layer>
+				</Layers>
+				<Frames>
+					<Frame name="$parentContent" abs_x="527" abs_y="254">
+						<Anchors>
+							<Anchor point="bottomright" relativeTo="DeathFrameContinueBtn" relativePoint="topright">
+								<Offset>
+									<AbsDimension x="0" y="-10"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<Texture name="$parentBkg" file="ui/mobile/texture/uitex.xml" uvname="ggjr_diban01" DrawType="ninesquare">
+									<NineSquare>
+										<Topleft		offsetX="0"  offsetY="0"	w="140"	h="60"/>
+										<Top			offsetX="140" offsetY="0"	w="140"  h="60"/>
+										<Topright		offsetX="280" offsetY="0"	w="140"	h="60"/>
+										<Left			offsetX="0"  offsetY="60"	w="140"	h="60"/>
+										<Center			offsetX="140" offsetY="60"	w="140"	h="60"/>
+										<Right			offsetX="280" offsetY="60"	w="140"	h="60"/>
+										<Bottomleft		offsetX="0"  offsetY="120"	w="140"	h="60"/>
+										<Bottom			offsetX="140" offsetY="120"	w="140"	h="60"/>
+										<Bottomright	offsetX="280" offsetY="120"	w="140"	h="60"/>
+										<OffSet x="140" y="60" />
+									</NineSquare>
+								</Texture>
+								<FontString name="$parentDescTitle" fonttype="BlackFont21" justifyH="center" fontStyle="border" text="$4928">
+									<Color r="98" g="65" b="48" />
+									<Size>
+										<AbsDimension x="510" y="22"/>
+									</Size>
+									<Anchors>
+										<Anchor point="top" relativeTo="$parent" relativePoint="top">
+											<Offset>
+												<AbsDimension x="0" y="45" />
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Frames>
+							<Button name="$parentContinueBtn" inherits="BtnTemplate2">
+								<Anchors>
+									<Anchor point="bottomright" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="-30" y="-70"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Layers>
+									<Layer level="overlay" >
+										<FontString name="$parentText" fonttype="BlackFont24" fontStyle="border" justifyH="center" text="$472">
+											<Color r="255" g="253" b="222"/>
+											<Size>
+												<AbsDimension x="175" y="25"/>
+											</Size>
+											<Anchors>
+												<Anchor point="top" relativePoint="top" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="0" y="15"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>
+										<Texture name="$parentStarIcon" file="ui/mobile/texture/uitex.xml" uvname="juese_xingxing05.png" hidden="false">
+											<Size>
+												<AbsDimension x="24" y="25"/>
+											</Size>
+											<Anchors>
+												<Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentText">
+													<Offset>
+														<AbsDimension x="60" y="6"/>
+													</Offset>
+												</Anchor>
+											</Anchors>	
+										</Texture>
+										<FontString name="$parentStarNum" fonttype="BlackFont24" fontStyle="border" text="×1" hidden="false">
+											<Color r="254" g="249" b="224"/>
+											<Size>
+												<AbsDimension x="120" y="25"/>
+											</Size>
+											<Anchors>
+												<Anchor point="left" relativePoint="right" relativeTo="$parentStarIcon">
+													<Offset>
+														<AbsDimension x="0" y="0"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>
+									</Layer>
+								</Layers>
+								<Scripts>
+									<OnClick>DeathContinueRevice();</OnClick>
+								</Scripts>
+							</Button>
+							<Button name="$parentADContinueBtn" inherits="BtnTemplate4">
+								<Anchors>
+									<Anchor point="bottomleft" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="30" y="-70"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Layers>
+									<Layer level="overlay" >
+										<FontString name="$parentText" fonttype="BlackFont24" fontStyle="border" justifyH="center" text="$472">
+											<Color r="255" g="253" b="222"/>
+											<Size>
+												<AbsDimension x="175" y="25"/>
+											</Size>
+											<Anchors>
+												<Anchor point="top" relativePoint="top" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="0" y="15"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>
+										<Texture name="$parentIcon" file="ui/mobile/texture/uitex2.xml" uvname="ggjr_icon01" hidden="false">
+											<Size>
+												<AbsDimension x="26" y="26"/>
+											</Size>
+											<Anchors>
+												<Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentText">
+													<Offset>
+														<AbsDimension x="60" y="6"/>
+													</Offset>
+												</Anchor>
+											</Anchors>	
+										</Texture>
+										<FontString name="$parentCost" fonttype="BlackFont21" fontStyle="border" text="$362" hidden="false">
+											<Color r="254" g="249" b="224"/>
+											<Size>
+												<AbsDimension x="120" y="22"/>
+											</Size>
+											<Anchors>
+												<Anchor point="left" relativePoint="right" relativeTo="$parentIcon">
+													<Offset>
+														<AbsDimension x="2" y="0"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>	
+									</Layer>
+								</Layers>
+								<Scripts>
+									<OnClick>DeathChooseFrameADContinueBtn_OnClick();</OnClick>
+								</Scripts>
+							</Button>
+						</Frames>
+					</Frame>
+				</Frames>
+				<Scripts>
+					<OnClick>DeathFrameChooseFrame_OnClick();</OnClick>
+					<OnShow>DeathFrameChooseFrame_OnShow();</OnShow>
+				</Scripts>
+			</Frame>
+		</Frames>
+		<Scripts>
+			<OnLoad>DeathFrame_OnLoad();</OnLoad>
+			<OnEvent>DeathFrame_OnEvent();</OnEvent>
+			<OnShow>DeathFrame_OnShow();</OnShow>
+			<OnHide>DeathFrame_OnHide();</OnHide>
+		</Scripts>
+	</Frame>
+	<Frame name="ExtremityDeathFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="5000">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0" />
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/white.png" stretchedge="true" color="8c000000" />
+				<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitex.xml" uvname="lzy_22.png">
+					<Size>
+						<AbsDimension x="534" y="186" />
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativeTo="$parent" relativePoint="top">
+							<Offset>
+								<AbsDimension x="0" y="30" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentTitle" file="ui/mobile/texture/uitex4.xml" uvname="lzy_39">
+					<Size>
+						<AbsDimension x="385" y="48" />
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativeTo="$parentTitleBkg" relativePoint="top">
+							<Offset>
+								<AbsDimension x="0" y="107" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentDescBkg" file="ui/mobile/texture/uitex.xml" uvname="lzy_21.png">
+					<Size>
+						<AbsDimension x="386" y="307" />
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativeTo="$parentTitleBkg" relativePoint="bottom">
+							<Offset>
+								<AbsDimension x="0" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentDescTitle" fonttype="BlackFont34" justifyH="center" fontStyle="border" text="$3175" hidden="false">
+					<Color r="235" g="182" b="68" />
+					<Size>
+						<AbsDimension x="260" y="34"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativeTo="$parentDescBkg" relativePoint="top">
+							<Offset>
+								<AbsDimension x="0" y="13" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentDescTips" fonttype="BlackFont24" justifyH="center" fontStyle="border" text="$3178" hidden="true">
+					<Color r="235" g="182" b="68" />
+					<Size>
+						<AbsDimension x="260" y="25"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativeTo="$parentDescBkg" relativePoint="top">
+							<Offset>
+								<AbsDimension x="0" y="150" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentCause" fonttype="BlackFont21" justifyH="center" fontStyle="border" text="呃，野外冒险总是有点危险的..." shadowcolor="ff4c094e">
+					<Color r="255" g="254" b="189" />
+					<Size>
+						<AbsDimension x="1000" y="34"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativeTo="$parent" relativePoint="bottom">
+							<Offset>
+								<AbsDimension x="0" y="-45" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<RichText name="$parentTheScore" lineInterval="1" multiLine="false" fonttype="BlackFont28" fontStyle="border">
+				<Size>
+					<AbsDimension x="240" y="29"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentDescBkg">
+						<Offset>
+							<AbsDimension x="87" y="100"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</RichText>
+			<RichText name="$parentHighestScore" lineInterval="1" multiLine="false" fonttype="BlackFont28" fontStyle="border">
+				<Size>
+					<AbsDimension x="240" y="29"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentTheScore">
+						<Offset>
+							<AbsDimension x="0" y="55"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</RichText>
+			<RichText name="$parentRemainTime" lineInterval="1" multiLine="false" fonttype="BlackFont28" fontStyle="border">
+				<Size>
+					<AbsDimension x="240" y="29"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentDescBkg">
+						<Offset>
+							<AbsDimension x="82" y="90"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</RichText>
+			<Button name="$parentBackMainMenuBtn" inherits="BtnTemplate2">
+				<Anchors>
+					<Anchor point="top" relativePoint="top" relativeTo="$parentDescBkg">
+						<Offset>
+							<AbsDimension x="-115" y="320"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay" >
+						<FontString name="$parentName" fonttype="BlackFont28" justifyH="center" lineInterval="1" fontStyle="border" text="$3052">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="160" y="29"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnClick>ExtremityDeathFrameBackMainMenuBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="$parentRestartBtn" inherits="BtnTemplate2">
+				<Anchors>
+					<Anchor point="top" relativePoint="top" relativeTo="$parentDescBkg">
+						<Offset>
+							<AbsDimension x="115" y="320"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay" >
+						<FontString name="$parentName" fonttype="BlackFont28" justifyH="center" lineInterval="1" fontStyle="border" text="$3190">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="160" y="29"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnClick>ExtremityDeathFrameRestartBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+		</Frames>
+		<Scripts>
+			<OnLoad>ExtremityDeathFrame_OnLoad();</OnLoad>
+			<OnEvent>ExtremityDeathFrame_OnEvent();</OnEvent>
+			<OnShow>ExtremityDeathFrame_OnShow();</OnShow>
+			<OnHide>ExtremityDeathFrame_OnHide();</OnHide>
+		</Scripts>
+	</Frame>
+</Ui>

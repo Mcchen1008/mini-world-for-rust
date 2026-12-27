@@ -1,0 +1,1548 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<Ui>
+	<Script file="ui/mobile/createworldrule.lua" />
+	##勾选按钮.
+	<Button name="WorldRuleCheckBtnTemplate" virtual="true" >
+		<Size>
+			<AbsDimension x="155" y="45"/>
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/mobile/texture/uitex3.xml" uvname="cjsj_diban05" >
+					<Size>
+						<AbsDimension x="45" y="45"/>
+					</Size>
+					<Anchors>
+						<Anchor point="right" relativePoint="right" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentTick" file="ui/mobile/texture/uitex3.xml" uvname="cjsj_gou" hidden="true">
+					<Size>
+						<AbsDimension x="46" y="38"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="7" y="-4"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentName" fonttype="BlackFont26"  justifyH="left" text="草原">
+					<Color r="126" g="103" b="71"/>
+					<Size>
+						<AbsDimension x="112" y="26"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="15" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick>WorldRuleCheckBtnTemplate_OnClick();</OnClick>
+		</Scripts>
+	</Button>
+
+	#LLDO: 地形选择按钮模板(地形选择用)
+	<Button name="CJSJRule_BtnTemplate" virtual="true" >
+		<Size>
+			<AbsDimension x="114" y="35"/>
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg"   file="ui/mobile/texture/uitex.xml" uvname="cjsj_diban07.png" />
+				<Texture name="$parentCheck" file="ui/mobile/texture/uitex.xml" uvname="cjsj_diban06.png" />
+				##下拉图标
+				<Texture name="$parentDownIcon" file="ui/mobile/texture/uitex4.xml" uvname="cjsj_jiantou03.png" UVType="mirroev" abs_x="18" abs_y="15" hidden="true">
+					<Anchors>
+						<Anchor point="right" relativePoint="right" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-10" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				##上拉图标
+				<Texture name="$parentUpIcon" file="ui/mobile/texture/uitex4.xml" uvname="cjsj_jiantou03.png" abs_x="18" abs_y="15" hidden="true">
+					<Anchors>
+						<Anchor point="right" relativePoint="right" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-10" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				##名字
+				<FontString name="$parentName" fonttype="BlackFont22" justifyH="center" text="普通" >
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="137" y="22"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentTips" fonttype="BlackFont18" justifyH="center" text="$774" hidden="true">
+					<Color r="104" g="94" b="88"/>
+					<Size>
+						<AbsDimension x="250" y="18"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="bottom" relativeTo="$parentName">
+							<Offset>
+								<AbsDimension x="0" y="10"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+	</Button>
+
+	<Frame name="CreateWorldRuleFrame" parent="UIClient" frameStrata="BACKGROUND" hidden="true" framelevel="1">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0" />
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" inherits="BkgTemplate18" >
+					<Size>
+						<AbsDimension x="1100" y="662"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentChenDi" inherits="BkgTemplate2" color="00000000">
+					<Size>
+						<AbsDimension x="1092" y="491"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="0" y="65"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentTitleChenDi" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban01.png">
+					<Size>
+						<AbsDimension x="355" y="60"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="2" y="5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentTitle" fonttype="BlackFont46" fontStyle="border" text="$901" shadowcolor="ff6A3A0C">
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="300" y="46"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentTitleChenDi">
+							<Offset>
+								<AbsDimension x="32" y="-3"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				##LLDO:"名称"去掉.
+			</Layer>
+		</Layers>
+		<Frames>
+			##开发者模式
+			<Button name="$parentAdvancedSet">
+				<Size>
+					<AbsDimension x="72" y="593"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativeTo="$parentBkg" relativePoint="topleft">
+						<Offset>
+							<AbsDimension x="5" y="65" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<Texture name="$parentBkg" file="ui/mobile/texture/uitex.xml" uvname="cjsj_xuanxiang02" abs_x="79" abs_y="301">
+							<Anchors>
+								<Anchor point="bottomleft" relativePoint="bottomleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="-2" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<FontString name="$parentDescFont" fonttype="BlackFont30" justifyH="center" justifyV="top" autowrap="true" text="$6303" lang_ver="cn">
+							<Color r="104" g="73" b="56"/>
+							<Size>
+								<AbsDimension x="30" y="300"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="200"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentDescFont" fonttype="BlackFont30" justifyH="center" justifyV="MIDDLE" text="$6303" angle="270" lang_ver="foreign">
+                            <Color r="104" g="73" b="56"/>
+                            <Size>
+                                <AbsDimension x="280" y="30"/>
+                            </Size>
+                            <Anchors>
+                                <Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+                                    <Offset>
+                                        <AbsDimension x="0" y="-130"/>
+                                    </Offset>
+                                </Anchor>
+                            </Anchors>
+                        </FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex.xml" uvname="cjsj_diban01" />
+				<!-- <Scripts>
+					<OnClick>CreateWorldFrameAdvancedSetBtn_OnClick();</OnClick>
+				</Scripts> -->
+			</Button>
+
+			##普通模式
+			<Button name="$parentNormalSetBtn">
+				<Size>
+					<AbsDimension x="81" y="302"/>
+				</Size>
+				<Anchors>
+					<Anchor point="top" relativeTo="$parentAdvancedSet" relativePoint="top">
+						<Offset>
+							<AbsDimension x="0" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentDescFont" fonttype="BlackFont30" autowrap="true" justifyH="center" justifyV="top"  text="$6308" lang_ver="cn">
+							<Color r="156" g="126" b="89"/>
+							<Size>
+								<AbsDimension x="30" y="300"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="75"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentDescFont" fonttype="BlackFont30" justifyH="center" justifyV="MIDDLE" text="$6308" angle="270" lang_ver="foreign">
+                            <Color r="156" g="126" b="89"/>
+                            <Size>
+                                <AbsDimension x="280" y="30"/>
+                            </Size>
+                            <Anchors>
+                                <Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+                                    <Offset>
+                                        <AbsDimension x="0" y="-130"/>
+                                    </Offset>
+                                </Anchor>
+                            </Anchors>
+                        </FontString>
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnClick>CreateWorldRuleFrameNormalSetBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+
+			##滑动窗口.
+			<SlidingFrame name="WorldRuleBox" slidingY="true" slideplane="$parentPlane">
+				<Size>
+					<AbsDimension x="995" y="500"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentChenDi">
+						<Offset>
+							<AbsDimension x="85" y="15"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Frames>
+					<Frame name="$parentPlane" hidden="true">
+						<Size>
+							<AbsDimension x="995" y="972"/>
+						</Size>
+					</Frame>
+
+					## LLDO:存档名字
+					<!-- <Frame name="$parentMapName">
+						<Size>
+							<AbsDimension x="990" y="88"/>
+						</Size>
+						<Anchors>
+							<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentPlane">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<Texture name="$parentBkg" inherits="BkgTemplate3"/>
+								<FontString name="$parentDesc" fonttype="BlackFont26" text="$6319">
+									<Color r="104" g="73" b="56"/>
+									<Size>
+										<AbsDimension x="460" y="26"/>
+									</Size>
+									<Anchors>
+										<Anchor point="left" relativePoint="left" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="20" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<Texture name="$parentNameEditBkg" inherits="BkgTemplate58">
+									<Size>
+										<AbsDimension x="650" y="54"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parentBkg">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+							</Layer>
+						</Layers>
+						<Frames>
+							<EditBox name="$parentNameEdit" letters="32" multiLine="false" editMethod="527">
+								<Size>
+									<AbsDimension x="497" y="26" />
+								</Size>
+								<Anchors>
+									<Anchor point="center" relativeTo="$parentNameEditBkg" relativePoint="center">
+										<Offset>
+											<AbsDimension x="0" y="0" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<FontString name="$parentFont" fonttype="BlackFont26"  justifyH="center">
+									<Color r="182" g="172" b="26"/>
+								</FontString>
+								<FontString name="$parentDefault" default="true" fonttype="BlackFont26" text="" textcolor="ff969696"/>
+							</EditBox>
+						</Frames>
+					</Frame> -->
+
+          ##名字编辑框
+          <Frame name="$parentMapName">
+            <Size>
+              <AbsDimension x="990" y="45"/>
+            </Size>
+            <Anchors>
+              <Anchor point="topleft" relativePoint="topleft" relativeTo="$parentPlane">
+                <Offset>
+                  <AbsDimension x="0" y="10"/>
+                </Offset>
+              </Anchor>
+            </Anchors>
+            <Layers>
+              <Layer level="BACKGROUND">
+                <FontString name="$parentDescFont" fonttype="BlackFont26" text="$328" hidden="false" justifyH="center">
+                  <Color r="98" g="65" b="48"/>
+                  <Size>
+                    <AbsDimension x="160" y="26"/>
+                  </Size>
+                  <Anchors>
+                    <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                      <Offset>
+                        <AbsDimension x="0" y="0"/>
+                      </Offset>
+                    </Anchor>
+                  </Anchors>
+                </FontString>
+                <Texture name="$parentNameEditBkg" inherits="BkgTemplate58" hidden="false">
+                  <Size>
+                    <AbsDimension x="660" y="45"/>
+                  </Size>
+                  <Anchors>
+                    <Anchor point="left" relativePoint="right" relativeTo="$parentDescFont">
+                      <Offset>
+                        <AbsDimension x="10" y="0"/>
+                      </Offset>
+                    </Anchor>
+                  </Anchors>
+                </Texture>
+              </Layer>
+            </Layers>
+            <Frames>
+              <EditBox name="$parentEdit" letters="32" multiLine="false" editMethod="527">
+                <Size>
+                  <AbsDimension x="497" y="28" />
+                </Size>
+                <Anchors>
+                  <Anchor point="center" relativePoint="center" relativeTo="$parentNameEditBkg">
+                    <Offset>
+                      <AbsDimension x="0" y="0"/>
+                    </Offset>
+                  </Anchor>
+                </Anchors>
+                <FontString name="$parentFont" fonttype="BlackFont28"  justifyH="center">
+                  <Color r="182" g="172" b="26"/>
+                </FontString>
+                <FontString name="$parentDefault" default="true" fonttype="BlackFont28" text="" textcolor="ff969696"/>
+                <Scripts>
+                  <OnFocusLost>CreateWorldRuleFrameNameEdit_OnFocusLost();</OnFocusLost>
+                  <OnEnterPressed platform="pc">CreateWorldRuleFrameNameEdit_OnEnterPressed();</OnEnterPressed>
+                </Scripts>
+              </EditBox>
+            </Frames>
+        </Frame>
+          
+					##地图大小.
+					<Frame name="$parentMapSize">
+						<Size>
+							<AbsDimension x="990" y="110"/>
+						</Size>
+						<Anchors>
+							<Anchor point="top" relativePoint="bottom" relativeTo="$parentMapName">
+								<Offset>
+									<AbsDimension x="0" y="10"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<Texture name="$parentBkg" inherits="BkgTemplate3"/>
+								<FontString name="$parentDesc" fonttype="BlackFont26" text="$678">
+									<Color r="104" g="73" b="56"/>
+									<Size>
+										<AbsDimension x="460" y="26"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="20" y="18"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentLongTitle" fonttype="BlackFont26" text="$677" justifyH="right" justifyV="middle">
+									<Color r="126" g="103" b="71"/>
+									<Size>
+										<AbsDimension x="150" y="26"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="145" y="60"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<Texture name="$parentLongBkg" file="ui/mobile/texture/uitex3.xml" uvname="cjsj_diban06">
+									<Size>
+										<AbsDimension x="126" y="50"/>
+									</Size>
+									<Anchors>
+										<Anchor point="left" relativePoint="right" relativeTo="$parentLongTitle">
+											<Offset>
+												<AbsDimension x="5" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+								<FontString name="$parentWidthTitle" fonttype="BlackFont26" text="$679" justifyH="right" justifyV="middle">
+									<Color r="126" g="103" b="71"/>
+									<Size>
+										<AbsDimension x="150" y="26"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentLongTitle">
+											<Offset>
+												<AbsDimension x="290" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<Texture name="$parentWidthBkg" file="ui/mobile/texture/uitex3.xml" uvname="cjsj_diban06">
+									<Size>
+										<AbsDimension x="126" y="50"/>
+									</Size>
+									<Anchors>
+										<Anchor point="left" relativePoint="right" relativeTo="$parentWidthTitle">
+											<Offset>
+												<AbsDimension x="5" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+							</Layer>
+						</Layers>
+						<Frames>
+							<EditBox name="$parentLongEdit" letters="10" multiLine="false" editMethod="527" editimetype="1">
+								<Size>
+									<AbsDimension x="126" y="26" />
+								</Size>
+								<Anchors>
+									<Anchor point="center" relativeTo="$parentLongBkg" relativePoint="center">
+										<Offset>
+											<AbsDimension x="3" y="0" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<FontString name="$parentFont" fonttype="BlackFont26"  justifyH="center" justifyV="middle">
+									<Color r="255" g="253" b="233"/>
+								</FontString>
+								<FontString name="$parentDefault" default="true" fonttype="BlackFont26" text="$680" textcolor="fffffde9"/>
+								<Scripts>
+									<OnFocusLost>WorldRuleBoxMapSizeLongEdit_OnFocusLost();</OnFocusLost>
+								</Scripts>
+							</EditBox>
+							<EditBox name="$parentWidthEdit" letters="10" multiLine="false" editMethod="527" editimetype="1">
+								<Size>
+									<AbsDimension x="126" y="26" />
+								</Size>
+								<Anchors>
+									<Anchor point="center" relativeTo="$parentWidthBkg" relativePoint="center">
+										<Offset>
+											<AbsDimension x="0" y="0" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<FontString name="$parentFont" fonttype="BlackFont26"  justifyH="center" justifyV="middle">
+									<Color r="255" g="253" b="233"/>
+								</FontString>
+								<FontString name="$parentDefault" default="true" fonttype="BlackFont26" text="$680" textcolor="fffffde9"/>
+								<Scripts>
+									<OnFocusLost>WorldRuleBoxMapSizeWidthEdit_OnFocusLost();</OnFocusLost>
+								</Scripts>
+							</EditBox>
+						</Frames>
+					</Frame>
+
+					##地形
+					<Frame name="$parentTerrain">
+						<Size>
+							<AbsDimension x="990" y="187"/>
+						</Size>
+						<Anchors>
+							<Anchor point="top" relativePoint="bottom" relativeTo="$parentMapSize">
+								<Offset>
+									<AbsDimension x="0" y="10"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<Texture name="$parentBkg" inherits="BkgTemplate3"/>
+								<FontString name="$parentDesc" fonttype="BlackFont26" text="$681">
+									<Color r="104" g="73" b="56"/>
+									<Size>
+										<AbsDimension x="250" y="26"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="20" y="18"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentTerrainDesc" fonttype="BlackFont18" justifyH="center" text="$6576" abs_x="500" abs_y="20" hidden="true">
+									<Color r="98" g="65" b="48"/>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentDesc">
+											<Offset>
+												<AbsDimension x="200" y="20"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Frames>
+							##3. 平坦地形的下拉框
+							<Frame name="$parent2DropFrame" abs_x="113" abs_y="140" hidden="true">
+								<Anchors>
+									<Anchor point="top" relativeTo="$parent2" relativePoint="top">
+										<Offset>
+											<AbsDimension x="0" y="0" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Layers>
+									<Layer level="BACKGROUND">
+										<texture name="$parentBkg" inherits="cjyx_XLKBkgTemplate" />
+									</Layer>
+								</Layers>
+								<Frames>
+									<Button name="$parentBtn1" inherits="CJSJ_XLKBtnTemplate">
+										<Scripts>
+											<OnClick>CJSJRule_XLKBtnTemplate(1);</OnClick>
+										</Scripts>
+									</Button>
+									<Button name="$parentBtn2" inherits="CJSJ_XLKBtnTemplate">
+										<Scripts>
+											<OnClick>CJSJRule_XLKBtnTemplate(2);</OnClick>
+										</Scripts>
+									</Button>
+									<Button name="$parentBtn3" inherits="CJSJ_XLKBtnTemplate">
+										<Scripts>
+											<OnClick>CJSJRule_XLKBtnTemplate(3);</OnClick>
+										</Scripts>
+									</Button>
+								</Frames>
+
+								<Scripts>
+									<OnShow>WorldRuleBoxTerrain2DropFrame_OnShow();</OnShow>
+									<OnHide>WorldRuleBoxTerrain2DropFrame_OnHide();</OnHide>
+								</Scripts>
+							</Frame>
+
+							##地形选择按钮.old:CreateWorldTypeBtnTemplate
+							##1. 随机
+							<Button name="$parent1" inherits="CJSJRule_BtnTemplate">
+								<Anchors>
+									<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="160" y="40"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Scripts>
+									<OnClick>WorldRuleBoxTerrain1_OnClick();</OnClick>
+								</Scripts>
+							</Button>
+							##2. 平坦
+							<Button name="$parent2" inherits="CJSJRule_BtnTemplate">
+								<Anchors>
+									<Anchor point="left" relativePoint="right" relativeTo="$parent1">
+										<Offset>
+											<AbsDimension x="50" y="0"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Scripts>
+									<OnClick>WorldRuleBoxTerrain2_OnClick();</OnClick>
+								</Scripts>
+							</Button>
+							##3. 空岛
+							<Button name="$parent3" inherits="CJSJRule_BtnTemplate">
+								<Anchors>
+									<Anchor point="left" relativePoint="right" relativeTo="$parent2">
+										<Offset>
+											<AbsDimension x="50" y="0"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Scripts>
+									<OnClick>WorldRuleBoxTerrain3_OnClick();</OnClick>
+								</Scripts>
+							</Button>
+							##LLDO:"自定义"
+							<Button name="$parent4" inherits="CJSJRule_BtnTemplate">
+								<Anchors>
+									<Anchor point="left" relativePoint="right" relativeTo="$parent3">
+										<Offset>
+											<AbsDimension x="50" y="0"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Scripts>
+									<OnClick>WorldRuleBoxTerrain4_OnClick();</OnClick>
+								</Scripts>
+							</Button>
+
+							##种子编辑框
+							<Frame name="$parentSeedFrame" abs_x="690" abs_y="45" hidden="true">
+								<Anchors>
+									<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="-20"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Layers>
+									<Layer level="BACKGROUND">
+										<FontString name="$parentTitle" fonttype="BlackFont22" justifyH="left" text="$6304">
+											<Color r="98" g="65" b="48"/>
+											<Size>
+												<AbsDimension x="80" y="22"/>
+											</Size>
+											<Anchors>
+												<Anchor point="left" relativePoint="left" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="0" y="0"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>
+										<Texture name="$parentEditBkg" inherits="BkgTemplate58">
+											<Size>
+												<AbsDimension x="615" y="45"/>
+											</Size>
+											<Anchors>
+												<Anchor point="left" relativePoint="right" relativeTo="$parentTitle">
+													<Offset>
+														<AbsDimension x="10" y="0"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</Texture>
+									</Layer>
+								</Layers>
+								<Frames>
+									<EditBox name="$parentEdit" letters="28" multiLine="false" editMethod="527">
+										<Size>
+											<AbsDimension x="380" y="24" />
+										</Size>
+										<Anchors>
+											<Anchor point="center" relativeTo="$parentEditBkg" relativePoint="center">
+												<Offset>
+													<AbsDimension x="0" y="0" />
+												</Offset>
+											</Anchor>
+										</Anchors>
+										<FontString name="$parentFont" fonttype="BlackFont24" justifyH="center" >
+											<Color r="182" g="172" b="140"/>
+										</FontString>
+										<FontString name="$parentDefault"  default="true" fonttype="BlackFont24" justifyH="center" text="$6307" textcolor="ffb6ac8c"/>
+									</EditBox>
+								</Frames>
+							</Frame>
+
+							##参数框
+							##随机地形
+							<Frame name="$parentRandomTerrainParamFrame" abs_x="500" abs_y="100">
+					            <Anchors>
+					              <Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentDesc">
+					                <Offset>
+					                  <AbsDimension x="0" y="60" />
+					                </Offset>
+					              </Anchor>
+					            </Anchors>
+					            <Layers>
+					              <Layer level="BACKGROUND">
+					                <FontString name="$parentSeedTitle" fonttype="BlackFont18" justifyH="left" text="$6304">
+					                  <Color r="98" g="65" b="48"/>
+					                  <Size>
+					                    <AbsDimension x="100" y="22"/>
+					                  </Size>
+					                  <Anchors>
+					                    <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+					                      <Offset>
+					                        <AbsDimension x="0" y="0"/>
+					                      </Offset>
+					                    </Anchor>
+					                  </Anchors>
+					                </FontString>
+					              </Layer>
+					            </Layers>
+					            <Frames>
+					              <Button name="$parentSeedSwitch" abs_x="111" abs_y="50">
+					                <Anchors>
+					                  <Anchor point="left" relativePoint="right" relativeTo="$parentSeedTitle">
+					                    <Offset>
+					                      <AbsDimension x="35" y="0"/>
+					                    </Offset>
+					                  </Anchor>
+					                </Anchors>
+					                <Layers>
+					                  <Layer level="BACKGROUND">
+					                    <Texture name="$parentBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="szjm_huadongdiban01"/>
+					                    <Texture name="$parentPoint" file="ui/mobile/texture/uitcomm1.xml" uvname="szjm_huadongbtn01" abs_x="57" abs_y="39">
+					                      <Anchors>
+					                        <Anchor point="left" relativePoint="left" relativeTo="$parent">
+					                          <Offset>
+					                            <AbsDimension x="4" y="-3"/>
+					                          </Offset>
+					                        </Anchor>
+					                      </Anchors>
+					                    </Texture>
+					                  </Layer>
+					                </Layers>
+					                <Scripts>
+					                  <OnMouseDown>CreateWorldRuleFrameSeedSwitchBtn_OnClick();</OnMouseDown>
+					                </Scripts>
+					              </Button>
+					              <Frame name="$parentSeedEditFrame" abs_x="380" abs_y="45">
+					                <Anchors>
+					                  <Anchor point="topleft" relativePoint="bottomright" relativeTo="$parentSeedTitle">
+					                    <Offset>
+					                      <AbsDimension x="40" y="10"/>
+					                    </Offset>
+					                  </Anchor>
+					                </Anchors>
+					                <Layers>
+					                  <Layer level="BACKGROUND">
+					                    <Texture name="$parentBkg" inherits="BkgTemplate58" />
+					                  </Layer>
+					                </Layers>
+					                <Frames>
+					                  <EditBox name="$parentEdit" letters="28" multiLine="false" editMethod="527" abs_x="350" abs_y="20">
+					                    <Anchors>
+					                      <Anchor point="center" relativeTo="$parent" relativePoint="center">
+					                        <Offset>
+					                          <AbsDimension x="0" y="0" />
+					                        </Offset>
+					                      </Anchor>
+					                    </Anchors>
+					                    <FontString name="$parentFont" fonttype="BlackFont18" justifyH="center" >
+					                      <Color r="182" g="172" b="140"/>
+					                    </FontString>
+					                    <FontString name="$parentDefault"  default="true" fonttype="BlackFont18" justifyH="center" text="$6307" textcolor="ffb6ac8c"/>
+					                  </EditBox>
+					                </Frames>
+					              </Frame>
+					            </Frames>
+					          </Frame>
+
+					          ##平坦地形
+					          <Frame name="$parentFlatTerrainParamFrame" abs_x="500" abs_y="100" hidden="true">
+					            <Anchors>
+					              <Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentDesc">
+					                <Offset>
+					                  <AbsDimension x="108" y="60" />
+					                </Offset>
+					              </Anchor>
+					            </Anchors>
+					            <Layers>
+					              <Layer level="BACKGROUND">
+					              </Layer>
+					            </Layers>
+					            <Frames>
+					              <Button name="$parentCheckbox1" inherits="WorldRuleCheckBtnTemplate" id="1">
+					                <Anchors>
+					                  <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+					                    <Offset>
+					                      <AbsDimension x="-80" y="10" />
+					                    </Offset>
+					                  </Anchor>
+					                </Anchors>
+					              </Button>
+					              <Button name="$parentCheckbox2" inherits="WorldRuleCheckBtnTemplate" id="2">
+					                <Anchors>
+					                  <Anchor point="left" relativePoint="right" relativeTo="$parentCheckbox1">
+					                    <Offset>
+					                      <AbsDimension x="0" y="0" />
+					                    </Offset>
+					                  </Anchor>
+					                </Anchors>
+					              </Button>
+					              <Button name="$parentCheckbox3" inherits="WorldRuleCheckBtnTemplate" id="3">
+					                <Anchors>
+					                  <Anchor point="left" relativePoint="right" relativeTo="$parentCheckbox2">
+					                    <Offset>
+					                      <AbsDimension x="0" y="0" />
+					                    </Offset>
+					                  </Anchor>
+					                </Anchors>
+					              </Button>
+					            </Frames>
+					          </Frame>
+
+					          ##自定义地形
+					          <Frame name="$parentTerrainEditTerrainParamFrame" hidden="true">
+					            <Size>
+					              <AbsDimension x="500" y="100" />
+					            </Size>
+					            <Anchors>
+					              <Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentDesc">
+					                <Offset>
+					                  <AbsDimension x="0" y="60" />
+					                </Offset>
+					              </Anchor>
+					            </Anchors>
+					            <Layers>
+					              <Layer level="BACKGROUND">
+					                <FontString name="$parentTitle" justifyH="left" fonttype="BlackFont18" text="$9096" shadowcolor="ff036f00" abs_x="150" abs_y="18">
+					                    <Color r="98" g="65" b="48"/>
+					                    <Anchors>
+					                      <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+					                        <Offset>
+					                          <AbsDimension x="0" y="0"/>
+					                        </Offset>
+					                      </Anchor>
+					                    </Anchors>
+					                  </FontString>
+					              </Layer>
+					            </Layers>
+					            <Frames>
+					              <Button name="$parentEditBtn" abs_x="169" abs_y="55">
+					                <Anchors>
+					                  <Anchor point="left" relativePoint="right" relativeTo="$parentTitle">
+					                    <Offset>
+					                      <AbsDimension x="-10" y="0"/>
+					                    </Offset>
+					                  </Anchor>
+					                </Anchors>
+					                <Layers>
+					                  <Layer level="overlay">
+					                    <FontString name="$parentText" justifyH="center" fonttype="BlackFont22" text="$3529" abs_x="190" abs_y="22">
+					                      <Color r="255" g="253" b="233"/>
+					                      <Anchors>
+					                        <Anchor point="center" relativePoint="center" relativeTo="$parent">
+					                          <Offset>
+					                            <AbsDimension x="0" y="-1"/>
+					                          </Offset>
+					                        </Anchor>
+					                      </Anchors>
+					                    </FontString>
+					                  </Layer>
+					                </Layers>
+					                <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_anniu_huang.png" />
+					                <PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_anniu_huang.png" abs_x="160" abs_y="47">
+					                  <Anchors>
+					                    <Anchor point="center" relativePoint="center" relativeTo="$parent">
+					                    </Anchor>
+					                  </Anchors>
+					                </PushedTexture>
+					                <Scripts>
+					                  <OnClick>TerrainParamFrameEditBtn_OnClick();</OnClick>
+					                </Scripts>
+					              </Button>
+					            </Frames>
+					          </Frame>
+						</Frames>
+					</Frame>
+
+					##地貌
+					<Frame name="$parentLandforms">
+						<Size>
+							<AbsDimension x="990" y="212"/>
+						</Size>
+						<Anchors>
+							<Anchor point="top" relativePoint="bottom" relativeTo="$parentTerrain">
+								<Offset>
+									<AbsDimension x="0" y="10"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<Texture name="$parentBkg" inherits="BkgTemplate3"/>
+								<FontString name="$parentDesc" fonttype="BlackFont26" text="$686">
+									<Color r="104" g="73" b="56"/>
+									<Size>
+										<AbsDimension x="250" y="26"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="20" y="18"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Frames>
+							<Button name="$parent1" inherits="WorldRuleCheckBtnTemplate"/>
+							<Button name="$parent2" inherits="WorldRuleCheckBtnTemplate"/>
+							<Button name="$parent3" inherits="WorldRuleCheckBtnTemplate"/>
+							<Button name="$parent4" inherits="WorldRuleCheckBtnTemplate"/>
+							<Button name="$parent5" inherits="WorldRuleCheckBtnTemplate"/>
+							<Button name="$parent6" inherits="WorldRuleCheckBtnTemplate"/>
+							<Button name="$parent7" inherits="WorldRuleCheckBtnTemplate"/>
+							<Button name="$parent8" inherits="WorldRuleCheckBtnTemplate"/>
+							<Button name="$parent9" inherits="WorldRuleCheckBtnTemplate"/>
+						</Frames>
+					</Frame>
+
+					##怪物
+					<Frame name="$parentMonster">
+						<Size>
+							<AbsDimension x="990" y="110"/>
+						</Size>
+						<Anchors>
+							<Anchor point="top" relativePoint="bottom" relativeTo="$parentLandforms">
+								<Offset>
+									<AbsDimension x="0" y="10"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<Texture name="$parentBkg" inherits="BkgTemplate3"/>
+								<FontString name="$parentDesc" fonttype="BlackFont26" text="$695">
+									<Color r="104" g="73" b="56"/>
+									<Size>
+										<AbsDimension x="250" y="26"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="20" y="18"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Frames>
+							<Button name="$parent1" inherits="WorldRuleCheckBtnTemplate"/>
+							<Button name="$parent2" inherits="WorldRuleCheckBtnTemplate"/>
+						</Frames>
+					</Frame>
+
+					##插件
+					<Frame name="$parentMod">
+						<Size>
+							<AbsDimension x="990" y="110"/>
+						</Size>
+						<Anchors>
+							<Anchor point="top" relativePoint="bottom" relativeTo="$parentMonster">
+								<Offset>
+									<AbsDimension x="0" y="10"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<Texture name="$parentBkg" inherits="BkgTemplate3"/>
+								<FontString name="$parentDesc" fonttype="BlackFont26" text="$6329">
+									<Color r="104" g="73" b="56"/>
+									<Size>
+										<AbsDimension x="200" y="26"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="20" y="18"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentDesc1" fonttype="BlackFont26" text="$4099">
+									<Color r="126" g="103" b="71"/>
+									<Size>
+										<AbsDimension x="320" y="26"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentDesc">
+											<Offset>
+												<AbsDimension x="165" y="45"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentDesc2" fonttype="BlackFont26" text="$4100">
+									<Color r="126" g="103" b="71"/>
+									<Size>
+										<AbsDimension x="350" y="26"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentDesc1">
+											<Offset>
+												<AbsDimension x="275" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Frames>
+							<Button name="$parentChooseModBtn">
+								<Size>
+									<AbsDimension x="169" y="55"/>
+								</Size>
+								<Anchors>
+									<Anchor point="right" relativePoint="right" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="-20" y="0" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Layers>
+									<Layer level="overlay">
+										<FontString name="$parentDescFont" fonttype="BlackFont24" justifyH="center" text="$6328" >
+											<Color r="255" g="253" b="233"/>
+											<Size>
+												<AbsDimension x="150" y="24"/>
+											</Size>
+											<Anchors>
+												<Anchor point="center" relativePoint="center" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="0" y="0"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>
+									</Layer>
+								</Layers>
+								<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_anniu_huang.png" />
+								<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_anniu_huang.png" >
+									<Size>
+										<AbsDimension x="136" y="44"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</PushedTexture>
+								<Scripts>
+									<OnClick>CreateWorldChooseModBtn_OnClick();</OnClick>
+								</Scripts>
+							</Button>
+						</Frames>
+					</Frame>
+
+					##高级物理
+					<Frame name="$parentAdvancedPhysics">
+						<Size>
+							<AbsDimension x="990" y="110"/>
+						</Size>
+						<Anchors>
+							<Anchor point="top" relativePoint="bottom" relativeTo="$parentMod">
+								<Offset>
+									<AbsDimension x="0" y="10"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<Texture name="$parentBkg" inherits="BkgTemplate3"/>
+								<FontString name="$parentTitle" fonttype="BlackFont26"  text="$6580">
+                				  <Color r="104" g="73" b="56"/>
+                				  <Size>
+                				    <AbsDimension x="120" y="26"/>
+                				  </Size>
+                				  <Anchors>
+                				    <Anchor point="left" relativePoint="left" relativeTo="$parent">
+                				      <Offset>
+                				        <AbsDimension x="20" y="0"/>
+                				      </Offset>
+                				    </Anchor>
+                				  </Anchors>
+                				</FontString>
+							</Layer>
+						</Layers>
+						<Frames>
+           				  	<Button name="$parentSwitch" abs_x="111" abs_y="50">
+           				  	  <Anchors>
+           				  	    <Anchor point="left" relativePoint="right" relativeTo="$parentTitle">
+           				  	      <Offset>
+           				  	        <AbsDimension x="10" y="0"/>
+           				  	      </Offset>
+           				  	    </Anchor>
+           				  	  </Anchors>
+           				  	  <Layers>
+           				  	    <Layer level="BACKGROUND">
+           				  	      <Texture name="$parentBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="szjm_huadongdiban01"/>
+           				  	      <Texture name="$parentPoint" file="ui/mobile/texture/uitcomm1.xml" uvname="szjm_huadongbtn01">
+           				  	        <Size>
+           				  	          <AbsDimension x="57" y="39"/>
+           				  	        </Size>
+           				  	        <Anchors>
+           				  	          <Anchor point="left" relativePoint="left" relativeTo="$parent">
+           				  	            <Offset>
+           				  	              <AbsDimension x="4" y="-3"/>
+           				  	            </Offset>
+           				  	          </Anchor>
+           				  	        </Anchors>
+           				  	      </Texture>
+           				  	    </Layer>
+           				  	  </Layers>
+           				  	  <Scripts>
+           				  	    <OnMouseDown>CreateWorldruleAdvancedPhysicsSwitchBtn_OnClick();</OnMouseDown>
+           				  	  </Scripts>
+           				  	</Button>
+           				  	<Button name="$parentTipBtn" abs_x="23" abs_y="25" hidden="false">
+           				  	  <Anchors>
+           				  	    <Anchor point="left" relativeTo="$parentSwitch" relativePoint="right">
+           				  	      <Offset>
+           				  	        <AbsDimension x="10" y="0" />
+           				  	      </Offset>
+           				  	    </Anchor>
+           				  	  </Anchors>
+           				  	  <Layers>
+           				  	    <Layer level="overlay">
+           				  	      <Texture name="$parentBkg" file="ui/mobile/texture/uitex4.xml" uvname="mngf_bzanniu.png" abs_x="23" abs_y="25">
+           				  	        <Anchors>
+           				  	          <Anchor point="center" relativeTo="$parent" relativePoint="center">
+           				  	            <Offset>
+           				  	              <AbsDimension x="0" y="0" />
+           				  	            </Offset>
+           				  	          </Anchor>
+           				  	        </Anchors>
+           				  	      </Texture>
+           				  	    </Layer>
+           				  	  </Layers>
+           				  	  <Scripts>
+           				  	    <OnClick>AdvancedPhysicsFrameTipBtn_OnClick();</OnClick>
+           				  	  </Scripts>
+           				  	</Button>
+           				</Frames>
+					</Frame>
+
+					##世界建筑生成（开=生成建筑，关=不生成建筑）
+					<Frame name="$parentBuildingGen">
+						<Size>
+							<AbsDimension x="990" y="110"/>
+						</Size>
+						<Anchors>
+							<Anchor point="top" relativePoint="bottom" relativeTo="$parentAdvancedPhysics">
+								<Offset>
+									<AbsDimension x="0" y="10"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<Texture name="$parentBkg" inherits="BkgTemplate3"/>
+								<FontString name="$parentTitle" fonttype="BlackFont26" text="世界建筑生成">
+									<Color r="104" g="73" b="56"/>
+									<Size>
+										<AbsDimension x="200" y="26"/>
+									</Size>
+									<Anchors>
+										<Anchor point="left" relativePoint="left" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="20" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Frames>
+							<Button name="$parentSwitch" abs_x="111" abs_y="50">
+								<Anchors>
+									<Anchor point="left" relativePoint="right" relativeTo="$parentTitle">
+										<Offset>
+											<AbsDimension x="10" y="0"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Layers>
+									<Layer level="BACKGROUND">
+										<Texture name="$parentBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="szjm_huadongdiban01"/>
+										<Texture name="$parentPoint" file="ui/mobile/texture/uitcomm1.xml" uvname="szjm_huadongbtn01">
+											<Size>
+												<AbsDimension x="57" y="39"/>
+											</Size>
+											<Anchors>
+												<Anchor point="left" relativePoint="left" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="4" y="-3"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</Texture>
+										<FontString name="$parentStateText" fonttype="BlackFont26" justifyH="left" text="开">
+											<Color r="104" g="73" b="56"/>
+											<Size>
+												<AbsDimension x="40" y="30"/>
+											</Size>
+											<Anchors>
+												<Anchor point="left" relativeTo="$parent" relativePoint="right">
+													<Offset>
+														<AbsDimension x="10" y="0"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>
+									</Layer>
+								</Layers>
+								<Scripts>
+									<OnMouseDown>CreateWorldRuleBuildingGenSwitch_OnClick();</OnMouseDown>
+								</Scripts>
+							</Button>
+						</Frames>
+					</Frame>
+
+					##LLDO:开始游戏
+					<!-- <Button name="$parentCreateBtn" inherits="BtnTemplate3">
+						<Size>
+							<AbsDimension x="169" y="55"/>
+						</Size>
+						<Anchors>
+							<Anchor point="topright" relativeTo="$parentMod" relativePoint="bottomright">
+								<Offset>
+									<AbsDimension x="-20" y="14"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<FontString name="$parentText" justifyH="center" fonttype="BlackFont26" fontStyle="border" text="$3068" >
+									<Color r="255" g="253" b="233"/>
+									<Size>
+										<AbsDimension x="150" y="26"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Scripts>
+							<OnClick>CreateWorldRuleFrameCreateBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button> -->
+				</Frames>
+			</SlidingFrame>
+			<Frame name="$parentGuideArrow" hidden="true">
+				<Size>
+					<AbsDimension x="48" y="60"/>
+				</Size>
+				<Anchors>
+					<Anchor point="bottomright" relativeTo="WorldRuleBox" relativePoint="bottomright">
+						<Offset>
+							<AbsDimension x="-2" y="-2"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentBkg" file="ui/mobile/texture/uitex4.xml" uvname="xsyd_jiantou02_3" />
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnUpdate>CreateWorldRuleFrameGuideArrow_OnUpdate();</OnUpdate>
+				</Scripts>
+			</Frame>
+			<Button name="$parentBackBtn">
+				<Size>
+					<AbsDimension x="53" y="53"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentBkg" relativePoint="topright">
+						<Offset>
+							<AbsDimension x="-17" y="11"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" >
+					<Size>
+						<AbsDimension x="42" y="42"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>CreateWorldRuleFrameBackBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>	
+			<Button name="$parentReset" hidden="false">
+				<Size>
+					<AbsDimension x="169" y="55"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentBkg" relativePoint="topright">
+						<Offset>
+							<AbsDimension x="-75" y="11" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentDescFont" fonttype="BlackFont24" justifyH="center" text="$676" >
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="150" y="24"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_anniu_huang.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_anniu_huang.png" >
+					<Size>
+						<AbsDimension x="136" y="44"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>CreateWorldRuleFrameResetBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+
+      <!-- 选择Mod-->
+			<Button name="$parentChooseModBtn" hidden="true">
+				<Size>
+					<AbsDimension x="169" y="55"/>
+				</Size>
+				<Anchors>
+					<Anchor point="right" relativeTo="$parentReset" relativePoint="right">
+						<Offset>
+							<AbsDimension x="-175" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentDescFont" fonttype="BlackFont24" justifyH="center" text="$3920" >
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="150" y="24"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_anniu_huang.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_anniu_huang.png" >
+					<Size>
+						<AbsDimension x="136" y="44"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Frames>
+					<Frame name="$parentGuide" hidden="true">
+						<Size>
+							<AbsDimension x="270" y="57" />
+						</Size>
+						<Anchors>
+							<Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parent">
+								<Offset>
+									<AbsDimension x="60" y="25"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<Texture name="$parentArrow" file="ui/mobile/texture/uitex3.xml" uvname="ltjm_mndz_jiantou" UVType="mirroev">
+									<Size>
+										<AbsDimension x="43" y="28" />
+									</Size>
+									<Anchors>
+										<Anchor point="bottomleft" relativeTo="$parent" relativePoint="topleft">
+											<Offset>
+												<AbsDimension x="35" y="3"/>
+											</Offset>
+										</Anchor>
+									</Anchors>	
+								</Texture>
+								<Texture name="$parentBkg" inherits="BkgTemplate66" />										
+								<FontString name="$parentName" fonttype="BlackFont18" lineInterval="5" justifyH="center" fontStyle="border" autowrap="true" text="$3971" >
+									<Color r="254" g="244" b="204"/>
+									<Size>
+										<AbsDimension x="250" y="25"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+					</Frame>
+				</Frames>
+				<Scripts>
+					<OnClick>CreateWorldChooseModBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+
+			##LLDO:开始游戏
+			<Button name="$parentCreateBtn" inherits="BtnTemplate3">
+				<Size>
+					<AbsDimension x="169" y="55"/>
+				</Size>
+				<Anchors>
+          <Anchor point="center" relativePoint="center" relativeTo="$parentBkg">
+						<Offset>
+							<AbsDimension x="0" y="285"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentText" justifyH="center" fonttype="BlackFont26" fontStyle="border" text="$3068" shadowcolor="ff036f00">
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="190" y="26"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="-1"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnClick>CreateWorldRuleFrameCreateBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+		</Frames>
+		<Scripts>
+			<OnLoad>CreateWorldRuleFrame_OnLoad();</OnLoad>
+			<OnShow>CreateWorldRuleFrame_OnShow();</OnShow>
+			<OnHide>CreateWorldRuleFrame_OnHide();</OnHide>
+		</Scripts>
+	</Frame>
+</Ui>
+

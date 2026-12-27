@@ -1,0 +1,143 @@
+# miniworld-engine — 迷你世界 (MiniWorld) 0.30.0 游戏引擎的 Rust 重写
+
+原版客户端是一个原生 C++ 引擎（`libAppPlayJNI.so`，核心命名空间 `Ogre`，游戏类在全局命名空间），
+由约 26 万行 Lua 游戏逻辑驱动。本工程用 Rust 重新实现了同一套引擎架构：
+
+* **核心层 `Ogre::*`**（Root / Timer / Log / Input / FileSystem / Resource / XML / CSV / Sound / Thread / Math / Render），
+* **游戏层**（`World`、`Chunk`、`ClientActor`、`PlayerControl`、`BackPack`、`DefManager`、`ClientManager`、`GameUI`…），
+* **脚本层**：LuaJIT 虚拟机 + `tolua++` 绑定（`ClientToLuaM` 游戏层绑定、`UITolua` UI 绑定），
+* **宿主层**（原 `Java_*` JNI 宿主）：无窗口的 headless 宿主与 winit/softbuffer 桌面窗口。
+
+游戏自带的 Lua 脚本**不改一行**即可运行：虚拟机是 LuaJIT（Lua 5.1 语义，与原版 “Lua 5.1 + rvm” 一致），
+原版绑定里的每个原生 Lua 名字都从原二进制中恢复的目录注册（见 `docs/lua_api_catalog.txt` 与 `src/lua_bindings/catalog.rs`）。
+
+```
+miniworld-engine/
+├── Cargo.toml / Cargo.lock
+├── assets/                 原版游戏资源（脚本、UI、贴图、数据表…），位于 crate 根目录
+├── docs/lua_api_catalog.txt  从 libAppPlayJNI.so 重建的原生 Lua API 目录（人可读）
+├── tools/                  逆向/分析脚本（目录重建、GBK 表生成…）
+└── src/
+    ├── lib.rs              库入口（Engine / ScriptVm / App）
+    ├── main.rs             可执行文件 miniworld（命令行）
+    ├── ogre/               核心层  app / engine / root / timer / input / log / filesystem / resource
+    │                       xml / csv / sound / thread / math / render / script_vm
+    ├── game/               游戏层  def / world / actor / player / item / event / game / manager
+    │                       camera / ui / net / account / permits / record / snapshot
+    ├── lua_bindings/       tolua++ 绑定  catalog / mod / values / game_impls / system_impls / ui_impls
+    ├── platform/           宿主    headless / desktop
+    └── util/               text(GBK) / md5 / base64 / xxtea / rng
+```
+
+## 原版模块 → Rust 模块对照
+
+| 原版（C++ / 第三方）                          | 本工程                                             |
+|----------------------------------------------|-----------------------------------------------------|
+| `Ogre::Root`、`Ogre::Timer`、`Ogre::Log`      | `ogre::root`、`ogre::timer`、`ogre::log`            |
+| `Ogre::FileSystem`（APK 资源 + 存档目录）     | `ogre::filesystem`（含 zip 读取）                   |
+| `Ogre::ResourceManager`、lodepng、TiXml       | `ogre::resource`（png / jpeg 解码）、`ogre::xml`    |
+| Ogre 渲染（GLES2）、`Ogre::FontManager`        | `ogre::render`（tiny-skia 软件光栅）、ab_glyph       |
+| FMOD Designer（`Ogre::SoundSystem`）           | `ogre::sound`（软件混音器，可插拔后端/解码器）      |
+| PhysX 3.4（`Ogre::PhysXManager`）             | 体素碰撞 `game::world::physics`（`MoveCollide` 语义）|
+| RakNet / protobuf（`GameNetManager` …）       | `game::net`（数据结构与会话状态，**无传输层**）     |
+| tolua++ `ClientToLuaM` / `UITolua`            | `lua_bindings::catalog` + `*_impls`                 |
+| Lua 5.1 + rvm（LuaJIT）                       | mlua 0.10 + 内置编译的 LuaJIT（`ogre::script_vm`）  |
+| `Java_*` JNI 宿主（AppPlayBaseActivity）      | `platform` + `ogre::app`                             |
+| xxtea、MD5、Base64、GBK 文本                    | `util::xxtea`、`util::md5`、`util::base64`、`util::text` |
+
+## 构建与运行
+
+需要较新的稳定版 Rust（本包在 rustc 1.101 上构建并测试）和 C 编译器（用于内置编译 LuaJIT）。
+桌面窗口在运行时需要 X11 或 Wayland 的客户端库与 `libxkbcommon`；没有显示服务器时自动退化为 headless。
+
+```sh
+cd miniworld-engine
+cargo build --release
+
+# 无窗口启动：执行完整脚本栈、跑 400 帧、点击“进入游戏”并截图
+./target/release/miniworld --headless --frames 400 --click 640,485 --screenshot /tmp/login.png
+
+# 桌面窗口（需要显示服务器）
+./target/release/miniworld
+```
+
+选项：
+
+| 选项 | 说明 |
+|---|---|
+| `--headless` | 无窗口运行：脚本启动、tick、渲染 |
+| `--frames N` | headless 下跑 N 帧后退出（默认 30） |
+| `--screenshot FILE` | 把最后一帧写成 PNG |
+| `--shot-every N` | 每 N 帧存一张到 `<data>/frames/` |
+| `--click X,Y` | （可重复）在第 20 帧点击窗口像素坐标 |
+| `--lua CODE` | （可重复，headless）启动后执行一段 Lua，返回值打印为 `lua> …`，用于调试 |
+| `--assets DIR` / `--data DIR` | 资源根目录 / 可写数据目录（默认 `./assets` / `./data`，或环境变量 `MINIWORLD_ASSETS` / `MINIWORLD_DATA`）|
+| `--size WxH` / `--max-fps N` | 渲染尺寸（默认 1280x720，即 `iworld.cfg` 的窗口）/ 帧率上限（默认 30）|
+| `--quiet` / `--quit-on-esc` | 只输出警告 / Esc 关闭窗口 |
+
+运行时环境变量：
+
+| 变量 | 作用 |
+|---|---|
+| `MW_TRACE` | 启动进度（toc、`__init__`、绑定安装…）|
+| `MW_PROFILE` | 每帧各阶段耗时（tick / `__tick__` / drain / ui_update / render）|
+| `MW_DUMP_UI` | 结束时打印可见 UI 树（frame / region 的矩形、文本、字体）|
+| `MW_PCALL_DEBUG` | 打印 `pcall` 捕获到的 userdata 错误对象 |
+| `MINIWORLD_LUA_JIT=1` | 打开 LuaJIT 编译器（默认关闭：计数钩子不会在 JIT 轨迹里触发，关闭后指令预算看门狗才生效）|
+
+headless 结束时输出：统计行（帧数、阶段、Lua 调用/错误数、已加载包、内存、UI 帧数、存根调用）、
+`boot:`、最近的 Lua 错误、启动错误，以及 **`stubs:`** ——被调用但没有实现的目录成员及次数。
+
+## 当前验证结果（自带资源，headless）
+
+![登录界面](docs/screenshot_login.png)
+
+`--headless --frames 400 --click 640,485 --screenshot …` 的输出（版本号、热更新检查完成后的状态）。
+
+```
+boot: 42 toc entries, 9 ui files, 0 boot errors
+frames=400 stage=MainMenuStage lua: calls=1062 errors=1 pkgs=41 mem≈5MB ui_frames=153
+recent lua errors (1):
+  OnLoad: [string "ui#149:OnLoad"]:1: attempt to call global 'ImageCarouselFrame_OnLoad' (a nil value)
+stubs: 4 calls over 2 native members without an implementation
+       3 (root).SetUVAnimation
+       1 (root).addBackgroundEffect
+```
+
+* 启动顺序与原版一致：`luascript/script.toc` → `__init__(sec, msec)` → `ui/mobile/game_start.toc`（各 XML 的 `OnLoad`）→ `ClientMgr:gotoGame("MainMenuStage")`。
+* 登录界面完整渲染：JPEG 背景、PNG 图标、GBK/UTF-8 中文文本（“版本号”、“点击进入游戏”、“公告”…）、平台/语言版本过滤。
+* 宿主投递 `GE_LOAD_PROGRESS(-1)`（原版由原生加载阶段投递）后，登录脚本的热更新检查协程在 Lua 线程池里跑完，`isLoadFinish = true`，提示条按原版逻辑隐藏。
+* 点击“进入游戏”触发 `LoginFrame_OnClick → EnterGame → AccountManager:requestEnterGame()`；没有账号服务器的传输层，请求被拒绝，脚本弹出它自己的提示框。
+* 128 个单元测试通过（`cargo test`）：CSV/定义表、事件队列、世界生成、区块解码、物理、UI 布局/事件、脚本 VM、文件系统、渲染、字体、xxtea/md5 等。
+
+## 已实现 / 未实现（如实说明）
+
+**已实现**：`Ogre` 核心层的全部基础服务；游戏层的数据表（`csvdef`，含 GBK 表）、事件队列（`GE_*` 全部事件 id 与 body 结构）、世界/区块（生成、序列化格式、地形/矿物/生物群系）、体素物理、玩家与背包、录像/快照、账号/权限/伙伴管理器、完整的 UI 框架（Frame/Button/EditBox/Slider/ScrollFrame/FontString/Texture，锚点布局、事件、`$parent` 命名、模板、OnLoad/OnShow/OnEvent 处理器）、LuaJIT 宿主（包加载器、`.toc`、UI 处理器、线程池钩子、指令预算看门狗、`io`/`os` 经引擎文件系统）以及绑定目录里 **311 个模块 + 2 个根**（约 2,900 个方法、1,500 个变量、820 个常量）的全部名字解析。
+
+**未实现或替代实现**（调用时按成员记入 `stubs:`，返回 nil，不中断脚本）：
+
+* **网络传输**：RakNet / protobuf / HTTP 均未移植，所有 `request*`/登录/热更新/房间请求或被拒绝或只更新本地状态。因此没有账号服务器时流程止于登录（单人大厅/存档世界未打通）。
+* **原生加载阶段**：由宿主投递 `GE_LOAD_PROGRESS(-1)` 代替；实际的资源后台加载没有重建。
+* **视觉效果**：粒子/背景特效（`addBackgroundEffect`、`playEffect`）、UV 动画（`SetUVAnimation`）、3D 模型/动画（`Ogre::ModelView`、`attachUIModelView`）、着色器（`shadercache_ogl.dat` 的密钥未知）。
+* **音频解码**：仅 PCM WAV；游戏的 `.ogg` 需要 Vorbis 解码器，可通过 `SoundDecoder` / `AudioBackend` trait 插入，无后端时静音但状态一致。
+* **贴图格式**：PNG、JPEG 原生解码；WEBP、KTX/PVR/DDS（Android 版的 GPU 压缩纹理）显示为品红占位图。
+* **目录的完整性**：目录由原二进制 `tolua_*_open` 注册函数的符号化跟踪重建，少数成员跟踪不到（已手工补上脚本会调用的 `LayoutFrame.GetScale/SetScale`、`ClientGame.setOperateUI`、`ClientAccountMgr.requestEnterGame(ByOpenstring)` 等）；若脚本调用仍缺的成员，会得到 `attempt to call method 'X' (a nil value)` 并记入 `recent lua errors`。
+* **平台 SDK**：广告、支付、统计、分享、语音等 SDK 调用均为空操作。
+
+**原版脚本自带的问题**（不是移植缺陷）：`login.xml` 的 `OnLoad` 调用了资源里任何地方都没有定义的 `ImageCarouselFrame_OnLoad`，原版同样会报这个错。
+
+## tools/
+
+只读地分析原二进制 / 资源的 Python 脚本（把 `.so` 当作数据，从不执行）：
+
+| 脚本 | 作用 |
+|---|---|
+| `elf_tools.py` | ELF32 读取、字符串导出、`luaL_Reg` 表恢复 |
+| `tolua_trace.py` | 符号化跟踪 `tolua_XXX_open`，重建注册序列（需 capstone）|
+| `gen_catalog.py` | 由跟踪结果生成 `src/lua_bindings/catalog.rs` 与 `docs/lua_api_catalog.txt` |
+| `symbol_map.py` | 导出并反修饰 `libAppPlayJNI.so` 的符号，建立类 → 方法映射 |
+| `lua_api_survey.py` | 静态统计脚本调用的原生 API 面 |
+| `gen_gbk_table.py` | 生成 `src/util/gbk_table.rs`（GBK → Unicode）|
+
+用 `python3 -I tools/xxx.py …` 运行；`gen_catalog.py` 的输出已提交在工程中，正常构建不需要这些脚本，
+它们运行时只读取作为数据的 `.so` / 资源文件，不执行其中任何代码。

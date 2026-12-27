@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<Ui>
+	<Script file="ui/mobile/archivegrade.lua" />
+	<Button name="GradeBtnTemplate" virtual="true" abs_x="56" abs_y="63">
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentNormal" file="ui/mobile/texture/uitex3.xml" uvname="xtc_icon04.png"/>
+				<Texture name="$parentChecked" file="ui/mobile/texture/uitex3.xml" uvname="xtc_icon05.png" hidden="true" />
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick>GradeBtnTemplate_OnClick();</OnClick>
+		</Scripts>
+	</Button>
+	<Frame name="ArchiveGradeFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="1000">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0" />
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/white.png" stretchedge="true" color="8c000000" />
+				<Texture name="$parentBkg1" inherits="BkgTemplate85" abs_x="647" abs_y="631">
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="30" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban01.png" abs_x="355" abs_y="60">
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg1">
+							<Offset>
+								<AbsDimension x="2" y="5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+
+				<FontString name="$parentTitle" fonttype="BlackFont46" fontStyle="border" shadowcolor="ff4e2b09" text="$1291" abs_x="650" abs_y="46">
+					<Color r="255" g="245" b="245"/>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentTitleBkg">
+							<Offset>
+								<AbsDimension x="30" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentDesc" fonttype="BlackFont20" lineInterval="3" text="$1289" autowrap="true" abs_x="560" abs_y="75">
+					<Color r="161" g="83" b="27"/>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentBkg1">
+							<Offset>
+								<AbsDimension x="0" y="435"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames> 
+			<Button name="$parentReportBtn" abs_x="49" abs_y="53" hidden="false">
+				<Anchors>
+					<Anchor point="left" relativeTo="$parentTitleBkg" relativePoint="right">
+						<Offset>
+								<AbsDimension x="10" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="hyxt_icon06.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="hyxt_icon06.png" abs_x="46" abs_y="50">
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>ArchiveGradeFrameReportBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="$parentCloseBtn" abs_x="53" abs_y="53">
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentBkg1" relativePoint="topright">
+						<Offset>
+								<AbsDimension x="-17" y="10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" abs_x="48" abs_y="48">
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>ArchiveGradeFrameCloseBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<Frame name="$parentComment" abs_x="610" abs_y="214">
+				<Anchors>
+					<Anchor point="top" relativeTo="$parentBkg1" relativePoint="top">
+						<Offset>
+							<AbsDimension x="0" y="155"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentBkg" inherits="BkgTemplate3"/>
+					</Layer>
+				</Layers>
+				<Frames>
+					<MultiEditBox name="$parentEdit" letters="450" fonttype="BlackFont21" lineInterval="6" editMethod="527" abs_x="525" abs_y="160">
+						<textcolor r="98" g="65" b="48" />
+						<cursorcolor r="255" g="255" b="255" />
+						<Anchors>
+							<Anchor point="top" relativeTo="$parentBkg" relativePoint="top">
+								<Offset>
+									<AbsDimension x="0" y="20" />
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Scripts>
+							<OnFocusGained>ArchiveGradeFrameCommentEdit_OnFocusGained();</OnFocusGained>
+							<OnFocusLost>ArchiveGradeFrameCommentEdit_OnFocusLost();</OnFocusLost>
+						</Scripts>
+					</MultiEditBox>
+					<RichText name="$parentRich" lineInterval="8" multiLine="false" fonttype="BlackFont21" input_transparent="true" abs_x="525" abs_y="160">
+						<Anchors>
+							<Anchor point="center" relativePoint="center" relativeTo="$parentEdit">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</RichText>
+				</Frames>
+			</Frame>
+			<Button name="$parentGrade1" inherits="GradeBtnTemplate" id="1"/>
+			<Button name="$parentGrade2" inherits="GradeBtnTemplate" id="2"/>
+			<Button name="$parentGrade3" inherits="GradeBtnTemplate" id="3"/>
+			<Button name="$parentGrade4" inherits="GradeBtnTemplate" id="4"/>
+			<Button name="$parentGrade5" inherits="GradeBtnTemplate" id="5"/>
+
+			<Button name="$parentLikeBtn" abs_x="604" abs_y="45">
+				<Anchors>
+					<Anchor point="top" relativeTo="$parentBkg1" relativePoint="top">
+						<Offset>
+								<AbsDimension x="0" y="380"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<Texture name="$parentBkg" inherits="TexTemplate_zxcp_bd">
+							<Anchors>
+								<Anchor point="left" relativePoint="left" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+						<Texture name="$parentTickBkg" file="ui/mobile/texture/uitex3.xml" uvname="cjsj_diban05" abs_x="45" abs_y="45">
+							<Anchors>
+								<Anchor point="left" relativePoint="left" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="15" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+						<Texture name="$parentTick" file="ui/mobile/texture/uitex3.xml" uvname="cjsj_gou" hidden="true" abs_x="46" abs_y="38">
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parentTickBkg">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+						<FontString name="$parentName" fonttype="BlackFont30" text="$191" abs_x="115" abs_y="30">
+							<Color r="98" g="70" b="38"/>
+							<Anchors>
+								<Anchor point="left" relativePoint="left" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="65" y="2"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentTips" fonttype="BlackFont22" justifyH="right" text="今日已顶次数5/10" abs_x="405" abs_y="22">
+							<Color r="161" g="83" b="27"/>
+							<Anchors>
+								<Anchor point="right" relativePoint="right" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="-10" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnClick>ArchiveGradeFrameLikeBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="$parentConfirmBtn" inherits="BtnTemplate4">
+				<Anchors>
+					<Anchor point="bottom" relativeTo="$parentBkg1" relativePoint="bottom">
+						<Offset>
+							<AbsDimension x="0" y="-21"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentText" justifyH="center" fonttype="BlackFont34" lineInterval="2" fontStyle="border" text="$1288" abs_x="100" abs_y="34">
+							<Color r="255" g="255" b="255"/>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnClick>ArchiveGradeFrameConfirmBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+		</Frames>		
+		<Scripts>
+			<OnLoad>ArchiveGradeFrame_OnLoad();</OnLoad>
+			<OnShow>ArchiveGradeFrame_OnShow();</OnShow>
+			<OnHide>ArchiveGradeFrame_OnHide();</OnHide>
+		</Scripts>
+	</Frame>
+</Ui>

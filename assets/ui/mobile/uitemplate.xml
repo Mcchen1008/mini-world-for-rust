@@ -1,0 +1,4653 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<Ui>
+	<Script file="ui/mobile/uitemplate.lua" />
+
+	##编辑框底框4
+	<Texture name="EditBkgTemplate4" virtual="true" file="ui/mobile/texture/uitex3.xml" uvname="jmjm_shurukuang.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="15"	h="49"/>
+			<Center			offsetX="15" offsetY="0" w="15"	h="49"	/>
+			<Right			offsetX="30" offsetY="0" w="15"	h="49" />
+		</Center>
+	</Texture>
+
+	##文字呈现底框
+	<Texture name="TextBkgTemplate" virtual="true" file="ui/mobile/texture/uitex3.xml" uvname="jmjm_shurukuang02.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="15"	h="49"/>
+			<Center			offsetX="15" offsetY="0" w="15"	h="49"	/>
+			<Right			offsetX="30" offsetY="0" w="15"	h="49" />
+		</Center>
+	</Texture>
+
+	<Button name="PackGridBtnTemplate" virtual="true" click_threshold="50" holddown_threshold="0.6">
+		<Size>
+			<AbsDimension x="81" y="81"/>
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/mobile/texture/uitex.xml" uvname="juese_gezi05.png"/>
+				<Texture name="$parentIconFumoEffect1" file="ui/mobile/effect/juese_gezi05.png" hidden="true"/>
+				<Texture name="$parentBlinkTexture" file="ui/mobile/ui2.png" x="961" y="156" w="63" h="63" hidden="true">
+					<Size>
+						<AbsDimension x="100" y="102"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentIcon" alphamode="alphablend">
+					<Size>
+						<AbsDimension x="80" y="80"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentLock" file="ui/mobile/texture/uitex4.xml" uvname="lzy_04" hidden="true">
+					<Size>
+						<AbsDimension x="60" y="70"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentEffect" file="ui/mobile/effect/ui_button_vip.png" hidden="true">
+					<Size>
+						<AbsDimension x="144" y="144"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+					<UVAnimation texrows="4" texcols="4" />
+				</Texture>
+				<Texture name="$parentBoxTexture" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_xuanzhong.png" hidden="true">
+					<Size>
+						<AbsDimension x="83" y="83"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentIconFumoEffect2" file="ui/mobile/effect/FUMO_4x4_03.png" alphamode="add" hidden="true">
+					<Size>
+						<AbsDimension x="80" y="80"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+					<UVAnimation texrows="4" texcols="4" />
+				</Texture>	
+			</Layer>
+			<Layer level="ARTWORK">
+				<Texture name="$parentDurBkg" file="ui/mobile/texture/uitex.xml" uvname="xsyd_jdt01.png" hidden="true">
+					<Size>
+						<AbsDimension x="73" y="9"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="-4"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentDuration" file="ui/mobile/texture/uitex.xml" uvname="xsyd_jdt02.png" hidden="true">
+					<Size>
+						<AbsDimension x="73" y="9"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentDurBkg">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+			</Layer>
+			<Layer level="HIGHLIGHT">
+				 <FontString name="$parentCount" fonttype="BlackFont18" fontStyle="border" text="" shadowcolor="ff624130">
+					<Color r="253" g="253" b="222" />
+					<Size>
+						<AbsDimension x="45" y="19" />
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="5" y="6" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentLack" file="ui/mobile/texture/uitex4.xml" uvname="lzy_15" hidden="true">
+					<Size>
+						<AbsDimension x="22" y="22"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottomright" relativePoint="bottomright" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-6" y="-6"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentFinger" file="ui/mobile/effect/ui_guide_1.png" hidden="true">
+					<Size>
+						<AbsDimension x="144" y="144"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+					<UVAnimation texrows="2" texcols="4" />
+				</Texture>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Frame name="$parentUnlock" hidden="true" input_transparent="true">
+				<Size>
+					<AbsDimension x="90" y="20"/>
+				</Size>
+				<Anchors>
+					<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="0" y="-5"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentProBkg" file="ui/mobile/texture/uitex4.xml" uvname="lzy_55" hidden="true">
+							<Size>
+								<AbsDimension x="81" y="22"/>
+							</Size>
+							<Anchors>
+								<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<Texture name="$parentPro" file="ui/mobile/texture/uitex4.xml" uvname="lzy_56"  hidden="true">
+							<Size>
+								<AbsDimension x="75" y="18"/>
+							</Size>
+							<Anchors>
+								<Anchor point="left" relativePoint="left" relativeTo="$parentProBkg">
+									<Offset>
+										<AbsDimension x="3" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<Texture name="$parentLock" file="ui/mobile/texture/uitex.xml" uvname="juese_suo02.png" hidden="true">
+							<Size>
+								<AbsDimension x="17" y="23"/>
+							</Size>
+							<Anchors>
+								<Anchor point="bottomright" relativePoint="bottomright" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="-7" y="-2"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<FontString name="$parentCount" fonttype="BlackFont" fontStyle="border" justifyH="center" text="999/999">
+							<Color r="255" g="255" b="255" />
+							<Size>
+								<AbsDimension x="81" y="17" />
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parentProBkg">
+									<Offset>
+										<AbsDimension x="0" y="-3" />
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+			</Frame>
+		</Frames>
+		<Scripts>
+			<OnClick>PackGridBtn_OnClick();</OnClick>
+			<OnMouseUp>PackGridBtn_OnMouseUp();</OnMouseUp>
+			<MouseDownUpdate>PackGridBtn_OnMouseDownUpdate();</MouseDownUpdate>
+			<OnEnter platform="pc">GridButtonTemplate2_OnMouseEnter_PC()</OnEnter>
+			<OnLeave platform="pc">GridButtonTemplate2_OnMouseLeave_PC()</OnLeave>
+		</Scripts>
+	</Button>
+
+	<Button name="CraftingTableGridBtnTemplate" virtual="true" click_threshold="50">
+		<Size>
+			<AbsDimension x="81" y="81" />
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/mobile/texture/uitex.xml" uvname="juese_gezi05.png" />
+				<Texture name="$parentIconFumoEffect1" file="ui/mobile/effect/juese_gezi05.png" hidden="true"/>
+				<Texture name="$parentBkgTexture" file="ui/mobile/ui.png" x="932" y="389" w="69" h="73" hidden="true">
+					<Size>
+						<AbsDimension x="90" y="96"/>
+					</Size>
+					<Anchors>
+						<Anchor point="TopLeft" relativePoint="TopLeft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentBoxTexture1" file="ui/mobile/ui.png" x="774" y="0" w="84" h="84" hidden="true" >
+					<Size>
+						<AbsDimension x="100" y="107"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-2" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentIcon" alphamode="alphablend">
+					<Size>
+						<RelDimension x="0.988" y="0.988"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentIconFumoEffect2" file="ui/mobile/effect/FUMO_4x4_03.png" alphamode="add" hidden="true">
+					<Size>
+						<AbsDimension x="70" y="70"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+					<UVAnimation texrows="4" texcols="4" />
+				</Texture>
+				<Texture name="$parentBoxTexture" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_xuanzhong.png" hidden="true">
+					<Size>
+						<AbsDimension x="83" y="83"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentCheck" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_xuanzhong.png" hidden="true">
+					<Size>
+						<AbsDimension x="78" y="78"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+			</Layer>
+			<Layer level="ARTWORK">
+				<Texture name="$parentDurBkg" file="ui/mobile/texture/uitex.xml" uvname="xsyd_jdt01.png" hidden="true">
+					<Size>
+						<AbsDimension x="73" y="9"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="-4"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentDuration" file="ui/mobile/texture/uitex.xml" uvname="xsyd_jdt02.png" hidden="true">
+					<Size>
+						<AbsDimension x="73" y="9"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentDurBkg">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+			</Layer>
+			<Layer level="HIGHLIGHT">
+				<FontString name="$parentCount" fonttype="BlackFont18" fontStyle="border" text="" shadowcolor="ff624130">
+					<Color r="253" g="253" b="222" />
+					<Size>
+						<AbsDimension x="45" y="19" />
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="5" y="6" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentLack" file="ui/mobile/texture/uitex4.xml" uvname="lzy_15" hidden="true">
+					<Size>
+						<AbsDimension x="22" y="22"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottomright" relativePoint="bottomright" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-6" y="-6"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Frames>
+			<RichText name="$parentCount1" multiLine="false" fonttype="BlackFont18" fontStyle="border" shadowcolor="ff624130">
+				<Size>
+					<AbsDimension x="70" y="20" />
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="5" y="3" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</RichText>
+			<Frame name="$parentUnlock" hidden="true" input_transparent="true">
+				<Size>
+					<AbsDimension x="90" y="20"/>
+				</Size>
+				<Anchors>
+					<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="0" y="-5"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentProBkg" file="ui/mobile/texture/uitex4.xml" uvname="lzy_55" hidden="false">
+							<Size>
+								<AbsDimension x="81" y="22"/>
+							</Size>
+							<Anchors>
+								<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<Texture name="$parentPro" file="ui/mobile/texture/uitex4.xml" uvname="lzy_56" hidden="false">
+							<Size>
+								<AbsDimension x="75" y="18"/>
+							</Size>
+							<Anchors>
+								<Anchor point="left" relativePoint="left" relativeTo="$parentProBkg">
+									<Offset>
+										<AbsDimension x="3" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<Texture name="$parentLock" file="ui/mobile/texture/uitex.xml" uvname="juese_suo02.png" hidden="true">
+							<Size>
+								<AbsDimension x="17" y="23"/>
+							</Size>
+							<Anchors>
+								<Anchor point="bottomright" relativePoint="bottomright" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="-7" y="-2"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<FontString name="$parentCount" fonttype="BlackFont" fontStyle="border" justifyH="center" text="999/999">
+							<Color r="255" g="255" b="255" />
+							<Size>
+								<AbsDimension x="81" y="17" />
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parentProBkg">
+									<Offset>
+										<AbsDimension x="0" y="-3" />
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+			</Frame>
+		</Frames>
+		<Scripts>
+			<OnClick>CraftingTableGridBtn_OnClick();</OnClick>
+			<OnMouseDown>CraftingTableGridBtn_OnMouseDown();</OnMouseDown>
+			<OnMouseUp>CraftingTableGridBtn_OnMouseUp();</OnMouseUp>
+			<MouseDownUpdate>CraftingTableGridBtn_OnMouseDownUpdate();</MouseDownUpdate>
+			<OnEnter platform="pc">GridButtonTemplate2_OnMouseEnter_PC()</OnEnter>
+			<OnLeave platform="pc">GridButtonTemplate2_OnMouseLeave_PC()</OnLeave>
+		</Scripts>
+	</Button>
+<!--	<Button name="DisassembleTableGridBtnTemplate" virtual="true" click_threshold="50">
+		<Size>
+			<AbsDimension x="81" y="81" />
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/mobile/texture/uitex.xml" uvname="juese_gezi05.png" />
+				<Texture name="$parentIconFumoEffect1" file="ui/mobile/effect/juese_gezi05.png" hidden="true"/>
+				<Texture name="$parentBkgTexture" file="ui/mobile/ui.png" x="932" y="389" w="69" h="73" hidden="true">
+					<Size>
+						<AbsDimension x="90" y="96"/>
+					</Size>
+					<Anchors>
+						<Anchor point="TopLeft" relativePoint="TopLeft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentBoxTexture1" file="ui/mobile/ui.png" x="774" y="0" w="84" h="84" hidden="true" >
+					<Size>
+						<AbsDimension x="100" y="107"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-2" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentIcon" alphamode="alphablend">
+					<Size>
+						<RelDimension x="0.988" y="0.988"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentIconFumoEffect2" file="ui/mobile/effect/FUMO_4x4_03.png" alphamode="add" hidden="true">
+					<Size>
+						<AbsDimension x="70" y="70"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+					<UVAnimation texrows="4" texcols="4" />
+				</Texture>
+				<Texture name="$parentBoxTexture" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_xuanzhong.png" hidden="true">
+					<Size>
+						<AbsDimension x="83" y="83"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentCheck" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_xuanzhong.png" hidden="true">
+					<Size>
+						<AbsDimension x="78" y="78"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+			</Layer>
+			<Layer level="ARTWORK">
+				<Texture name="$parentDurBkg" file="ui/mobile/texture/uitex.xml" uvname="xsyd_jdt01.png" hidden="true">
+					<Size>
+						<AbsDimension x="73" y="9"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="-4"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentDuration" file="ui/mobile/texture/uitex.xml" uvname="xsyd_jdt02.png" hidden="true">
+					<Size>
+						<AbsDimension x="73" y="9"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentDurBkg">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+			</Layer>
+			<Layer level="HIGHLIGHT">
+				<FontString name="$parentCount" fonttype="BlackFont18" fontStyle="border" text="" shadowcolor="ff624130">
+					<Color r="253" g="253" b="222" />
+					<Size>
+						<AbsDimension x="45" y="19" />
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="5" y="6" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentLack" file="ui/mobile/texture/uitex4.xml" uvname="lzy_15" hidden="true">
+					<Size>
+						<AbsDimension x="22" y="22"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottomright" relativePoint="bottomright" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-6" y="-6"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Frames>
+			<RichText name="$parentCount1" multiLine="false" fonttype="BlackFont18" fontStyle="border" shadowcolor="ff624130">
+				<Size>
+					<AbsDimension x="70" y="20" />
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="5" y="3" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</RichText>
+			<Frame name="$parentUnlock" hidden="true" input_transparent="true">
+				<Size>
+					<AbsDimension x="90" y="20"/>
+				</Size>
+				<Anchors>
+					<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="0" y="-5"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentProBkg" file="ui/mobile/texture/uitex4.xml" uvname="lzy_55" hidden="false">
+							<Size>
+								<AbsDimension x="81" y="22"/>
+							</Size>
+							<Anchors>
+								<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<Texture name="$parentPro" file="ui/mobile/texture/uitex4.xml" uvname="lzy_56" hidden="false">
+							<Size>
+								<AbsDimension x="75" y="18"/>
+							</Size>
+							<Anchors>
+								<Anchor point="left" relativePoint="left" relativeTo="$parentProBkg">
+									<Offset>
+										<AbsDimension x="3" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<Texture name="$parentLock" file="ui/mobile/texture/uitex.xml" uvname="juese_suo02.png" hidden="true">
+							<Size>
+								<AbsDimension x="17" y="23"/>
+							</Size>
+							<Anchors>
+								<Anchor point="bottomright" relativePoint="bottomright" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="-7" y="-2"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<FontString name="$parentCount" fonttype="BlackFont" fontStyle="border" justifyH="center" text="999/999">
+							<Color r="255" g="255" b="255" />
+							<Size>
+								<AbsDimension x="81" y="17" />
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parentProBkg">
+									<Offset>
+										<AbsDimension x="0" y="-3" />
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+			</Frame>
+		</Frames>
+		<Scripts>
+			<OnClick>DisassembleTableGridBtn_OnClick();</OnClick>
+			<OnMouseDown>DisassembleTableGridBtn_OnMouseDown();</OnMouseDown>
+			<OnMouseUp>DisassembleTableGridBtn_OnMouseUp();</OnMouseUp>
+			<MouseDownUpdate>DisassembleTableGridBtn_OnMouseDownUpdate();</MouseDownUpdate>
+			<OnEnter platform="pc">GridButtonTemplate2_OnMouseEnter_PC()</OnEnter>
+			<OnLeave platform="pc">GridButtonTemplate2_OnMouseLeave_PC()</OnLeave>
+		</Scripts>
+	</Button>-->
+	<!-- 新UI -->
+	<Button name="CheckBtnTemplate" virtual="true" >
+		<Size>
+			<AbsDimension x="45" y="45"/>
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/mobile/texture/uitex3.xml" uvname="cjsj_diban05" >
+					<Size>
+						<AbsDimension x="45" y="45"/>
+					</Size>
+					<Anchors>
+						<Anchor point="right" relativePoint="right" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentTick" file="ui/mobile/texture/uitex3.xml" uvname="cjsj_gou" hidden="true">
+					<Size>
+						<AbsDimension x="46" y="38"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="7" y="-4"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick>CheckBtnTemplate_OnClick();</OnClick>
+		</Scripts>
+	</Button>
+	##底板1
+	<Texture name="BkgTemplate1" virtual="true" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban07.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="40"	h="40"/>
+			<Top			offsetX="40" offsetY="0"	w="40"  h="40"/>
+			<Topright		offsetX="80" offsetY="0"	w="40"	h="40"/>
+			<Left			offsetX="0"  offsetY="40"	w="40"	h="40"/>
+			<Center			offsetX="40" offsetY="40"	w="40"	h="40"/>
+			<Right			offsetX="80" offsetY="40"	w="40"	h="40"/>
+			<Bottomleft		offsetX="0"  offsetY="80"	w="40"	h="40"/>
+			<Bottom			offsetX="40" offsetY="80"	w="40"	h="40"/>
+			<Bottomright	offsetX="80" offsetY="80"	w="40"	h="40"/>
+			<OffSet x="40" y="40" />
+		</NineSquare>
+	</Texture>
+	##底板2
+	<Texture name="BkgTemplate2" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="juese_diban05.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="10"	h="10"/>
+			<Top			offsetX="10" offsetY="0"	w="10"  h="10"/>
+			<Topright		offsetX="20" offsetY="0"	w="10"	h="10"/>
+			<Left			offsetX="0"  offsetY="10"	w="10"	h="10"/>
+			<Center			offsetX="10" offsetY="10"	w="10"	h="10"/>
+			<Right			offsetX="20" offsetY="10"	w="10"	h="10"/>
+			<Bottomleft		offsetX="0"  offsetY="20"	w="10"	h="10"/>
+			<Bottom			offsetX="10" offsetY="20"	w="10"	h="10"/>
+			<Bottomright	offsetX="20" offsetY="20"	w="10"	h="10"/>
+			<OffSet x="10" y="10" />
+		</NineSquare>
+	</Texture>
+	##底板3
+	<Texture name="BkgTemplate3" virtual="true" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban04.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="40"	h="40"/>
+			<Top			offsetX="40" offsetY="0"	w="40"  h="40"/>
+			<Topright		offsetX="80" offsetY="0"	w="40"	h="40"/>
+			<Left			offsetX="0"  offsetY="40"	w="40"	h="40"/>
+			<Center			offsetX="40" offsetY="40"	w="40"	h="40"/>
+			<Right			offsetX="80" offsetY="40"	w="40"	h="40"/>
+			<Bottomleft		offsetX="0"  offsetY="80"	w="40"	h="40"/>
+			<Bottom			offsetX="40" offsetY="80"	w="40"	h="40"/>
+			<Bottomright	offsetX="80" offsetY="80"	w="40"	h="40"/>
+			<OffSet x="40" y="40" />
+		</NineSquare>
+	</Texture>
+	##底板4
+	<Texture name="BkgTemplate4" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="juese_diban06.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="30"	h="102"/>
+			<Center			offsetX="30" offsetY="0" w="30"	h="102"	/>
+			<Right			offsetX="60" offsetY="0" w="30"	h="102" />
+		</Center>
+	</Texture>
+	##底板5
+	<Texture name="BkgTemplate5" virtual="true" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban02.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="40"	h="40"/>
+			<Top			offsetX="40" offsetY="0"	w="40"  h="40"/>
+			<Topright		offsetX="80" offsetY="0"	w="40"	h="40"/>
+			<Left			offsetX="0"  offsetY="40"	w="40"	h="40"/>
+			<Center			offsetX="40" offsetY="40"	w="40"	h="40"/>
+			<Right			offsetX="80" offsetY="40"	w="40"	h="40"/>
+			<Bottomleft		offsetX="0"  offsetY="80"	w="40"	h="40"/>
+			<Bottom			offsetX="40" offsetY="80"	w="40"	h="40"/>
+			<Bottomright	offsetX="80" offsetY="80"	w="40"	h="40"/>
+			<OffSet x="40" y="40" />
+		</NineSquare>
+	</Texture>
+	##底板6
+	<Texture name="BkgTemplate6" virtual="true" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban08.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="30"	h="30"/>
+			<Top			offsetX="30" offsetY="0"	w="30"  h="30"/>
+			<Topright		offsetX="60" offsetY="0"	w="30"	h="30"/>
+			<Left			offsetX="0"  offsetY="30"	w="30"	h="30"/>
+			<Center			offsetX="30" offsetY="30"	w="30"	h="30"/>
+			<Right			offsetX="60" offsetY="30"	w="30"	h="30"/>
+			<Bottomleft		offsetX="0"  offsetY="60"	w="30"	h="30"/>
+			<Bottom			offsetX="30" offsetY="60"	w="30"	h="30"/>
+			<Bottomright	offsetX="60" offsetY="60"	w="30"	h="30"/>
+			<OffSet x="30" y="30" />
+		</NineSquare>
+	</Texture>
+	##底板7
+	<Texture name="BkgTemplate7" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="xsyd_diban04.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="100"	h="110"/>
+			<Center			offsetX="100" offsetY="0" w="100"	h="110"	/>
+			<Right			offsetX="200" offsetY="0" w="100"	h="110" />
+		</Center>
+	</Texture>
+	##底板8
+	<Texture name="BkgTemplate8" virtual="true" file="ui/mobile/texture/uitcomm1.xml" uvname="xsyd_diban01.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="40"	h="40"/>
+			<Top			offsetX="40" offsetY="0"	w="40"  h="40"/>
+			<Topright		offsetX="80" offsetY="0"	w="40"	h="40"/>
+			<Left			offsetX="0"  offsetY="40"	w="40"	h="40"/>
+			<Center			offsetX="40" offsetY="40"	w="40"	h="40"/>
+			<Right			offsetX="80" offsetY="40"	w="40"	h="40"/>
+			<Bottomleft		offsetX="0"  offsetY="80"	w="40"	h="40"/>
+			<Bottom			offsetX="40" offsetY="80"	w="40"	h="40"/>
+			<Bottomright	offsetX="80" offsetY="80"	w="40"	h="40"/>
+			<OffSet x="40" y="40" />
+		</NineSquare>
+	</Texture>
+	##底板9
+	<Texture name="BkgTemplate9" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="xsyd_diban03.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="40"	h="171"/>
+			<Center			offsetX="40" offsetY="0" w="40"	h="171"	/>
+			<Right			offsetX="80" offsetY="0" w="40"	h="171" />
+		</Center>
+	</Texture>
+	##底板10
+	<Texture name="BkgTemplate10" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="xswc_diban01.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="35"	h="35"/>
+			<Top			offsetX="35" offsetY="0"	w="35"  h="35"/>
+			<Topright		offsetX="70" offsetY="0"	w="35"	h="35"/>
+			<Left			offsetX="0"  offsetY="35"	w="35"	h="35"/>
+			<Center			offsetX="35" offsetY="35"	w="35"	h="35"/>
+			<Right			offsetX="70" offsetY="35"	w="35"	h="35"/>
+			<Bottomleft		offsetX="0"  offsetY="70"	w="35"	h="35"/>
+			<Bottom			offsetX="35" offsetY="70"	w="35"	h="35"/>
+			<Bottomright	offsetX="70" offsetY="70"	w="35"	h="35"/>
+			<OffSet x="35" y="35" />
+		</NineSquare>
+	</Texture>
+	##底板11
+	<Texture name="BkgTemplate11" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="xsyd_heibian.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="30"	h="55"/>
+			<Center			offsetX="30" offsetY="0" w="30"	h="55"/>
+			<Right			offsetX="60" offsetY="0" w="30"	h="55"/>
+		</Center>
+	</Texture>
+	##镂空底板12
+	<Texture name="BkgTemplate12" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="hollow.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="50"	h="50"/>
+			<Top			offsetX="50" offsetY="0"	w="50"  h="50"/>
+			<Topright		offsetX="100" offsetY="0"	w="50"	h="50"/>
+			<Left			offsetX="0"  offsetY="50"	w="50"	h="50"/>
+			<Center			offsetX="50" offsetY="50"	w="50"	h="50"/>
+			<Right			offsetX="100" offsetY="50"	w="50"	h="50"/>
+			<Bottomleft		offsetX="0"  offsetY="100"	w="50"	h="50"/>
+			<Bottom			offsetX="50" offsetY="100"	w="50"	h="50"/>
+			<Bottomright	offsetX="100" offsetY="100"	w="50"	h="50"/>
+			<OffSet x="50" y="50" />
+		</NineSquare>
+	</Texture>
+	##遮罩底板13
+	<Texture name="BkgTemplate13" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="shade.png">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+	</Texture>
+	##存档底板14
+	<Texture name="BkgTemplate14" virtual="true" file="ui/mobile/texture/uitex3.xml" uvname="dtxx_dadiban.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="70"	h="70"/>
+			<Top			offsetX="70" offsetY="0"	w="70"  h="70"/>
+			<Topright		offsetX="140" offsetY="0"	w="70"	h="70"/>
+			<Left			offsetX="0"  offsetY="70"	w="70"	h="70"/>
+			<Center			offsetX="70" offsetY="70"	w="70"	h="70"/>
+			<Right			offsetX="140" offsetY="70"	w="70"	h="70"/>
+			<Bottomleft		offsetX="0"  offsetY="140"	w="70"	h="70"/>
+			<Bottom			offsetX="70" offsetY="140"	w="70"	h="70"/>
+			<Bottomright	offsetX="140" offsetY="140"	w="70"	h="70"/>
+			<OffSet x="70" y="70" />
+		</NineSquare>
+	</Texture>
+	##存档条底板15
+	<Texture name="BkgTemplate15" virtual="true" file="ui/mobile/texture/uitex3.xml" uvname="dtxx_ditu_diban02.png" DrawType="center">
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="30"		h="108"/>
+			<Center			offsetX="30" offsetY="0" w="30"		h="108"/>
+			<Right			offsetX="60" offsetY="0" w="30"		h="108"/>
+		</Center>
+	</Texture>
+	##存档描述底板16
+	<Texture name="BkgTemplate16" virtual="true" file="ui/mobile/texture/uitex3.xml" uvname="wdcc_diban_miaoshu.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="15"	h="15"/>
+			<Top			offsetX="15" offsetY="0"	w="15"  h="15"/>
+			<Topright		offsetX="30" offsetY="0"	w="15"	h="15"/>
+			<Left			offsetX="0"  offsetY="15"	w="15"	h="15"/>
+			<Center			offsetX="15" offsetY="15"	w="15"	h="15"/>
+			<Right			offsetX="30" offsetY="15"	w="15"	h="15"/>
+			<Bottomleft		offsetX="0"  offsetY="30"	w="15"	h="15"/>
+			<Bottom			offsetX="15" offsetY="30"	w="15"	h="15"/>
+			<Bottomright	offsetX="30" offsetY="30"	w="15"	h="15"/>
+			<OffSet x="15" y="15" />
+		</NineSquare>
+	</Texture>
+	##存档条高亮底板17
+	<Texture name="BkgTemplate17" virtual="true" file="ui/mobile/texture/uitex3.xml" uvname="dtxx_ditu_diban01.png" DrawType="center">
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="20"		h="108"/>
+			<Center			offsetX="20" offsetY="0" w="20"		h="108"/>
+			<Right			offsetX="40" offsetY="0" w="20"		h="108"/>
+		</Center>
+	</Texture>
+	##存档描述底板18
+	<Texture name="BkgTemplate18" virtual="true" file="ui/mobile/texture/uitcomm1.xml" uvname="universal_diban01.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="70"	h="70"/>
+			<Top			offsetX="70" offsetY="0"	w="70"  h="70"/>
+			<Topright		offsetX="140" offsetY="0"	w="70"	h="70"/>
+			<Left			offsetX="0"  offsetY="70"	w="70"	h="70"/>
+			<Center			offsetX="70" offsetY="70"	w="70"	h="70"/>
+			<Right			offsetX="140" offsetY="70"	w="70"	h="70"/>
+			<Bottomleft		offsetX="0"  offsetY="140"	w="70"	h="70"/>
+			<Bottom			offsetX="70" offsetY="140"	w="70"	h="70"/>
+			<Bottomright	offsetX="140" offsetY="140"	w="70"	h="70"/>
+			<OffSet x="70" y="70" />
+		</NineSquare>
+	</Texture>
+	##家园好友底板19
+	<Texture name="BkgTemplate19" virtual="true" file="ui/mobile/texture/uitex3.xml" uvname="jyzw_diban_haoyou03.png" DrawType="height" >
+		<Height>
+			<top			offsetX="0"  offsetY="0" w="314"	h="50"/>
+			<Center			offsetX="0" offsetY="50" w="314"	h="50"	/>
+			<Bottom			offsetX="0" offsetY="100" w="314"  h="50" />
+		</Height>
+	</Texture>
+	##植物信息底板20
+	<Texture name="BkgTemplate20" virtual="true" file="ui/mobile/texture/uitex3.xml" uvname="jyzw_diban_zhuangtai01.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="60"	h="60"/>
+			<Top			offsetX="60" offsetY="0"	w="60"  h="60"/>
+			<Topright		offsetX="120" offsetY="0"	w="60"	h="60"/>
+			<Left			offsetX="0"  offsetY="60"	w="60"	h="60"/>
+			<Center			offsetX="60" offsetY="60"	w="60"	h="60"/>
+			<Right			offsetX="120" offsetY="60"	w="60"	h="60"/>
+			<Bottomleft		offsetX="0"  offsetY="120"	w="60"	h="60"/>
+			<Bottom			offsetX="60" offsetY="120"	w="60"	h="60"/>
+			<Bottomright	offsetX="120" offsetY="120"	w="60"	h="60"/>
+			<OffSet x="60" y="60" />
+		</NineSquare>
+	</Texture>
+  ##底板21
+  <Texture name="BkgTemplate200" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="mxms_diban02.png" DrawType="ninesquare">
+    <Size>
+      <RelDimension x="1.0" y="1.0"/>
+    </Size>
+    <Anchors>
+      <Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+        <Offset>
+          <AbsDimension x="0" y="0"/>
+        </Offset>
+      </Anchor>
+    </Anchors>
+    <NineSquare>
+      <Topleft		offsetX="0"  offsetY="0"	w="24"	h="24"/>
+      <Top			offsetX="24" offsetY="0"	w="24"  h="24"/>
+      <Topright		offsetX="48" offsetY="0"	w="24"	h="24"/>
+      <Left			offsetX="0"  offsetY="24"	w="24"	h="24"/>
+      <Center			offsetX="24" offsetY="24"	w="24"	h="24"/>
+      <Right			offsetX="48" offsetY="24"	w="24"	h="24"/>
+      <Bottomleft		offsetX="0"  offsetY="48"	w="24"	h="24"/>
+      <Bottom			offsetX="24" offsetY="48"	w="24"	h="24"/>
+      <Bottomright	offsetX="48" offsetY="48"	w="24"	h="24"/>
+      <OffSet x="24" y="24" />
+    </NineSquare>
+  </Texture>
+	##图鉴底板51
+	<Texture name="BkgTemplate51" virtual="true" file="ui/mobile/texture/uitex3.xml" uvname="tjjm_biankuang.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="70"	h="70"/>
+			<Top			offsetX="70" offsetY="0"	w="70"  h="70"/>
+			<Topright		offsetX="140" offsetY="0"	w="70"	h="70"/>
+			<Left			offsetX="0"  offsetY="70"	w="70"	h="70"/>
+			<Center			offsetX="70" offsetY="70"	w="70"	h="70"/>
+			<Right			offsetX="140" offsetY="70"	w="70"	h="70"/>
+			<Bottomleft		offsetX="0"  offsetY="140"	w="70"	h="70"/>
+			<Bottom			offsetX="70" offsetY="140"	w="70"	h="70"/>
+			<Bottomright	offsetX="140" offsetY="140"	w="70"	h="70"/>
+			<OffSet x="70" y="70" />
+		</NineSquare>
+	</Texture>
+	##图鉴底板52
+	<Texture name="BkgTemplate52" virtual="true" file="ui/mobile/texture/uitex3.xml" uvname="hdfl_diban01.png" DrawType="height" >
+		<Height>
+			<top			offsetX="0"  offsetY="0" w="622"	h="50"/>
+			<Center			offsetX="0" offsetY="50" w="622"	h="50"	/>
+			<Bottom			offsetX="0" offsetY="100" w="622"  h="50" />
+		</Height>
+	</Texture>
+	##高亮选中框底板53
+	<Texture name="BkgTemplate53" virtual="true" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_xuanzhong02.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="30"	h="30"/>
+			<Top			offsetX="30" offsetY="0"	w="30"  h="30"/>
+			<Topright		offsetX="60" offsetY="0"	w="30"	h="30"/>
+			<Left			offsetX="0"  offsetY="30"	w="30"	h="30"/>
+			<Center			offsetX="30" offsetY="30"	w="30"	h="30"/>
+			<Right			offsetX="60" offsetY="30"	w="30"	h="30"/>
+			<Bottomleft		offsetX="0"  offsetY="60"	w="30"	h="30"/>
+			<Bottom			offsetX="30" offsetY="60"	w="30"	h="30"/>
+			<Bottomright	offsetX="60" offsetY="60"	w="30"	h="30"/>
+			<OffSet x="30" y="30" />
+		</NineSquare>
+	</Texture>
+	##房间底板54
+	<Texture name="BkgTemplate54" virtual="true" file="ui/mobile/texture/uitex3.xml" uvname="drlj_diban03.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="70"	h="70"/>
+			<Top			offsetX="70" offsetY="0"	w="70"  h="70"/>
+			<Topright		offsetX="140" offsetY="0"	w="70"	h="70"/>
+			<Left			offsetX="0"  offsetY="70"	w="70"	h="70"/>
+			<Center			offsetX="70" offsetY="70"	w="70"	h="70"/>
+			<Right			offsetX="140" offsetY="70"	w="70"	h="70"/>
+			<Bottomleft		offsetX="0"  offsetY="140"	w="70"	h="70"/>
+			<Bottom			offsetX="70" offsetY="140"	w="70"	h="70"/>
+			<Bottomright	offsetX="140" offsetY="140"	w="70"	h="70"/>
+			<OffSet x="70" y="70" />
+		</NineSquare>
+	</Texture>
+	##房间底板55
+	<Texture name="BkgTemplate55" virtual="true" file="ui/mobile/texture/uitex3.xml" uvname="drlj_diban01.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="25"	h="25"/>
+			<Top			offsetX="25" offsetY="0"	w="25"  h="25"/>
+			<Topright		offsetX="50" offsetY="0"	w="25"	h="25"/>
+			<Left			offsetX="0"  offsetY="25"	w="25"	h="25"/>
+			<Center			offsetX="25" offsetY="25"	w="25"	h="25"/>
+			<Right			offsetX="50" offsetY="25"	w="25"	h="25"/>
+			<Bottomleft		offsetX="0"  offsetY="50"	w="25"	h="25"/>
+			<Bottom			offsetX="25" offsetY="50"	w="25"	h="25"/>
+			<Bottomright	offsetX="50" offsetY="50"	w="25"	h="25"/>
+			<OffSet x="25" y="25" />
+		</NineSquare>
+	</Texture>
+	##房间底板56
+	<Texture name="BkgTemplate56" virtual="true" file="ui/mobile/texture/uitex3.xml" uvname="drlj_diban02.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="25"	h="25"/>
+			<Top			offsetX="25" offsetY="0"	w="25"  h="25"/>
+			<Topright		offsetX="50" offsetY="0"	w="25"	h="25"/>
+			<Left			offsetX="0"  offsetY="25"	w="25"	h="25"/>
+			<Center			offsetX="25" offsetY="25"	w="25"	h="25"/>
+			<Right			offsetX="50" offsetY="25"	w="25"	h="25"/>
+			<Bottomleft		offsetX="0"  offsetY="50"	w="25"	h="25"/>
+			<Bottom			offsetX="25" offsetY="50"	w="25"	h="25"/>
+			<Bottomright	offsetX="50" offsetY="50"	w="25"	h="25"/>
+			<OffSet x="25" y="25" />
+		</NineSquare>
+	</Texture>
+	##创建房间信息底板57
+	<Texture name="BkgTemplate57" virtual="true" file="ui/mobile/texture/uitcomm1.xml" uvname="drlj_diban04.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="30"	h="50"/>
+			<Center			offsetX="30" offsetY="0" w="30"	h="50"	/>
+			<Right			offsetX="60" offsetY="0" w="30"	h="50" />
+		</Center>
+	</Texture>
+	##创建世界编辑框底板58
+	<Texture name="BkgTemplate58" virtual="true" file="ui/mobile/texture/uitex3.xml" uvname="cjsj_diban04.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="15"	h="54"/>
+			<Center			offsetX="15" offsetY="0" w="15"	h="54"	/>
+			<Right			offsetX="30" offsetY="0" w="15"	h="54" />
+		</Center>
+	</Texture>
+	##设置底板59
+	<Texture name="BkgTemplate59" virtual="true" file="ui/mobile/texture/uitcomm1.xml" uvname="szjm_diban01.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="50"	h="50"/>
+			<Top			offsetX="50" offsetY="0"	w="50"  h="50"/>
+			<Topright		offsetX="100" offsetY="0"	w="50"	h="50"/>
+			<Left			offsetX="0"  offsetY="70"	w="50"	h="50"/>
+			<Center			offsetX="50" offsetY="70"	w="50"	h="50"/>
+			<Right			offsetX="100" offsetY="70"	w="50"	h="50"/>
+			<Bottomleft		offsetX="0"  offsetY="100"	w="50"	h="50"/>
+			<Bottom			offsetX="50" offsetY="100"	w="50"	h="50"/>
+			<Bottomright	offsetX="100" offsetY="100"	w="50"	h="50"/>
+			<OffSet x="50" y="50" />
+		</NineSquare>
+	</Texture>
+	##高亮选中框60
+	<Texture name="BkgTemplate60" virtual="true" file="ui/mobile/texture/uitex3.xml" uvname="drlj_xuanzhong01.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="31"	h="52"/>
+			<Center			offsetX="31" offsetY="0" w="31"	h="52"	/>
+			<Right			offsetX="62" offsetY="0" w="31"	h="52" />
+		</Center>
+	</Texture>
+	##底板61
+	<Texture name="BkgTemplate61" virtual="true" file="ui/mobile/texture/uitcomm1.xml" uvname="ckjm_btn01.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="30"	h="39"/>
+			<Center			offsetX="30" offsetY="0" w="30"	h="39"	/>
+			<Right			offsetX="60" offsetY="0" w="30"	h="39" />
+		</Center>
+	</Texture>
+	##玩法规则底板62
+	<Texture name="BkgTemplate62" virtual="true" file="ui/mobile/texture/uitex3.xml" uvname="wfsd_diban01.png" DrawType="ninesquare" >
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="20"	h="20"/>
+			<Top			offsetX="20" offsetY="0"	w="20"  h="20"/>
+			<Topright		offsetX="40" offsetY="0"	w="20"	h="20"/>
+			<Left			offsetX="0"  offsetY="20"	w="20"	h="20"/>
+			<Center			offsetX="20" offsetY="20"	w="20"	h="20"/>
+			<Right			offsetX="40" offsetY="20"	w="20"	h="20"/>
+			<Bottomleft		offsetX="0"  offsetY="30"	w="20"	h="20"/>
+			<Bottom			offsetX="20" offsetY="30"	w="20"	h="20"/>
+			<Bottomright	offsetX="40" offsetY="30"	w="20"	h="20"/>
+			<OffSet x="20" y="20" />
+		</NineSquare>
+	</Texture>
+	##底板63
+	<Texture name="BkgTemplate63" virtual="true" file="ui/mobile/texture/uitex3.xml" uvname="wfsd_diban02.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="20"	h="41"/>
+			<Center			offsetX="20" offsetY="0" w="20"	h="41"	/>
+			<Right			offsetX="40" offsetY="0" w="20"	h="41" />
+		</Center>
+	</Texture>
+	##小地图底板64
+	<Texture name="BkgTemplate64" virtual="true" file="ui/mobile/texture/uitex3.xml" uvname="dtck_kuang.png" DrawType="ninesquare" >
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="30"	h="30"/>
+			<Top			offsetX="30" offsetY="0"	w="30"  h="30"/>
+			<Topright		offsetX="60" offsetY="0"	w="30"	h="30"/>
+			<Left			offsetX="0"  offsetY="30"	w="30"	h="30"/>
+			<Center			offsetX="30" offsetY="30"	w="30"	h="30"/>
+			<Right			offsetX="60" offsetY="30"	w="30"	h="30"/>
+			<Bottomleft		offsetX="0"  offsetY="60"	w="30"	h="30"/>
+			<Bottom			offsetX="30" offsetY="60"	w="30"	h="30"/>
+			<Bottomright	offsetX="60" offsetY="60"	w="30"	h="30"/>
+			<OffSet x="30" y="30" />
+		</NineSquare>
+	</Texture>
+	##商城展示Title背景65
+	<Texture name="BkgTemplate65" virtual="true" file="ui/mobile/texture/uitex3.xml" uvname="sdjm_diban04.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="120"	h="62"/>
+			<Center			offsetX="120" offsetY="0" w="120"	h="62"	/>
+			<Right			offsetX="240" offsetY="0" w="120"	h="62" />
+		</Center>
+	</Texture>
+	##FAQ底板66
+	<Texture name="BkgTemplate66" virtual="true" file="ui/mobile/texture/uitex3.xml" uvname="ltjm_mndz_diban01.png" DrawType="ninesquare" >
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="30"	h="30"/>
+			<Top			offsetX="30" offsetY="0"	w="30"  h="30"/>
+			<Topright		offsetX="60" offsetY="0"	w="30"	h="30"/>
+			<Left			offsetX="0"  offsetY="30"	w="30"	h="30"/>
+			<Center			offsetX="30" offsetY="30"	w="30"	h="30"/>
+			<Right			offsetX="60" offsetY="30"	w="30"	h="30"/>
+			<Bottomleft		offsetX="0"  offsetY="60"	w="30"	h="30"/>
+			<Bottom			offsetX="30" offsetY="60"	w="30"	h="30"/>
+			<Bottomright	offsetX="60" offsetY="60"	w="30"	h="30"/>
+			<OffSet x="30" y="30" />
+		</NineSquare>
+	</Texture>
+	##提示底板67
+	<Texture name="BkgTemplate67" virtual="true" file="ui/mobile/texture/uitex3.xml" uvname="xtc_tipskuang.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="50"	h="42"/>
+			<Center			offsetX="50" offsetY="0" w="50"	h="42"	/>
+			<Right			offsetX="100" offsetY="0" w="50"	h="42" />
+		</Center>
+	</Texture>
+	##提示底板68
+	<Texture name="BkgTemplate68" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="lzy_32.png" DrawType="ninesquare" >
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="24"	h="24"/>
+			<Top			offsetX="24" offsetY="0"	w="24"  h="24"/>
+			<Topright		offsetX="48" offsetY="0"	w="24"	h="24"/>
+			<Left			offsetX="0"  offsetY="24"	w="24"	h="24"/>
+			<Center			offsetX="24" offsetY="24"	w="24"	h="24"/>
+			<Right			offsetX="48" offsetY="24"	w="24"	h="24"/>
+			<Bottomleft		offsetX="0"  offsetY="48"	w="24"	h="24"/>
+			<Bottom			offsetX="24" offsetY="48"	w="24"	h="24"/>
+			<Bottomright	offsetX="48" offsetY="48"	w="24"	h="24"/>
+			<OffSet x="24" y="24" />
+		</NineSquare>
+	</Texture>
+	##底板69
+	<Texture name="BkgTemplate69" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="dljl_tips_diban03.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="15"	h="54"/>
+			<Center			offsetX="15" offsetY="0" w="15"	h="54"	/>
+			<Right			offsetX="30" offsetY="0" w="15"	h="54" />
+		</Center>
+	</Texture>
+	##底板70
+	<Texture name="BkgTemplate70" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="lzy_57.png" DrawType="ninesquare" >
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="15"	h="15"/>
+			<Top			offsetX="15" offsetY="0"	w="15"  h="15"/>
+			<Topright		offsetX="30" offsetY="0"	w="15"	h="15"/>
+			<Left			offsetX="0"  offsetY="15"	w="15"	h="15"/>
+			<Center			offsetX="15" offsetY="15"	w="15"	h="15"/>
+			<Right			offsetX="30" offsetY="15"	w="15"	h="15"/>
+			<Bottomleft		offsetX="0"  offsetY="30"	w="15"	h="15"/>
+			<Bottom			offsetX="15" offsetY="30"	w="15"	h="15"/>
+			<Bottomright	offsetX="30" offsetY="30"	w="15"	h="15"/>
+			<OffSet x="15" y="15" />
+		</NineSquare>
+	</Texture>
+	##底板71
+	<Texture name="BkgTemplate71" virtual="true" file="ui/mobile/texture/uitex3.xml" uvname="drlj_diban.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="71"	h="29"/>
+			<Center			offsetX="71" offsetY="0" w="71"	h="29"	/>
+			<Right			offsetX="142" offsetY="0" w="71"	h="29" />
+		</Center>
+	</Texture>
+	##底板72
+	<Texture name="BkgTemplate72" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="mngf_diban02.png" DrawType="ninesquare" >
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="100"	h="100"/>
+			<Top			offsetX="100" offsetY="0"	w="100"  h="100"/>
+			<Topright		offsetX="200" offsetY="0"	w="100"	h="100"/>
+			<Left			offsetX="0"  offsetY="100"	w="100"	h="100"/>
+			<Center			offsetX="100" offsetY="100"	w="100"	h="100"/>
+			<Right			offsetX="200" offsetY="100"	w="100"	h="100"/>
+			<Bottomleft		offsetX="0"  offsetY="200"	w="100"	h="100"/>
+			<Bottom			offsetX="100" offsetY="200"	w="100"	h="100"/>
+			<Bottomright	offsetX="200" offsetY="200"	w="100"	h="100"/>
+			<OffSet x="100" y="100" />
+		</NineSquare>
+	</Texture>
+	##底板73
+	<Texture name="BkgTemplate73" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="mngf_diban01.png" DrawType="ninesquare" >
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="15"	h="15"/>
+			<Top			offsetX="15" offsetY="0"	w="15"  h="15"/>
+			<Topright		offsetX="30" offsetY="0"	w="15"	h="15"/>
+			<Left			offsetX="0"  offsetY="15"	w="15"	h="15"/>
+			<Center			offsetX="15" offsetY="15"	w="15"	h="15"/>
+			<Right			offsetX="30" offsetY="15"	w="15"	h="15"/>
+			<Bottomleft		offsetX="0"  offsetY="30"	w="15"	h="15"/>
+			<Bottom			offsetX="15" offsetY="30"	w="15"	h="15"/>
+			<Bottomright	offsetX="30" offsetY="30"	w="15"	h="15"/>
+			<OffSet x="15" y="15" />
+		</NineSquare>
+	</Texture>
+	##底板74
+	<Texture name="BkgTemplate74" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="mngf_btn02.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="50"	h="82"/>
+			<Center			offsetX="50" offsetY="0" w="50"	h="82" />
+			<Right			offsetX="100" offsetY="0" w="50" h="82" />
+		</Center>
+	</Texture>
+	##底板75
+	<Texture name="BkgTemplate75" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="mngf_btn01.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="50"	h="80"/>
+			<Center			offsetX="50" offsetY="0" w="50"	h="80"	/>
+			<Right			offsetX="100" offsetY="0" w="50" h="80" />
+		</Center>
+	</Texture>
+	##底板76
+	<Texture name="BkgTemplate76" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="mngf_sousuodi.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="60"	h="45"/>
+			<Center			offsetX="60" offsetY="0" w="60"	h="45"	/>
+			<Right			offsetX="120" offsetY="0" w="60" h="45" />
+		</Center>
+	</Texture>
+
+		##底板77
+	<Texture name="BkgTemplate77" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="cjk_anniu02.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="20"	h="62"/>
+			<Center			offsetX="20" offsetY="0" w="88"	h="62"	/>
+			<Right			offsetX="108" offsetY="0" w="20" h="62" />
+		</Center>
+	</Texture>
+
+		##底板78
+	<Texture name="BkgTemplate78" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="cjk_anniu01.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="20"	h="62"/>
+			<Center			offsetX="20" offsetY="0" w="88"	h="62"	/>
+			<Right			offsetX="108" offsetY="0" w="20" h="62" />
+		</Center>
+	</Texture>
+
+	##底板79
+	<Texture name="BkgTemplate79" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="cjk_xuanxiagndi01.png" DrawType="ninesquare" >
+		<Size>
+			<RelDimension x="1.1" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="-10" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="50"	h="80"/>
+			<Top			offsetX="50" offsetY="0"	w="50"  h="80"/>
+			<Topright		offsetX="100" offsetY="0"	w="50"	h="80"/>
+			<Left			offsetX="0"  offsetY="80"	w="50"	h="80"/>
+			<Center			offsetX="50" offsetY="80"	w="50"	h="80"/>
+			<Right			offsetX="100" offsetY="80"	w="50"	h="80"/>
+			<Bottomleft		offsetX="0"  offsetY="160"	w="50"	h="80"/>
+			<Bottom			offsetX="50" offsetY="160"	w="50"	h="80"/>
+			<Bottomright	offsetX="100" offsetY="160"	w="50"	h="80"/>
+			<OffSet x="50" y="80" />
+		</NineSquare>
+	</Texture>
+	##底板80
+	<Texture name="BkgTemplate80" virtual="true" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban01.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="118"	h="60"/>
+			<Center			offsetX="118" offsetY="0" w="119"	h="60"	/>
+			<Right			offsetX="237" offsetY="0" w="118" h="60" />
+		</Center>
+	</Texture>
+	##底板81
+	<Texture name="BkgTemplate81" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="cjk_shousuolan.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="40"	h="55"/>
+			<Center			offsetX="40" offsetY="0" w="40"	h="55"	/>
+			<Right			offsetX="80" offsetY="0" w="40" h="55" />
+		</Center>
+	</Texture>
+	##底板82
+	<Texture name="BkgTemplate82" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="cjk_shurukuang01.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="30"	h="49"/>
+			<Center			offsetX="30" offsetY="0" w="30"	h="49"	/>
+			<Right			offsetX="60" offsetY="0" w="30" h="49" />
+		</Center>
+	</Texture>
+	##底板83
+	<Texture name="BkgTemplate83" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="cjk_shurukuang02.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="50"	h="189"/>
+			<Center			offsetX="50" offsetY="0" w="50"	h="189"	/>
+			<Right			offsetX="100" offsetY="0" w="50" h="189" />
+		</Center>
+	</Texture>
+
+	##底板84
+	<Texture name="BkgTemplate84" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_qukuaidi.png" DrawType="ninesquare" >
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="60"	h="60"/>
+			<Top			offsetX="60" offsetY="0"	w="60"  h="60"/>
+			<Topright		offsetX="120" offsetY="0"	w="60"	h="60"/>
+			<Left			offsetX="0"  offsetY="60"	w="60"	h="60"/>
+			<Center			offsetX="60" offsetY="60"	w="60"	h="60"/>
+			<Right			offsetX="120" offsetY="60"	w="60"	h="60"/>
+			<Bottomleft		offsetX="0"  offsetY="120"	w="60"	h="60"/>
+			<Bottom			offsetX="60" offsetY="120"	w="60"	h="60"/>
+			<Bottomright	offsetX="120" offsetY="120"	w="60"	h="60"/>
+			<OffSet x="60" y="60" />
+		</NineSquare>
+	</Texture>
+	
+	##底板85
+	<Texture name="BkgTemplate85" virtual="true" file="ui/mobile/texture/uitcomm1.xml" uvname="bjjm_diban01.png" DrawType="ninesquare" >
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="70"	h="70"/>
+			<Top			offsetX="70" offsetY="0"	w="70"  h="70"/>
+			<Topright		offsetX="140" offsetY="0"	w="70"	h="70"/>
+			<Left			offsetX="0"  offsetY="70"	w="70"	h="70"/>
+			<Center			offsetX="70" offsetY="70"	w="70"	h="70"/>
+			<Right			offsetX="140" offsetY="70"	w="70"	h="70"/>
+			<Bottomleft		offsetX="0"  offsetY="140"	w="70"	h="70"/>
+			<Bottom			offsetX="70" offsetY="140"	w="70"	h="70"/>
+			<Bottomright	offsetX="140" offsetY="140"	w="70"	h="70"/>
+			<OffSet x="70" y="70" />
+		</NineSquare>
+	</Texture>
+	
+	##底板86
+	<Texture name="BkgTemplate86" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="grzx_huangsebtn.png" DrawType="center" samplermode="2">
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="30"	h="84"/>
+			<Center			offsetX="30" offsetY="0" w="30"	h="84"	/>
+			<Right			offsetX="60" offsetY="0" w="30" h="84" />
+		</Center>
+	</Texture>
+	
+	##底板87
+	<Texture name="BkgTemplate87" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_hongsebtn.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="30"	h="84"/>
+			<Center			offsetX="30" offsetY="0" w="30"	h="84"	/>
+			<Right			offsetX="60" offsetY="0" w="30" h="84" />
+		</Center>
+	</Texture>
+	##底板88
+	<Texture name="BkgTemplate88" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="cjk_biaoti02.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="118"	h="60"/>
+			<Center			offsetX="118" offsetY="0" w="119"	h="60"	/>
+			<Right			offsetX="237" offsetY="0" w="118" h="60" />
+		</Center>
+	</Texture>
+	##底板89
+	<Texture name="BkgTemplate89" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="czjm_xuetiaodi01.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="40"	h="22"/>
+			<Center			offsetX="40" offsetY="0" w="40"	h="22"	/>
+			<Right			offsetX="80" offsetY="0" w="40"	h="22" />
+		</Center>
+	</Texture>
+	##底板90
+	<Texture name="BkgTemplate90" virtual="true" file="ui/mobile/texture/uitex3.xml" uvname="cjk_xinzengdiban01.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="40"	h="59"/>
+			<Center			offsetX="40" offsetY="0" w="40"	h="59"	/>
+			<Right			offsetX="80" offsetY="0" w="40"	h="59" />
+		</Center>
+	</Texture>
+
+	##底板91
+	<Texture name="BkgTemplate91" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="luzhi_bd.png" DrawType="height" >
+		<Height>
+			<top			offsetX="0"  offsetY="0" w="167"	h="50"/>
+			<Center			offsetX="0" offsetY="50" w="167"	h="284"	/>
+			<Bottom			offsetX="0" offsetY="334" w="167" 	h="50" />
+		</Height>
+	</Texture>
+	
+	##底板92
+	<Texture name="BkgTemplate92" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="luzhi_bd_font.png" DrawType="ninesquare" >
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare ox="0" oy="0" tilew="30" tileh="30"/>
+	</Texture>
+	 ##:选择底板93
+	<Texture name="BkgTemplate93" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="mngfg_diban01.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="50"	h="50"/>
+			<Top			offsetX="50" offsetY="0"	w="50"  h="50"/>
+			<Topright		offsetX="100" offsetY="0"	w="50"	h="50"/>
+			<Left			offsetX="0"  offsetY="50"	w="50"	h="50"/>
+			<Center			offsetX="50" offsetY="50"	w="50"	h="50"/>
+			<Right			offsetX="100" offsetY="50"	w="50"	h="50"/>
+			<Bottomleft		offsetX="0"  offsetY="100"	w="50"	h="50"/>
+			<Bottom			offsetX="50" offsetY="100"	w="50"	h="50"/>
+			<Bottomright	offsetX="100" offsetY="100"	w="50"	h="50"/>
+			<OffSet x="50" y="50" />
+		</NineSquare>
+	</Texture>
+
+	##按钮效果
+	<Texture name="BkgTemplate94" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="luzhi_btn_music_h.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="20"	h="41"/>
+			<Center			offsetX="20" offsetY="0" w="20"	h="41"	/>
+			<Right			offsetX="40" offsetY="0" w="20"	h="41" />
+		</Center>
+	</Texture>
+	
+	##:选择底板95
+	<Texture name="BkgTemplate95" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="luzhi_bd_shijianzhou" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="100"	h="20"/>
+			<Top			offsetX="100" offsetY="20"	w="796"  h="20"/>
+			<Topright		offsetX="896" offsetY="20"	w="100"	h="20"/>
+			<Left			offsetX="0"  offsetY="20"	w="100"	h="40"/>
+			<Center			offsetX="100" offsetY="20"	w="796"	h="40"/>
+			<Right			offsetX="896" offsetY="20"	w="100"	h="40"/>
+			<Bottomleft		offsetX="0"  offsetY="60"	w="100"	h="20"/>
+			<Bottom			offsetX="100" offsetY="60"	w="796"	h="20"/>
+			<Bottomright	offsetX="896" offsetY="60"	w="100"	h="20"/>
+			<OffSet x="20" y="20" />
+		</NineSquare>
+	</Texture>
+
+ 	##底板96
+    <Texture name="BkgTemplate96" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="sdjm_bd_dz.png" DrawType="ninesquare">
+        <Size>
+            <RelDimension x="1.0" y="1.0"/>
+        </Size>
+        <Anchors>
+            <Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+                <Offset>
+                    <AbsDimension x="0" y="0"/>
+                </Offset>
+            </Anchor>
+        </Anchors>
+        <NineSquare>
+            <Topleft        offsetX="0"  offsetY="0"    w="30"  h="30"/>
+            <Top            offsetX="30" offsetY="0"    w="30"  h="30"/>
+            <Topright       offsetX="60" offsetY="0"    w="30"  h="30"/>
+            <Left           offsetX="0"  offsetY="30"   w="30"  h="30"/>
+            <Center         offsetX="30" offsetY="30"   w="30"  h="30"/>
+            <Right          offsetX="60" offsetY="30"   w="30"  h="30"/>
+            <Bottomleft     offsetX="0"  offsetY="60"   w="30"  h="30"/>
+            <Bottom         offsetX="30" offsetY="60"   w="30"  h="30"/>
+            <Bottomright    offsetX="60" offsetY="60"   w="30"  h="30"/>
+            <OffSet x="30" y="30" />
+        </NineSquare>
+    </Texture>	
+
+    #底板97：出生时间列表底板
+    <Texture name="BkgTemplate97" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="jsxz_bd_xiala.png" DrawType="ninesquare">
+    	<Size>
+    		<RelDimension x="1.0" y="1.0"/>
+    	</Size>
+    	<Anchors>
+    		<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+    			<Offset>
+    				<AbsDimension x="0" y="0"/>
+    			</Offset>
+    		</Anchor>
+    	</Anchors>
+    	<NineSquare>
+    		<Topleft        offsetX="0"  offsetY="0"    w="20"  h="20"/>
+            <Top            offsetX="20" offsetY="0"    w="20"  h="20"/>
+            <Topright       offsetX="40" offsetY="0"    w="20"  h="20"/>
+            <Left           offsetX="0"  offsetY="20"   w="20"  h="20"/>
+            <Center         offsetX="20" offsetY="20"   w="20"  h="20"/>
+            <Right          offsetX="40" offsetY="20"   w="20"  h="20"/>
+            <Bottomleft     offsetX="0"  offsetY="40"   w="20"  h="20"/>
+            <Bottom         offsetX="20" offsetY="40"   w="20"  h="20"/>
+            <Bottomright    offsetX="40" offsetY="40"   w="20"  h="20"/>
+            <OffSet x="10" y="10" />
+        </NineSquare>
+    </Texture>
+
+    
+	#个人中心右侧底板
+	<Texture name="BkgTemplateGrzx1" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="grzx_diban01.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare ox="0" oy="0" tilew="50" tileh="50"/>
+	</Texture>
+
+	#个人中心黑色条目
+	<Texture name="BkgTemplateGrzx2" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="grzx_diban02.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"   offsetY="0" w="50" h="49" />
+			<Center			offsetX="50"  offsetY="0" w="50" h="49" />
+			<Right			offsetX="100" offsetY="0" w="50" h="49" />
+		</Center>
+	</Texture>
+	
+	#个人中心黑色条目 未开放
+	<Texture name="BkgTemplateGrzx4" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="grzx_diban06.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"   offsetY="0" w="50" h="49" />
+			<Center			offsetX="50"  offsetY="0" w="50" h="49" />
+			<Right			offsetX="100" offsetY="0" w="50" h="49" />
+		</Center>
+	</Texture>	
+	
+	
+	#个人中心底板3
+	<Texture name="BkgTemplateGrzx3" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="grzx_diban03.png" DrawType="ninesquare" samplermode="2">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare ox="0" oy="0" tilew="50" tileh="50"/>
+	</Texture>
+
+	
+	#个人中心底板5
+	<Texture name="BkgTemplateGrzx5" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="grzx_diban05.png" DrawType="ninesquare" samplermode="2">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare ox="0" oy="0" tilew="50" tileh="50"/>
+	</Texture>
+	
+	<!--
+	<Texture name="BkgTemplate86" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="grzx_huangsebtn.png" DrawType="ninesquare" >
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="30"	h="28"/>
+			<Top			offsetX="30" offsetY="0"	w="30"  h="28"/>
+			<Topright		offsetX="60" offsetY="0"	w="30"	h="28"/>
+			<Left			offsetX="0"  offsetY="28"	w="30"	h="28"/>
+			<Center			offsetX="30" offsetY="28"	w="30"	h="28"/>
+			<Right			offsetX="60" offsetY="28"	w="30"	h="28"/>
+			<Bottomleft		offsetX="0"  offsetY="56"	w="30"	h="28"/>
+			<Bottom			offsetX="30" offsetY="56"	w="30"	h="28"/>
+			<Bottomright	offsetX="60" offsetY="56"	w="30"	h="28"/>
+			<OffSet x="30" y="28" />
+		</NineSquare>
+	</Texture>
+	-->
+	
+	##长条底框3
+	<Texture name="StripBkgTemplate3" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="03.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="20"	h="25"/>
+			<Center			offsetX="20" offsetY="0" w="20"	h="25"	/>
+			<Right			offsetX="40" offsetY="0" w="20"	h="25" />
+		</Center>
+	</Texture>
+	##灰白色背景69
+	<Texture name="AshenTemplate" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="lzy_42.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"		offsetY="0"		w="20"	h="20"/>
+			<Top			offsetX="20"	offsetY="0"		w="20"  h="20"/>
+			<Topright		offsetX="40"	offsetY="0"		w="20"	h="20"/>
+			<Left			offsetX="0"		offsetY="20"	w="20"	h="20"/>
+			<Center			offsetX="20" 	offsetY="20"	w="20"	h="20"/>
+			<Right			offsetX="40"	offsetY="20"	w="20"	h="20"/>
+			<Bottomleft		offsetX="0" 	offsetY="40"	w="20"	h="20"/>
+			<Bottom			offsetX="20"	offsetY="40"	w="20"	h="20"/>
+			<Bottomright	offsetX="40" 	offsetY="40"	w="20"	h="20"/>
+			<OffSet x="20" y="20" />
+		</NineSquare>
+	</Texture>
+	##血条底框
+	<Texture name="HpBkgTemplate" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="lzy_27.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"		offsetY="0"		w="10"	h="10"/>
+			<Top			offsetX="10"	offsetY="0"		w="10"  h="10"/>
+			<Topright		offsetX="20"	offsetY="0"		w="10"	h="10"/>
+			<Left			offsetX="0"		offsetY="10"	w="10"	h="10"/>
+			<Center			offsetX="10"	offsetY="10"	w="10"	h="10"/>
+			<Right			offsetX="20"	offsetY="10"	w="10"	h="10"/>
+			<Bottomleft		offsetX="0" 	offsetY="20"	w="10"	h="10"/>
+			<Bottom			offsetX="10"	offsetY="20"	w="10"	h="10"/>
+			<Bottomright	offsetX="20"	offsetY="20"	w="10"	h="10"/>
+			<OffSet x="10" y="10" />
+		</NineSquare>
+	</Texture>
+	##Tips面板的背景
+	<Texture name="TipsBkgTemplate" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="lzy_32.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"		offsetY="0"		w="24"	h="24"/>
+			<Top			offsetX="24"	offsetY="0"		w="24"  h="24"/>
+			<Topright		offsetX="48"	offsetY="0"		w="24"	h="24"/>
+			<Left			offsetX="0"		offsetY="24"	w="24"	h="24"/>
+			<Center			offsetX="24" 	offsetY="24"	w="24"	h="24"/>
+			<Right			offsetX="48"	offsetY="24"	w="24"	h="24"/>
+			<Bottomleft		offsetX="0" 	offsetY="48"	w="24"	h="24"/>
+			<Bottom			offsetX="24"	offsetY="48"	w="24"	h="24"/>
+			<Bottomright	offsetX="48" 	offsetY="48"	w="24"	h="24"/>
+			<OffSet x="24" y="24" />
+		</NineSquare>
+	</Texture>
+	##长条1
+	<Texture name="StripTemplate1" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="czjm_jyt01.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="10"	h="13"/>
+			<Center			offsetX="10" offsetY="0" w="10"	h="13"	/>
+			<Right			offsetX="20" offsetY="0" w="10"	h="13" />
+		</Center>
+	</Texture>
+	##长条2
+	<Texture name="StripTemplate2" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="czjm_jyt02.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="10"	h="13"/>
+			<Center			offsetX="10" offsetY="0" w="10"	h="13"	/>
+			<Right			offsetX="10" offsetY="0" w="10"	h="13" />
+		</Center>
+	</Texture>
+	##长条3
+	<Texture name="StripTemplate3" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="dljm_heidi.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="10"	h="140"/>
+			<Center			offsetX="10" offsetY="0" w="10"	h="140"	/>
+			<Right			offsetX="20" offsetY="0" w="10"	h="140" />
+		</Center>
+	</Texture>
+	##计分底框
+	<Texture name="ScoreBkgTemplate" virtual="true" file="ui/mobile/texture/uitex3.xml"  uvname="jfb_diban03.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="50"	h="42"/>
+			<Center			offsetX="50" offsetY="0" w="50"	h="42"	/>
+			<Right			offsetX="100" offsetY="0" w="50"	h="42" />
+		</Center>
+	</Texture>
+	#活动底板21
+	<Texture name="BkgTemplate21" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="hdfl_diban06.png" DrawType="ninesquare" >
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="70"	h="70"/>
+			<Top			offsetX="70" offsetY="0"	w="70"  h="70"/>
+			<Topright		offsetX="140" offsetY="0"	w="70"	h="70"/>
+			<Left			offsetX="0"  offsetY="70"	w="70"	h="70"/>
+			<Center		offsetX="70" offsetY="70"	w="70"	h="70"/>
+			<Right			offsetX="140" offsetY="70"	w="70"	h="70"/>
+			<Bottomleft	offsetX="0"  offsetY="140"	w="70"	h="70"/>
+			<Bottom		offsetX="70" offsetY="140"	w="70"	h="70"/>
+			<Bottomright	offsetX="140" offsetY="140"	w="70"	h="70"/>
+			<OffSet x="70" y="70" />
+		</NineSquare>
+	</Texture>
+
+	#公告按钮22
+	<Texture name="BkgTemplate22" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="ggjm_diban03.png" DrawType="ninesquare" >
+		<Size>
+			<AbsDimension x="960" y="600"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="30"	h="30"/>
+			<Top			offsetX="30" offsetY="0"	w="30"  h="30"/>
+			<Topright		offsetX="60" offsetY="0"	w="30"	h="30"/>
+			<Left			offsetX="0"  offsetY="30"	w="30"	h="30"/>
+			<Center			offsetX="30" offsetY="30"	w="30"	h="30"/>
+			<Right			offsetX="60" offsetY="30"	w="30"	h="30"/>
+			<Bottomleft		offsetX="0"  offsetY="60"	w="30"	h="30"/>
+			<Bottom			offsetX="30" offsetY="60"	w="30"	h="30"/>
+			<Bottomright	offsetX="60" offsetY="60"	w="30"	h="30"/>
+			<OffSet x="30" y="30" />
+		</NineSquare>
+	</Texture>
+
+
+	#公告按钮光环23
+	<Texture name="BkgTemplate23" virtual="true" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_xuanzhong.png" DrawType="ninesquare" >
+		<Size>
+			<AbsDimension x="960" y="600"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="30"	h="30"/>
+			<Top			offsetX="30" offsetY="0"	w="30"  h="30"/>
+			<Topright		offsetX="76" offsetY="0"	w="30"	h="30"/>
+			<Left			offsetX="0"  offsetY="30"	w="30"	h="30"/>
+			<Center		offsetX="30" offsetY="30"	w="30"	h="30"/>
+			<Right			offsetX="76" offsetY="30"	w="30"	h="30"/>
+			<Bottomleft	offsetX="0"  offsetY="74"	w="30"	h="30"/>
+			<Bottom		offsetX="30" offsetY="74"	w="30"	h="30"/>
+			<Bottomright	offsetX="76" offsetY="74"	w="30"	h="30"/>
+			<OffSet x="30" y="30" />
+		</NineSquare>
+	</Texture>
+	
+	##存档条底板24
+	<Texture name="BkgTemplate24" virtual="true" file="ui/mobile/texture/uitex3.xml" uvname="dtxx_ditu_diban04.png" DrawType="center">
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="30"		h="108"/>
+			<Center			offsetX="30" offsetY="0" w="30"		h="108"/>
+			<Right			offsetX="60" offsetY="0" w="30"		h="108"/>
+		</Center>
+	</Texture>
+	
+	##pc底板
+	<Texture name="BkgTemplate25" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="xsyd_diban05.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="34"		h="82"/>
+			<Center			offsetX="34" offsetY="0" w="88"		h="82"	/>
+			<Right			offsetX="122" offsetY="0" w="92"	h="82" />
+		</Center>
+	</Texture>
+
+	##录像底板
+	<Texture name="BkgTemplate26" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="luzhi_tab.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="30"		h="99"/>
+			<Center			offsetX="30" offsetY="0" w="30"		h="99"	/>
+			<Right			offsetX="60" offsetY="0" w="30"		h="99" />
+		</Center>
+	</Texture>
+
+	##箭头1
+	<Texture name="ArrowTemplate1" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="xsyd_jiantou02.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="50"	h="75"/>
+			<Center			offsetX="50" offsetY="0" w="50"	h="75"	/>
+			<Right			offsetX="100" offsetY="0" w="50" h="75" />
+		</Center>
+	</Texture>
+	##箭头2
+	<Texture name="ArrowTemplate2" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="xsyd_jiantou02_1.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="50"	h="75"/>
+			<Center			offsetX="50" offsetY="0" w="50"	h="75"	/>
+			<Right			offsetX="100" offsetY="0" w="50" h="75" />
+		</Center>
+	</Texture>
+	##箭头3
+	<Texture name="ArrowTemplate3" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="xsyd_jiantou02_2.png" DrawType="height" >
+		<Height>
+			<top			offsetX="0"  offsetY="0" w="75"	h="50"/>
+			<Center			offsetX="0" offsetY="50" w="75"	h="50"	/>
+			<Bottom			offsetX="0" offsetY="100" w="75" h="50" />
+		</Height>
+	</Texture>
+	##箭头4
+	<Texture name="ArrowTemplate4" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="xsyd_jiantou02_3.png" DrawType="height" >
+		<Height>
+			<top			offsetX="0"  offsetY="0" w="75"	h="50"/>
+			<Center			offsetX="0" offsetY="50" w="75"	h="50"	/>
+			<Bottom			offsetX="0" offsetY="100" w="75" h="50" />
+		</Height>
+	</Texture>
+	##道具箱分割线1
+	<Texture name="LineTemplate1" virtual="true" file="ui/mobile/texture/uitex3.xml" uvname="fmt_jiange.png" DrawType="height" >
+		<Height>
+			<top			offsetX="0"  offsetY="0" w="69"	h="30"/>
+			<Center			offsetX="0" offsetY="30" w="69"	h="30"	/>
+			<Bottom			offsetX="0" offsetY="60" w="69" h="30" />
+		</Height>
+	</Texture>
+	#通用按钮1
+	<Button name="BtnTemplate1" virtual="true" >
+		<Size>
+			<AbsDimension x="169" y="55"/>
+		</Size>
+		<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="dljm_btn01.png"/>
+		<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="dljm_btn01.png">
+			<Size>
+				<AbsDimension x="136" y="44"/>
+			</Size>
+			<Anchors>
+				<Anchor point="center" relativePoint="center" relativeTo="$parent">
+					<Offset>
+						<AbsDimension x="0" y="0"/>
+					</Offset>
+				</Anchor>
+			</Anchors>
+		</PushedTexture>
+	</Button>
+	#通用按钮2
+	<Button name="BtnTemplate2" virtual="true" >
+		<Size>
+			<AbsDimension x="207" y="90"/>
+		</Size>
+		<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="wdcc_icon_ksyx.png"/>
+		<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="wdcc_icon_ksyx.png">
+			<Size>
+				<AbsDimension x="166" y="72"/>
+			</Size>
+			<Anchors>
+				<Anchor point="center" relativePoint="center" relativeTo="$parent">
+					<Offset>
+						<AbsDimension x="0" y="0"/>
+					</Offset>
+				</Anchor>
+			</Anchors>
+		</PushedTexture>
+	</Button>
+	#通用按钮3
+	<Button name="BtnTemplate3" virtual="true" >
+		<Size>
+			<AbsDimension x="169" y="55"/>
+		</Size>
+		<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="szjm_btn_hdyx.png"/>
+		<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="szjm_btn_hdyx.png">
+			<Size>
+				<AbsDimension x="166" y="52"/>
+			</Size>
+			<Anchors>
+				<Anchor point="center" relativePoint="center" relativeTo="$parent">
+					<Offset>
+						<AbsDimension x="0" y="0"/>
+					</Offset>
+				</Anchor>
+			</Anchors>
+		</PushedTexture>
+	</Button>
+	#通用按钮4
+	<Button name="BtnTemplate4" virtual="true" >
+		<Size>
+			<AbsDimension x="207" y="90"/>
+		</Size>
+		<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="universal_btn01.png"/>
+		<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="universal_btn01.png">
+			<Size>
+				<AbsDimension x="203" y="87"/>
+			</Size>
+			<Anchors>
+				<Anchor point="center" relativePoint="center" relativeTo="$parent">
+					<Offset>
+						<AbsDimension x="0" y="0"/>
+					</Offset>
+				</Anchor>
+			</Anchors>
+		</PushedTexture>
+	</Button>
+	#通用按钮5
+	<Button name="BtnTemplate5" virtual="true" >
+		<Size>
+			<AbsDimension x="169" y="55"/>
+		</Size>
+		<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_anniu_huang.png"/>
+		<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_anniu_huang.png">
+			<Size>
+				<AbsDimension x="166" y="52"/>
+			</Size>
+			<Anchors>
+				<Anchor point="center" relativePoint="center" relativeTo="$parent">
+					<Offset>
+						<AbsDimension x="0" y="0"/>
+					</Offset>
+				</Anchor>
+			</Anchors>
+		</PushedTexture>
+	</Button>
+	#通用按钮6
+	<Button name="BtnTemplate6" virtual="true" >
+		<Size>
+			<AbsDimension x="198" y="63"/>
+		</Size>
+		<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="fhjm_btn01.png"/>
+		<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="fhjm_btn01.png">
+			<Size>
+				<AbsDimension x="195" y="60"/>
+			</Size>
+			<Anchors>
+				<Anchor point="center" relativePoint="center" relativeTo="$parent">
+					<Offset>
+						<AbsDimension x="0" y="0"/>
+					</Offset>
+				</Anchor>
+			</Anchors>
+		</PushedTexture>
+	</Button>
+	#通用按钮7
+	<Button name="BtnTemplate7" virtual="true" >
+		<Size>
+			<AbsDimension x="198" y="63"/>
+		</Size>
+		<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="fhjm_btn02.png"/>
+		<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="fhjm_btn02.png">
+			<Size>
+				<AbsDimension x="195" y="60"/>
+			</Size>
+			<Anchors>
+				<Anchor point="center" relativePoint="center" relativeTo="$parent">
+					<Offset>
+						<AbsDimension x="0" y="0"/>
+					</Offset>
+				</Anchor>
+			</Anchors>
+		</PushedTexture>
+	</Button>
+	#通用按钮8
+	<Button name="BtnTemplate8" virtual="true" >
+		<Size>
+			<AbsDimension x="207" y="90"/>
+		</Size>
+		<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="szjm_btn_hongse.png"/>
+		<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="szjm_btn_hongse.png">
+			<Size>
+				<AbsDimension x="203" y="87"/>
+			</Size>
+			<Anchors>
+				<Anchor point="center" relativePoint="center" relativeTo="$parent">
+					<Offset>
+						<AbsDimension x="0" y="0"/>
+					</Offset>
+				</Anchor>
+			</Anchors>
+		</PushedTexture>
+	</Button>
+	#通用按钮9
+	<Button name="BtnTemplate9" virtual="true" >
+		<Size>
+			<AbsDimension x="169" y="55"/>
+		</Size>
+		<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="szjm_btn_hongse02.png"/>
+		<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="szjm_btn_hongse02.png">
+			<Size>
+				<AbsDimension x="166" y="52"/>
+			</Size>
+			<Anchors>
+				<Anchor point="center" relativePoint="center" relativeTo="$parent">
+					<Offset>
+						<AbsDimension x="0" y="0"/>
+					</Offset>
+				</Anchor>
+			</Anchors>
+		</PushedTexture>
+	</Button>
+	#通用按钮10
+	<Button name="BtnTemplate10" virtual="true" >
+		<Size>
+			<AbsDimension x="143" y="45"/>
+		</Size>
+		<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="dtxx_button_quxiao.png"/>
+		<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="dtxx_button_quxiao.png">
+			<Size>
+				<AbsDimension x="135" y="39"/>
+			</Size>
+			<Anchors>
+				<Anchor point="center" relativePoint="center" relativeTo="$parent">
+					<Offset>
+						<AbsDimension x="0" y="0"/>
+					</Offset>
+				</Anchor>
+			</Anchors>
+		</PushedTexture>
+	</Button>
+
+	#通用按钮11 比10大 一些
+	<Button name="BtnTemplate11" virtual="true" >
+		<Size>
+			<AbsDimension x="169" y="55"/>
+		</Size>
+		<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="dtxx_button_quxiao.png"/>
+		<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="dtxx_button_quxiao.png">
+			<Size>
+				<AbsDimension x="166" y="52"/>
+			</Size>
+			<Anchors>
+				<Anchor point="center" relativePoint="center" relativeTo="$parent">
+					<Offset>
+						<AbsDimension x="0" y="0"/>
+					</Offset>
+				</Anchor>
+			</Anchors>
+		</PushedTexture>
+	</Button>
+
+	#通用按钮12
+	<Button name="BtnTemplate12" virtual="true" >
+		<Size>
+			<AbsDimension x="144" y="45"/>
+		</Size>
+		<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="dtxx_button_xiazai.png"/>
+		<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="dtxx_button_xiazai.png">
+			<Size>
+				<AbsDimension x="135" y="39"/>
+			</Size>
+			<Anchors>
+				<Anchor point="center" relativePoint="center" relativeTo="$parent">
+					<Offset>
+						<AbsDimension x="0" y="0"/>
+					</Offset>
+				</Anchor>
+			</Anchors>
+		</PushedTexture>
+	</Button>
+	
+	#通用按钮13
+	<Button name="BtnTemplate13" virtual="true" >
+		<Size>
+			<AbsDimension x="207" y="90"/>
+		</Size>
+		<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="wdcc_icon_ksyx.png" />
+		<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="wdcc_icon_ksyx.png" >
+			<Size>
+				<AbsDimension x="204" y="87"/>
+			</Size>
+			<Anchors>
+				<Anchor point="center" relativePoint="center" relativeTo="$parent">
+					<Offset>
+						<AbsDimension x="0" y="0"/>
+					</Offset>
+				</Anchor>
+			</Anchors>
+		</PushedTexture>
+	</Button>
+
+	#通用按钮14
+    <Button name="BtnTemplate14" virtual="true" >
+        <Size>
+            <AbsDimension x="144" y="45"/>
+        </Size>
+        <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="dtxx_button_quxiao02.png"/>
+        <PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="dtxx_button_quxiao02.png">
+            <Size>
+                <AbsDimension x="135" y="39"/>
+            </Size>
+            <Anchors>
+                <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                    <Offset>
+                        <AbsDimension x="0" y="0"/>
+                    </Offset>
+                </Anchor>
+            </Anchors>
+        </PushedTexture>
+    </Button>
+	
+	#帮助按钮
+	<Button name="HelpBtnTemplate" virtual="true" abs_x="48" abs_y="51">
+		<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="mngf_bzanniu.png"/>
+		<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="mngf_bzanniu.png">
+			<Size>
+				<AbsDimension x="45" y="48"/>
+			</Size>
+			<Anchors>
+				<Anchor point="center" relativePoint="center" relativeTo="$parent">
+					<Offset>
+						<AbsDimension x="0" y="0"/>
+					</Offset>
+				</Anchor>
+			</Anchors>
+		</PushedTexture>
+	</Button>
+
+	<Button name="LabelBtnTemplate" virtual="true">
+		<Size>
+			<AbsDimension x="155" y="94"/>
+		</Size>
+		<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_biaoqian02.png" />
+		<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_biaoqian02.png" >
+			<Size>
+				<AbsDimension x="150" y="94"/>
+			</Size>
+			<Anchors>
+				<Anchor point="right" relativePoint="right" relativeTo="$parent">
+					<Offset>
+						<AbsDimension x="4" y="0"/>
+					</Offset>
+				</Anchor>
+			</Anchors>
+		</PushedTexture>
+		<CheckedTexture name="$parentCheckedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_biaoqian01.png" samplermode="2">
+			<Anchors>
+				<Anchor point="right" relativePoint="right" relativeTo="$parent">
+					<Offset>
+						<AbsDimension x="0" y="0"/>
+					</Offset>
+				</Anchor>
+			</Anchors>
+		</CheckedTexture>	
+	</Button>
+	<!--格子按钮1-->
+	<Button name="GridButtonTemplate1" virtual="true" click_threshold="50">
+		<Size>
+			<AbsDimension x="109" y="108" />
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_gezi02.png" />
+				<Texture name="$parentIconFumoEffect1" file="ui/mobile/effect/juese_gezi05.png" hidden="true"/>
+			</Layer>
+			<Layer level="ARTWORK">
+				<Texture name="$parentIcon" alphamode="alphablend">
+					<Size>
+						<AbsDimension x="85" y="85"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentIconFumoEffect2" file="ui/mobile/effect/FUMO_4x4_03.png" alphamode="add" hidden="true">
+					<Size>
+						<RelDimension x="0.85" y="0.85"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+					<UVAnimation texrows="4" texcols="4" />
+				</Texture>	
+				<FontString name="$parentCount" fonttype="BlackFont18" fontStyle="border" text="" shadowcolor="ff624130">
+					<Color r="253" g="253" b="222" />
+					<Size>
+						<AbsDimension x="45" y="19" />
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="5" y="6" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentDurBkg" file="ui/mobile/texture/uitex.xml" uvname="xsyd_jdt01.png" hidden="true">
+					<Size platform="pc">
+						<AbsDimension x="50" y="8"/>
+					</Size>
+					<Size platform="mobile">
+						<AbsDimension x="73" y="11"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="-4"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentDuration" file="ui/mobile/texture/uitex.xml" uvname="xsyd_jdt02.png" hidden="true">
+					<Size platform="pc">
+						<AbsDimension x="50" y="8"/>
+					</Size>
+					<Size platform="mobile">
+						<AbsDimension x="73" y="11"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentDurBkg">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentCheck" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_xuanzhong.png" hidden="true">
+					<Size>
+						<AbsDimension x="106" y="104"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick platform="mobile">GridButtonTemplate1_OnClick();</OnClick>
+			<OnMouseDown platform="pc">GridButtonTemplate2_OnMouseDown_PC()</OnMouseDown>
+			<OnEnter platform="pc">GridButtonTemplate2_OnMouseEnter_PC()</OnEnter>
+			<OnLeave platform="pc">GridButtonTemplate2_OnMouseLeave_PC()</OnLeave>
+		</Scripts>
+	</Button>
+	<!--格子按钮2-->
+	<Button name="GridButtonTemplate2" virtual="true" click_threshold="50">
+		<Size>
+			<AbsDimension x="81" y="81" />
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/mobile/texture/uitex.xml" uvname="juese_gezi05.png" />
+				<Texture name="$parentIconFumoEffect1" file="ui/mobile/effect/juese_gezi05.png" hidden="true"/>
+				<Texture name="$parentIcon" alphamode="alphablend">
+					<Size>
+						<RelDimension x="0.9" y="0.9"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentIconFumoEffect2" file="ui/mobile/effect/FUMO_4x4_03.png" alphamode="add" hidden="true">
+					<Size>
+						<RelDimension x="0.85" y="0.85"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+					<UVAnimation texrows="4" texcols="4" />
+				</Texture>	
+				<FontString name="$parentCount" fonttype="BlackFont18" fontStyle="border" text="" shadowcolor="ff624130">
+					<Color r="253" g="253" b="222" />
+					<Size>
+						<AbsDimension x="45" y="19" />
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="5" y="6" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentDurBkg" file="ui/mobile/texture/uitex.xml" uvname="xsyd_jdt01.png" hidden="true">
+					<Size platform="pc">
+						<AbsDimension x="50" y="7"/>
+					</Size>
+					<Size platform="mobile">
+						<AbsDimension x="73" y="9"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="-4"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentDuration" file="ui/mobile/texture/uitex.xml" uvname="xsyd_jdt02.png" hidden="true">
+						<Size platform="pc">
+						<AbsDimension x="50" y="7"/>
+					</Size>
+					<Size platform="mobile">
+						<AbsDimension x="73" y="9"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentDurBkg">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentBan" file="ui/mobile/texture/uitex4.xml" uvname="lzy_15" hidden="true">
+					<Size>
+						<AbsDimension x="22" y="22"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottomright" relativePoint="bottomright" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-10" y="-10"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentCheck" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_xuanzhong.png" hidden="true">
+					<Size>
+						<AbsDimension x="78" y="78"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentRedTag" file="ui/mobile/texture/uitex.xml" uvname="czjm_hongdian" hidden="true">
+					<Size>
+						<AbsDimension x="21" y="24"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="2" y="10"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Frame name="$parentUnlock" hidden="true" input_transparent="true">
+				<Size>
+					<AbsDimension x="90" y="20"/>
+				</Size>
+				<Anchors>
+					<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="0" y="-5"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentProBkg" file="ui/mobile/texture/uitex4.xml" uvname="lzy_55" hidden="false">
+							<Size>
+								<AbsDimension x="81" y="22"/>
+							</Size>
+							<Anchors>
+								<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<Texture name="$parentPro" file="ui/mobile/texture/uitex4.xml" uvname="lzy_56"  hidden="false">
+							<Size>
+								<AbsDimension x="75" y="18"/>
+							</Size>
+							<Anchors>
+								<Anchor point="left" relativePoint="left" relativeTo="$parentProBkg">
+									<Offset>
+										<AbsDimension x="3" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<Texture name="$parentLock" file="ui/mobile/texture/uitex.xml" uvname="juese_suo02.png" hidden="true">
+							<Size>
+								<AbsDimension x="17" y="23"/>
+							</Size>
+							<Anchors>
+								<Anchor point="bottomright" relativePoint="bottomright" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="-7" y="-2"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<FontString name="$parentCount" fonttype="BlackFont" fontStyle="border" justifyH="center" text="999/999">
+							<Color r="255" g="255" b="255" />
+							<Size>
+								<AbsDimension x="81" y="17" />
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parentProBkg">
+									<Offset>
+										<AbsDimension x="0" y="-3" />
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+			</Frame>
+		</Frames>
+		<Scripts>
+			<OnClick platform="mobile">GridButtonTemplate2_OnClick();</OnClick>
+			<OnMouseDown platform="mobile">GridButtonTemplate2_OnMouseDown();</OnMouseDown>
+			<OnMouseUp platform="mobile">GridButtonTemplate2_OnMouseUp();</OnMouseUp>
+			<MouseDownUpdate platform="mobile">GridButtonTemplate2_OnMouseDownUpdate();</MouseDownUpdate>
+			<OnMouseDown platform="pc">GridButtonTemplate2_OnMouseDown_PC()</OnMouseDown>
+			<OnMouseUp platform="pc">GridButtonTemplate2_OnMouseUp_PC()</OnMouseUp>
+			<OnEnter platform="pc">GridButtonTemplate2_OnMouseEnter_PC()</OnEnter>
+			<OnLeave platform="pc">GridButtonTemplate2_OnMouseLeave_PC()</OnLeave>
+		</Scripts>
+	</Button>
+	<!--格子按钮3-->
+	<Button name="GridButtonTemplate3" virtual="true" click_threshold="50">
+		<Size>
+			<AbsDimension x="100" y="100" />
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_gezi04.png" />
+				<Texture name="$parentIconFumoEffect1" file="ui/mobile/effect/juese_gezi05.png" hidden="true"/>
+				<Texture name="$parentIcon" alphamode="alphablend">
+					<Size>
+						<RelDimension x="0.85" y="0.85"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentIconFumoEffect2" file="ui/mobile/effect/FUMO_4x4_03.png" alphamode="add" hidden="true">
+					<Size>
+						<RelDimension x="0.85" y="0.85"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+					<UVAnimation texrows="4" texcols="4" />
+				</Texture>	
+				<FontString name="$parentCount" fonttype="BlackFont18" fontStyle="border" text="" shadowcolor="ff624130">
+					<Color r="253" g="253" b="222" />
+					<Size platform="pc">
+						<RelDimension x="0.8" y="0.4" />
+					</Size>
+					<Size platform="mobile">
+						<RelDimension x="0.45" y="0.19" />
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="7" y="7" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentCheck" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_xuanzhong.png" hidden="true">
+					<Size>
+						<RelDimension x="1.0" y="1.0"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentCoolingBkg" file="ui/mobile/texture/uitex.xml" uvname="coolingbkg.png" color="ffff0000" hidden="true">
+					<Size>
+						<RelDimension x="0.82" y="0.82"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="-5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentCoolingPercent" fonttype="BlackFont" fontStyle="border" justifyH="center" text="">
+					<Color r="243" g="245" b="218" />
+					<Size>
+						<AbsDimension x="90" y="16" />
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentDurBkg" file="ui/mobile/texture/uitex.xml" uvname="xsyd_jdt01.png" hidden="true">
+					<Size platform="pc">
+						<AbsDimension x="50" y="8"/>
+					</Size>
+					<Size platform="mobile">
+						<AbsDimension x="73" y="11"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="-4"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentDuration" file="ui/mobile/texture/uitex.xml" uvname="xsyd_jdt02.png" hidden="true">
+					<Size platform="pc">
+						<AbsDimension x="50" y="8"/>
+					</Size>
+					<Size platform="mobile">
+						<AbsDimension x="73" y="11"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentDurBkg">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentBan" file="ui/mobile/texture/uitex4.xml" uvname="lzy_15" hidden="false">
+					<Size>
+						<AbsDimension x="25" y="25"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottomright" relativePoint="bottomright" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-10" y="-10"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick platform="mobile">GridButtonTemplate3_OnClick();</OnClick>
+			<OnMouseDown platform="mobile">GridButtonTemplate3_OnMouseDown();</OnMouseDown>
+			<OnMouseUp platform="mobile">GridButtonTemplate3_OnMouseUp();</OnMouseUp>
+			<MouseDownUpdate platform="mobile">GridButtonTemplate3_OnMouseDownUpdate();</MouseDownUpdate>
+			<OnMouseDown platform="pc">GridButtonTemplate2_OnMouseDown_PC()</OnMouseDown>
+			<OnMouseUp platform="pc">GridButtonTemplate2_OnMouseUp_PC()</OnMouseUp>
+			<OnEnter platform="pc">GridButtonTemplate2_OnMouseEnter_PC()</OnEnter>
+			<OnLeave platform="pc">GridButtonTemplate2_OnMouseLeave_PC()</OnLeave>
+		</Scripts>
+	</Button>
+    <Button name="PackGridBtnTemplate2" virtual="true" click_threshold="91" holddown_threshold="1.1">
+        <Size>
+            <AbsDimension x="81" y="81" />
+        </Size>
+        <Layers>
+            <Layer level="background">
+                <Texture name="$parentBkgTexture" file="ui/mobile/texture/uitex.xml" uvname="juese_gezi05.png">
+                    <Size>
+                        <RelDimension x="1" y="1" />
+                    </Size>
+                    <Anchors>
+                        <Anchor point="TOPLEFT" relativePoint="TOPLEFT" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="0" y="0" />
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </Texture>
+                <Texture name="$parentIconFumoEffect1" file="ui/mobile/effect/juese_gezi05.png" hidden="true" rel_x="1" rel_y="1">
+                    <Size />
+                </Texture>
+                <Texture name="$parentBlinkTexture" file="ui/mobile/ui2.png" x="961" y="156" w="63" h="63" hidden="true">
+                    <Size>
+                        <RelDimension x="1" y="1" />
+                    </Size>
+                    <Anchors>
+                        <Anchor point="CENTER" relativePoint="CENTER" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="0" y="0" />
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </Texture>
+                <Texture name="$parentIcon" alphamode="alphablend">
+                    <Size>
+                        <RelDimension x="1" y="1" />
+                    </Size>
+                    <Anchors>
+                        <Anchor point="CENTER" relativePoint="CENTER" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="0" y="0" />
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </Texture>
+                <Texture name="$parentIconFumoEffect2" file="ui/mobile/effect/FUMO_4x4_03.png" alphamode="add" hidden="true">
+                    <Size>
+                        <RelDimension x="1" y="1" />
+                    </Size>
+                    <Anchors>
+                        <Anchor point="CENTER" relativePoint="CENTER" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="0" y="0" />
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                    <UVAnimation texrows="4" texcols="4" />
+                </Texture>
+                <Texture name="$parentLock" file="ui/mobile/texture/uitex4.xml" uvname="lzy_04" hidden="true">
+                    <Size>
+                        <RelDimension x="1" y="1" />
+                    </Size>
+                    <Anchors>
+                        <Anchor point="CENTER" relativePoint="CENTER" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="0" y="0" />
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </Texture>
+                <Texture name="$parentEffect" file="ui/mobile/effect/ui_button_vip.png" hidden="true">
+                    <Size>
+                        <RelDimension x="1" y="1" />
+                    </Size>
+                    <Anchors>
+                        <Anchor point="CENTER" relativePoint="CENTER" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="0" y="0" />
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                    <UVAnimation texrows="4" texcols="4" />
+                </Texture>
+                <Texture name="$parentBoxTexture" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_xuanzhong.png" hidden="true">
+                    <Size>
+                        <RelDimension x="1" y="1" />
+                    </Size>
+                    <Anchors>
+                        <Anchor point="TOPLEFT" relativePoint="TOPLEFT" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="-3" y="-3" />
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </Texture>
+            </Layer>
+            <Layer level="artwork">
+                <Texture name="$parentDuration" file="ui/mobile/ui.png" x="712" y="164" w="59" h="8" hidden="true">
+                    <Size>
+                        <RelDimension x="1" y="1" />
+                    </Size>
+                    <Anchors>
+                        <Anchor point="BOTTOMLEFT" relativePoint="BOTTOMLEFT" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="3" y="-5" />
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </Texture>
+            </Layer>
+            <Layer level="highlight">
+                <FontString name="$parentCount" fonttype="BlackFont14" fontStyle="border" justifyH="left" text="" textcolor="fff3f5da">
+                    <Color r="243" g="245" b="218" />
+                    <Size>
+                        <AbsDimension x="24" y="14" />
+                    </Size>
+                    <Anchors>
+                        <Anchor point="TOPLEFT" relativePoint="TOPLEFT" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="5" y="3" />
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </FontString>
+                <Texture name="$parentLack" file="ui/mobile/texture/uitex4.xml" uvname="lzy_15" hidden="true">
+                    <Size>
+                        <RelDimension x="0" y="0" />
+                    </Size>
+                    <Anchors>
+                        <Anchor point="BOTTOMRIGHT" relativePoint="BOTTOMRIGHT" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="-6" y="-6" />
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </Texture>
+                <Texture name="$parentFinger" file="ui/mobile/effect/ui_guide_1.png" hidden="true">
+                    <Size>
+                        <RelDimension x="1" y="1" />
+                    </Size>
+                    <Anchors>
+                        <Anchor point="CENTER" relativePoint="CENTER" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="0" y="0" />
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                    <UVAnimation texrows="2" texcols="4" />
+                </Texture>
+            </Layer>
+        </Layers>
+        <Frames>
+            <RichText name="$parentCount1" lineInterval="1" multiLine="false" fonttype="BlackFont18">
+                <Size>
+                    <AbsDimension x="70" y="20" />
+                </Size>
+                <Anchors>
+                    <Anchor point="TOPLEFT" relativePoint="TOPLEFT" relativeTo="$parent">
+                        <Offset>
+                            <AbsDimension x="5" y="3" />
+                        </Offset>
+                    </Anchor>
+                </Anchors>
+            </RichText>
+            <Frame name="$parentUnlock" hidden="true" input_transparent="true">
+                <Size>
+                    <AbsDimension x="80" y="20" />
+                </Size>
+                <Anchors>
+                    <Anchor point="BOTTOM" relativePoint="BOTTOM" relativeTo="$parent">
+                        <Offset>
+                            <AbsDimension x="0" y="-5" />
+                        </Offset>
+                    </Anchor>
+                </Anchors>
+                <Layers>
+                    <Layer level="background">
+                        <Texture name="$parentProBkg" file="ui/mobile/texture/uitex4.xml" uvname="lzy_55" hidden="true">
+                            <Size>
+                                <AbsDimension x="81" y="22" />
+                            </Size>
+                            <Anchors>
+                                <Anchor point="BOTTOM" relativePoint="BOTTOM" relativeTo="$parent">
+                                    <Offset>
+                                        <AbsDimension x="0" y="0" />
+                                    </Offset>
+                                </Anchor>
+                            </Anchors>
+                        </Texture>
+                        <Texture name="$parentPro" file="ui/mobile/texture/uitex4.xml" uvname="lzy_56" hidden="true">
+                            <Size>
+                                <AbsDimension x="75" y="18" />
+                            </Size>
+                            <Anchors>
+                                <Anchor point="LEFT" relativePoint="LEFT" relativeTo="$parentProBkg">
+                                    <Offset>
+                                        <AbsDimension x="3" y="0" />
+                                    </Offset>
+                                </Anchor>
+                            </Anchors>
+                        </Texture>
+                        <Texture name="$parentLock" file="ui/mobile/ui4.png" x="939" y="166" w="22" h="31" hidden="true">
+                            <Size>
+                                <AbsDimension x="22" y="31" />
+                            </Size>
+                            <Anchors>
+                                <Anchor point="BOTTOMRIGHT" relativePoint="BOTTOMRIGHT" relativeTo="$parent">
+                                    <Offset>
+                                        <AbsDimension x="0" y="-2" />
+                                    </Offset>
+                                </Anchor>
+                            </Anchors>
+                        </Texture>
+                        <FontString name="$parentCount" fonttype="BlackFont" fontStyle="border" justifyH="CENTER" text="999/999">
+                            <Color r="255" g="255" b="255" />
+                            <Size>
+                                <AbsDimension x="81" y="17" />
+                            </Size>
+                            <Anchors>
+                                <Anchor point="CENTER" relativePoint="CENTER" relativeTo="$parentProBkg">
+                                    <Offset>
+                                        <AbsDimension x="0" y="-3" />
+                                    </Offset>
+                                </Anchor>
+                            </Anchors>
+                        </FontString>
+                    </Layer>
+                </Layers>
+            </Frame>
+        </Frames>
+        <Scripts>
+            <OnClick>PackGridBtn_OnClick()</OnClick>
+            <OnMouseUp>PackGridBtn_OnMouseUp()</OnMouseUp>
+            <MouseDownUpdate>PackGridBtn_OnMouseDownUpdate()</MouseDownUpdate>
+            <OnEnter platform="pc">GridButtonTemplate2_OnMouseEnter_PC()</OnEnter>
+            <OnLeave platform="pc">GridButtonTemplate2_OnMouseLeave_PC()</OnLeave>
+        </Scripts>
+    </Button>
+	<!--存档类型按钮模板-->
+	<Button name="ArchiveTypeTemplate" virtual="true">
+		<Size>
+			<AbsDimension x="93" y="52" />
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/mobile/texture/uitex3.xml" uvname="drlj_diban05" />
+				<Texture name="$parentCheck" file="ui/mobile/texture/uitex3.xml" uvname="drlj_xuanzhong01" hidden="true"/>
+				<Texture name="$parentIcon" file="ui/mobile/texture/uitex3.xml" uvname="dtxx_icon_leixing01">
+					<Size>
+						<AbsDimension x="24" y="24"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativeTo="$parent" relativePoint="left">
+							<Offset>
+								<AbsDimension x="10" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentName" fonttype="BlackFont17"  justifyH="left" text="生存">
+					<Color r="84" g="59" b="31"/>
+					<Size>
+						<AbsDimension x="55" y="18"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentIcon">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick>ArchiveType_OnClick();</OnClick>
+		</Scripts>
+	</Button>
+	#开关模版带字1
+	<Button name="SwitchBtnTemplate1" virtual="true">
+		<Size>
+			<AbsDimension x="144" y="50"/>
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/mobile/texture/uitex3.xml" uvname="ckjm_diban02"/>
+				<Texture name="$parentPoint" file="ui/mobile/texture/uitex3.xml" uvname="ckjm_btn01">
+					<Size>
+						<AbsDimension x="89" y="39"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="2" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentNetworkWifi" hidden="false" file="ui/mobile/texture/uitex4.xml" uvname="icon_wifi_2">
+					<Size>
+						<AbsDimension x="22" y="17"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="65" y="-3"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentNetworkHot" hidden="false" file="ui/mobile/texture/uitex4.xml" uvname="icon_re_1">
+					<Size>
+						<AbsDimension x="22" y="16"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="18" y="-3"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentName" fonttype="BlackFont18" text="10个" justifyH="center" hidden="true">
+					<Color r="110" g="72" b="0"/>
+					<Size>
+						<AbsDimension x="80" y="18"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentPoint">
+							<Offset>
+								<AbsDimension x="13" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>	
+		<Scripts>
+			<OnMouseDown>SwitchBtn1_OnMouseDown();</OnMouseDown>
+		</Scripts>
+	</Button>
+
+	##棕色底框
+	<Texture name="BrownBkgTemplate1" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="gztq_dikuang02" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="10"	h="10"/>
+			<Top			offsetX="10" offsetY="0"	w="10"  h="10"/>
+			<Topright		offsetX="20" offsetY="0"	w="10"	h="10"/>
+			<Left			offsetX="0"  offsetY="10"	w="10"	h="10"/>
+			<Center			offsetX="10" offsetY="10"	w="10"	h="10"/>
+			<Right			offsetX="20" offsetY="10"	w="10"	h="10"/>
+			<Bottomleft		offsetX="0"  offsetY="20"	w="10"	h="10"/>
+			<Bottom			offsetX="10" offsetY="20"	w="10"	h="10"/>
+			<Bottomright	offsetX="20" offsetY="20"	w="10"	h="10"/>
+			<OffSet x="10" y="10" />
+		</NineSquare>
+	</Texture>
+	<Texture name="BrownBkgTemplate2" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="gztq_dikuang05" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="10"	h="10"/>
+			<Top			offsetX="10" offsetY="0"	w="10"  h="10"/>
+			<Topright		offsetX="20" offsetY="0"	w="10"	h="10"/>
+			<Left			offsetX="0"  offsetY="10"	w="10"	h="10"/>
+			<Center			offsetX="10" offsetY="10"	w="10"	h="10"/>
+			<Right			offsetX="20" offsetY="10"	w="10"	h="10"/>
+			<Bottomleft		offsetX="0"  offsetY="20"	w="10"	h="10"/>
+			<Bottom			offsetX="10" offsetY="20"	w="10"	h="10"/>
+			<Bottomright	offsetX="20" offsetY="20"	w="10"	h="10"/>
+			<OffSet x="10" y="10" />
+		</NineSquare>
+	</Texture>
+	<Texture name="BrownBkgTemplate3" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="gztq_dikuang03" DrawType="center">
+		<Center>                                           
+			<Left			offsetX="0" 	offsetY="0"	w="10"	h="35" />
+			<Center			offsetX="10"	offsetY="0"	w="10"	h="35" />
+			<Right			offsetX="20"	offsetY="0"	w="10"	h="35" />
+		</Center>
+	</Texture>
+	<Texture name="BrownBkgTemplate4" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="gztq_dikuang04" DrawType="center">
+		<Center>
+			<Left			offsetX="0" 	offsetY="0"	w="10"	h="51" />
+			<Center			offsetX="10"	offsetY="0"	w="10"	h="51" />
+			<Right			offsetX="20"	offsetY="0"	w="10"	h="51" />
+		</Center>
+	</Texture>
+	<Texture name="BrownBkgTemplate5" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="gztq_dikuang06" DrawType="center">
+		<Center>
+			<Left			offsetX="0" 	offsetY="0"	w="10"	h="35" />
+			<Center			offsetX="10"	offsetY="0"	w="10"	h="35" />
+			<Right			offsetX="20"	offsetY="0"	w="10"	h="35" />
+		</Center>
+	</Texture>
+	<Texture name="BrownBkgTemplate6" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="gztq_dikuang07" DrawType="ninesquare">
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="15"	h="15"/>
+			<Top			offsetX="15" offsetY="0"	w="15"  h="15"/>
+			<Topright		offsetX="30" offsetY="0"	w="15"	h="15"/>
+			<Left			offsetX="0"  offsetY="15"	w="15"	h="15"/>
+			<Center			offsetX="15" offsetY="15"	w="15"	h="15"/>
+			<Right			offsetX="30" offsetY="15"	w="15"	h="15"/>
+			<Bottomleft		offsetX="0"  offsetY="30"	w="15"	h="15"/>
+			<Bottom			offsetX="15" offsetY="30"	w="15"	h="15"/>
+			<Bottomright	offsetX="30" offsetY="30"	w="15"	h="15"/>
+			<OffSet x="15" y="15" />
+		</NineSquare>
+	</Texture>
+
+	<Texture name="TexTemplate_hyxt_diban02" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="hyxt_diban02" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="20"	h="20"/>
+			<Top			offsetX="20" offsetY="0"	w="20"  h="20"/>
+			<Topright		offsetX="40" offsetY="0"	w="20"	h="20"/>
+			<Left			offsetX="0"  offsetY="20"	w="20"	h="20"/>
+			<Center			offsetX="20" offsetY="20"	w="20"	h="20"/>
+			<Right			offsetX="40" offsetY="20"	w="20"	h="20"/>
+			<Bottomleft		offsetX="0"  offsetY="40"	w="20"	h="20"/>
+			<Bottom			offsetX="20" offsetY="40"	w="20"	h="20"/>
+			<Bottomright	offsetX="40" offsetY="40"	w="20"	h="20"/>
+			<OffSet x="20" y="20" />
+		</NineSquare>
+	</Texture>
+	<Texture name="TexTemplate_hyxt_diban03" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="hyxt_diban03" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="20"	h="20"/>
+			<Top			offsetX="20" offsetY="0"	w="20"  h="20"/>
+			<Topright		offsetX="40" offsetY="0"	w="20"	h="20"/>
+			<Left			offsetX="0"  offsetY="20"	w="20"	h="20"/>
+			<Center			offsetX="20" offsetY="20"	w="20"	h="20"/>
+			<Right			offsetX="40" offsetY="20"	w="20"	h="20"/>
+			<Bottomleft		offsetX="0"  offsetY="40"	w="20"	h="20"/>
+			<Bottom			offsetX="20" offsetY="40"	w="20"	h="20"/>
+			<Bottomright	offsetX="40" offsetY="40"	w="20"	h="20"/>
+			<OffSet x="20" y="20" />
+		</NineSquare>
+	</Texture>
+	<Texture name="TexTemplate_grzx_huangsebtn01" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="grzx_huangsebtn01" DrawType="center">
+		<Center>
+			<Left			offsetX="0" 	offsetY="0"	w="30"	h="55" />
+			<Center			offsetX="30"	offsetY="0"	w="30"	h="55" />
+			<Right			offsetX="60"	offsetY="0"	w="30"	h="55" />
+		</Center>
+	</Texture>
+	<Texture name="TexTemplate_hyxt_diban07" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="hyxt_diban07" DrawType="center">
+		<Center>
+			<Left			offsetX="0" 	offsetY="0"	w="40"	h="77" />
+			<Center			offsetX="40"	offsetY="0"	w="40"	h="77" />
+			<Right			offsetX="80"	offsetY="0"	w="40"	h="77" />
+		</Center>
+	</Texture>
+	<Texture name="TexTemplate_hyxt_diban08" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="hyxt_diban08" DrawType="ninesquare">
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="15"	h="15"/>
+			<Top			offsetX="15" offsetY="0"	w="15"  h="15"/>
+			<Topright		offsetX="30" offsetY="0"	w="15"	h="15"/>
+			<Left			offsetX="0"  offsetY="15"	w="15"	h="15"/>
+			<Center			offsetX="15" offsetY="15"	w="15"	h="15"/>
+			<Right			offsetX="30" offsetY="15"	w="15"	h="15"/>
+			<Bottomleft		offsetX="0"  offsetY="30"	w="15"	h="15"/>
+			<Bottom			offsetX="15" offsetY="30"	w="15"	h="15"/>
+			<Bottomright	offsetX="30" offsetY="30"	w="15"	h="15"/>
+			<OffSet x="15" y="15" />
+		</NineSquare>
+	</Texture>
+	<Texture name="TexTemplate_dtxx_icon_shaixuan01" virtual="true" file="ui/mobile/texture/uitex3.xml" uvname="dtxx_icon_shaixuan01" DrawType="ninesquare">
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="20"	h="16"/>
+			<Top			offsetX="20" offsetY="0"	w="76"  h="16"/>
+			<Topright		offsetX="96" offsetY="0"	w="18"	h="16"/>
+			<Left			offsetX="0"  offsetY="16"	w="20"	h="14"/>
+			<Center			offsetX="20" offsetY="16"	w="76"	h="14"/>
+			<Right			offsetX="96" offsetY="16"	w="18"	h="14"/>
+			<Bottomleft		offsetX="0"  offsetY="30"	w="20"	h="17"/>
+			<Bottom			offsetX="20" offsetY="30"	w="76"	h="17"/>
+			<Bottomright	offsetX="96" offsetY="30"	w="18"	h="17"/>
+			<OffSet x="20" y="16" />
+		</NineSquare>
+	</Texture>
+	<Texture name="TexTemplate_hyxt_diban04" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="hyxt_diban04" DrawType="center">
+		<Center>
+			<Left			offsetX="0" 	offsetY="0"	w="50"	h="81" />
+			<Center			offsetX="50"	offsetY="0"	w="50"	h="81" />
+			<Right			offsetX="100"	offsetY="0"	w="50"	h="81" />
+		</Center>
+	</Texture>
+	<Texture name="TexTemplate_hyxt_diban05" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="hyxt_diban05" DrawType="center">
+		<Center>
+			<Left			offsetX="0" 	offsetY="0"	w="50"	h="81" />
+			<Center			offsetX="50"	offsetY="0"	w="50"	h="81" />
+			<Right			offsetX="100"	offsetY="0"	w="50"	h="81" />
+		</Center>
+	</Texture>
+	<Texture name="TexTemplate_hyxt_diban09" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="hyxt_diban02" DrawType="ninesquare">
+		<NineSquare ox="0" oy="0" tilew="20" tileh="20"/>
+	</Texture>
+	<Texture name="TexTemplate_czjm_diban02" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="czjm_diban02" DrawType="height" >
+		<Height>
+			<top			offsetX="0" offsetY="0" w="73" h="40"/>
+			<Center			offsetX="0" offsetY="40" w="73" h="40"/>
+			<Bottom			offsetX="0" offsetY="80" w="73" h="40"/>
+		</Height>
+	</Texture>
+	<Texture name="TexTemplate_smrz_diban01" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="smrz_diban01" DrawType="center" >
+		<Center>
+			<Left			offsetX="0" 	offsetY="0"	w="30"	h="50" />
+			<Center			offsetX="30"	offsetY="0"	w="30"	h="50" />
+			<Right			offsetX="60"	offsetY="0"	w="30"	h="50" />
+		</Center>
+	</Texture>
+	<Texture name="TexTemplate_sxjm_diban01" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="sxjm_diban01" DrawType="ninesquare">
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="70"	h="70"/>
+			<Top			offsetX="70" offsetY="0"	w="70"  h="70"/>
+			<Topright		offsetX="140" offsetY="0"	w="70"	h="70"/>
+			<Left			offsetX="0"  offsetY="70"	w="70"	h="70"/>
+			<Center			offsetX="70" offsetY="70"	w="70"	h="70"/>
+			<Right			offsetX="140" offsetY="70"	w="70"	h="70"/>
+			<Bottomleft		offsetX="0"  offsetY="140"	w="70"	h="70"/>
+			<Bottom			offsetX="70" offsetY="140"	w="70"	h="70"/>
+			<Bottomright	offsetX="140" offsetY="140"	w="70"	h="70"/>
+			<OffSet x="70" y="70" />
+		</NineSquare>
+	</Texture>
+	<Texture name="TexTemplate_sxjm_diban03" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="sxjm_diban03" DrawType="ninesquare">
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="15"	h="15"/>
+			<Top			offsetX="15" offsetY="0"	w="15"  h="15"/>
+			<Topright		offsetX="30" offsetY="0"	w="15"	h="15"/>
+			<Left			offsetX="0"  offsetY="15"	w="15"	h="15"/>
+			<Center			offsetX="15" offsetY="15"	w="15"	h="15"/>
+			<Right			offsetX="30" offsetY="15"	w="15"	h="15"/>
+			<Bottomleft		offsetX="0"  offsetY="30"	w="15"	h="15"/>
+			<Bottom			offsetX="15" offsetY="30"	w="15"	h="15"/>
+			<Bottomright	offsetX="30" offsetY="30"	w="15"	h="15"/>
+			<OffSet x="15" y="15" />
+		</NineSquare>
+	</Texture>
+	<Texture name="TexTemplate_sxjm_diban04" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="sxjm_diban04" DrawType="ninesquare">
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="20"	h="20"/>
+			<Top			offsetX="20" offsetY="0"	w="20"  h="20"/>
+			<Topright		offsetX="40" offsetY="0"	w="20"	h="20"/>
+			<Left			offsetX="0"  offsetY="20"	w="20"	h="20"/>
+			<Center			offsetX="20" offsetY="20"	w="20"	h="20"/>
+			<Right			offsetX="40" offsetY="20"	w="20"	h="20"/>
+			<Bottomleft		offsetX="0"  offsetY="40"	w="20"	h="20"/>
+			<Bottom			offsetX="20" offsetY="40"	w="20"	h="20"/>
+			<Bottomright	offsetX="40" offsetY="40"	w="20"	h="20"/>
+			<OffSet x="20" y="20" />
+		</NineSquare>
+	</Texture>
+	
+	<Texture name="TexTemplate_gwbj_diban05" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="gwbj_diban05" DrawType="center" >
+		<Center>
+			<Left			offsetX="0" 	offsetY="0"	w="30"	h="52" />
+			<Center			offsetX="30"	offsetY="0"	w="30"	h="52" />
+			<Right			offsetX="60"	offsetY="0"	w="30"	h="52" />
+		</Center>
+	</Texture>
+	<Texture name="TexTemplate_gwbj_diban06" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="gwbj_diban06" DrawType="ninesquare">
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="30"	h="30"/>
+			<Top			offsetX="30" offsetY="0"	w="30"  h="30"/>
+			<Topright		offsetX="60" offsetY="0"	w="30"	h="30"/>
+			<Left			offsetX="0"  offsetY="30"	w="30"	h="30"/>
+			<Center			offsetX="30" offsetY="30"	w="30"	h="30"/>
+			<Right			offsetX="60" offsetY="30"	w="30"	h="30"/>
+			<Bottomleft		offsetX="0"  offsetY="60"	w="30"	h="30"/>
+			<Bottom			offsetX="30" offsetY="60"	w="30"	h="30"/>
+			<Bottomright	offsetX="60" offsetY="60"	w="30"	h="30"/>
+			<OffSet x="30" y="30" />
+		</NineSquare>
+	</Texture>
+	
+	<Texture name="TexTemplate_fjxx_diban01" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="fjxx_diban01" DrawType="center" >
+		<Center>
+			<Left			offsetX="0" 	offsetY="0"	w="20"	h="34" />
+			<Center			offsetX="20"	offsetY="0"	w="20"	h="34" />
+			<Right			offsetX="40"	offsetY="0"	w="20"	h="34" />
+		</Center>
+	</Texture>
+	<Texture name="TexTemplate_fjxx_fengexian" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="fjxx_fengexian" DrawType="center" >
+		<Center>
+			<Left			offsetX="0" offsetY="0"	w="3"	h="2" />
+			<Center			offsetX="3"	offsetY="0"	w="3"	h="2" />
+			<Right			offsetX="6"	offsetY="0"	w="3"	h="2" />
+		</Center>
+	</Texture>
+	<Texture name="TexTemplate_fjxx_diban016" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="fjxx_diban016" DrawType="ninesquare">
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="20"	h="20"/>
+			<Top			offsetX="20" offsetY="0"	w="20"  h="20"/>
+			<Topright		offsetX="40" offsetY="0"	w="20"	h="20"/>
+			<Left			offsetX="0"  offsetY="20"	w="20"	h="20"/>
+			<Center			offsetX="20" offsetY="20"	w="20"	h="20"/>
+			<Right			offsetX="40" offsetY="20"	w="20"	h="20"/>
+			<Bottomleft		offsetX="0"  offsetY="40"	w="20"	h="20"/>
+			<Bottom			offsetX="20" offsetY="40"	w="20"	h="20"/>
+			<Bottomright	offsetX="40" offsetY="40"	w="20"	h="20"/>
+			<OffSet x="20" y="20" />
+		</NineSquare>
+	</Texture>
+	<Texture name="TexTemplate_fjxx_diban03" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="fjxx_diban03" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"		offsetY="0"	w="20"	h="28" />
+			<Center			offsetX="20"	offsetY="0"	w="20"	h="28" />
+			<Right			offsetX="40"	offsetY="0"	w="20"	h="28" />
+		</Center>
+	</Texture>
+	<Texture name="TexTemplate_fjxx_diban04" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="fjxx_diban04.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare ox="0" oy="0" tilew="20" tileh="20"/>
+	</Texture>
+	<Texture name="TexTemplate_fjxx_diban05" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="fjxx_diban05.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare ox="0" oy="0" tilew="20" tileh="20"/>
+	</Texture>
+	<Texture name="TexTemplate_fjxx_btn04" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="fjxx_btn04" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"		offsetY="0"	w="30"	h="60" />
+			<Center			offsetX="30"	offsetY="0"	w="30"	h="60" />
+			<Right			offsetX="60"	offsetY="0"	w="30"	h="60" />
+		</Center>
+	</Texture>
+	<Texture name="TexTemplate_fjxx_diban015" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="fjxx_diban015.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare ox="0" oy="0" tilew="21" tileh="21"/>
+	</Texture>
+	<Texture name="TexTemplate_mngfg_bd_2" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="mngfg_bd_2" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"		offsetY="0"	w="30"	h="44" />
+			<Center			offsetX="30"	offsetY="0"	w="30"	h="44" />
+			<Right			offsetX="60"	offsetY="0"	w="30"	h="44" />
+		</Center>
+	</Texture> 
+	<Texture name="TexTemplate_zxcp_bd" virtual="true" file="ui/mobile/texture/uitcomm1.xml" uvname="zxcp_bd.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare ox="0" oy="0" tilew="10" tileh="10"/>
+	</Texture>
+	<Texture name="TexTemplate_npchat_bd_select" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="npchat_bd_select.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare ox="0" oy="0" tilew="20" tileh="20"/>
+	</Texture>
+	<Texture name="TexTemplate_npchat_bd_select1" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="npchat_bd_select1.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare ox="0" oy="0" tilew="15" tileh="15"/>
+	</Texture>
+	<Texture name="TexTemplate_npchat_tab" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="npchat_bd_tab.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare ox="0" oy="0" tilew="60" tileh="60"/>
+	</Texture>
+	<Texture name="TexTemplate_npchat_btn_n" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="npchat_btn_n" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"		offsetY="0"	w="30"	h="61" />
+			<Center			offsetX="30"	offsetY="0"	w="30"	h="61" />
+			<Right			offsetX="60"	offsetY="0"	w="30"	h="61" />
+		</Center>
+	</Texture>
+	<Texture name="TexTemplate_npchat_btn_h" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="npchat_btn_h" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"		offsetY="0"	w="30"	h="61" />
+			<Center			offsetX="30"	offsetY="0"	w="30"	h="61" />
+			<Right			offsetX="60"	offsetY="0"	w="30"	h="61" />
+		</Center>
+	</Texture>
+	<Texture name="TexTemplate_npchat_bd_dhnr" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="npchat_bd_dhnr.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare ox="0" oy="0" tilew="30" tileh="30"/>
+	</Texture>
+	
+	##LLTODO:存档条底板
+	<Texture name="WorksArchiveBkgTemplateNew01" virtual="true" file="ui/mobile/texture/uitex3.xml" uvname="grzx_diban.png" DrawType="ninesquare" samplermode="2">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="40"	h="40"/>
+			<Top			offsetX="40" offsetY="0"	w="40"  h="40"/>
+			<Topright		offsetX="80" offsetY="0"	w="40"	h="40"/>
+			<Left			offsetX="0"  offsetY="40"	w="40"	h="40"/>
+			<Center			offsetX="40" offsetY="40"	w="40"	h="40"/>
+			<Right			offsetX="80" offsetY="40"	w="40"	h="40"/>
+			<Bottomleft		offsetX="0"  offsetY="80"	w="40"	h="40"/>
+			<Bottom			offsetX="40" offsetY="80"	w="40"	h="40"/>
+			<Bottomright	offsetX="80" offsetY="80"	w="40"	h="40"/>
+			<OffSet x="40" y="40" />
+		</NineSquare>
+	</Texture>
+
+	##LLTODO:迷你工坊, "我的"子窗口底板
+	<Texture name="WorksSelfInfoChildPageBkgTemplate" virtual="true" file="ui/mobile/texture/uitcomm1.xml" uvname="mngfg_childdiban01.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="70"	h="70"/>
+			<Top			offsetX="70" offsetY="0"	w="70"  h="70"/>
+			<Topright		offsetX="140" offsetY="0"	w="70"	h="70"/>
+			<Left			offsetX="0"  offsetY="70"	w="70"	h="70"/>
+			<Center			offsetX="70" offsetY="70"	w="70"	h="70"/>
+			<Right			offsetX="140" offsetY="70"	w="70"	h="70"/>
+			<Bottomleft		offsetX="0"  offsetY="140"	w="70"	h="70"/>
+			<Bottom			offsetX="70" offsetY="140"	w="70"	h="70"/>
+			<Bottomright	offsetX="140" offsetY="140"	w="70"	h="70"/>
+			<OffSet x="70" y="70" />
+		</NineSquare>
+	</Texture>
+
+	##LLDO:底板1
+	<Texture name="cjyx_BkgTemplate1" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="cjsj_diban02.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="40"	h="40"/>
+			<Top			offsetX="40" offsetY="0"	w="40"  h="40"/>
+			<Topright		offsetX="80" offsetY="0"	w="40"	h="40"/>
+			<Left			offsetX="0"  offsetY="40"	w="40"	h="40"/>
+			<Center			offsetX="40" offsetY="40"	w="40"	h="40"/>
+			<Right			offsetX="80" offsetY="40"	w="40"	h="40"/>
+			<Bottomleft		offsetX="0"  offsetY="80"	w="40"	h="40"/>
+			<Bottom			offsetX="40" offsetY="80"	w="40"	h="40"/>
+			<Bottomright	offsetX="80" offsetY="80"	w="40"	h="40"/>
+			<OffSet x="40" y="40" />
+		</NineSquare>
+	</Texture>
+
+	##LLDO:下拉框地板
+	<Texture name="cjyx_XLKBkgTemplate" virtual="true" file="ui/mobile/texture/uitex.xml" uvname="cjsj_xialadiban.png" DrawType="height">
+		<Height>
+			<top			offsetX="0" offsetY="0" w="113" h="30"/>
+			<Center			offsetX="0" offsetY="30" w="113" h="30"/>
+			<Bottom			offsetX="0" offsetY="60" w="113" h="30"/>
+		</Height>
+	</Texture>
+
+	#LLDO: 下拉框通用按钮
+	<Button name="CJSJ_XLKBtnTemplate" virtual="true" abs_x="102" abs_y="31">
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/mobile/texture/uitex.xml" uvname="cjsj_diban08.png" />
+				<FontString name="$parentName" fonttype="BlackFont20" justifyH="center" text="(纯白画布)" >
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="137" y="21"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="-1"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+	</Button>
+
+	#LLDO: 下拉框通用按钮2
+	<Button name="CKXL_XLKBtnTemplate2" virtual="true" abs_x="170" abs_y="52">
+		<Layers>
+			<Layer level="BACKGROUND">
+				<FontString name="$parentName" fonttype="BlackFont24" justifyH="center" justifyV="middle" lineInterval="2" fontStyle="border" text="$7305" hidden="false" abs_x="200" abs_y="19">
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="170" y="50"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+	</Button>
+
+
+	##LLDO:新版商城
+	<Texture name="BkgTemplate100" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="sdjm_diban07.png" DrawType="ninesquare" >
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="44"	h="44"/>
+			<Top			offsetX="44" offsetY="0"	w="44"  h="44"/>
+			<Topright		offsetX="88" offsetY="0"	w="44"	h="44"/>
+			<Left			offsetX="0"  offsetY="44"	w="44"	h="44"/>
+			<Center			offsetX="44" offsetY="44"	w="44"	h="44"/>
+			<Right			offsetX="88" offsetY="44"	w="44"	h="44"/>
+			<Bottomleft		offsetX="0"  offsetY="88"	w="44"	h="44"/>
+			<Bottom			offsetX="44" offsetY="88"	w="44"	h="44"/>
+			<Bottomright	offsetX="88" offsetY="88"	w="44"	h="44"/>
+			<OffSet x="30" y="30" />
+		</NineSquare>
+	</Texture>
+
+	<Texture name="BkgTemplate101" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="sdjm_xuanzhong01.png" DrawType="ninesquare" >
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="44"	h="44"/>
+			<Top			offsetX="44" offsetY="0"	w="44"  h="44"/>
+			<Topright		offsetX="88" offsetY="0"	w="44"	h="44"/>
+			<Left			offsetX="0"  offsetY="44"	w="44"	h="44"/>
+			<Center			offsetX="44" offsetY="44"	w="44"	h="44"/>
+			<Right			offsetX="88" offsetY="44"	w="44"	h="44"/>
+			<Bottomleft		offsetX="0"  offsetY="88"	w="44"	h="44"/>
+			<Bottom			offsetX="44" offsetY="88"	w="44"	h="44"/>
+			<Bottomright	offsetX="88" offsetY="88"	w="44"	h="44"/>
+			<OffSet x="30" y="30" />
+		</NineSquare>
+	</Texture>
+
+	##名字背景
+	<Texture name="BkgTemplate104" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="sdjm_zhezhao01.png" DrawType="center">
+		<Center>
+			<Left			offsetX="0" 	offsetY="0"	w="30"	h="45" />
+			<Center			offsetX="30"	offsetY="0"	w="68"	h="45" />
+			<Right			offsetX="98"	offsetY="0"	w="30"	h="45" />
+		</Center>
+	</Texture>
+
+	##联机大厅存档条底板
+	<Texture name="ljdtBkgTemplate01" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_diban07.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="20"	h="20"/>
+			<Top			offsetX="20" offsetY="0"	w="20"  h="20"/>
+			<Topright		offsetX="40" offsetY="0"	w="20"	h="20"/>
+			<Left			offsetX="0"  offsetY="20"	w="20"	h="20"/>
+			<Center			offsetX="20" offsetY="20"	w="20"	h="20"/>
+			<Right			offsetX="40" offsetY="20"	w="20"	h="20"/>
+			<Bottomleft		offsetX="0"  offsetY="40"	w="20"	h="20"/>
+			<Bottom			offsetX="20" offsetY="40"	w="20"	h="20"/>
+			<Bottomright	offsetX="40" offsetY="40"	w="20"	h="20"/>
+			<OffSet x="20" y="20" />
+		</NineSquare>
+	</Texture>
+
+    ##分割线
+    <Texture name="FenGeXianTemplate01" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="grzx_fengexian.png" DrawType="center" >
+        <Center>
+            <Left           offsetX="0"  offsetY="0" w="4"  h="2"/>
+            <Center         offsetX="4" offsetY="0" w="4"   h="2"/>
+            <Right          offsetX="8" offsetY="0" w="4"   h="2"/>
+        </Center>
+    </Texture>
+
+    ##新增底板
+	<Texture name="DXBJBkgTemplate01" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="zdydx_diban04.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="20"	h="20"/>
+			<Top			offsetX="20" offsetY="0"	w="20"  h="20"/>
+			<Topright		offsetX="40" offsetY="0"	w="20"	h="20"/>
+			<Left			offsetX="0"  offsetY="20"	w="20"	h="20"/>
+			<Center			offsetX="20" offsetY="20"	w="20"	h="20"/>
+			<Right			offsetX="40" offsetY="20"	w="20"	h="20"/>
+			<Bottomleft		offsetX="0"  offsetY="40"	w="20"	h="20"/>
+			<Bottom			offsetX="20" offsetY="40"	w="20"	h="20"/>
+			<Bottomright	offsetX="40" offsetY="40"	w="20"	h="20"/>
+			<OffSet x="20" y="20" />
+		</NineSquare>
+	</Texture>
+
+	<Texture name="DXBJBkgTemplate02" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="zdydx_diban07.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="20"	h="20"/>
+			<Top			offsetX="20" offsetY="0"	w="20"  h="20"/>
+			<Topright		offsetX="40" offsetY="0"	w="20"	h="20"/>
+			<Left			offsetX="0"  offsetY="20"	w="20"	h="20"/>
+			<Center			offsetX="20" offsetY="20"	w="20"	h="20"/>
+			<Right			offsetX="40" offsetY="20"	w="20"	h="20"/>
+			<Bottomleft		offsetX="0"  offsetY="40"	w="20"	h="20"/>
+			<Bottom			offsetX="20" offsetY="40"	w="20"	h="20"/>
+			<Bottomright	offsetX="40" offsetY="40"	w="20"	h="20"/>
+			<OffSet x="20" y="20" />
+		</NineSquare>
+	</Texture>
+
+	#通用按钮4
+	<Button name="DXBJBtnTemplate01" virtual="true" >
+		<Size>
+			<AbsDimension x="129" y="54"/>
+		</Size>
+		<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="mngfg_btn01.png"/>
+		<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="mngfg_btn01.png">
+			<Size>
+				<AbsDimension x="125" y="50"/>
+			</Size>
+			<Anchors>
+				<Anchor point="center" relativePoint="center" relativeTo="$parent">
+					<Offset>
+						<AbsDimension x="0" y="0"/>
+					</Offset>
+				</Anchor>
+			</Anchors>
+		</PushedTexture>
+	</Button>
+
+	##滑动条背景
+	<Texture name="DXBJ_SliderBkgTemplate" virtual="true" file="ui/mobile/texture/uitex3.xml" uvname="szjm_diban04" DrawType="center">
+		<Center>
+			<Left			offsetX="0"		offsetY="0"	w="50"	h="26" />
+			<Center			offsetX="50"	offsetY="0"	w="238"	h="26" />
+			<Right			offsetX="288"	offsetY="0"	w="50"	h="26" />
+		</Center>
+	</Texture>
+
+	<Texture name="DXBJ_SliderProTemplate" virtual="true" file="ui/mobile/texture/uitex3.xml" uvname="szjm_diban05" DrawType="Center">
+		<Center>
+			<Left			offsetX="0"		offsetY="0"	w="50"	h="26" />
+			<Center			offsetX="50"	offsetY="0"	w="238"	h="26" />
+			<Right			offsetX="288"	offsetY="0"	w="50"	h="26" />
+		</Center>
+	</Texture>
+
+    <Texture name="czjm_bdTemplate01" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="czjm_bd.png" DrawType="center" >
+        <Center>
+            <Left           offsetX="0"  offsetY="0" w="30"  h="139"/>
+            <Center         offsetX="30" offsetY="0" w="30"   h="139"/>
+            <Right          offsetX="60" offsetY="0" w="30"   h="139"/>
+        </Center>
+    </Texture>
+	<Texture name="TranslateTemplate" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="mngf_tips_3" DrawType="center" >
+	    <Center>
+            <Left           offsetX="0"  offsetY="0" w="30"  h="90"/>
+            <Center         offsetX="30" offsetY="0" w="30"   h="90"/>
+            <Right          offsetX="60" offsetY="0" w="30"   h="90"/>
+        </Center>
+    </Texture>
+
+	<Texture name="xq_bd_jdtTemplate" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="xq_bd_jdt.png" DrawType="height" >
+		<Height>
+			<top			offsetX="0"  offsetY="0" w="16"	h="10"/>
+			<Center			offsetX="0" offsetY="10" w="16"	h="10"	/>
+			<Bottom			offsetX="0" offsetY="20" w="16"  h="10" />
+		</Height>
+	</Texture>
+
+	##new
+	<Texture name="BkgTemplateGrzx_new_1" virtual="true" file="ui/mobile/texture/bigtex_comm/grzx_bd_friend.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"   offsetY="0" w="50" h="49" />
+			<Center			offsetX="50"  offsetY="0" w="50" h="49" />
+			<Right			offsetX="200" offsetY="0" w="50" h="49" />
+		</Center>
+	</Texture>
+
+	#创建世界类型按钮
+	<Button name="CreateWorldTypeBtnTemplate" click_threshold="50" virtual="true" >
+		<Size>
+			<AbsDimension x="292" y="134"/>
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">      
+				<Texture name="$parentBkg" file="ui/mobile/texture/uitex3.xml" uvname="cjsj_diban02" />
+				<Texture name="$parentCheck" file="ui/mobile/texture/uitex3.xml" uvname="cjsj_diban01" hidden="true"/>
+				<FontString name="$parentName" fonttype="BlackFont40" justifyH="center" text="$3005">
+					<Color r="104" g="94" b="88"/>
+					<Size>
+						<AbsDimension x="250" y="40"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentTips" fonttype="BlackFont18" justifyH="center" text="$774" hidden="true">
+					<Color r="104" g="94" b="88"/>
+					<Size>
+						<AbsDimension x="250" y="18"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="bottom" relativeTo="$parentName">
+							<Offset>
+								<AbsDimension x="0" y="10"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick>CreateWorldTypeBtn_OnClick();</OnClick>
+		</Scripts>
+	</Button>
+
+	#开关模版
+	<Button name="SwitchBtnTemplate" virtual="true">
+		<Size>
+			<AbsDimension x="111" y="50"/>
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="szjm_huadongdiban01"/>
+				<Texture name="$parentPoint" file="ui/mobile/texture/uitcomm1.xml" uvname="szjm_huadongbtn01">
+					<Size>
+						<AbsDimension x="57" y="39"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="4" y="-3"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+			</Layer>
+		</Layers>	
+		<Scripts>
+			<OnMouseDown>SwitchBtn_OnMouseDown();</OnMouseDown>
+		</Scripts>
+	</Button>
+
+
+	<Texture name="BkgTemplateGrzx_new_2" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="jubao_bd_font.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="20"	h="20"/>
+			<Top			offsetX="20" offsetY="0"	w="20"  h="20"/>
+			<Topright		offsetX="40" offsetY="0"	w="20"	h="20"/>
+			<Left			offsetX="0"  offsetY="20"	w="20"	h="20"/>
+			<Center			offsetX="20" offsetY="20"	w="20"	h="20"/>
+			<Right			offsetX="40" offsetY="20"	w="20"	h="20"/>
+			<Bottomleft		offsetX="0"  offsetY="40"	w="20"	h="20"/>
+			<Bottom			offsetX="20" offsetY="40"	w="20"	h="20"/>
+			<Bottomright	offsetX="40" offsetY="40"	w="20"	h="20"/>
+			<OffSet x="20" y="20" />
+		</NineSquare>
+	</Texture>
+
+		<!--道具、迷你币-->
+	<Button name="MiniCoinItemTemplate" virtual="true" click_threshold="20">
+		<Size>
+			<AbsDimension x="479" y="122" />
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/mobile/texture/uitex3.xml" uvname="sdjm_diban03"/>
+				<Texture name="$parentIconBkg" file="ui/mobile/ui3.png" x="470" y="120" w="151" h="76" hidden="true">##
+					<Size>
+						<AbsDimension x="252" y="125" />
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="5" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentIcon" file="items/ruby.png" alphamode="alphablend">
+					<Size>
+						<AbsDimension x="80" y="80"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="63" y="10" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				
+				<Texture name="$parentMiniIcon" file="items/ruby.png" >
+					<Size>
+						<AbsDimension x="118" y="118"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="52" y="2" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentRedTag" file="ui/mobile/texture/uitex.xml" uvname="czjm_hongdian" hidden="true">
+					<Size>
+						<AbsDimension x="16" y="16"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topright" relativePoint="topright" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-5" y="-5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentChip" file="ui/mobile/texture/uitex4.xml" uvname="lzy_17"  hidden="true">
+					<Size>
+						<AbsDimension x="40" y="40"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="topright" relativeTo="$parentIcon">
+							<Offset>
+								<AbsDimension x="-5" y="5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentRightNum" fonttype="BlackFont24" lineInterval="2" fontStyle="border" text="10个" justifyH="center" hidden="true">
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="110" y="25"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentIcon">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentName" fonttype="BlackFont24" lineInterval="1" text="50迷你币">
+					<Color r="254" g="249" b="209"/>
+					<Size>
+						<AbsDimension x="270" y="25"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="190" y="12"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentTag" file="ui/mobile/texture/uitex3.xml" uvname="sdjm_icon03">
+					<Size>
+						<AbsDimension x="81" y="37"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-3" y="-5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentTagName" fonttype="BlackFont21" lineInterval="1" text="买一送一" justifyH="center">
+					<Color r="255" g="252" b="0"/>
+					<Size>
+						<AbsDimension x="70" y="22"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentTag">
+							<Offset>
+								<AbsDimension x="-2" y="-2"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentCost" fonttype="BlackFont24" lineInterval="2" fontStyle="border" text="1000钻" justifyH="right">
+					<Color r="255" g="246" b="0"/>
+					<Size>
+						<AbsDimension x="130" y="25"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottomright" relativePoint="bottomright" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-20" y="-10"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentCurrencyIcon" file="ui/mobile/texture/uitex3.xml" uvname="jyzw_icon_minibi.png">
+					<Size>
+						<AbsDimension x="33" y="33"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentCost">
+							<Offset>
+								<AbsDimension x="-5" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentVipIcon" file="ui/mobile/texture/uitex.xml" uvname="vip_qq_blue_0_x34" hidden="true">
+					<Size>
+						<AbsDimension x="34" y="34"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottomright" relativePoint="topright" relativeTo="$parentCost">
+							<Offset>
+								<AbsDimension x="0" y="-2"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentVipCost" fonttype="BlackFont24" lineInterval="2" fontStyle="border" text="0.8元" justifyH="right" hidden="true">
+					<Color r="45" g="235" b="17"/>
+					<Size>
+						<AbsDimension x="110" y="25"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottomright" relativePoint="topright" relativeTo="$parentCost">
+							<Offset>
+								<AbsDimension x="-0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<RichText name="$parentDesc" lineInterval="3" multiLine="false" fonttype="BlackFont18" input_transparent="true" autoextend="true">
+				<Size>
+					<AbsDimension x="222" y="44"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentName">
+						<Offset>
+							<AbsDimension x="0" y="5"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</RichText>
+			<Button name="$parentBuyBtn" hidden="true">
+				<Size>
+					<AbsDimension x="116" y="51" />
+				</Size>
+				<Anchors>
+					<Anchor point="right" relativeTo="$parent" relativePoint="right">
+						<Offset>
+							<AbsDimension x="-12" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentName" fonttype="BlackFont24" justifyH="center" fontStyle="border" text="$3045">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="108" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal"   file="ui/mobile/texture/uitcomm1.xml" uvname="ggjr_btn01" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="ggjr_btn01" >
+					<Size>
+						<AbsDimension x="113" y="48"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>MiniCoinItemBuyBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+		</Frames>
+		<Scripts>
+			<OnClick>MiniCoinItem_OnClick();</OnClick>
+		</Scripts>
+	</Button>
+	    ##分割线
+    <Frame name="TerrainEditFrame_FengexianTemplate" virtual="true" abs_x="380" abs_y="2">
+        <Anchors>
+            <Anchor point="bottom" relativePoint="bottom" relativeTo="$parent" />
+        </Anchors>
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture name="$parentChenDi" inherits="FenGeXianTemplate01">
+                    <Anchors>
+                        <Anchor point="center" relativePoint="center" relativeTo="$parent" />
+                    </Anchors>
+                </Texture>
+            </Layer>
+        </Layers>
+    </Frame>
+    	##分隔线遮罩底板
+	<Texture name="NewRuleSetFrameFenGeXianZhezhaoDiban" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="wfsdg_zhezhaoceng.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="3"	h="43"/>
+			<Center			offsetX="3" offsetY="0" w="3"	h="43"	/>
+			<Right			offsetX="6" offsetY="0" w="3"	h="43" />
+		</Center>
+	</Texture>
+		##LLTODO:左侧标签底板
+	<Texture name="MiniWorksLabelsDibanTemplateNew01" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="mngfg_diban01.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="50"	h="50"/>
+			<Top			offsetX="50" offsetY="0"	w="50"  h="50"/>
+			<Topright		offsetX="100" offsetY="0"	w="50"	h="50"/>
+			<Left			offsetX="0"  offsetY="50"	w="50"	h="50"/>
+			<Center			offsetX="50" offsetY="50"	w="50"	h="50"/>
+			<Right			offsetX="100" offsetY="50"	w="50"	h="50"/>
+			<Bottomleft		offsetX="0"  offsetY="100"	w="50"	h="50"/>
+			<Bottom			offsetX="50" offsetY="100"	w="50"	h="50"/>
+			<Bottomright	offsetX="100" offsetY="100"	w="50"	h="50"/>
+			<OffSet x="50" y="50" />
+		</NineSquare>
+	</Texture>
+		<!--鉴赏家评测存档模板-->
+	<Button name="ConnoisseurArchiveTemplate" virtual="true" abs_x="258" abs_y="331" click_threshold="5">
+		<Layers>
+			<Layer level="background">
+				<Texture name="$parentBkg" inherits="WorksArchiveBkgTemplateNew01"/>
+				<Texture name="$parentPic" file="ui/login_bg.png" abs_x="228" abs_y="119">
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="13"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentHaveModPic" file="ui/mobile/texture/uitex4.xml" uvname="cjk_btn05" abs_x="21" abs_y="23">
+					<Anchors>
+						<Anchor point="topright" relativePoint="topright" relativeTo="$parentPic">
+							<Offset>
+								<AbsDimension x="0" y="30"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentMask" file="ui/mobile/texture/uitex3.xml" uvname="grzx_diban_zhz2" abs_x="230" abs_y="121" samplermode="2">
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentPic">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentTagBkg" file="ui/mobile/texture/uitex4.xml" uvname="mngfg_tj.png" abs_x="87" abs_y="28">
+					<Anchors>
+						<Anchor point="topleft" relativeTo="$parentPic" relativePoint="topleft">
+							<Offset>
+								<AbsDimension x="-2" y="-2" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentTagName" fonttype="BlackFont22" justifyH="center" text="$191" abs_x="80" abs_y="22">
+					<Color r="38" g="89" b="54"/>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentTagBkg">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentLabelBkg" file="ui/mobile/texture/uitex3.xml" uvname="grzx_leixing" abs_x="60" abs_y="28">
+					<Anchors>
+						<Anchor point="topright" relativePoint="topright" relativeTo="$parentPic">
+							<Offset>
+								<AbsDimension x="-5" y="-1"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentLabelName" fonttype="BlackFont" justifyH="center" text="生存" abs_x="50" abs_y="16">
+					<Color r="23" g="85" b="129"/>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentLabelBkg">
+							<Offset>
+								<AbsDimension x="0" y="1"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentName" fonttype="BlackFont24" justifyH="center" text="$3815" abs_x="250" abs_y="24">
+					<Color r="98" g="65" b="48"/>
+					<Anchors>
+						<Anchor point="top" relativePoint="bottom" relativeTo="$parentPic">
+							<Offset>
+								<AbsDimension x="0" y="7"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentLine" file="ui/mobile/texture/uitex4.xml" uvname="grzx_fengexian" abs_x="234" abs_y="3">
+					<Anchors>
+						<Anchor point="top" relativePoint="bottom" relativeTo="$parentName">
+							<Offset>
+								<AbsDimension x="0" y="3"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentDesc" fonttype="BlackFont18" lineInterval="5" text="$3815" abs_x="230" abs_y="90" autowrap="true">
+					<Color r="152" g="108" b="85"/>
+					<Anchors>
+						<Anchor point="top" relativePoint="bottom" relativeTo="$parentLine">
+							<Offset>
+								<AbsDimension x="0" y="10"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Frame name="$parentConnoisseurInfo" abs_x="258" abs_y="44">
+				<Anchors>
+					<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="0" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="background">
+						<Texture name="$parentBkg" inherits="TexTemplate_mngfg_bd_2"/>
+						<Texture name="$parentHeadBkg" file="ui/mobile/texture/uitex3.xml" uvname="dtxx_touxiangkuang_diban.png" abs_x="36" abs_y="36">
+							<Anchors>
+								<Anchor point="left" relativePoint="left" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="5" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<Texture name="$parentHead" file="ui/roleicons/32.png" abs_x="30" abs_y="30">
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parentHeadBkg">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<FontString name="$parentName" fonttype="BlackFont" text="$3815" abs_x="130" abs_y="16">
+							<Color r="152" g="105" b="85"/>
+							<Anchors>
+								<Anchor point="left" relativePoint="right" relativeTo="$parentHeadBkg">
+									<Offset>
+										<AbsDimension x="7" y="2"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<Texture name="$parentLikeIcon" file="ui/mobile/texture/uitex4.xml" uvname="mngf_icon_js.png" abs_x="15" abs_y="18">
+							<Anchors>
+								<Anchor point="right" relativePoint="right" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="-45" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<FontString name="$parentLikeFont" fonttype="BlackFont" text="$191" abs_x="60" abs_y="16">
+							<Color r="152" g="105" b="85"/>
+							<Anchors>
+								<Anchor point="left" relativePoint="right" relativeTo="$parentLikeIcon">
+									<Offset>
+										<AbsDimension x="3" y="2"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>		
+				<Scripts>
+					<OnClick>ConnoisseurInfo_OnClick();</OnClick>
+				</Scripts>				
+			</Frame>
+		</Frames>
+		<Scripts>
+			<OnClick>ConnoisseurArchiveTemplate_OnClick();</OnClick>
+		</Scripts>
+	</Button>
+
+	<Texture name="hyxt_diban10" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="hyxt_bd_cela.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<NineSquare ox="0" oy="0" tilew="10" tileh="10"/>
+	</Texture>
+</Ui>
+

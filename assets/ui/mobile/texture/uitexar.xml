@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with TexturePacker http://texturepacker.com-->
+<!-- $TexturePacker:SmartUpdate:04efd094bcf7bb1aa6f23694a778c3cc$ -->
+<!--Format:
+n  => name of the sprite
+x  => sprite x pos in texture
+y  => sprite y pos in texture
+w  => sprite width (may be trimmed)
+h  => sprite height (may be trimmed)
+oX => sprite's x-corner offset (only available if trimmed)
+oY => sprite's y-corner offset (only available if trimmed)
+oW => sprite's original width (only available if trimmed)
+oH => sprite's original height (only available if trimmed)
+r => 'y' only set if sprite is rotated
+-->
+<TextureAtlas imagePath="uitexar.png" width="2048" height="2048">
+    <sprite n="fxdt_arzb" x="704" y="64" w="26" h="22"/>
+    <sprite n="sdjm_ar_light" x="332" y="62" w="36" h="34"/>
+    <sprite n="sdjm_arcamera" x="277" y="117" w="32" h="27"/>
+    <sprite n="sdjm_bd_btm" x="2" y="81" w="273" h="56"/>
+    <sprite n="sdjm_bd_camera" x="2" y="2" w="372" h="58"/>
+    <sprite n="sdjm_btn02" x="704" y="191" w="143" h="81"/>
+    <sprite n="sdjm_btn_btm" x="733" y="2" w="247" h="56"/>
+    <sprite n="sdjm_btn_camera" x="548" y="64" w="154" h="154"/>
+    <sprite n="sdjm_btn_pink" x="728" y="108" w="143" h="81"/>
+    <sprite n="sdjm_dot" x="704" y="88" w="22" h="22"/>
+    <sprite n="sdjm_flag_zhijiao" x="376" y="2" w="355" h="60"/>
+    <sprite n="sdjm_icon_ar" x="733" y="60" w="178" h="46"/>
+    <sprite n="sdjm_icon_color_h" x="277" y="81" w="34" h="34"/>
+    <sprite n="sdjm_icon_dh" x="309" y="210" w="30" h="30"/>
+    <sprite n="sdjm_icon_dh_h" x="277" y="210" w="30" h="30"/>
+    <sprite n="sdjm_icon_dingwei" x="471" y="191" w="54" h="54"/>
+    <sprite n="sdjm_icon_fg" x="277" y="178" w="30" h="30"/>
+    <sprite n="sdjm_icon_fg_h" x="277" y="146" w="30" h="30"/>
+    <sprite n="sdjm_icon_suofang" x="309" y="154" w="54" h="54"/>
+    <sprite n="sdjm_icon_xianshi" x="313" y="98" w="54" h="54"/>
+    <sprite n="sdjm_icon_yincang" x="913" y="60" w="54" h="54"/>
+    <sprite n="sdjm_jdt_rd" x="2" y="62" w="328" h="17"/>
+    <sprite n="sdjm_mini_erweima" x="873" y="116" w="105" h="105"/>
+    <sprite n="sdjm_sm_1" x="370" y="64" w="176" h="125"/>
+    <sprite n="sdjm_sm_2" x="147" y="139" w="128" h="104"/>
+    <sprite n="sdjm_sm_3" x="2" y="217" w="127" h="130"/>
+    <sprite n="sdjm_sm_4" x="982" y="2" w="193" h="128"/>
+    <sprite n="sdjm_syj_ar" x="365" y="191" w="104" h="104"/>
+    <sprite n="sdjm_syj_ky" x="704" y="112" w="20" h="22"/>
+    <sprite n="sdjm_xuanzhong02" x="2" y="139" w="143" h="76"/>
+</TextureAtlas>
+

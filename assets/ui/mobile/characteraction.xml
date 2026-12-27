@@ -1,0 +1,1030 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<Ui>
+	<Script file="ui/mobile/characteraction.lua" />
+
+
+
+	<Button name="ActionButtonTemplate" virtual="true" click_threshold="50">
+		<Size>
+			<AbsDimension x="81" y="81" />
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/mobile/texture/uitex.xml" uvname="juese_gezi05.png" />
+				<Texture name="$parentIconFumoEffect1" file="ui/mobile/effect/juese_gezi05.png" hidden="true"/>
+				<Texture name="$parentIcon" alphamode="alphablend">
+					<Size>
+						<RelDimension x="0.9" y="0.9"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentIconFumoEffect2" file="ui/mobile/effect/FUMO_4x4_03.png" alphamode="add" hidden="true">
+					<Size>
+						<RelDimension x="0.85" y="0.85"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+					<UVAnimation texrows="4" texcols="4" />
+				</Texture>	
+				<FontString name="$parentCount" fonttype="BlackFont18" fontStyle="border" text="" shadowcolor="ff624130">
+					<Color r="253" g="253" b="222" />
+					<Size>
+						<AbsDimension x="45" y="19" />
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="5" y="6" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentDurBkg" file="ui/mobile/texture/uitex.xml" uvname="xsyd_jdt01.png" hidden="true">
+					<Size platform="pc">
+						<AbsDimension x="50" y="7"/>
+					</Size>
+					<Size platform="mobile">
+						<AbsDimension x="73" y="9"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="-4"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentDuration" file="ui/mobile/texture/uitex.xml" uvname="xsyd_jdt02.png" hidden="true">
+						<Size platform="pc">
+						<AbsDimension x="50" y="7"/>
+					</Size>
+					<Size platform="mobile">
+						<AbsDimension x="73" y="9"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentDurBkg">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentBan" file="ui/mobile/texture/uitex4.xml" uvname="lzy_15" hidden="true">
+					<Size>
+						<AbsDimension x="22" y="22"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottomright" relativePoint="bottomright" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-10" y="-10"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentCheck" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_xuanzhong.png" hidden="true">
+					<Size>
+						<AbsDimension x="78" y="78"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentRedTag" file="ui/mobile/texture/uitex.xml" uvname="czjm_hongdian" hidden="true">
+					<Size>
+						<AbsDimension x="21" y="24"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="2" y="10"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentTick" file="ui/mobile/texture/uitex4.xml" uvname="bjjm_anniu01" hidden="true">
+					<Size>
+						<AbsDimension x="21" y="24"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottomright" relativePoint="bottomright" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-3" y="-1"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Frame name="$parentUnlock" hidden="true" input_transparent="true">
+				<Size>
+					<AbsDimension x="90" y="20"/>
+				</Size>
+				<Anchors>
+					<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="0" y="-5"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentProBkg" file="ui/mobile/texture/uitex4.xml" uvname="lzy_55" hidden="false">
+							<Size>
+								<AbsDimension x="81" y="22"/>
+							</Size>
+							<Anchors>
+								<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<Texture name="$parentPro" file="ui/mobile/texture/uitex4.xml" uvname="lzy_56"  hidden="false">
+							<Size>
+								<AbsDimension x="75" y="18"/>
+							</Size>
+							<Anchors>
+								<Anchor point="left" relativePoint="left" relativeTo="$parentProBkg">
+									<Offset>
+										<AbsDimension x="3" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<Texture name="$parentLock" file="ui/mobile/texture/uitex.xml" uvname="juese_suo02.png" hidden="true">
+							<Size>
+								<AbsDimension x="17" y="23"/>
+							</Size>
+							<Anchors>
+								<Anchor point="bottomright" relativePoint="bottomright" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="-7" y="-2"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<FontString name="$parentCount" fonttype="BlackFont" fontStyle="border" justifyH="center" text="999/999">
+							<Color r="255" g="255" b="255" />
+							<Size>
+								<AbsDimension x="81" y="17" />
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parentProBkg">
+									<Offset>
+										<AbsDimension x="0" y="-3" />
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+			</Frame>
+		</Frames>
+		<Scripts>
+			<OnClick>ActionButtonTemplate_OnClick();</OnClick>
+<!-- 			<OnMouseDown platform="mobile">GridButtonTemplate2_OnMouseDown();</OnMouseDown>
+			<OnMouseUp platform="mobile">GridButtonTemplate2_OnMouseUp();</OnMouseUp>
+			<MouseDownUpdate platform="mobile">GridButtonTemplate2_OnMouseDownUpdate();</MouseDownUpdate>
+			<OnMouseDown platform="pc">GridButtonTemplate2_OnMouseDown_PC()</OnMouseDown>
+			<OnMouseUp platform="pc">GridButtonTemplate2_OnMouseUp_PC()</OnMouseUp>
+			<OnEnter platform="pc">GridButtonTemplate2_OnMouseEnter_PC()</OnEnter>
+			<OnLeave platform="pc">GridButtonTemplate2_OnMouseLeave_PC()</OnLeave> -->
+		</Scripts>
+	</Button>
+
+
+
+
+		<Button name="ActionShortCutButtonTemplate" virtual="true" click_threshold="50">
+		<Size>
+			<AbsDimension x="100" y="100" />
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_gezi04.png" />
+				<Texture name="$parentIconFumoEffect1" file="ui/mobile/effect/juese_gezi05.png" hidden="true"/>
+				<Texture name="$parentIcon" alphamode="alphablend">
+					<Size>
+						<RelDimension x="0.85" y="0.85"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentIconFumoEffect2" file="ui/mobile/effect/FUMO_4x4_03.png" alphamode="add" hidden="true">
+					<Size>
+						<RelDimension x="0.85" y="0.85"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+					<UVAnimation texrows="4" texcols="4" />
+				</Texture>	
+				<FontString name="$parentCount" fonttype="BlackFont18" fontStyle="border" text="" shadowcolor="ff624130">
+					<Color r="253" g="253" b="222" />
+					<Size platform="pc">
+						<RelDimension x="0.8" y="0.4" />
+					</Size>
+					<Size platform="mobile">
+						<RelDimension x="0.45" y="0.19" />
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="7" y="7" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentCheck" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_xuanzhong.png" hidden="true">
+					<Size>
+						<RelDimension x="1.0" y="1.0"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentCoolingBkg" file="ui/mobile/texture/uitex.xml" uvname="coolingbkg.png" color="ffff0000" hidden="true">
+					<Size>
+						<RelDimension x="0.82" y="0.82"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="-5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentCoolingPercent" fonttype="BlackFont" fontStyle="border" justifyH="center" text="">
+					<Color r="243" g="245" b="218" />
+					<Size>
+						<AbsDimension x="90" y="16" />
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentDurBkg" file="ui/mobile/texture/uitex.xml" uvname="xsyd_jdt01.png" hidden="true">
+					<Size platform="pc">
+						<AbsDimension x="50" y="8"/>
+					</Size>
+					<Size platform="mobile">
+						<AbsDimension x="73" y="11"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="-4"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentDuration" file="ui/mobile/texture/uitex.xml" uvname="xsyd_jdt02.png" hidden="true">
+					<Size platform="pc">
+						<AbsDimension x="50" y="8"/>
+					</Size>
+					<Size platform="mobile">
+						<AbsDimension x="73" y="11"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentDurBkg">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentBan" file="ui/mobile/texture/uitex4.xml" uvname="lzy_15" hidden="false">
+					<Size>
+						<AbsDimension x="25" y="25"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottomright" relativePoint="bottomright" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-10" y="-10"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick>ActionShortCutButtonTemplate_OnClick();</OnClick>
+<!-- 			<OnMouseDown platform="mobile">GridButtonTemplate3_OnMouseDown();</OnMouseDown>
+			<OnMouseUp platform="mobile">GridButtonTemplate3_OnMouseUp();</OnMouseUp>
+			<MouseDownUpdate platform="mobile">GridButtonTemplate3_OnMouseDownUpdate();</MouseDownUpdate>
+			<OnMouseDown platform="pc">GridButtonTemplate2_OnMouseDown_PC()</OnMouseDown>
+			<OnMouseUp platform="pc">GridButtonTemplate2_OnMouseUp_PC()</OnMouseUp>
+			<OnEnter platform="pc">GridButtonTemplate2_OnMouseEnter_PC()</OnEnter>
+			<OnLeave platform="pc">GridButtonTemplate2_OnMouseLeave_PC()</OnLeave> -->
+		</Scripts>
+	</Button>
+
+
+
+
+	<Frame name="CharacterActionFrame" parent="UIClient"  hidden="true" framelevel="1020" frameStrata="BACKGROUND">
+		<Size platform="pc">
+			<AbsDimension x="522" y="73"/>
+		</Size>
+		<Size platform="mobile">
+			<AbsDimension x="718" y="84"/>
+		</Size>
+		<Anchors>
+			<Anchor point="bottom" relativePoint="top" relativeTo="PlayShortcut">
+				<Offset>
+					<AbsDimension x="-8" y="-6" />
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+	    		
+			    <Texture name="$parentBkg"  file="ui/mobile/texture/uitex2.xml" uvname="npchat_bd_select.png" DrawType="ninesquare" >
+					<NineSquare>
+						<Topleft		offsetX="0"  offsetY="0"	w="20"	h="20" />
+						<Top			offsetX="20" offsetY="0"	w="20"  h="20"/>
+						<Topright		offsetX="40" offsetY="0"	w="20"	h="20"/>
+						<Left			offsetX="0"  offsetY="20"	w="20"	h="20"/>
+						<Center			offsetX="20" offsetY="20"	w="20"	h="20"/>
+						<Right			offsetX="40" offsetY="20"	w="20"	h="20"/>
+						<Bottomleft		offsetX="0"  offsetY="40"	w="20"	h="20"/>
+						<Bottom			offsetX="20" offsetY="40"	w="20"	h="20"/>
+						<Bottomright	offsetX="40" offsetY="40"	w="20"	h="20"/>
+						<OffSet x="20" y="20" />
+					</NineSquare>
+					 <Anchors>
+			        	<Anchor point="top" relativePoint="top" relativeTo="$parent">
+			        	<Offset>
+			         		<AbsDimension x="0" y="0"/>
+			        	</Offset>
+			       		</Anchor>
+			      	</Anchors> 
+				</Texture>
+				<Texture name="$parentBkg1"  file="ui/mobile/texture/uitex2.xml" uvname="dz_bd_icon.png" DrawType="ninesquare" abs_x="460" abs_y="62">
+					<NineSquare>
+						<Topleft		offsetX="0"  offsetY="0"	w="10"	h="10" />
+						<Top			offsetX="10" offsetY="0"	w="10"  h="10"/>
+						<Topright		offsetX="20" offsetY="0"	w="10"	h="10"/>
+						<Left			offsetX="0"  offsetY="10"	w="10"	h="10"/>
+						<Center			offsetX="10" offsetY="10"	w="10"	h="10"/>
+						<Right			offsetX="20" offsetY="10"	w="10"	h="10"/>
+						<Bottomleft		offsetX="0"  offsetY="20"	w="10"	h="10"/>
+						<Bottom			offsetX="10" offsetY="20"	w="10"	h="10"/>
+						<Bottomright	offsetX="20" offsetY="20"	w="10"	h="10"/>
+						<OffSet x="10" y="10" />
+					</NineSquare>
+					 <Anchors>
+			        	<Anchor point="top" relativePoint="top" relativeTo="$parent">
+			        	<Offset>
+			         		<AbsDimension x="24" y="5"/>
+			        	</Offset>
+			       		</Anchor>
+			      	</Anchors> 
+				</Texture>
+
+<!-- 				<Texture name="$parentBkg1" inherits="BkgTemplate4" abs_x="460" abs_y="62">
+					<Anchors>
+			        	<Anchor point="top" relativePoint="top" relativeTo="$parent">
+			        	<Offset>
+			         		<AbsDimension x="24" y="5"/>
+			        	</Offset>
+			       		</Anchor>
+			      	</Anchors> 
+				</Texture>  -->
+				
+				<Texture name="$parentBkgTriangle"  file="ui/mobile/texture/uitex2.xml" uvname="npchat_bd_jiantou.png" abs_x="16" abs_y="30" >
+					<Angle value="270"/>
+					 <Anchors>
+			        	<Anchor point="top" relativePoint="top" relativeTo="$parent">
+			        	<Offset>
+			         		<AbsDimension x="-235" y="63"/>
+			        	</Offset>
+			       		</Anchor>
+			      	</Anchors> 
+			    </Texture>
+			</Layer>
+		</Layers>
+		
+		<Frames>
+			<Button name="$parentExpandActionBtn" abs_x="46" abs_y="45">
+			  <Anchors>
+				  <Anchor point="left" relativePoint="right" relativeTo="$parent">
+					  <Offset>
+						  <AbsDimension x="15" y="0"/>
+					  </Offset>
+				  </Anchor>
+			  </Anchors>
+			  <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex2.xml" uvname="dz_icon_setting.png" />
+				  <Anchors>
+					  <Anchor point="left" relativePoint="left" relativeTo="$parent">
+						  <Offset>
+							  <AbsDimension x="5" y="0"/>
+						  </Offset>
+					  </Anchor>
+				  </Anchors>
+			  
+			  <Scripts>
+				  <OnClick>CharacterActionFrameExpandActionBtn_OnClick()</OnClick>
+			  </Scripts>
+			</Button>
+
+				<Button name="ExpressionShortcut1" inherits="ActionShortCutButtonTemplate" >
+					<Size platform="pc">
+						<AbsDimension x="60" y="60" />
+					</Size>
+					<Size platform="mobile">
+						<AbsDimension x="85" y="85" />
+					</Size>
+					<Layers>
+						<Layer level="BACKGROUND">
+							<Texture name="$parentTagBkg" file="ui/mobile/texture/uitex.xml" uvname="juese_shuzidi.png" >
+
+								<Size platform="pc">
+									<AbsDimension x="38" y="11"/>
+								</Size>
+								<Size platform="mobile">
+									<AbsDimension x="57" y="17" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="3" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</Texture>
+							<FontString name="$parentNum" fonttype="BlackFont12" justifyH="center" text="1">
+								<Color r="82" g="58" b="30"/>
+								<Size>
+									<AbsDimension x="180" y="15"/>
+								</Size>
+								<Anchors>
+									<Anchor point="center" relativePoint="center" relativeTo="$parentTagBkg">
+										<Offset>
+											<AbsDimension x="0" y="-2"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Layer>
+					</Layers>
+				</Button>
+				<Button name="ExpressionShortcut2" inherits="ActionShortCutButtonTemplate" >
+					<Size platform="pc">
+						<AbsDimension x="60" y="60" />
+					</Size>
+					<Size platform="mobile">
+						<AbsDimension x="85" y="85" />
+					</Size>
+					<Layers>
+						<Layer level="BACKGROUND">
+							<Texture name="$parentTagBkg" file="ui/mobile/texture/uitex.xml" uvname="juese_shuzidi.png" >
+
+								<Size platform="pc">
+									<AbsDimension x="38" y="11"/>
+								</Size>
+								<Size platform="mobile">
+									<AbsDimension x="57" y="17" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="3" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</Texture>
+							<FontString name="$parentNum" fonttype="BlackFont12" justifyH="center" text="1">
+								<Color r="82" g="58" b="30"/>
+								<Size>
+									<AbsDimension x="180" y="15"/>
+								</Size>
+								<Anchors>
+									<Anchor point="center" relativePoint="center" relativeTo="$parentTagBkg">
+										<Offset>
+											<AbsDimension x="0" y="-2"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Layer>
+					</Layers>
+				</Button>
+				<Button name="ExpressionShortcut3" inherits="ActionShortCutButtonTemplate" >
+					<Size platform="pc">
+						<AbsDimension x="60" y="60" />
+					</Size>
+					<Size platform="mobile">
+						<AbsDimension x="85" y="85" />
+					</Size>
+					<Layers>
+						<Layer level="BACKGROUND">
+							<Texture name="$parentTagBkg" file="ui/mobile/texture/uitex.xml" uvname="juese_shuzidi.png" >
+
+								<Size platform="pc">
+									<AbsDimension x="38" y="11"/>
+								</Size>
+								<Size platform="mobile">
+									<AbsDimension x="57" y="17" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="3" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</Texture>
+							<FontString name="$parentNum" fonttype="BlackFont12" justifyH="center" text="1">
+								<Color r="82" g="58" b="30"/>
+								<Size>
+									<AbsDimension x="180" y="15"/>
+								</Size>
+								<Anchors>
+									<Anchor point="center" relativePoint="center" relativeTo="$parentTagBkg">
+										<Offset>
+											<AbsDimension x="0" y="-2"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Layer>
+					</Layers>
+				</Button>
+				<Button name="ExpressionShortcut4" inherits="ActionShortCutButtonTemplate" >
+					<Size platform="pc">
+						<AbsDimension x="60" y="60" />
+					</Size>
+					<Size platform="mobile">
+						<AbsDimension x="85" y="85" />
+					</Size>
+					<Layers>
+						<Layer level="BACKGROUND">
+							<Texture name="$parentTagBkg" file="ui/mobile/texture/uitex.xml" uvname="juese_shuzidi.png" >
+
+								<Size platform="pc">
+									<AbsDimension x="38" y="11"/>
+								</Size>
+								<Size platform="mobile">
+									<AbsDimension x="57" y="17" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="3" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</Texture>
+							<FontString name="$parentNum" fonttype="BlackFont12" justifyH="center" text="1">
+								<Color r="82" g="58" b="30"/>
+								<Size>
+									<AbsDimension x="180" y="15"/>
+								</Size>
+								<Anchors>
+									<Anchor point="center" relativePoint="center" relativeTo="$parentTagBkg">
+										<Offset>
+											<AbsDimension x="0" y="-2"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Layer>
+					</Layers>
+				</Button>
+				<Button name="ExpressionShortcut5" inherits="ActionShortCutButtonTemplate" >
+					<Size platform="pc">
+						<AbsDimension x="60" y="60" />
+					</Size>
+					<Size platform="mobile">
+						<AbsDimension x="85" y="85" />
+					</Size>
+					<Layers>
+						<Layer level="BACKGROUND">
+							<Texture name="$parentTagBkg" file="ui/mobile/texture/uitex.xml" uvname="juese_shuzidi.png" >
+
+								<Size platform="pc">
+									<AbsDimension x="38" y="11"/>
+								</Size>
+								<Size platform="mobile">
+									<AbsDimension x="57" y="17" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="3" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</Texture>
+							<FontString name="$parentNum" fonttype="BlackFont12" justifyH="center" text="1">
+								<Color r="82" g="58" b="30"/>
+								<Size>
+									<AbsDimension x="180" y="15"/>
+								</Size>
+								<Anchors>
+									<Anchor point="center" relativePoint="center" relativeTo="$parentTagBkg">
+										<Offset>
+											<AbsDimension x="0" y="-2"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Layer>
+					</Layers>
+				</Button>
+				<Button name="ExpressionShortcut6" inherits="ActionShortCutButtonTemplate" >
+					<Size platform="pc">
+						<AbsDimension x="60" y="60" />
+					</Size>
+					<Size platform="mobile">
+						<AbsDimension x="85" y="85" />
+					</Size>
+					<Layers>
+						<Layer level="BACKGROUND">
+							<Texture name="$parentTagBkg" file="ui/mobile/texture/uitex.xml" uvname="juese_shuzidi.png" >
+
+								<Size platform="pc">
+									<AbsDimension x="38" y="11"/>
+								</Size>
+								<Size platform="mobile">
+									<AbsDimension x="57" y="17" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="3" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</Texture>
+							<FontString name="$parentNum" fonttype="BlackFont12" justifyH="center" text="1">
+								<Color r="82" g="58" b="30"/>
+								<Size>
+									<AbsDimension x="180" y="15"/>
+								</Size>
+								<Anchors>
+									<Anchor point="center" relativePoint="center" relativeTo="$parentTagBkg">
+										<Offset>
+											<AbsDimension x="0" y="-2"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Layer>
+					</Layers>
+				</Button>
+				<Button name="ExpressionShortcut7" inherits="ActionShortCutButtonTemplate" >
+					<Size platform="pc">
+						<AbsDimension x="60" y="60" />
+					</Size>
+					<Size platform="mobile">
+						<AbsDimension x="85" y="85" />
+					</Size>
+					<Layers>
+						<Layer level="BACKGROUND">
+							<Texture name="$parentTagBkg" file="ui/mobile/texture/uitex.xml" uvname="juese_shuzidi.png" >
+
+								<Size platform="pc">
+									<AbsDimension x="38" y="11"/>
+								</Size>
+								<Size platform="mobile">
+									<AbsDimension x="57" y="17" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="3" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</Texture>
+							<FontString name="$parentNum" fonttype="BlackFont12" justifyH="center" text="1">
+								<Color r="82" g="58" b="30"/>
+								<Size>
+									<AbsDimension x="180" y="15"/>
+								</Size>
+								<Anchors>
+									<Anchor point="center" relativePoint="center" relativeTo="$parentTagBkg">
+										<Offset>
+											<AbsDimension x="0" y="-2"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Layer>
+					</Layers>
+				</Button>
+				<Button name="ExpressionShortcut8" inherits="ActionShortCutButtonTemplate" >
+					<Size platform="pc">
+						<AbsDimension x="60" y="60" />
+					</Size>
+					<Size platform="mobile">
+						<AbsDimension x="85" y="85" />
+					</Size>
+					<Layers>
+						<Layer level="BACKGROUND">
+							<Texture name="$parentTagBkg" file="ui/mobile/texture/uitex.xml" uvname="juese_shuzidi.png" >
+
+								<Size platform="pc">
+									<AbsDimension x="38" y="11"/>
+								</Size>
+								<Size platform="mobile">
+									<AbsDimension x="57" y="17" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="3" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</Texture>
+							<FontString name="$parentNum" fonttype="BlackFont12" justifyH="center" text="1">
+								<Color r="82" g="58" b="30"/>
+								<Size>
+									<AbsDimension x="180" y="15"/>
+								</Size>
+								<Anchors>
+									<Anchor point="center" relativePoint="center" relativeTo="$parentTagBkg">
+										<Offset>
+											<AbsDimension x="0" y="-2"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Layer>
+					</Layers>
+				</Button>
+		</Frames>
+
+		<Scripts>
+			<OnLoad>CharacterActionFrame_OnLoad();</OnLoad>
+			<OnShow>CharacterActionFrame_OnShow();</OnShow>
+			<OnHide>CharacterActionFrame_OnHide();</OnHide>
+			<!-- <OnClick>CharacterActionFrame_OnClick();</OnClick> -->
+			<OnUpdate>CharacterActionFrame_OnUpdate();</OnUpdate>
+		</Scripts>
+	</Frame>
+
+<!-- --------------------------------------------动作库------------------------------------------------------------- -->
+
+	<Frame name="ActionLibraryFrame" parent="UIClient"  hidden="true" framelevel="1000" frameStrata="BACKGROUND">
+		<Size platform="pc">
+			<AbsDimension x="742" y="466"/>
+		</Size>
+		<Size platform="mobile">
+			<AbsDimension x="722" y="457"/>
+		</Size>
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0" />
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" inherits="BkgTemplate72" >
+					<Size platform="pc">
+						<AbsDimension x="742" y="466"/>
+					</Size>
+					<Size platform="mobile">
+						<AbsDimension x="722" y="457"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="top" relativeTo="PlayShortcut">
+							<Offset>
+								<AbsDimension x="0" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentTopBkg2" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban04.png" DrawType="ninesquare" abs_x="580" abs_y="290">
+					<Size platform="pc">
+						<AbsDimension x="723" y="280"/>
+					</Size>
+					<Size platform="mobile">
+						<AbsDimension x="691" y="279"/>
+					</Size>
+			        <Anchors>
+			        	<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentBkg">
+			        	<Offset>
+			         		<AbsDimension x="0" y="-107"/>
+			        	</Offset>
+			       		</Anchor>
+			      	</Anchors> 
+			      	<NineSquare>
+						<Topleft		offsetX="0"  offsetY="0"	w="40"	h="40"/>
+						<Top			offsetX="40" offsetY="0"	w="40"  h="40"/>
+						<Topright		offsetX="80" offsetY="0"	w="40"	h="40"/>
+						<Left			offsetX="0"  offsetY="40"	w="40"	h="40"/>
+						<Center			offsetX="40" offsetY="40"	w="40"	h="40"/>
+						<Right			offsetX="80" offsetY="40"	w="40"	h="40"/>
+						<Bottomleft		offsetX="0"  offsetY="80"	w="40"	h="40"/>
+						<Bottom			offsetX="40" offsetY="80"	w="40"	h="40"/>
+						<Bottomright	offsetX="80" offsetY="80"	w="40"	h="40"/>
+						<OffSet x="40" y="40" />
+					</NineSquare>
+    			 </Texture>
+	           
+			</Layer>
+		</Layers>
+		<Frames>
+			<Frame name="$parentTop" abs_x="712" abs_y="60">
+				<Anchors>
+					<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban01.png" abs_x="355" abs_y="60">
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="3" y="3"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+						<Texture name="$parentTitleBkg1" file="ui/mobile/texture/uitex2.xml" uvname="xsyd_icon_atc.png" abs_x="51" abs_y="62">
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="25" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+						<FontString name="$parentTitle" fonttype="BlackFont34" fontStyle="border" shadowcolor="ff4e2b09" text="$10541" abs_x="355" abs_y="58">
+							<Color r="255" g="245" b="245"/>
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="95" y="20"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Frames>
+					##1. 关闭按钮
+					<Button name="$parentCloseBtn" abs_x="53" abs_y="53">
+						<Anchors>
+							<Anchor point="topright" relativeTo="$parent" relativePoint="topright">
+								<Offset>
+										<AbsDimension x="-114" y="10"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+						<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" abs_x="48" abs_y="48">
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+								</Anchor>
+							</Anchors>
+						</PushedTexture>
+						<Scripts>
+							<OnClick>ActionLibraryFrameTopCloseBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+				</Frames>
+				<Scripts>
+					<OnClick>ActionLibraryFrame_OnClick();</OnClick>
+				</Scripts>	
+			</Frame>
+
+				<SlidingFrame name="ActionLibraryBox" slidingY="true" slideplane="$parentPlane" abs_x="599" abs_y="280" >
+					<Anchors>
+					<Anchor point="top" relativePoint="top" relativeTo="$parentTop">
+							<Offset>
+								<AbsDimension x="-43" y="74"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+					<Layers>
+						<Layer level="BACKGROUND">
+
+						</Layer>
+					</Layers>
+					<Frames>
+						<Frame name="$parentPlane" hidden="true" abs_x="503" abs_y="414" >
+							<Size>
+								<AbsDimension x="710" y="2810"/>
+							</Size>
+						</Frame>
+							<Button name="$parentItem1" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem2" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem3" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem4" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem5" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem6" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem7" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem8" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem9" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem10" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem11" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem12" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem13" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem14" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem15" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem16" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem17" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem18" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem19" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem20" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem21" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem22" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem23" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem24" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem25" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem26" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem27" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem28" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem29" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem30" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem31" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem32" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem33" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem34" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem35" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem36" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem37" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem38" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem39" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem40" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem41" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem42" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem43" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem44" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem45" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem46" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem47" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem48" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem49" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem50" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem51" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem52" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem53" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem54" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem55" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem56" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem57" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem58" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem59" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem60" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem61" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem62" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem63" inherits="ActionButtonTemplate"/>
+							<Button name="$parentItem64" inherits="ActionButtonTemplate"/>
+					</Frames>
+					<Scripts>
+				      <OnMouseDown platform="pc">ActionLibraryBox_OnMouseDown()</OnMouseDown>
+				    </Scripts>
+				</SlidingFrame>
+		</Frames>
+		<Scripts>
+			<OnLoad>ActionLibraryFrame_OnLoad();</OnLoad>
+			<OnShow>ActionLibraryFrame_OnShow();</OnShow>
+			<OnHide>ActionLibraryFrame_OnHide();</OnHide>
+			<OnClick>ActionLibraryFrame_OnClick();</OnClick>
+			<!-- <OnEvent>CharacterActionFrame_OnEvent();</OnEvent> -->
+		</Scripts>
+	</Frame>
+</Ui> 

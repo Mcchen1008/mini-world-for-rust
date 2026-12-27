@@ -1,0 +1,769 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<Ui>
+	<Script file="ui/mobile/convert.lua" />
+	<!--兑换星星-->
+	<Frame name="StarConvertFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="10">
+		<Size>
+			<AbsDimension x="724" y="322"/>
+		</Size>
+		<Anchors>
+			<Anchor point="top" relativePoint="top" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="150" />
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" inherits="BkgTemplate18" />
+				<Texture name="$parentChenDi" inherits="BkgTemplate3">
+					<Size>
+						<AbsDimension x="697" y="164"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="0" y="72"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentTitle" file="ui/mobile/texture/uitex4.xml" uvname="lzy_18" color="cdffffff">
+					<Size>
+						<AbsDimension x="193" y="148"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="top" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="0" y="-45"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentDesc" fonttype="BlackFont34" text="$3161">
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="360" y="34"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="30" y="19"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentMiniIcon" file="ui/mobile/texture/uitex3.xml" uvname="jyzw_icon_minibi">
+					<Size>
+						<AbsDimension x="54" y="57"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentChenDi">
+							<Offset>
+								<AbsDimension x="136" y="34"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentMiniNum" fonttype="BlackFont34" text="×10">
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="76" y="34"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentMiniIcon">
+							<Offset>
+								<AbsDimension x="13" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentArrow" file="ui/mobile/texture/uitex3.xml" uvname="dhtc_jiantou">
+					<Size>
+						<AbsDimension x="107" y="77"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentMiniNum">
+							<Offset>
+								<AbsDimension x="100" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentStarIcon" file="ui/mobile/texture/uitex.xml" uvname="juese_xingxing05">
+					<Size>
+						<AbsDimension x="54" y="57"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentArrow">
+							<Offset>
+								<AbsDimension x="36" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentStarNum" fonttype="BlackFont34" text="×10">
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="130" y="34"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentStarIcon">
+							<Offset>
+								<AbsDimension x="10" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentHasMiniBkg" file="ui/mobile/texture/uitex3.xml" uvname="dhtc_diban">
+					<Size>
+						<AbsDimension x="217" y="39"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottomleft" relativePoint="bottomleft" relativeTo="$parentChenDi">
+							<Offset>
+								<AbsDimension x="17" y="-9"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentHasMiniTitle" fonttype="BlackFont21" text="$459">
+					<Color r="253" g="201" b="19"/>
+					<Size>
+						<AbsDimension x="55" y="21"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentHasMiniBkg">
+							<Offset>
+								<AbsDimension x="12" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentHasMiniIcon" file="ui/mobile/texture/uitex3.xml" uvname="jyzw_icon_minibi">
+					<Size>
+						<AbsDimension x="25" y="26"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentHasMiniTitle">
+							<Offset>
+								<AbsDimension x="59" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentHasMiniNum" fonttype="BlackFont21" lineInterval="2" fontStyle="border" text="×1000">
+					<Color r="253" g="201" b="19"/>
+					<Size>
+						<AbsDimension x="120" y="22"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentHasMiniIcon">
+							<Offset>
+								<AbsDimension x="5" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>		
+			</Layer>
+		</Layers>
+		<Frames>
+			<RichText name="$parentConvertNum" lineInterval="2" multiLine="false" fonttype="BlackFont21" fontStyle="border" hidden="true">
+				<Size>
+					<AbsDimension x="250" y="22"/>
+				</Size>
+				<Anchors>
+					<Anchor point="left" relativePoint="right" relativeTo="$parentDesc">
+						<Offset>
+							<AbsDimension x="5" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</RichText>
+			<Button name="$parentCloseBtn">
+				<Size>
+					<AbsDimension x="53" y="53"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentBkg" relativePoint="topright">
+						<Offset>
+							<AbsDimension x="-17" y="10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" >
+					<Size>
+						<AbsDimension x="41" y="41"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>StarConvertFrameCloseBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="$parentConvertBtn">
+				<Size>
+					<AbsDimension x="169" y="55"/>
+				</Size>
+				<Anchors>
+					<Anchor point="bottom" relativeTo="$parent" relativePoint="bottom">
+						<Offset>
+							<AbsDimension x="0" y="-18"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentText" fonttype="BlackFont28" justifyH="center" lineInterval="2" fontStyle="border" text="$460">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="150" y="29"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_anniu_huang.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_anniu_huang.png" >
+					<Size>
+						<AbsDimension x="136" y="44"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>StarConvertFrameConvertBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+		</Frames>		
+		<Scripts>
+			<OnLoad>StarConvertFrame_OnLoad();</OnLoad>
+			<OnEvent>StarConvertFrame_OnEvent();</OnEvent>
+			<OnShow>StarConvertFrame_OnShow();</OnShow>
+			<OnHide>StarConvertFrame_OnHide();</OnHide>
+		</Scripts>
+	</Frame>
+	<!--兑换迷你豆-->
+	<Frame name="BeanConvertFrame" parent="UIClient" frameStrata="HIGH" hidden="true" framelevel="2100">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0" />
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentMask" file="ui/white.png" color="80000000" stretchedge="true"/>
+				<Texture name="$parentBkg" inherits="BkgTemplate18" >
+					<Size>
+						<AbsDimension x="724" y="480"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="150"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentChenDi" inherits="BkgTemplate3">
+					<Size>
+						<AbsDimension x="697" y="205"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="0" y="72"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentTitleBkg"file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban01.png">
+					<Size>
+						<AbsDimension x="355" y="60"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="3" y="5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentTitle" fonttype="BlackFont30" text="$383" >
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="360" y="30"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentTitleBkg">
+							<Offset>
+								<AbsDimension x="12" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<!--
+				<Texture name="$parentMiniIcon" file="ui/mobile/texture/uitex3.xml" uvname="jyzw_icon_minibi">
+					<Size>
+						<AbsDimension x="54" y="57"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentChenDi">
+							<Offset>
+								<AbsDimension x="136" y="34"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentMiniNum" fonttype="BlackFont34" text="×50">
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="76" y="34"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentMiniIcon">
+							<Offset>
+								<AbsDimension x="13" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentArrow" file="ui/mobile/texture/uitex3.xml" uvname="dhtc_jiantou">
+					<Size>
+						<AbsDimension x="107" y="77"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentMiniNum">
+							<Offset>
+								<AbsDimension x="100" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentBeanIcon" file="ui/mobile/texture/uitex3.xml" uvname="jyzw_icon_minidou">
+					<Size>
+						<AbsDimension x="49" y="54"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentArrow">
+							<Offset>
+								<AbsDimension x="36" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentBeanNum" fonttype="BlackFont34" text="×300">
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="120" y="34"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentBeanIcon">
+							<Offset>
+								<AbsDimension x="15" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				-->
+				<Texture name="$parentHasMiniBkg" file="ui/mobile/texture/uitex3.xml" uvname="dhtc_diban">
+					<Size>
+						<AbsDimension x="217" y="39"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottomright" relativePoint="bottomright" relativeTo="$parentChenDi">
+							<Offset>
+								<AbsDimension x="-12" y="-9"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentHasMiniTitle" fonttype="BlackFont21" text="$459">
+					<Color r="253" g="201" b="19"/>
+					<Size>
+						<AbsDimension x="55" y="21"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentHasMiniBkg">
+							<Offset>
+								<AbsDimension x="12" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentHasMiniIcon" file="ui/mobile/texture/uitex3.xml" uvname="jyzw_icon_minibi">
+					<Size>
+						<AbsDimension x="25" y="26"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentHasMiniTitle">
+							<Offset>
+								<AbsDimension x="59" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentHasMiniNum" fonttype="BlackFont21" lineInterval="2" fontStyle="border" text="×1000">
+					<Color r="253" g="201" b="19"/>
+					<Size>
+						<AbsDimension x="120" y="22"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentHasMiniIcon">
+							<Offset>
+								<AbsDimension x="5" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentAutoUseCoinTitle" fonttype="BlackFont21" text="$880" autowrap="true">
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="370" y="32"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottomleft" relativePoint="bottomleft" relativeTo="$parentChenDi">
+							<Offset>
+								<AbsDimension x="70" y="-5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentTips" fonttype="BlackFont21" text="$4890" hidden="true" autowrap="true">
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="536" y="45"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottomleft" relativePoint="bottomleft" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="25" y="-30"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>		
+			</Layer>
+		</Layers>
+		<Frames>
+			<Button name="$parentCloseBtn">
+				<Size>
+					<AbsDimension x="53" y="53"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentBkg" relativePoint="topright">
+						<Offset>
+							<AbsDimension x="-17" y="10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" >
+					<Size>
+						<AbsDimension x="41" y="41"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>BeanConvertFrameCloseBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="$parentHappyFirework" inherits="MiniCoinItemTemplate">
+				<Anchors>
+					<Anchor point="top" relativeTo="$parentChenDi" relativePoint="top">
+						<Offset>
+							<AbsDimension x="0" y="13"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentTipsIcon" file="ui/mobile/texture/uitex3.xml" uvname="jyzw_icon_minidou.png">
+							<Size>
+								<AbsDimension x="33" y="33"/>
+							</Size>
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentName">
+									<Offset>
+										<AbsDimension x="0" y="73"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<FontString name="$parentTips" fonttype="BlackFont24" lineInterval="2" fontStyle="border" text="1000钻">
+							<Color r="255" g="246" b="0"/>
+							<Size>
+								<AbsDimension x="460" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="left" relativePoint="right" relativeTo="$parentTipsIcon">
+									<Offset>
+										<AbsDimension x="5" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Frames>
+					<RichText name="$parentDesc1" lineInterval="3" multiLine="false" fonttype="BlackFont18" input_transparent="true" autoextend="true">
+						<Size>
+							<AbsDimension x="270" y="44"/>
+						</Size>
+						<Anchors>
+							<Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentName">
+								<Offset>
+									<AbsDimension x="0" y="4"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</RichText>
+				</Frames>
+				<Scripts>
+					<OnClick>BeanConvertFrameHappyFirework_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="$parentConvertBtn" inherits="BtnTemplate4">
+				<Anchors>
+					<Anchor point="topleft" relativeTo="$parentBkg" relativePoint="topleft">
+						<Offset>
+							<AbsDimension x="80" y="280"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="ARTWORK">
+						<Texture name="$parentIcon" file="ui/mobile/texture/uitex3.xml" uvname="jyzw_icon_minibi.png">
+							<Size>
+								<AbsDimension x="30" y="30"/>
+							</Size>
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="69" y="15"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<FontString name="$parentCost" fonttype="BlackFont24" text="50" fontStyle="border">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="80" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="left" relativePoint="right" relativeTo="$parentIcon">
+									<Offset>
+										<AbsDimension x="5" y="2"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentText" fonttype="BlackFont26" justifyH="center" text="$790" fontStyle="border">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="150" y="27"/>
+							</Size>
+							<Anchors>
+								<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="-15"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnClick>BeanConvertFrameConvertBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="$parentConvertTenBtn" inherits="BtnTemplate4">
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentBkg" relativePoint="topright">
+						<Offset>
+							<AbsDimension x="-80" y="280"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="ARTWORK">
+						<Texture name="$parentIcon" file="ui/mobile/texture/uitex3.xml" uvname="jyzw_icon_minibi.png">
+							<Size>
+								<AbsDimension x="30" y="30"/>
+							</Size>
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="65" y="15"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<FontString name="$parentCost" fonttype="BlackFont24" text="500" fontStyle="border">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="80" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="left" relativePoint="right" relativeTo="$parentIcon">
+									<Offset>
+										<AbsDimension x="5" y="2"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentText" fonttype="BlackFont26" justifyH="center" text="$791" fontStyle="border">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="150" y="27"/>
+							</Size>
+							<Anchors>
+								<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="-15"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnClick>BeanConvertFrameConvertTenBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="AutoUseCoinSwitch" inherits="CheckBtnTemplate" hidden="false">
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentAutoUseCoinTitle" relativePoint="topleft">
+						<Offset>
+							<AbsDimension x="-8" y="-16"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</Button>
+			<Button name="$parentHomeChestBtn" hidden="true">
+				<Size>
+					<AbsDimension x="60" y="63"/>
+				</Size>
+				<Anchors>
+					<Anchor point="left" relativeTo="$parentTips" relativePoint="left">
+						<Offset>
+							<AbsDimension x="540" y="-5"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentName" fonttype="BlackFont" justifyH="center" text="$395" >
+							<Color r="254" g="244" b="204"/>
+							<Size>
+								<AbsDimension x="80" y="16"/>
+							</Size>
+							<Anchors>
+								<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="-3"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex3.xml" uvname="dtxx_icon_jiayuan.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex3.xml" uvname="dtxx_icon_jiayuan.png" >
+					<Size>
+						<AbsDimension x="57" y="60"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>BeanConvertFrameHomeChestBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="$parentPokedexBtn" hidden="true">
+				<Size>
+					<AbsDimension x="60" y="63"/>
+				</Size>
+				<Anchors>
+					<Anchor point="left" relativeTo="$parentHomeChestBtn" relativePoint="right">
+						<Offset>
+							<AbsDimension x="15" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentName" fonttype="BlackFont" justifyH="center" text="$417" >
+							<Color r="254" g="244" b="204"/>
+							<Size>
+								<AbsDimension x="80" y="16"/>
+							</Size>
+							<Anchors>
+								<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="-3"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex3.xml" uvname="jyzw_icon_tujian.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex3.xml" uvname="jyzw_icon_tujian.png" >
+					<Size>
+						<AbsDimension x="57" y="60"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>BeanConvertFramePokedexBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+		</Frames>		
+		<Scripts>
+			<OnLoad>BeanConvertFrame_OnLoad();</OnLoad>
+			<OnEvent>BeanConvertFrame_OnEvent();</OnEvent>
+			<OnShow>BeanConvertFrame_OnShow();</OnShow>
+			<OnHide>BeanConvertFrame_OnHide();</OnHide>
+		</Scripts>
+	</Frame>
+</Ui>

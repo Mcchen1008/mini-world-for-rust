@@ -1,0 +1,1059 @@
+Native Lua API catalog rebuilt from libAppPlayJNI.so (AppPlay 0.30.0 tolua++ bindings)
+
+==== tolua_ClientToLuaM_open (game layer) ====
+root functions: CheckModeDynamicLib, DebugString, GEOHASH_get_disance, GEOHASH_get_distance2, IsGridIndexType, MobAddBreedingItem, gFunc_deleteStdioFile, gFunc_getBigFileMd5, gFunc_getCountry, gFunc_getImageFileFormat, gFunc_getOperatorAndNetworkType, gFunc_getSmallFileMd5, gFunc_getSmallFileTxt, gFunc_getStdioFileSize, gFunc_getStdioFilepath, gFunc_getmd5, gFunc_isFileExist, gFunc_isNot404, gFunc_isStdioDirExist, gFunc_isStdioFileExist, gFunc_jpg2pngFile, gFunc_makeStdioDir, gFunc_openBrowserUrl, gFunc_openWebp, gFunc_readTxtFile, gFunc_reloadGameUI, gFunc_reloadLUA, gFunc_reloadXML, gFunc_renameStdioPath, gFunc_setAppMode, gFunc_setCountry, gFunc_setGzipFlag, gFunc_urlEscape, gFunc_writeTxtFile
+root vars: 
+root consts (818): ACHIEVEMENT_BOATDIST=17, ACHIEVEMENT_BREEDMOB=8, ACHIEVEMENT_CARTDIST=16, ACHIEVEMENT_CLIMBDIST=13, ACHIEVEMENT_CRAFTITEM=2, ACHIEVEMENT_DIECOUNT=21, ACHIEVEMENT_DIGITEM=6, ACHIEVEMENT_FALLDIST=12, ACHIEVEMENT_FLYDIST=14, ACHIEVEMENT_FURNACEITEM=3, ACHIEVEMENT_JUMPCOUNT=20, ACHIEVEMENT_KILLMOB=7, ACHIEVEMENT_NPCTRADER=36, ACHIEVEMENT_NULL=0, ACHIEVEMENT_PICKITEM=1, ACHIEVEMENT_RIDEHORSE_DIST=19, ACHIEVEMENT_RIDEPIG_DIST=18, ACHIEVEMENT_SURVIVEDAY=37, ACHIEVEMENT_SWIMDIST=11, ACHIEVEMENT_TAMEMOB=9, ACHIEVEMENT_UNDERWATER_DIST=15, ACHIEVEMENT_USEITEM=4, ACHIEVEMENT_WALKDIST=10, ACHIEVEMENT_WEAROUT=5, ACTIVATE_COMPLETE=3, ACTIVATE_UNCOMPLETE=2, ACTORFLAG_AI_BREATHE=20, ACTORFLAG_AI_BUMP=22, ACTORFLAG_AI_CONCEAL=19, ACTORFLAG_AI_CRAFT=27, ACTORFLAG_AI_DANCING=14, ACTORFLAG_AI_DIE=24, ACTORFLAG_AI_EAT=13, ACTORFLAG_AI_HOLD=21, ACTORFLAG_AI_HUNGERSIT=23, ACTORFLAG_AI_MATE=12, ACTORFLAG_AI_MILKING=15, ACTORFLAG_AI_NPCSLEEP=25, ACTORFLAG_AI_SCROLL=18, ACTORFLAG_AI_SIT=10, ACTORFLAG_AI_SIT_COMMAND=16, ACTORFLAG_AI_SLEEP=11, ACTORFLAG_AI_TIRED=26, ACTORFLAG_AI_TOPPLEOVER=17, ACTORFLAG_FLY=3, ACTORFLAG_INFUSE=4, ACTORFLAG_ONGROUND=0, ACTORFLAG_PERSISTENCE=1, ACTORFLAG_RUN=6, ACTORFLAG_SHEARED=5, ACTORFLAG_SIT=9, ACTORFLAG_SLEEP=8, ACTORFLAG_SNEAK=2, ACTOR_MOD=2, ANSWER_COMPLETE_TASK=4, ANSWER_CONTINUE=0, ANSWER_SKIP=1, ANSWER_STOP=2, ANSWER_TASK=3, BACKPACK_START_INDEX=0, BIOME_AIRISLAND=22, BIOME_BASIN=23, BIOME_BASIN_BAMBOO=25, BIOME_BASIN_EDGE=24, BIOME_BASIN_PEACH=26, BIOME_BEACH=19, BIOME_DESERT=2, BIOME_DESERT_HILLS=13, BIOME_EARTHCORE=21, BIOME_EXTREMEHILLS=4, BIOME_EXTREMEHILLS_EDGE=20, BIOME_FOREST=3, BIOME_FOREST_HILLS=14, BIOME_FROZEN_OCEAN=9, BIOME_FROZEN_RIVER=10, BIOME_ICE_MOUNTAINS=16, BIOME_ICE_PLAINS=8, BIOME_JUNGLE=7, BIOME_JUNGLE_HILLS=17, BIOME_OCEAN=0, BIOME_PLAINS=1, BIOME_PLANET_SAPCE=27, BIOME_PLANET_SAPCE_AIRLANDS=33, BIOME_PLANET_SAPCE_AIRLANDS_BASE=32, BIOME_PLANET_SAPCE_AIRLANDS_SUB1=34, BIOME_PLANET_SAPCE_AIRLANDS_SUB2=35, BIOME_PLANET_SAPCE_AIRLANDS_SUB3=36, BIOME_PLANET_SAPCE_AIRLANDS_SUB4=37, BIOME_PLANET_SAPCE_AIRLANDS_SUB5=38, BIOME_PLANET_SAPCE_HILLS=28, BIOME_PLANET_SAPCE_SUB1=29, BIOME_PLANET_SAPCE_SUB2=30, BIOME_PLANET_SAPCE_SUB3=31, BIOME_REDSOIL=11, BIOME_REDSOIL_SHORE=12, BIOME_RIVER=18, BIOME_SWAMPLAND=5, BIOME_TAIGA=6, BIOME_TAIGA_HILLS=15, BLOCK_AIR=0, BLOCK_ARITHMATIC=1033, BLOCK_BALLCOLLIDER=1040, BLOCK_BAMBOO=251, BLOCK_BAMBOO_SHOOTS=253, BLOCK_BED=828, BLOCK_BEDROCK=1, BLOCK_BLUEPRINT=1063, BLOCK_BOOK_SHELF=820, BLOCK_BRICK_MOSSY=503, BLOCK_BUILDBULEPRINT=1064, BLOCK_BURYLAND=103, BLOCK_CACTUS=242, BLOCK_CARROT=236, BLOCK_CHAOSDRAGON_CUP=742, BLOCK_CHEST=801, BLOCK_CHESTLOCKED_M=846, BLOCK_CHESTLOCKED_S=845, BLOCK_CHEST_DUNGEON=734, BLOCK_CHEST_NORMAL=801, BLOCK_CHEST_PASSWORD_M=1056, BLOCK_CHEST_PASSWORD_S=1055, BLOCK_CHEST_WELL=730, BLOCK_CLAY=114, BLOCK_COBBLESTONE=505, BLOCK_COBBLE_WALL=548, BLOCK_COCOA=237, BLOCK_COLLIDER=1037, BLOCK_COMPARATOR_OFF=704, BLOCK_CRAFTTABLE=800, BLOCK_CRYSTAL=10, BLOCK_DIRT=101, BLOCK_EMERALD=406, BLOCK_EMERALDBLOCK=409, BLOCK_EMITTER=717, BLOCK_FARMLAND=102, BLOCK_FENCE=534, BLOCK_FENCEGATE=535, BLOCK_FENCEGATE_BOO=569, BLOCK_FENCE_HELL=538, BLOCK_FIRE=500, BLOCK_FLAG0=919, BLOCK_FLOWER_END=313, BLOCK_FLOW_HONEY=12, BLOCK_FLOW_LAVA=6, BLOCK_FLOW_WATER=4, BLOCK_FURNACE_OXYGEN=1045, BLOCK_GLASS_END=648, BLOCK_GLASS_START=633, BLOCK_GLOWSTONE=536, BLOCK_GRASS=100, BLOCK_GRAVEL=107, BLOCK_HARDWIRE_B=706, BLOCK_HARDWIRE_R=1009, BLOCK_HIVE_EMPTY=133, BLOCK_HIVE_FULL=134, BLOCK_HONEY_PRODUCT1=558, BLOCK_HONEY_PRODUCT2=559, BLOCK_HONEY_PRODUCT3=560, BLOCK_HONEY_PRODUCT4=561, BLOCK_HOTCRYSTAL=132, BLOCK_HOTSAND=125, BLOCK_ICE=123, BLOCK_INITITEMBOX=998, BLOCK_IRONDOOR=814, BLOCK_LADDER=813, BLOCK_LEAVE_BAMBOO=252, BLOCK_LEAVE_BIRCH=220, BLOCK_LEAVE_JUNGLE=221, BLOCK_LEAVE_OAK=218, BLOCK_LEAVE_PEACH=255, BLOCK_LEAVE_SPUCE=219, BLOCK_MECHA_MARKER1=1004, BLOCK_MECHA_MARKER4=1007, BLOCK_MECHA_ROTATE=1010, BLOCK_MECHA_SLIDER=1008, BLOCK_MELONSTEM=240, BLOCK_MOBCOLLIDER=1038, BLOCK_MOD=1, BLOCK_MOSSY_WALL=549, BLOCK_MUSHROOM=226, BLOCK_MUSHROOM_RED=227, BLOCK_OBSIDIAN=112, BLOCK_OXYGEN_JAR_EMPTY=1047, BLOCK_OXYGEN_JAR_FULL=1048, BLOCK_PATH_DIR=1011, BLOCK_PATH_STOP=1012, BLOCK_PETROLEUM=448, BLOCK_PISTON_BASE=719, BLOCK_PISTON_EXTENSION=840, BLOCK_PISTON_MOVING=841, BLOCK_PISTON_MOVING2=1025, BLOCK_PISTON_STICKYBASE=718, BLOCK_PLANTSPACE_BURYLAND=137, BLOCK_PLANTSPACE_CLOUD=118, BLOCK_PLANTSPACE_DIRTBASE=1050, BLOCK_PLANTSPACE_DRYDIRT=119, BLOCK_PLANTSPACE_GAS=0, BLOCK_PLANTSPACE_GIANTBATTLETOTEM=139, BLOCK_PLANTSPACE_GIANTTOTEM=1049, BLOCK_PLANTSPACE_HASLEAF_LEAVS=258, BLOCK_PLANTSPACE_HASLEAF_SAPLING=259, BLOCK_PLANTSPACE_HASLEAF_WOODS=257, BLOCK_PLANTSPACE_JEWS=1043, BLOCK_PLANTSPACE_MUTANTMUSHROOM_LEAVS=266, BLOCK_PLANTSPACE_MUTANTMUSHROOM_RED_LEAVS=267, BLOCK_PLANTSPACE_MUTANTMUSHROOM_RED_WOODS=286, BLOCK_PLANTSPACE_MUTANTMUSHROOM_WOODS=268, BLOCK_PLANTSPACE_OXYGEN=20, BLOCK_PLANTSPACE_OXYGEN_FRUIT=1051, BLOCK_PLANTSPACE_POLLUTION=138, BLOCK_PLANTSPACE_RAINBOWGRASS=269, BLOCK_PLANTSPACE_SEEDS=118, BLOCK_PLANTSPACE_SOIL=117, BLOCK_PLANTSPACE_STARMUSHROOM_LEAVS=270, BLOCK_PLANTSPACE_STARMUSHROOM_SAPLING=263, BLOCK_PLANTSPACE_STARMUSHROOM_WOODS=261, BLOCK_PLANTSPACE_STONE=116, BLOCK_PLANTSPACE_TOTEM=1042, BLOCK_PLANTSPACE_WOODS=260, BLOCK_PORTAL=9, BLOCK_PORTAL_FRAME=8, BLOCK_POTATO=241, BLOCK_PRESSURE_BAMBOO=713, BLOCK_PRESSURE_STONE=712, BLOCK_PRESSURE_WOOD=711, BLOCK_PUMKIN=230, BLOCK_PUMKINSTEM=231, BLOCK_RAIL=725, BLOCK_RAIL_ACCEL=729, BLOCK_RANDITEMBOX=1035, BLOCK_RANGE_PISTON=1023, BLOCK_RANGE_PISTON_STICKY=1024, BLOCK_REDSOIL=233, BLOCK_REED=228, BLOCK_REFLECT_MIRROR=1060, BLOCK_REGIONREPLICATOR=1062, BLOCK_REPEATER_OFF=702, BLOCK_REPEATER_ON=703, BLOCK_REPLICATOR_OFF=1000, BLOCK_REPLICATOR_ON=1002, BLOCK_REVIVEITEMBOX=999, BLOCK_RICE=234, BLOCK_SAND=106, BLOCK_SANDSTONE=108, BLOCK_SAPLING_BIRCH=214, BLOCK_SAPLING_JUNGLE=215, BLOCK_SAPLING_OAK=212, BLOCK_SAPLING_PEACH=256, BLOCK_SAPLING_SPUCE=213, BLOCK_SIGNS_HANG=818, BLOCK_SIGNS_STAND=815, BLOCK_SNOW=122, BLOCK_SNOWPANE=115, BLOCK_SPRING_EXTENSION=843, BLOCK_SPRING_GOLD=844, BLOCK_SPRING_IRON=842, BLOCK_STAR=1021, BLOCK_STILL_HONEY=11, BLOCK_STILL_LAVA=5, BLOCK_STILL_WATER=3, BLOCK_STONE=104, BLOCK_STONE_BUTTON=716, BLOCK_STONE_MONUMENT=1058, BLOCK_SULPHURROCK=124, BLOCK_SUN_FLOWER=300, BLOCK_TALL_GRASS=224, BLOCK_TEAMSPAWN0=990, BLOCK_TEAM_PREPOINT=1036, BLOCK_THROWER=720, BLOCK_TNT=834, BLOCK_TORCH=817, BLOCK_TORCH_OFF=1046, BLOCK_TRAPDOOR=731, BLOCK_UNLOAD=4095, BLOCK_VINE=232, BLOCK_WATERMELON=239, BLOCK_WHEAT=229, BLOCK_WHITEHARDSAND=667, BLOCK_WOODDOOR=812, BLOCK_WOOD_BIRCH=202, BLOCK_WOOD_JUNGLE=203, BLOCK_WOOD_OAK=200, BLOCK_WOOD_PEACH=254, BLOCK_WOOD_SPUCE=201, BLOCK_WOOL=600, BLUEPRINT_START_INDEX=26000, BODYFX_ACCUMFIRE=3, BODYFX_AI_ANGRY=27, BODYFX_AI_HUNGRY=36, BODYFX_AI_NEEDREEDS=10, BODYFX_AI_SLEEP=28, BODYFX_BALL_CHARGE=37, BODYFX_BALL_SHOOT_RELEASE=38, BODYFX_CONCEAL=31, BODYFX_DANCE=21, BODYFX_DEADPROTECT=14, BODYFX_DISAPPEAR=19, BODYFX_DIZZY=33, BODYFX_DRAGONDIE0=15, BODYFX_DRAGONDIE1=16, BODYFX_DRAGONDIE2=17, BODYFX_DRAGONFIRE=4, BODYFX_DRAGONSUMMON=5, BODYFX_ENCH_FALL=39, BODYFX_FEAR=11, BODYFX_FIRE=1, BODYFX_FORBIDDEN=30, BODYFX_HORSE_BENTENG=20, BODYFX_HORSE_FLY=18, BODYFX_HURT=0, BODYFX_INTERACTION=23, BODYFX_MAKETROUBLE=34, BODYFX_MILKING=26, BODYFX_PORTAL=2, BODYFX_ROLECOLLECT=12, BODYFX_ROLEJUMP=13, BODYFX_TAME_FAILED=7, BODYFX_TAME_FOOD=8, BODYFX_TAME_NOFOOD=9, BODYFX_TAME_SUCCEED=6, BODYFX_TRAINMOVE=35, BODYFX_TRANSPORT=29, BODYFX_WEAPON_FIRE=32, BUILDBLUEPRINT_START_INDEX=27000, BUILD_PRODUCT_LIST_INDEX=13000, CAMERA_EDIT_STATE_EDIT=1, CAMERA_EDIT_STATE_NULL=0, CAMERA_EDIT_STATE_TEST=2, CAMERA_OPTION_INDEX_AUTO_ZOOM=7, CAMERA_OPTION_INDEX_CAMERA_MOTION=3, CAMERA_OPTION_INDEX_CONFIG_SET=0, CAMERA_OPTION_INDEX_CROSSHAIR=1, CAMERA_OPTION_INDEX_FACE=6, CAMERA_OPTION_INDEX_MAX=8, CAMERA_OPTION_INDEX_MOVEMENT_LIMIT=2, CAMERA_OPTION_INDEX_ROTATING=4, CAMERA_OPTION_INDEX_ROTATING_LIMIT=5, CAR_FIXED_CAMERA=1, CAR_FOLLOWED_CAMERA=0, CAZ_AUTO_ZOOM_NO=0, CAZ_AUTO_ZOOM_YES=1, CCG_BACKVIEW=1, CCG_CONFIG_GROUP_MAX=4, CCG_FLATVIEW=2, CCG_SYSTEM_DEFAULT=0, CCG_TOPVIEW=3, CCT_BODY_EYES=1, CCT_SCREEN_CENTER=0, CFBD_NO_TURN_FACE=0, CFBD_YES_TURN_FACE=1, CML_NO_LIMIT=0, CML_ONLY_X=1, CML_ONLY_XY=3, CML_ONLY_Y=2, COMMON_PRODUCT_LIST_INDEX=11000, COMMON_START_INDEX=6000, CRAFT_MOD=4, CRAFT_START_INDEX=4000, CRL_NO_LIMIT=0, CRL_ONLY_X=1, CRL_ONLY_Y=2, CRT_CAMERA_AND_BODY=0, CRT_NOTHING=1, CRT_ONLY_BODY=2, CRT_ONLY_CAMERA=3, CustomBiome=10, CustomBlock=0, CustomBuff=6, CustomCrafting=8, CustomFood=5, CustomFurnace=9, CustomHorse=2, CustomItem=3, CustomItemSkill=11, CustomMonster=1, CustomOre=12, CustomPlot=13, CustomProjectile=7, CustomTask=14, CustomTool=4, DOWNBTN_CONTINUE_DOWNLOAD=2, DOWNBTN_DOWNLOAD=1, DOWNBTN_ENTERWORLD=4, DOWNBTN_PAUSE_DOWNLOAD=3, EMITTER_START_INDEX=20000, ENCHANT_START_INDEX=16000, EQUIP_PRODUCT_LIST_INDEX=12000, EQUIP_START_INDEX=8000, EXIT_INTERACT=3, EXP_STAR_RATIO=100, FLUSH_ALL=0, FLUSH_HOT=1, FLUSH_RECOMMENT=2, FR_CompressFail=-12, FR_Md5NotMatch=-16, FR_MissingOWorld=-14, FR_NotRealOwner=-10, FR_ServerMissingMap=-15, FR_ServerRetErr=-11, FR_TestZipValidFail=-17, FR_UncompressFail=-13, FUNNEL_START_INDEX=19000, FURNACE_MOD=5, FURNACE_OXY_START_INDEX=24000, FURNACE_START_INDEX=9000, GE_ACHIEVEMENT_CHANGE=21, GE_ACHIEVEMENT_REWARD=22, GE_ADDBUDDY_NOTIFY=13, GE_ADDBUDDY_RES=14, GE_ADDBUDDY_SUCCESS=23, GE_BACKPACK_ATTRIB_CHANGE=6, GE_BACKPACK_CHANGE=1, GE_BUDDYLIST_CHANGE=11, GE_BUDDY_CHAT=16, GE_CLOSE_CONTAINER=27, GE_CUSTOMGAME_STAGE=63, GE_ENCHANT_RESULT=28, GE_ENTER_GAME=17, GE_FIRST_LOGIN=7, GE_GAME_NOTICE=64, GE_GAME_RESUME_FRONT=90, GE_HIDE_UI=32, GE_HTTP_DOWNLOADFILE_PROGRESS=77, GE_HTTP_DOWNLOAD_PROGRESS=2, GE_HTTP_UPLOADFILE_PROGRESS=76, GE_LOAD_COMPLETE=20, GE_LOAD_PROGRESS=19, GE_LOGIN_ONLINE=8, GE_MAINPLAYER_DIE=12, GE_MAP_LOADED_RESULT=85, GE_MAP_TRANSFER=78, GE_MODLIST_CHANGE=79, GE_NEED_CONTAINER_PASSSWORD=26, GE_OFFLINE_CHAT=65, GE_OPEN_CHEST=68, GE_OPEN_CONTAINER=25, GE_PLAYERATTR_CHANGE=4, GE_REG_ACCOUNT=18, GE_REPAIR_RESULT=29, GE_SHORTCUT_SELECTED=3, GE_SHOW_OXYGEN=5, GE_SIGNIN_CHANGE=60, GE_STATISTIC=91, GE_SYNC_GAS_TIME=86, GE_SYNC_PLAYER_NUM=87, GE_SYNC_WORLD_LIST=80, GE_TCPSOCKET_CONNECTED=82, GE_TCPSOCKET_RECVMSG=83, GE_TOGGLE_GAMEMODE=62, GE_TPLOGIN=81, GE_TRACE_ROUTE_PARAM=89, GE_UPDATE_BUDDY_MSG=31, GE_UPDATE_CHATMSG=15, GE_UPDATE_CHEST_TREE=66, GE_UPDATE_STORAGEBOX_POINT=30, GE_USE_STASH_RESULT=61, GE_VISIT_BUDDY_CHEST=67, GE_WATCHBUDDY_SUCCESS=24, GE_WATCH_AD_RESULT=84, GE_WORLDLIST_CHANGE=9, GE_WORLD_CHANGE=10, GIE_APPBACK_PRESSED=39, GIE_ATTENTION_OWWATCH_RESULT=50, GIE_BLOCK_DIALOGUE=48, GIE_BUDDY_FIND=33, GIE_BUFF_CHANGE=51, GIE_CLOSE_DIALOGUE=93, GIE_CLOSE_HOST_STARTGAME=88, GIE_CLOSE_MEASURE_DISTANCE=96, GIE_COMPASS_CHANGE=52, GIE_ENTER_WORLD=43, GIE_FLYMODE_CHANGE=35, GIE_GAME_DIALOGUE=47, GIE_INFO_TIPS=41, GIE_LAST_PING=58, GIE_LEAVE_WORLD=44, GIE_MINIBEAN_CHANGE=69, GIE_MINICOIN_CHANGE=56, GIE_MINIMAP_CHANGE=38, GIE_MISSION_COMPLETE=46, GIE_NET_ANOMALY=34, GIE_NET_CHANGE=37, GIE_ON_ROTATEUPDATE=94, GIE_OPEN_DIALOGUE=92, GIE_OPEN_MEASURE_DISTANCE=95, GIE_OWCOMMENT=73, GIE_OWCOMMENTDEL=75, GIE_OWCOMMENTLIST=74, GIE_OWWATCH_RESULT=49, GIE_PAY_RESULT=57, GIE_PING_RESULT=54, GIE_POKEDEX_CHANGE=70, GIE_RIDING_CHANGE=42, GIE_RSCONNECT_RESULT=55, GIE_SETACCOUNT_RESULT=59, GIE_SHARE_GIFT_INFO=72, GIE_UPDATE_BOSS_STATE=45, GIE_UPDATE_ROOM=53, GIE_WAITHOST_STARTGAME=71, GIE_WORLD_DOWNLOAD_COMPLETE=40, GIE_WORLD_OPENPUSH=36, GRID_INDEX_BASIS=1000, HORSE_EQUIP_INDEX=21000, HORSE_SKILL_BENTENG=7, HORSE_SKILL_BOUNCE=8, HORSE_SKILL_BREED=1, HORSE_SKILL_BURST=2, HORSE_SKILL_GLIDE=5, HORSE_SKILL_JUMP=4, HORSE_SKILL_LAVAWALK=6, HORSE_SKILL_MUTATE_FLY=10, HORSE_SKILL_TWO_PEOPLE=9, HORSE_SKILL_WATERWALK=3, HUDFX_HEADSHOT=24, HUDFX_NORMALSHOT=25, INTERPRETER_START_INDEX=25000, ITEM_AERO_FUEL=11096, ITEM_ARBATOR=12283, ITEM_ARROW=12051, ITEM_ATTRACT=12008, ITEM_BLOCK=1, ITEM_BLOCK_LASER=12009, ITEM_BLUEPRINT=1064, ITEM_BOAT=13807, ITEM_BOMB=12280, ITEM_BONE_POWDER=11500, ITEM_BOTTLED_MILK=12509, ITEM_BOW=12050, ITEM_BOW2=12056, ITEM_BOW3=12291, ITEM_BUCKET=11050, ITEM_BUCKET_HONEY=11053, ITEM_BUCKET_LAVA=11052, ITEM_BUCKET_MILK=12509, ITEM_BUCKET_WATER=11051, ITEM_COBBLE=12282, ITEM_COLORED_EGG=12248, ITEM_COLORED_EGGBULLET=12249, ITEM_COLORED_EGG_SMALL=12240, ITEM_COLORED_GUN=12247, ITEM_CRAFT=2, ITEM_EGG=12052, ITEM_EGG2=12053, ITEM_ENDER_EYE=11315, ITEM_FIRE_ROCKET=12822, ITEM_FLINTSTEEL=11055, ITEM_FOOTBALLWEAR=12821, ITEM_HANDGUN=15002, ITEM_HOOK=12006, ITEM_IMPULSE=12292, ITEM_INSTRUCTION=11809, ITEM_JETPACK=12253, ITEM_LASER=12007, ITEM_LASER_BOSS_BLUE=15510, ITEM_LASER_BOSS_RED=15509, ITEM_LASER_BOSS_WHITE=15511, ITEM_LETTERS=11806, ITEM_LETTERS_USED=11804, ITEM_MISSILE=12285, ITEM_MOD=3, ITEM_NONE=0, ITEM_OXYGEN_PACK=12275, ITEM_ROCKET=13803, ITEM_ROCKET_CRAFT=11072, ITEM_RPG18=12284, ITEM_SHEARS=11056, ITEM_SLINGSHOT=12281, ITEM_SMALL_GLASS_BOTTLE=11320, ITEM_SNOWBALL=12054, ITEM_TOOL=3, ITEM_TRAINCAR=13800, ITEM_TRAINCAR_HEAD=13802, ITEM_TYPE_ACCOUNT=6, ITEM_TYPE_BLOCK=1, ITEM_TYPE_BLOCK_FOOD=14, ITEM_TYPE_BOW=7, ITEM_TYPE_EQUIP=9, ITEM_TYPE_FOOD=11, ITEM_TYPE_GROUP=4, ITEM_TYPE_GUN=10, ITEM_TYPE_MISC=2, ITEM_TYPE_MONSTER=5, ITEM_TYPE_NULL=0, ITEM_TYPE_PROJECTILE=8, ITEM_TYPE_TOOL=3, ITEM_TYPE_TOOL_FOOD=13, ITEM_TYPE_TOOL_PROJECTILE=12, ITEM_USE_ACCOUNTREPO=7, ITEM_USE_ADVANCEDDIG=6, ITEM_USE_BOW=4, ITEM_USE_CHARGETHROW=9, ITEM_USE_CLICKBLOCK=1, ITEM_USE_CLICKBUTTON=3, ITEM_USE_CLICKLIQUID=2, ITEM_USE_GUN=8, ITEM_USE_HOOK=10, ITEM_USE_NORMAL=0, ITEM_USE_PRESSFOOD=5, ITEM_WOODEN_BUCKET=11048, ITEM_WOODEN_BUCKET_WATER=11049, ITEM_WRENCH=11070, KILL_MOB=1, LMF_Default=4.29497e+09, LMF_ParseComponents=1, LOCK=0, MACHINE_PRODUCT_LIST_INDEX=14000, MAX_ACHIEVEMENT_DESC=256, MAX_ACHIEVEMENT_NAME=64, MAX_ACHIEVEMENT_SCRIPT=256, MAX_BIOME_BUILDS=8, MAX_BIOME_CORAL=8, MAX_BIOME_FLOWER=4, MAX_BIOME_GRASS=4, MAX_BIOME_JARS=3, MAX_BIOME_MOBS=8, MAX_BIOME_MONSTERS=48, MAX_BIOME_PLANTS=8, MAX_BIOME_PROPS=8, MAX_BIOME_SEAPLANT=4, MAX_BIOME_TREE=2, MAX_BIOME_TREE_GEN=10, MAX_BIOME_TYPE=39, MAX_BLOCK_DESC=256, MAX_BLOCK_ID=4095, MAX_BLOCK_NAME=64, MAX_BUFF_ATTRIBS=5, MAX_CHESTDEF_ITEMS=10, MAX_EDITOR_OPTION=5, MAX_FOOD_BUFF=3, MAX_GET_NUM=100, MAX_HORSE_SKILL=3, MAX_MONSTER_DROPGROUP=2, MAX_MONSTER_DROPITEM=3, MAX_PACKINDEX_TYPE=28, MAX_PLANTSPACE_STARMUSHROOM_LEAVS_TYPE=13, MAX_PLAYER_NUM=41, MAX_RECYCLE_GET=2, MAX_REWARD_TASK=3, MAX_RULE_DEFOPT=4, MAX_RULE_NAME=64, MAX_RULE_OPTION=10, MAX_SEED_STR=64, MAX_SEQ=72, MAX_SIG_STR=32, MAX_SKIN_BUYTYPE=3, MAX_SKIN_EFFECT=5, MAX_TOOLMINE_DROP=2, MAX_TOOL_TYPE=12, MAX_TOTEM_NUM=10, MAX_TREE_TYPE=6, MINICRAFT_START_INDEX=2000, MMARK_CIRCLE=2, MMARK_LINE=0, MMARK_RECTANGLE=1, MOUNT_NOT=0, MOUNT_RIDE=1, MOUNT_SIT=3, MOUNT_SLEEP=2, MOUSE_PICKITEM_INDEX=7000, MULTI_RELOAD=2, ModType_MaterialNonFree=1, ModType_Normal=0, NO_RELOAD=0, NO_TYPE=0, NPCTRADE_START_INDEX=18000, OPENPUSH_CLEAR=0, OPENPUSH_DOWNLOADING=4, OPENPUSH_DOWNLOAD_PAUSED=6, OPENPUSH_EMPTYWORLD=3, OPENPUSH_UPLOADING=1, OPENPUSH_UPLOAD_PAUSED=2, OPENPUSH_WAITDOWNLOAD=5, PARSEMODTYPE_EDITOR=1, PARSEMODTYPE_INGAME=0, PAY_ITEM=2, PLANT_LVUP_REWARD=5, PLATFORM_ANDROID=2, PLATFORM_APPLE=3, PLATFORM_LINUXPC=4, PLATFORM_WIN32=1, PLAYAD_FAILED=1002, PLAYAD_SUCCESS=1001, PLAYAD_UNPREPARED=1003, PLOT_INTERACT=1, PLOT_MOD=6, PRODUCT_LIST_TWO_INDEX=10000, RECIPE_PRODUCT_LIST_INDEX=23000, REPAIR_START_INDEX=15000, REQAD_CONFIG_FAILED=2000, REQAD_SDK_FAILED=3000, REWARD_CAN_RECEIVE=1, REWARD_RECEIVED=2, REWARD_UNRECEIVE=0, SAID_CreateRecommendRoom=621, SAID_CreateRoom=601, SAID_CreateRoomEx=611, SAID_DeleteWorld=302, SAID_EnterWorld=301, SAID_JoinRoom=602, SAID_JoinRoomEx=612, SAID_JoinRoomSucceed=603, SAID_JoinRoomSucceedEx=613, SAID_MiniworksDownMap=401, SENSOR_START_INDEX=22000, SEQ_ATTACK=2, SEQ_BEHIT=7, SEQ_BUMP_PRE=49, SEQ_DIE=3, SEQ_DIG_CHARGE=38, SEQ_DIG_MULTI=37, SEQ_DISAPPEAR=35, SEQ_EAT=27, SEQ_FLY=30, SEQ_GET_UP=52, SEQ_GIANT_ATKAIR=69, SEQ_GIANT_ATKGROUND=63, SEQ_GIANT_BORN=64, SEQ_GIANT_BOW=62, SEQ_GIANT_REVENGEROAR=68, SEQ_GIANT_ROCKWAVE_CAST=67, SEQ_GIANT_ROCKWAVE_READY=66, SEQ_GIANT_STUN=65, SEQ_GIANT_TRANSFORM=70, SEQ_GUN_FIRE=44, SEQ_GUN_IDLE=43, SEQ_GUN_RELOAD=45, SEQ_HALFGIANT_BORN=59, SEQ_HALFGIANT_BOTHHANDSATK=58, SEQ_HALFGIANT_LEFTHANDATK=57, SEQ_HALFGIANT_RIGHTHANDATK=56, SEQ_HALFGIANT_STUN=60, SEQ_HALFGIANT_TRANSFORM=61, SEQ_HUNGER_SIT=53, SEQ_IDLEACTION=5, SEQ_IDLEACTION2=6, SEQ_ITEMSKILL_ATTACK=42, SEQ_ITEMSKILL_START=41, SEQ_JUMP=4, SEQ_JUMPTWO=31, SEQ_KICK_BALL=46, SEQ_LAYDOWN=8, SEQ_MOBBREATHE=23, SEQ_MOBCONCEAL=20, SEQ_MOBDANCE=14, SEQ_MOBDODGE=19, SEQ_MOBEAT=12, SEQ_MOBHOLD=24, SEQ_MOBHOWL=21, SEQ_MOBKICK=18, SEQ_MOBLOGGERHEAD=16, SEQ_MOBMAKETROUBLE=22, SEQ_MOBREVERSE=25, SEQ_MOBSCROLL=17, SEQ_MOBSLEEP=13, SEQ_MOBTOPPLEOVER=15, SEQ_PLAY_ACT=71, SEQ_RUB_HAND=51, SEQ_RUN=11, SEQ_SCREAM=54, SEQ_SHOOTARROW=26, SEQ_SHOOTARROW_WALK=28, SEQ_SHOWTIME=36, SEQ_SITCHAIR=34, SEQ_SITDOWN=9, SEQ_SKINFLY=32, SEQ_SKINSTAND=33, SEQ_STAND=0, SEQ_SWIM=10, SEQ_TACKLE=47, SEQ_TAMED=29, SEQ_THINK=50, SEQ_TIRED=55, SEQ_TOOL_ATTACK=40, SEQ_TOOL_LOOP=39, SEQ_WALK=1, SEQ_WIZARDMAGIC=48, SHARE_FACEBOOKURLTEXT=7, SHARE_GOOGLEPLUSURLTEXT=6, SHARE_QQURLTEXT=4, SHARE_QQURLTITLE=3, SHARE_SHAREURLICON=0, SHARE_SINAURLTITLE=5, SHARE_TWITTERURLTEXT=8, SHARE_WECHATURLTEXT=2, SHARE_WECHATURLTITLE=1, SHORTCUT_START_INDEX=1000, SIGNS_START_INDEX=17000, SINGLE_RELOAD=1, SPECTATOR_MODE_FAILURE=1, SPECTATOR_MODE_JUDGE=2, SPECTATOR_MODE_NONE=0, SPECTATOR_TYPE_FOLLW=1, SPECTATOR_TYPE_FREE=0, STORAGE_START_INDEX=3000, TASK_CAN_COMPLETE=1, TASK_COMPLETED=2, TASK_INTERACT=2, TASK_MOD=7, TASK_UNCOMPLETED=0, TOOLFX_JETPACK2=22, TP_SCREEN_IMAGE_CAPTURER=97, UDWA_Download=5, UDWA_PostUpload=3, UDWA_PreDownload=4, UDWA_PreUpload=0, UDWA_Upload=1, UDWA_UploadThumbnail=2, UNLOCK_UNACTIVATE=1, USER_MOD_NEWID_BASE=100000, VIP_NONE=0, VIP_QQ_BLUE=1, VIP_QQ_BLUEDELUXE=2, VIP_QQ_BLUEDELUXE_YEARLY=4, VIP_QQ_BLUE_YEARLY=3, VIP_QQ_YELLOW=5, VIP_QQ_YELLOWDELUXE=6, VIP_QQ_YELLOWDELUXE_YEARLY=8, VIP_QQ_YELLOW_YEARLY=7
+
+-- ScriptIntArray
+   methods: clear, get, new, new_local, num, pushBack
+
+-- GEOpenContainer
+   methods: 
+   vars: baseindex, blockid
+
+-- GENeedContainerPassword
+   methods: 
+   vars: pos_x, pos_y, pos_z, state
+
+-- GECloseContainer
+   methods: 
+   vars: baseindex
+
+-- GEEnchantResult
+   methods: 
+   vars: gridindex
+
+-- GERepairResult
+   methods: 
+   vars: gridindex
+
+-- GEBackpackChange
+   methods: 
+   vars: grid_index
+
+-- GEHttpDownloadProgress
+   methods: 
+   vars: progress, task_id, user_data
+
+-- GETraceRouteResult
+   methods: 
+   vars: index, traceInfo
+
+-- GEShortcutSelected
+   methods: 
+   vars: selectgrid
+
+-- GEShowOxygen
+   methods: 
+   vars: show
+
+-- GEWorldListChange
+   methods: 
+   vars: myworld, openchangetype
+
+-- GEWorldChange
+   methods: 
+   vars: from_http, fromowid, owid
+
+-- GEAddBuddyNotify
+   methods: 
+   vars: nickname, result, uin
+
+-- GEChatData
+   methods: 
+   vars: chattype, content, language, speaker, uin
+
+-- GEBuddyChat
+   methods: 
+   vars: uin
+
+-- GEEnterGame
+   methods: 
+   vars: firsttime, result
+
+-- GERegAccount
+   methods: 
+   vars: result, uin
+
+-- GELoadProgress
+   methods: 
+   vars: content, progress
+
+-- GEAchievementChange
+   methods: 
+   vars: achievementid
+
+-- GEAchievementReward
+   methods: 
+   vars: achievementid, type
+
+-- GEAddBuddy
+   methods: 
+   vars: nickName, uin
+
+-- GEUIHide
+   methods: 
+   vars: isHide
+
+-- GENetAnomaly
+   methods: 
+   vars: type
+
+-- GEBlockPos
+   methods: 
+   vars: px, py
+
+-- GEMinimapData
+   methods: 
+   vars: inSpectator, mode, posx, posy
+   arrays: totempos
+
+-- GEDownloadWorld
+   methods: 
+   vars: worldid
+
+-- GEInfoTips
+   methods: 
+   vars: info
+
+-- GERidingChange
+   methods: 
+   vars: ridetype
+
+-- GEEnterLeaveWorld
+   methods: 
+   vars: mapid
+
+-- GEUpdateBossState
+   methods: 
+   vars: hp, id
+
+-- GEMissionComplete
+   methods: 
+   vars: id
+
+-- GEGameDialogue
+   methods: 
+   vars: info
+
+-- GEBlockDialogue
+   methods: 
+   vars: content, title
+
+-- GEOWWatchResult
+   methods: 
+   vars: result
+
+-- GEAttentionOWWatchResult
+   methods: 
+   vars: result
+
+-- GEPlayersPos
+   methods: 
+   vars: px
+
+-- GECompassData
+   methods: 
+   vars: rotmode
+   arrays: playerpos, totempos
+
+-- GERoomData
+   methods: 
+   vars: failreason, result
+
+-- GEPintRoom
+   methods: 
+   vars: pingms
+
+-- GERSData
+   methods: 
+   vars: detailreason, result
+
+-- GEPayData
+   methods: 
+   vars: productId, result, tradeId
+
+-- GELastPing
+   methods: 
+   vars: lastPing
+
+-- GESetAccount
+   methods: 
+   vars: phonenum, result
+
+-- GEUseStash
+   methods: 
+   vars: num
+   arrays: getitemid, getitemnum
+
+-- GECustomGameStage
+   methods: 
+   vars: gametime
+
+-- GEGameNotice
+   methods: 
+   vars: code, forceupdate, interval, showcount, type
+
+-- GEUpdateChestTree
+   methods: 
+   vars: result
+
+-- GEVisitBuddyChest
+   methods: 
+   vars: level
+
+-- GEOpenChest
+   methods: 
+   vars: optype
+
+-- GEShareGiftInfo
+   methods: 
+   vars: dayGetMax, dayGetTimes, dayTimes, miniBean, multiple, result, weekGetTimes
+
+-- GEEventResult
+   methods: 
+   vars: result
+
+-- GEMapTransfer
+   methods: 
+   vars: code, fromowid, owid, type
+
+-- GETPLogin
+   methods: 
+   vars: result, token, uid, username
+
+-- GETcpMessage
+   methods: 
+   vars: msgbuffer, msgid
+
+-- GEWatchADResult
+   methods: 
+   vars: result
+
+-- GEMapLoadedResult
+   methods: 
+   vars: fromowid, owid, result
+
+-- GEGasTimerInfo
+   methods: 
+   vars: beg_time, cur_time, end_time
+
+-- GEPlayerInfo
+   methods: 
+   vars: alive, all
+
+-- GEStatisticInfo
+   methods: 
+   vars: id, param1, param2, param3, param4, worldtype
+
+-- OpenDialogueInfo
+   methods: 
+   vars: itemid
+
+-- sensorRotateInfo
+   methods: 
+   vars: v0, v1, v2, v3
+
+-- MeasureDistanceInfo
+   methods: 
+   vars: nDist1, nDist2, nDist3, nDist4, nDist5, nDist6
+
+-- GameEventBody
+   methods: 
+   vars: achievementChange, achievementReward, addBuddy, addbuddy, attentionresult, attrchange, backpack, blockdlg, bossstate, buddychat, buddychest, cgstage, chat, closecontainer, compass, dialogue, downloadWorld, enchantresult, entergame, enterworld, gameNotice, gameevent, gastimeinfo, httpprogress, infotips, lastPing, loadprogress, maploadedresult, maptransfer, measuredistanceinfo, minimap, mission, needContainerpassword, netAnomaly, openchest, opencontainer, opendialogueinfo, owresult, oxygen, paydata, pingroom, playerinfo, regaccount, repairresult, ridingchange, room, roomseverdata, sensorrotateinfo, setAccount, sharegiftinfo, shortcut, statisticinfo, syncworldlist, tplogin, traceroute, uiHide, updatechesttree, useStash, watchadresult, worldchange, worldlist
+
+-- GameEvent
+   methods: 
+   vars: body, getype
+
+-- GameEventQue
+   methods: getCurEvent, postAchievementChange, postAchievementReward, postAddBuddySuccess, postAttentionOWWatchResult, postBackPackAttribChange, postBackpackChange, postBlockDialogue, postBossState, postBuddyChat, postBuddyFind, postBuffChange, postChatEvent, postCloseContainer, postClosePlotDialogue, postCurPlayerNum, postCustomGameStage, postEnchantResult, postEnterGame, postEnterWater, postEventResult, postGameDialogue, postGameNotice, postGameResume, postGasTimer, postHTTPFileDownloadProgress, postHTTPFileUploadProgress, postHideUI, postHttpDownloadProgress, postInfoTips, postLastPing, postLoadProgress, postMapLoadedResult, postMapTransfer, postMiniBeanChange, postMiniCoinChange, postMissionComplete, postModListChange, postNeedContainerPassword, postNetAnomaly, postNetChange, postOWWatchResult, postOfflineChat, postOpenChest, postOpenContainer, postOpenMeasureDistance, postOpenPlotDialogue, postPayResult, postPingRoom, postPlayerAttrChange, postPokedexChange, postRSConnect, postRegAccount, postRepairResult, postRidingChange, postScreenImageCapturer, postSensorRotate, postSetAccount, postShareGiftInfo, postShortcutSelected, postSignInChange, postSimpleEvent, postStatistic, postStorageboxUpdatePoint, postSyncWorldList, postTPLoginResult, postTcpSocketConnected, postTcpSocketRecvMsg, postTraceRouteResult, postUpdateBuddyMsg, postUpdateChestTree, postUpdateRoom, postUseStash, postVisitBuddyChest, postWatchADResult, postWatchBuddySuccess, postWorldChange, postWorldDownComplete, postWorldListChange, postWorldOpenPush
+
+-- BackPackGrid
+   methods: getItemID, getNum, getSrcItemID, getUserdataStr, setItem, setUserdataStr
+
+-- ClientWorldContainer : PackContainer
+   methods: StartWorking, getAttrib, getText, needSetPassword, setPassword
+
+-- WorldContainer : BaseContainer
+   methods: StartWorking, getAttrib, getBPFileName, getPassword
+
+-- WorldFurnace : WorldContainer
+   methods: getHeatPercent, getMeltTicksPercent
+
+-- WorldFurnaceOxy : WorldFurnace
+   methods: GetDegree, GetOxygenValue
+
+-- WorldStorageBox : WorldContainer
+   methods: checkEmptyGrid, getAppend, setItem
+
+-- WorldContainerMgr
+   methods: addFurnace, addStorageBox, getFurnace, getStorageBox, removeFurnace, removeStorageBox
+
+-- BackPack
+   methods: addBackPackData, addCraftProduct, addItem, canPutItem, checkCanCraftNum, checkOneMaterialCraftNum, clearPack, consumeOneMaterial, doRepair, enoughGridForItem, getCurCraftId, getCurCraftIdsNum, getGridCount, getGridDuration, getGridEnchantColor, getGridEnchantId, getGridEnchantNum, getGridEnough, getGridItem, getGridItemName, getGridMaxDuration, getGridMaxStack, getGridNum, getGridSortId, getGridToolType, getGridUserdata, getGridUserdataStr, index2Grid, moveItem, removeItem, removeItemInNormalPack, replaceItem, setBackPackData, setCreateModeShortCut, setItem, shiftMoveItem, showRecipeProduct, simulationDoCrafting, swapItem, updateCraftContainer, updateProductContainer
+
+-- ActorBuff
+   methods: 
+   vars: buffid, bufflv, def, ticks
+
+-- ActorAttrib
+   methods: addHP, getHP, getMaxHP, immuneToFire
+
+-- LivingAttrib : ActorAttrib
+   methods: SetBuffTick, addBuff, addBuffOnLoad, addBuffTimeExtended, addEnchant, addModAttrib, addOxygen, attackedByBuff, clearAllBadBuff, clearBuff, clearRandomBadBuff, clearRandomBuff, getArmorPointLua, getBuffIndex, getBuffInfo, getBuffNum, getModAttrib, getOxygen, hasBuff, hasBuffByNature, isActionDisabled, removeBuff, removeBuffByNature, removeEnchant, staminaUsed
+
+-- MobAttrib : LivingAttrib
+   methods: getMoveSpeed
+
+-- PlayerAttrib : LivingAttrib
+   methods: ApplyWeaponEnchantEffect, SyncWeaponEnchantEffect, addExp, eatFood, getCurShotcut, getExp, getFoodLevel, getFoodSatLevel, useStamina
+
+-- ActorBody
+   methods: addAvatarPartModel, addAvatarPlay, alterAvatarPartColor, attachUIModelView, changeGeniusLv, detachUIModelView, exchangePartFace, getBindPointPos, getBodyScale, getBodyType, getGeniusLv, getModelID, getSkinID, hideAvatarPartModel, isAvatarModel, isPlayer, lerpRotateTo, playAct, playAnim, playAnimBySeqId, playEffectParticle, resetAcotorTexture, rotateBodyTo, rotateTo, setAct, setBodyAmbient, setBodyComplexion, setBodyType, setCurAnim, setCustomDiffuseTexture, setHeadRotRange, setHighlight, setScale, stopAnim
+
+-- ClientActor
+   methods: changeBodyTex, dropItem, findFarBlock, findNearestBlockFast, getAge, getAttrib, getAvoidCloud, getAvoidSun, getAvoidWater, getBody, getCanFly, getCanPassClosedWoodenDoors, getCanPassOpenWoodenDoors, getCanSwimming, getCurPlaceDir, getFaceDir, getFlagBit, getFlying, getLocoMotion, getPosition, getRun, getSitting, getSneaking, getSunHurt, getVision, isBurning, jumpOnce, kill, notifyPlayAnim2Tracking, onHurtByActor, playAnim, playAvatarParticles, playBodyEffect, playParticles, playSound, setAiInvulnerableProb, setAvoidCloud, setAvoidSun, setAvoidWater, setCanFly, setCanPassClosedWoodenDoors, setCanPassOpenWoodenDoors, setCanSwimming, setFire, setFlagBit, setFlying, setPathHide, setRun, setSitting, setSneaking, setSunHurt, stopBodyEffect
+   vars: m_LiveTicks
+
+-- ActorLiving : ClientActor
+   methods: attachUIModelView, detachUIModelView, getLivingAttrib, getTeam, getUIViewBody, setTeam
+
+-- ClientPlayer : ActorLiving
+   methods: accountHorseEgg, addCurDorsumDuration, addCurToolDuration, addTask, addUnlockItem, calcEnchantCost, calcRepairCost, canBePushed, canEnchant, canRepair, changeOPWay, changePlayerModel, clearAccountHorseLiveAge, completeTask, composePlayerIndex, createEnderEye, createFirework, enchant, enchantRandom, gainItems, gainItemsByIndex, getAccountHorseLiveAge, getBackPack, getCacheMob, getCurDorsumID, getCurItemSkillID, getCurShortcut, getCurToolID, getCurWorldMapId, getDieTimes, getDistanceToPos, getEquipItemDuration, getFreeStandPlaceDir, getGameRanking, getGameResults, getGameScore, getHorseEnergy, getLeftLifeNum, getNickname, getOPWay, getPlaceDirToBlock, getSelectedColor, getSkillCD, getSpectatorMode, getSpectatorType, getSpectatorUin, getSurviveDay, getTaskInfo, getTaskInfoByIndex, getTaskInfoByPlot, getTaskNum, getTaskState, getToSpectatorPlayer, getToSpectatorUin, getTotalSkillCD, getUin, hasTask, isChargeWalkSlow, isFlying, isHorseTired, isHost, isInSpectatorMode, isPlayerControl, isRidingMutateFlyHorse, isUnlockItem, moveItemInner, npcTrade, placeBlock, playAct, playBlockDigSound, playBlockPlaceSound, playCurToolSound, postInfoTips, removeBackpackItem, removeItemInNormalPack, removeTask, repair, selectAllCacheMobsNum, sendWorldTimesUpdate, setAccountHorseEquip, setActorSkin, setCurItemSkillID, setGameResults, setJumping, setMainPlayerAttrib, setOPWay, setScale, setSelectedColor, setSpectatorMode, setSpectatorType, setSpectatorUin, setUserDataStr, setWorldTime, shortcutItemUsed, sortPack, sortStorageBox, starConvert, storeItem, summonAccountHorse, teleportHome, throwBackpackItem, throwBall, throwItem, updateTask, useSpecialItem, writeBlueprint, writeInstruction, writeLetters
+
+-- InteractFuncDef
+   methods: 
+   vars: ID, InteractionType, Show
+
+-- ClientMob : ActorLiving
+   methods: ClearMob, GetDanceState, SetDanceState, addAICeilingAtk, addAICraftItem, addAIDigBlock, addAIEatFood, addAIEatThenMutate, addAIGetSpecialAttackattr, addAIGoCeiling, addAIHoldMonster, addAIHunger, addAILoveBlock, addAIMutateFly, addAINpcSleep, addAIPatrolOnBlock, addAIPickupItem, addAIPlant, addAIStoreItem, addAITakeItem, addAITargetFollowingPlayer, addAITargetPanicBuff, addAITargetScream, addAITaskBumpAttack, addAITaskDissolvedByItem, addAITaskEatFlower, addAITaskFearItem, addAITaskHungry, addAITaskSitbyItem, addAITaskSpecialAct, addAITaskToppleOver, addAiLeapAtTarget, addAiLoggerHeads, addAiMate, addAiTargetMutate, addAiTaskArrowAttack, addAiTaskAtk, addAiTaskBeg, addAiTaskBoomAtk, addAiTaskBreakDoor, addAiTaskClosestDance, addAiTaskCombine, addAiTaskEatFeedBlock, addAiTaskEatGrass, addAiTaskEatLeaf, addAiTaskFearPlayer, addAiTaskFishAttack, addAiTaskFishBeg, addAiTaskFleeSun, addAiTaskFlyAttack, addAiTaskFlyBeg, addAiTaskFlyLoveBlock, addAiTaskFollowDirection, addAiTaskFollowOwner, addAiTaskFollowParent, addAiTaskGhostBombAttack, addAiTaskGhostBumpAttack, addAiTaskGhostIceAttack, addAiTaskHatch, addAiTaskItemPanic, addAiTaskKickAway, addAiTaskLayEggInNest, addAiTaskLayEggs, addAiTaskLookIdle, addAiTaskMakeTrouble, addAiTaskMilking, addAiTaskMoveTowardsRestriction, addAiTaskPanic, addAiTaskPetDanceToPlayer, addAiTaskPlayerPanic, addAiTaskProjectileAttack, addAiTaskRandFly, addAiTaskRandSwim, addAiTaskRestrictSun, addAiTaskRide, addAiTaskSeparate, addAiTaskSeparatePanic, addAiTaskSit, addAiTaskSleep, addAiTaskSwimming, addAiTaskTargetHurtee, addAiTaskTargetNearest, addAiTaskTargetNonTamed, addAiTaskTargetOnwnerHurtee, addAiTaskTargetOnwnerHurter, addAiTaskTargetSpecificEntity, addAiTaskTempt, addAiTaskTransfiguration, addAiTaskWander, addAiTaskWatchClosest, addAiTaskWizardAttack, addAiTaskWizardFly, addAiTaskWizardProjectileAttack, addBagsItem, addCurToolDuration, addInitEquip, calUnmountPos, canFeed, destroyBlock, followOwnerAttack, getAISitting, getAIToppleOver, getAifire, getAngry, getCanRideByPlayer, getCollarColor, getColor, getCombineID, getCurToolID, getDef, getDefID, getEquipItem, getGrowingAge, getHomeDist, getInfuse, getInteractDef, getInteractNum, getMilkingTimes, getMobAttrib, getMonsterDef, getNearbyItem, getNearbyMate, getNearbyMob, getNearbyMobForCombine, getPanic, getPersistance, getSheared, getTamed, getTamedOwner, getTamedOwnerID, getTimeSinceIgnited, getTraceDist, interactBlock, isAdult, isBreedItem, isInHate, isInHomeDist, isInLove, isInQuite, isSameTeam, mobAdult, mobTamed, mountActor, onFeed, playBlockDigSound, playBlockPlaceSound, playDeathSound, playHurtSound, playInteractionEffect, playSaySound, playStepSound, playTameEffect, removeItemInNormalPack, selectAllMobs, selectNearMob, setAIActive, setAISitting, setAIToppleOver, setAifire, setAngry, setCanPickUpLoot, setCanRideByPlayer, setCollarColor, setColor, setColorEx, setCombineID, setGrowingAge, setHome, setHomeDist, setImmuneToFire, setInLove, setInfuse, setMilkingTimes, setOxygenNeed, setPanic, setPersistance, setSheared, setTamedOwnerUin, setTimeSinceIgnited, setTraceDist, shortcutItemUsed, showSkin, tryMoveToXYZ
+
+-- ActorTrainCar : ClientActor
+   methods: create
+
+-- PlayerControl : ClientPlayer
+   methods: CheckSpectatorPlayerShow, OnPlayerEyeEnterWater, OnPlayerEyeOutOfWater, applyCurCameraConfig, beginTraceBlock, cancelMoveUp, changeGameMode, clearAllInputState, closeContainer, closePlotDialogue, craftItem, discardItem, dismountActor, doPick, doReload, enchant, enchantRandom, findNearOneClientItemPos, getAngleToScreen, getBlockX, getBlockY, getBlockZ, getBobbingByRocket, getCameraConfigFov, getCameraConfigLookDir, getCameraConfigOption, getCameraConfigPosition, getCollideInFaceX, getCollideInFaceY, getCollideInFaceZ, getCurCameraConfig, getMountType, getOverLookAngleToScreen, getPlayerYaw, getPointToScreen, getRidingHorse, getRidingRocket, getToSpectatorPlayerUin, getViewMode, getViewModeNum, hasSightingTelescope, isInsideNoOxygenBlock, isShowMoveDir, isSightMode, isUnlockItemById, lerpRotationTo, lootItem, mergeItem, moveItem, pickLiquid, playAct, playGuideSound2D, repair, resetCameraPos, resetCurCameraConfig, resetInput, revive, setAccumulatorState, setActionInputActive, setAllKeyBindState, setBobbingByRocket, setCameraConfigFov, setCameraConfigLookDir, setCameraConfigOption, setCameraConfigPosition, setCameraRotate, setContainerText, setCurShortcut, setInputActive, setItem, setMoveInputActive, setMoveUp, setOneKeyBindState, setReloadMagazine, setSightMode, setSightingTelescope, setSpectatorMode, setSpectatorType, setToSpectatorPlayerUin, setTraceBlockState, setUIHide, setViewMode, showUI, sortPack, sortStorageBox, spawnItem, storeItem, swapItem, takeAccountItemsToHost, triggerHeadshotTip, triggerNormalshotTip
+
+-- PlayerBriefInfo
+   methods: 
+   vars: GVMicswitch, GVmemberid, GVmemberrole, GVspeakerswitch, customjson, geniuslv, hp, inSpectator, mapid, model, nickname, skinid, teamid, uin, vipinfo, x, y, z
+   arrays: cgamevar
+
+-- ClientGame
+   methods: applyPermits, getGameStage, getMaxPlayerNum, getName, getNumTeam, getTeamResults, getTypeName, isInGame, isInModifyKey, isInSetting, replyApplyPermits, setInModifyKey, setInSetting
+
+-- MainMenuStage : ClientGame
+   methods: createClickPos, getSelectRoleIndex, loadBGWorld, setClickEffectEnabled, unloadBGWorld
+
+-- SurviveGame : ClientGame
+   methods: InviteJoinRoom, ResetOperateState, SetSigns, addmob, changePlayerTeam, enableMinimap, findPlayerInfoByUin, getGameTimeHour, getGameTimeMinute, getHaveJudge, getHostUin, getIthPlayerInArray, getJudgeUin, getMainPlayer, getNumPlayerBriefInfo, getNumPlayers, getNumTeam, getPlayerBriefInfo, getPlayerByUin, getRandomPlayer, getRuleOptionVal, getTeamResults, getTeamScore, hostStartGame, isHost, isOperateUI, playEffect, playEffectInRoleFront, requireArrayOfPlayers, resetGameRuleData, sendChat, setCameraDepth, setOperateUI, setPlayerVisibleDispayName, setPlayersResults, setTeamResults, setTeamScore, showOperateUI, stopEffect, summonAccountHorse, world2RadarDist, world2RadarPos
+
+-- ClientManager
+   methods: AdvertisementsLoadStatus, AdvertisementsPreLoad, ApplestatisticsGameEvent, AppsFlyerStatisticsGameEvent, BeginDownloadAllFile, CheckAppExist, DeleteMemFile, DownLoadModFile, DownLoadModFileByPath, EndTraceRoute, GVoiceEnable, GetAllModFileSumSize, GetPCDesktopDir, InitAdvertisementsSDK, IsAllFileDownloadComplete, IsFileExistedForDownload, IsLoadCompleted, IsLoadCompletedByPath, IsModExisted, IsNeedAntiAddictionTip, OpenMyie, ReadMemFile, RequestReview, ScreenCaptureCallback, StartTraceRouteInfo, UiBreakAllLoad, WriteMemFile, appalyGameSetData, changeNetState, checkCmd, clearThumbFile, clickCopy, clientLog, clientVersion, clientVersionFromStr, clientVersionStr, clientVersionToStr, debugBreak, disableVoice, frameCount, frameDeltaTime, gameExit, getApiId, getAudit, getCaptainNoticeCode, getContrlMode, getCurTick, getCurrentGameMapId, getDataDir, getDataFiles, getDataTransferState, getDeviceToken, getDeviceVender, getEnterParam, getFcmRate, getFps, getGameData, getGameDataPath, getGameHotkey, getGameNoiceBrief, getGameNoticeContent, getGameVar, getHotkeyName, getImsi, getInfostr, getIsIpv6Env, getItemIcon, getNetworkState, getNoticeCode, getNoticeType, getNullItemIcon, getPartialTick, getPlatform, getPlatformStr, getRealItemIcon, getSchemeJson, getSdkAdvertisementsInfo, getShareLink, getStatistics, getUserAccountInfo, getVersionParamInt, getVersionParamIntNoCheck, getVersionParamStr, getVersionParamStrNoCheck, getWorldidByIntentFromowid, gotoGame, hasTPPay, hasVersionParamsLoaded, hideCameraBackground, initGameDataStep, isActivationCodeRewardEnabled, isAppFront, isFullscreen, isMobile, isPC, isPureServer, isQQGamePcApi, isSdkToStartGame, isShareEnabled, isSharingOWorld, isStartingRoom, jumpToOppoGameCenter, loadGameCfgXml, logFabric, moreGameEgame, omletDeepLink, onImagePicked, onRespWatchAD, onTakeARAvatar, playMusic, playSound2D, playSound2DControl, playStoreSound2D, postStatisticsData, pullTPApp, reloadUI, reqSdkAD, saveUserAccountInfo, sdkAccountBinding, sdkAdvertisementsOnClick, sdkAdvertisementsShow, sdkForum, sdkGameCenter, sdkLogin, sdkLogout, sdkRealNameAuth, sdkSwitch, sendStatistics, setAccount, setAccountEx, setAdult, setApiId, setBlockedLogLevel, setCaptainNoticeCode, setClickEffectEnabled, setDataDir, setDownloadOrder, setDownloadStop, setFcmRate, setFullscreen, setGameData, setGameDataPath, setGameHotkey, setGameVar, setHashParam, setIsARMode, setMinimapRenderMode, setMusicVolume, setNoticeCode, setOneKeyBindCode, setPause, setPayExtendParams, setPayExtendParamsByQQ, setPayExtendParamsToSdk, setSdkFloatMenu, setSdkRoleInfo, setStartingRoom, setStatistics, showCameraBackground, showImagePicker, startOnlineShare, startServerRoom, startUpdate, statisticsCreateRoom, statisticsDeleteWorld, statisticsEnterWorld, statisticsGameBuyRole, statisticsGameChooseRole, statisticsGameEvent, statisticsGamePurchaseMiniCoin, statisticsGameRewardMiniCoin, statisticsJoinRoom, statisticsJoinRoomSucceed, statisticsMiniworksDownMap, statisticsOnChargeRequest, statisticsOnChargeSuccess, stopMusic, stopServerRoom, takeARCameraAvatar, testForLogcat, timeAntiaddictionStartup, timeSinceStartup, useTpRealNameAuth, vibrate, zipAndUploadFile, zipAndUploadSpecFile
+
+-- WorldCreateData
+   methods: new, new_local
+   vars: biomes, flags, randseed1, randseed2, rolemodel, seedstr, sig, terrtype, xtiles, ztiles
+
+-- WorldDesc
+   methods: new, new_local
+   vars: active, canrecord, closepermits, createdata, createtime, credit, creditfloat, curplayers, downloadNum, downloaduin, fileSize, flag, fromowid, gameLabel, logintime, memo, normalpermits, open, openpushprocess, openpushtype, otherpermits, ownerCltVer, ownerIconFrame, ownerIconParts, ownernick, owneruin, realModel, realNickName, realowneruin, shareVersion, worldid, worldname, worldtype
+
+-- WorldList
+   methods: findWorldDesc, getDownRecordNum, getDownWorldNum, getMyCreateRecordNum, getMyCreateWorldNum, getNumOpenWorld, getNumWorld, getWorldDesc, getWorldGameLabel
+
+-- RoomDesc
+   methods: new, new_local
+   vars: ApiID, createtime, desc, extraData, from_http, game_stage, gamelabel, gametype, gotpic, isCollect, isServer, isp, lastPing, locked, map_type, nplayers, owid, owid_md5, ownericon, ownername, owneruin, password, province, regionIp, roomIp, roomPort, roomname, serverIp, serverPort, thumbnail_ext, thumbnail_md5, thumbnail_url
+
+-- HotRoomDesc
+   methods: 
+   vars: count, mark, owid, owname, thumbnailmd5, thumbnailurl
+
+-- NetInfo
+   methods: 
+   vars: isp, province
+
+-- OworldCommentInfo
+   methods: 
+   vars: apiId, cltver, commentTime, content, nickName, owid, uin
+
+-- ClientAccountMgr
+   methods: GetNotDefaultModMaterialUUID, ReqReEnterRoom, addAttentionIds, addFeedBack, addLoadWorldData, addMyChat, addOWScore, addWater, addWorms, canEditMod, checkLoadWorld, checkRoomServerLogin, clearAttentionOW, clearExceptOW, clearHotRoomList, clearRoomList, clearWatchOW, continueDownloadWorld, createNewbieWorld, createRoom, delLoadWorldData, delOwComment, delRoom, enterGame2New, findRoom, findWorldDesc, getAccountData, getAccountName, getAchievementFinishNum, getAchievementPoints, getAttentionOwNum, getAttentionWorldDesc, getBlueVipIconStr, getBuddyNum, getCredit, getCurGuideLevel, getCurGuideStep, getCurHostRoom, getCurNoviceGuideTask, getCurWorldDesc, getCurWorldId, getCurWorldRecordButton, getCurWorldSeed, getDiamond, getFansInfo, getFansMsgNum, getFansNum, getFeedBack, getFlower, getForeRoomUin, getHeadModel, getHotRoomDesc, getIthRoom, getModDescByUUID, getMultiPlayer, getMyWorldList, getNetIsp, getNetProvince, getNickName, getNoviceGuideState, getNoviceGuideStateInt, getNumHotRoom, getNumOwCommentList, getNumRoom, getOffsetOwComment, getOpenWorldList, getOwCommentInfo, getRSLatestVersion, getRSMaxVersion, getRSMinVersion, getRoleIcon, getRoleModel, getRoleSkinModel, getRoomListEarliestCreateTime, getSearchMapResult, getSearchedMapNum, getSelfPing, getSvrTime, getUin, getWarchOwDesc, getWatchOWOffset, getWatchOwNum, getWater, getWorms, initHistoryData, isAttentionWorld, isBindAccount, isBindTPAccount, isExistMod, isFreeze, isGradeOW, isInMyWorld, isLogin, isOWSnapLocked, isSameDay, isSameWeek, isSearchMapFinished, loginRoomServer, logoutRoomServer, needGetRoomPic, onRoomModsUploaded, onRoomThumbnailUploaded, pauseDownloadWorld, performResumeUpdateMyWorldList, removeAttentionIds, removeFans, requestAbortOpenWorld, requestChangeOWorldName, requestConnectWorld, requestContinueOpenWorld, requestCreateWorld, requestDeleteWorld, requestDownWorld, requestEnterGame2New, requestEnterWorld, requestHotRoomList, requestJoinWorld, requestLoadWorld, requestLockOWorld, requestMemoOWorld, requestOpenOWorld, requestPauseOpenWorld, requestRoomKickPlayer, requestRoomList, requestRoomListByCollect, requestRoomListByUin, respSearchMap, sendToClientKickInfo, setCurGuideLevel, setCurGuideStep, setCurNoviceGuideTask, setCurWorldRecordButton, setForeRoomUin, setNoviceGuideState, setNoviceGuideStateInt, setOWSnapLock, tryRoomServerLoginHttp, uniAchievementFinish, uploadRoomMods, uploadRoomThumbnail
+
+-- BuddyDetail
+   methods: 
+   vars: credit, isonline, model, nickname, skinid, uin, vipinfo, yvid
+
+-- BuddyChatInfo
+   methods: 
+   vars: content, frombuddy
+
+-- BuddyAchievement
+   methods: 
+   vars: id, state
+
+-- BuddyAchievementInfo
+   methods: 
+   vars: achievement, finishnum, num
+
+-- BuddyWorldDesc
+   methods: 
+   vars: createTime, credit, creditfloat, downloadNum, fileSize, gameLabel, lastLoginmodel, lastlogin, memo, open, owernickname, owid, owname, ownerCltVer, owtype, owuin, shareVersion, worldtype
+
+-- BuddyChatMsg
+   methods: 
+   vars: msg, time, uin
+
+-- NoReadBuddyMsg
+   methods: 
+   vars: num, uin
+
+-- AlreadyCreditInfo
+   methods: 
+   vars: owid, uin
+
+-- NearbyPlayerInfo
+   methods: 
+   vars: model, uin
+
+-- BuddyInfo
+   methods: addChatInfo, addCredit, delete, getAchievementInfo, getAchievementScore, getBuddyOWorld, getChatInfo, getCredit, getDiamond, getFlower, getModel, getNickName, getNumChatInfo, getSkinMode, getUin, getVipLevel, getWorldDesc, getWorldNum, new, new_local, setBuddyInfo, setBuddyWorldInfo
+   vars: m_achievementinfo, m_achievementscore, m_credit, m_diamond, m_flower, m_model, m_nickname, m_oworld, m_skinModel, m_uin, m_viplevel, m_worlddesc, m_worldnum
+
+-- ClientBuddyMgr
+   methods: ClearWatchBuddy, addFriendChat, answerAddBuddy, clearCurChatBuddyNoReadNum, clearNoReadMsgForUin, findBuddy, getBuddyDetail, getBuddyDetailByUin, getBuddyDetailByYvID, getBuddyFindInfo, getBuddyFindNum, getBuddyNum, getChatMsg, getChatMsgNum, getChatMsgNumForUin, getChatNoReadMsgNumForUin, getCloseBuddy, getCreditNumToday, getFriendChat, getNewChatType, getNormalBuddy, getNumCloseBuddy, getNumNormalBuddy, getWatchBuddyInfo, isBuddy, isNewChatUin, removeNewChatUin, requestBuddyChg, sendPrivateChat
+
+-- WorldRenderer
+   methods: addGlobalEffect, removeGlobalEffect, setGlobalEffectPos, setGlobalEffectScale
+
+-- World
+   methods: canBlockSeeTheSky, canPlaceBlockAt, clearGmaeMakerEventScripts, coordDivBlock, createActorFirework, destroyBlock, fertilizeBlock, findAllBlock, findBlockFast, genRandomInt, getActorMgr, getBGMusicMode, getBlockData, getBlockID, getBlockLightValue, getBlockNumInRange, getBlockSunIllum, getBlockTorchIllum, getCameraEditState, getChunkProperSpawnPos, getContainerMgr, getCurMapID, getCustomCameraConfig, getCustomCameraFov, getCustomCameraLookDir, getCustomCameraOption, getCustomCameraPosition, getCustonGameTime, getFullBlockLightValue, getGravity, getHeat, getHours, getHumidity, getOWID, getRangeXZ, getRenderer, getReviveMode, getRuleOptionID, getSeaLevel, getTimeInDay, getWorldProxy, hasBlockInRange, ignoreSave, isBlockAir, isBlockLiquid, isBlockNormalCube, isBlockOpaqueCube, isBlockSolid, isCreateRunMode, isCreativeMode, isCustomGame, isDaytime, isExtremityMode, isFreeMode, isGameMakerMode, isGameMakerRunMode, isGodMode, isSurviveMode, isUnlockItem, placeTree, resetGameRuleOptions, setBlockAll, setBlockData, setCameraEditState, setCustomCameraFov, setCustomCameraLookDir, setCustomCameraOption, setCustomCameraPosition, setGameRule, shootArrowAuto, shootImpulseAuto, shootProjectileAuto, spawnItem, throwItemAuto, tryCreatePortal
+
+-- ModDesc
+   methods: 
+   vars: author, filename, uuid, version
+
+-- BiomeDef
+   methods: new, new_local
+   vars: ChunkCactus, ChunkCrystal, ChunkDeadBush, ChunkDuckweed, ChunkMushroom, ChunkNest, ChunkPile, ChunkPumpkin, ChunkRainbowGrass, ChunkReeds, ChunkTrees, ChunkWaterlily, ChunkWatermelon, EnableRain, EnableSnow, FillBlock, FillDepth, GrassColor, Heat, Humid, ID, MaxHeight, MinHeight, ModDescInfo, Name, TopBlock, WaterColor, copyId, gamemod, geneRate, mapId, parentId
+   arrays: ChunkCoralNum, ChunkCorals, ChunkFlowerNum, ChunkFlowers, ChunkGrass, ChunkGrassNum, ChunkJarNum, ChunkJars, ChunkSeaPlantNum, ChunkSeaPlants, ChunkTreeNum, ChunkTreex, biomeMonster, biomeMonsterNum
+
+-- PlanetBiomeGeneDef
+   methods: new, new_local
+   vars: airland_base_height_y, airland_bottom_noise_data, airland_min_height, airland_noise_data, bottom_base_height_y, bottom_base_max_height_y, bottom_noise_data, commicshop_chunk_offset, commicshop_chunk_trynum, commicshop_min_height, totem_chunk_offset, totem_chunk_trynum, totem_oxygen_fruit_prob
+
+-- BiomePlantTryDef
+   methods: 
+   vars: BigMushroom, Cactus, Crystal, DeadBush, Mushroom, Pumpkin, Reeds, Trees, Watermelon
+   arrays: CoralNum, Corals, FlowerNum, Flowers, Grass, GrassNum, JarNum, Jars, SeaPlantNum, SeaPlants
+
+-- OreDef
+   methods: new, new_local
+   vars: GenMethod, ID, MaxFalloff, MaxHeight, MaxVeinBlocks, MinFalloff, MinHeight, ReplaceBlock, TryGenCount, copyId, gamemod
+
+-- DropItemDef
+   methods: new, new_local
+   vars: item, odds
+
+-- ItemDef
+   methods: getSkinID, getSkinIDNum
+   vars: CanExtract, Chip, ChipNum, ChipPrice, CondUnlcokType, CoolDown, CopyID, CostFoodLevel, Crc, CreateType, Desc, DropScale, DropType, EditType, EmitScript, EnchantAfterID, EnchantTag, EnglishName, FilterType, ForeignId2Key, GainWay, HandEffect, HandEffectScale, ID, Icon, IconEffect, InvolvedID, IsDefFood, IsDefGun, IsDefProjectile, IsDefTool, IsMeshModel, IsTemplate, ItemGroup, ModDescInfo, Model, Name, Quality, Range, ReplaceID, Score, SkillID, SortId, StackMax, StuffType, Texture, TextureID, ThirdPersonScale, Type, UnlockFlag, UnlockType, Usable, UseScript, UseTarget, WieldPeriod, WieldScale, gamemod
+
+-- BlockDef
+   methods: new, new_local
+   vars: AntiExplode, BlockFlow, BluePrintFlag, Breakable, BurnSpeed, CatchFire, ClickCollide, ConvertID, CopyID, CoverNeighbor, DigSound, DropExp, DropExpOdds, EditType, EffectName, EnglishName, GravityEffect, HandMineDrops, Hardness, Height, ID, IsTemplate, LightAtten, LightSrc, MineTool, MiniColor, ModelIndex, MoveCollide, PlaceDir, PlaceSound, PowerState, PreciseDrop, PushFlag, Replaceable, SampleMode, Score, Slipperiness, Texture1, Texture2, TextureGroup, TickPeriod, ToolLevel, Type, UseNeighborLight, WalkSound, gamemod
+   arrays: ToolMineDrops, UserData
+
+-- ToolDef
+   methods: 
+   vars: AccumulatorTime, AccumulatorType, AtkDuration, AtkSound, AttackType, BodyAtkEffect, BodyAtkSeq, BodyDigSeq, BodyLoopSeq, BodyStandSeq, CanThrow, CollectDuration, ConsumeCount, ConsumeID, Duration, Efficiency, Enchant, EnchantEffectScale, FireSound, HandAtkSeq, HandDigSeq, HandLoopSeq, HandStartSeq, ID, IsPlayerCustom, Level, MoveSpeed, RepairExp, Score, SkillCD, SpeedAdd, SwitchModel, ToolAtkSeq, ToolLoopSeq, ToolStartSeq, Type, UseSound
+   arrays: Armors, RepairAmount, RepairId
+
+-- ProjectileDef
+   methods: 
+   vars: AttackType, AttackValue, BeAmmunition, Bounds, Break, BuffId, BuffLevel, Gravity, ID, InitSpeed, LocomotionType, ModelRelevantID, Pickable, SpeedDecay, TailEffect, TriggerCondition, TriggerDelay, TriggerEffect, TriggerSound
+
+-- GunDef
+   methods: 
+   vars: Aim, AimAnimFps, AimShootAnimFps, BulletFileName, BulletID, ContinuousFire, Crosshair, DrawAnimFps, EmptyShootSound, FireInterval, GunType, ID, IdleAnimFps, IdleAnimTps, InitSpread, Magazines, ManualAnimFps, ManualDelayTime, ManualSound, ManualTime, MaxRecoil, MaxSpread, NeedBullet, Range, RecoilRecoverySpeed, RecoilSpeed, ReloadAnimFps, ReloadAnimTps, ReloadSound, ReloadTime, ShootAnimFps, ShootAnimTps, ShootEffect, ShootSound, SpeedAdd, SpreadRecoverySpeed, SpreadSpeed, Weight
+
+-- CraftingDef
+   methods: 
+   vars: CopyID, EnglishName, ForeignId2Key, GridX, GridY, ID, IsFollowMe, IsGroup, IsTemplate, ModDescInfo, MoneyCount, MoneyID, ResultCount, ResultID, Score, Type, UseExp, gamemod
+   arrays: ContainerID, MaterialCount, MaterialID
+
+-- MonsterDef
+   methods: 
+   vars: ActiveAtk, ArmorIncrease, ArmorMagic, ArmorRange, Attack, AttackAnimTicks, AttackDistance, AttackFire, AttackIncrease, AttackPoison, AttackType, AttackWither, AvoidWater, BabyID, BagNum, BreedScore, BuffId, BurnDropItem, BurnDropItemOdds, CanBreed, CanPassClosedWoodenDoors, CanRide, CanTalk, CanTame, CopyID, DeathSound, Desc, DescDisplay, Dialogue, DropExp, DropExpOdds, EnglishName, EquipGroup, EquipOdds, FeedItem, FeedOdds, Food, FoodReduce, ForeignId2Key, HasAvatar, Height, HitHeight, HitThickness, HitWidth, HurtSound, ID, Icon, InteractionFunction, IsPlayerCustom, IsTemplate, KillScore, Life, LifeIncrease, Mass, MinRandomScale, ModDescInfo, ModelScale, ModelType, Name, NameDisPlay, Nature, PackNum, ParentID, PathHide, PickItemOdds, SaySound, SpawnMaxHeight, SpawnMaxLight, SpawnMinHeight, SpawnSunLight, Speed, StepSound, SunHurt, TameScore, TeamID, Texture, TextureID, Thickness, TickPeriod, TickScript, Type, ViewDistance, Width
+   arrays: Armors, DropGroup, DropGroupOdds, DropItem, DropItemOdds, SpawnWeight
+
+-- MonsterDef.InteractFuncDef
+   methods: 
+   vars: ID, InteractionType
+
+-- AnswerDef
+   methods: 
+   vars: FuncType, Val
+
+-- DialogueDef
+   methods: getAnswerDef, getAnswerNum
+   vars: Action, Answers, ID, Sound
+
+-- NpcPlotDef
+   methods: getConditionDef, getConditionNum, getCreateTaskID, getCreateTaskIDNum, getDialogueDef, getDialogueNum
+   vars: Conditions, CreateTaskIDs, Dialogues, EditType, ForeignId2Key, ID, Icon, InteractID, IsTemplate, ModDescInfo
+
+-- NpcPlotDef.ConditionDef
+   methods: GetTaskIDByIndex, GetTaskIDsNum
+   vars: EndTime, ItemID, ItemNum, StartTime, TaskIDs, Type
+
+-- NpcTaskDef
+   methods: getTaskContentDeNum, getTaskContentDef, getTaskRewardDeNum, getTaskRewardDef
+   vars: Completeds, ID, InteractID, IsDeliver, IsRepeat, Plots, ShowInNote, TaskContents, TaskRewards, UnCompleteds, UseInteract
+
+-- NpcTaskDef.TaskContentDef
+   methods: 
+   vars: ID, Num, Type
+
+-- NpcTaskDef.TaskRewardDef
+   methods: 
+   vars: ID, Num, Type
+
+-- HorseDef
+   methods: 
+   vars: ArmorSlotProb, BornArmor, BornSaddle, EggBlock, EggGenTicks, ID, MaxFlySpeed, MaxHP, MaxJumpHeight, MaxLandSpeed, MaxSwimSpeed, MinFlySpeed, MinHP, MinJumpHeight, MinLandSpeed, MinSwimSpeed, RideHeight, SaddleModel, UIScale
+   arrays: BornSkills
+
+-- FoodDef
+   methods: 
+   vars: AddFood, AddFoodSat, ClearBuff, Container, EffectRadius, HealAmount, HealAnimal, ID, RandomBuff, UseMethod, UseTime
+   arrays: BuffID, BuffLevel, BuffOdds
+
+-- BuffDef
+   methods: 
+   vars: AtkEffectTypeSID, BodyModel, Desc, DisableAction, EffectName, EffectTicks, ID, IconName, Level, Nature, NeedSwitchTPS, NumAttr, PartScale, ScriptName, SoundName, SoundType, Type, UpdatePeriod
+   arrays: AttrTypes, AttrValues
+
+-- EnchantDef
+   methods: 
+   vars: AttackType, AttrDesc, Color, ConflictID, EnchantLevel, EnchantType, ID, Name, TargetType, Weight, effect, effect2
+   arrays: EnchantValue, ToolType
+
+-- EnchantMentDef
+   methods: 
+   vars: Cost, CurrencyType, StuffType
+   arrays: AttrWeight, LevelWeight, MergeCost, NpcAttrWeight, NpcLevelWeight
+
+-- FurnaceDef
+   methods: 
+   vars: ContainerID, CopyID, EditType, EnglishName, Exp, ExpOdds, ForeignId2Key, Heat, ID, IsTemplate, MaterialID, ModDescInfo, Name, OxyValue, Result, Score, Type, gamemod
+
+-- AchievementDef
+   methods: 
+   vars: Desc, Goal, GoalId, GoalNum, GridX, GridY, Group, ID, IconID, IsGroup, Name, Point, Script, TrackDesc, Type
+   arrays: FrontID, RewardID, RewardNum, RewardType
+
+-- RoleDef
+   methods: 
+   vars: BuyTips, BuyTipsType, Desc, GeniusDesc, GeniusLv, GeniusLvDesc, GeniusName, GeniusType, HitThickness, ID, Model, Name, Ratio, ULConsumeID, ULConsumeType, ULConsumeValue
+   arrays: GeniusValue
+
+-- RoleSkinDef
+   methods: getEffect
+   vars: BuyTips, BuyTipsType, Desc, Effect, Effect2, EffectDesc1, EffectDesc2, EffectDesc3, EffectDesc4, EffectDesc5, EffectIcon1, EffectIcon2, EffectIcon3, EffectIcon4, EffectIcon5, EffectType, EffectType2, Head, LimitBeginTime, LimitEndTime, Model, Name, OpenApiId, ShowTimeEffect, Sound, Tag, TextureID
+   arrays: ItemID, MoneyType, Price, UseDays
+
+-- AvatarModelDef
+   methods: 
+   vars: AstringID, AvatarID, BeginTime, BuyTips, CloseEnv, CostNum, CostType, EndTime, ExchangeRate, ExperienceItemID, ExperienceTime, ItemID, ModelID, Name, Part, Photo, ResIsOwn, ResPath, Sex, Tag, UIN, ps
+
+-- AvatarPartModelDef
+   methods: 
+   vars: BackModelEndTime, BackModelID, BrowModelEntTime, BrowModelID, ClothingModelEndTime, ClothingModelID, FacingModelEndTime, FacingModelID, HandModelEndTime, HandModelID, HeadModeEndTime, HeadModelID, IntactModelID, PantsModelEndTime, PantsModelID, PartUIN, ShoesModelEndTime, ShoesModelID, UIN
+
+-- StorePropDef
+   methods: 
+   vars: BuyNum, Cost, CurrencyType, Num, ProductID, Tag
+
+-- MiniCoinDef
+   methods: 
+   vars: Cost, IconId, IsHide, Name, Num, Tag
+
+-- StoreHorseDef
+   methods: 
+   vars: BaseHorseID, BuyTips, BuyTipsType, HeadID, Level, Ratio, Sound, UnlockItemID, UnlockType
+   arrays: Skill
+
+-- HorseAbilityDef
+   methods: 
+   vars: EffectID, Name
+   arrays: Effect
+
+-- NpcTradeDef
+   methods: 
+   vars: ADShow, EnchPriceCeil, EnchPriceFloor, EnchantFlag, GroupID, ItemID, LockNum, NpcID, NumCeil, NumFloor, PayItemID, PayItemNumCeil, PayItemNumFloor, Price, PriceCeil, PriceFloor, TradeType, Weight
+
+-- SignInDef
+   methods: 
+   vars: RewardIcon, RewardIntegral, RewardName, RewardTips, SignInType, WhatDay
+
+-- ExtremityScoreDef
+   methods: 
+   vars: GoalID, Name, Num, Score, Type
+
+-- HeadIconDef
+   methods: 
+   vars: Color, IconID, Name, SeriesID, SeriesName, UnlockID
+
+-- ChestDef
+   methods: 
+   vars: GroupOdds, ID, Key, OddsMethod
+   arrays: ItemID, ItemNum, ItemOdds
+
+-- PlantDef
+   methods: 
+   vars: ArchiveNum, BuddyNum, Exp, ID, ModelID
+
+-- FruitDef
+   methods: 
+   vars: ID, Name, OpCost, RipeCost1, RipeCost2
+
+-- BookDef
+   methods: 
+   vars: ID, ItemID, ItemName, SeriesID, TypeID, TypeName
+
+-- BookSeriesDef
+   methods: 
+   vars: ID, Name
+
+-- RecycleDef
+   methods: 
+   vars: ID, InvolvedID
+   arrays: GetID, GetNum
+
+-- GameRuleDef
+   methods: 
+   vars: ID, Name, OrderID, TypeID, TypeName
+   arrays: DefOption, OptionID
+
+-- RuleOptionDef
+   methods: 
+   vars: AfterDesc, DefaultDesc, ID, MaxVal, MinVal
+
+-- FuncSwitchDef
+   methods: 
+   vars: AccEncode, AccSwitch, EmailBinding, FeedBack, HomeChest, ID, MobileBinding, QQWalletPay, Reservation, SdkPay, SecurityBinding, Share, SmsPay
+
+-- TaskDef
+   methods: 
+   vars: ID, Icon, Name, TargetNum
+   arrays: Reward, RewardNum
+
+-- PlotDef
+   methods: 
+   vars: Face, ID, Icon, PlotDialog, PlotID, Position, SoundIdx
+
+-- HotkeyDef
+   methods: 
+   vars: DefaultCode, FuncName, ID, Name, TypeName
+
+-- KeyDef
+   methods: 
+   vars: Code, Name
+
+-- PlantTreesDef
+   methods: 
+   vars: x, y, z
+
+-- ItemSkillDef
+   methods: getSkillFunction, getSkillFunctionNum
+   vars: AttackEffect, AttackSound, CDTime, ChargeEffect, ChargeMove, ChargeSound, ChargeTime, ChargeType, Class, ControlInterval, Desc, Distance, EffectTarget, FpsAttackAct, FpsChargeAct, FpsStartAct, ID, Icon, ItemSkillCosts, Key, Name, RangeType, RangeVal1, RangeVal2, RangeVal3, SkillFuncions, SkillType, StartEffect, StartSound, TargetCamp, TargetClass, TargetEffectArea, TargetEffectValue, TargetID, TargetType, TpsAttackAct, TpsChargeAct, TpsStartAct
+
+-- ItemSkillDef.ItemSkillCostsDef
+   methods: 
+   vars: CostTarget, CostType, CostVal
+
+-- ItemSkillDef.SkillFuncionsDef.ItemSkillFunctions_Block_Def
+   methods: 
+   vars: ActionType, BlockID, DropOut
+
+-- ItemSkillDef.SkillFuncionsDef.ItemSkillFunctions_Attack_Def
+   methods: 
+   vars: AttackType, AttackVal
+
+-- ItemSkillDef.SkillFuncionsDef.ItemSkillFunctions_Buff_Def
+   methods: 
+   vars: BuffID, Duration, Odds
+
+-- ItemSkillDef.SkillFuncionsDef.ItemSkillFunctions_Drift_Def
+   methods: 
+   vars: BlowUpPower, RepelPower
+
+-- ItemSkillDef.SkillFuncionsDef.ItemSkillFunctions_Summon_Def
+   methods: 
+   vars: CallNum, Duration, IsFollow, MobID
+
+-- ItemSkillDef.SkillFuncionsDef.ItemSkillFunctions_Cure_Def
+   methods: 
+   vars: TreatType, TreatVal
+
+-- ItemSkillDef.SkillFuncionsDef.ItemSkillFunctions_Throw_Def
+   methods: 
+   vars: ProjectileID, SpeedAdd
+
+-- ItemSkillDef.SkillFuncionsDef.ItemSkillFunctions_UnlockCraft_Def
+   methods: 
+   vars: itemID, unlockType
+
+-- ItemSkillDef.SkillFuncionsDef.ItemSkillFunctions_Interact_Def
+   methods: 
+   vars: id, type
+
+-- ItemSkillDef.SkillFuncionsDef.SkillFuncionsUnionDef
+   methods: 
+   vars: attackfun, blockfun, bufffun, curefun, driftfun, interactfun, summonfun, throwfun, unlockfun
+
+-- ItemSkillDef.SkillFuncionsDef
+   methods: 
+   vars: func, oper_id
+
+-- FileToLoad
+   methods: 
+   vars: ID, strPathName, uiLoad
+
+-- ModsToLoad
+   methods: 
+   vars: ID, strPathName
+
+-- AntiCrack
+   methods: 
+   vars: ID, Type
+
+-- PlayActDef
+   methods: 
+   vars: ActID, Effect, Face, ID, Name, icon
+
+-- DefManager
+   methods: Name2ModAttrib, checkFilterString, filterString, findCrafting, getAchievementDef, getAchievementDefNum, getAnswerDefByDialogue, getAntiCrackToLoadDef, getAntiCrackToLoadNum, getAvatarSkinByIndex, getAvatarSkinDef, getAvatarSkinNum, getBiomeDef, getBiomeDefCount, getBiomeDefId, getBiomeDefNum, getBlockDef, getBlockDefNum, getBookDefByID, getBookDefByItemID, getBookNum, getBookSeriesDef, getBuffDef, getBuffDefByIndex, getBuffDefNum, getChestDef, getCraftingDef, getCraftingDefByIndex, getCraftingDefNum, getCurAccordEnchantDef, getCurAccordEnchantsNum, getDialogueDef, getDialogueNum, getEnchantDef, getEnchantMentDef, getExtremityScoreDef, getFileToLoadDef, getFileToLoadNum, getFoodDef, getFruitDef, getFuncSwitchDef, getFurnaceDef, getFurnaceDefByIndex, getFurnaceDefByMaterialID, getFurnaceDefNum, getGameRuleDef, getGameRuleNum, getGunDef, getHeadIconDef, getHeadIconNum, getHorseAbilityDef, getHorseDef, getHotkeyDef, getHotkeyDefByKey, getHotkeyNum, getItemDef, getItemNum, getItemSkillDef, getKeyName, getMiniCoinDef, getMiniCoinNum, getModsToLoadDef, getModsToLoadNum, getMonsterDef, getMonsterDefByIndex, getMonsterDefNum, getNpcPlotDef, getNpcPlotDefByIndex, getNpcPlotDefNum, getNpcTaskDef, getNpcTaskDefByIndex, getNpcTaskDefNum, getNpcTradeDef, getNpcTradeNum, getOriginBlockDef, getOriginItemDef, getOriginalBiomeArrayVal, getOriginalBiomeDefById, getOriginalOreDefById, getPlantDef, getPlantTreesDef, getPlantTreesNum, getPlayActDef, getPlayActDefByIndex, getPlayActDefNum, getPlotDef, getProjectileDef, getProjectileDefByIndex, getProjectileDefNum, getRandomDungeonSpawner, getRandomName, getRecycleDef, getRoleDef, getRoleDefNum, getRoleSkinByIndex, getRoleSkinDef, getRoleSkinNum, getRuleOptionDef, getSignInDef, getStoreHorseByID, getStoreHorseByIndex, getStoreHorseNum, getStorePropByID, getStorePropByIndex, getStorePropNum, getStringDef, getTaskDef, getToolDef, isNpcTrade, setCurAccordEnchants, setLanguage
+
+-- ClientActorMgr
+   methods: clearMobs, getIthPlayer, getNumPlayer, showDialogPlotNpc, spawnActor, spawnMonster, throwItemMotion
+
+-- GameStatistics
+   methods: 
+   vars: goal, id, num
+
+-- AchievementInfo
+   methods: 
+   vars: achievementDef, achievementState, arryNum, rewardState
+
+-- AchievementManager
+   methods: getAchievementArryNum, getAchievementDef, getAchievementRewardState, getAchievementSize, getAchievementState, getCurTrackID, getTotalGameStatistics, initAchievementState, setAchievementArryNum, setAchievementRewardState, setAchievementState, setCurTrackID, setTotalGameStatistics
+
+-- MachineLocation
+   methods: 
+   vars: latitude, longitude
+
+-- PlatformSdkManager
+   methods: BrowserShowWebpage, GetContactPerson, QueryContactPersons, ShowCameraQRScanner, addQQFriend, checkQQLogin, getApplePayTransactId, getMachineLocation, getQQUserInfo, getTpLoginAccount, getTpLoginAccountParams, openQQBuLuo, openQQVip, payResult, payToNew, payToNew2, setApplePayTransactId, shareToQQ
+
+-- SnapshotMgr
+   methods: getSnapshotTexture, isSnapshotTextureExist, loadMyWorldThumb, requestSnapshot, saveCurSnapshot
+
+-- SnapshotForShare
+   methods: getParam, isSnapshotFinished, requestSaveSnapshot, saveSnapshot, setParam
+
+-- AccountItem
+   methods: 
+   vars: itemId, num
+
+-- UnlockHorse
+   methods: 
+   vars: horseId, level
+
+-- AccountData
+   methods: OperationAccountItem, OperationUnlockHorse, OperationUnlockItemFlag, OperationUnlockRole, OperationVipInfo, addAccountItem, addAlreadyBuyNum, addCollectUin, addMiniBean, addMiniCoin, addNickModify, addOWScore, buyRoleSkin, clearAccountData, clearRole, delCollectUin, delOWScore, getAccountItem, getAccountItemNum, getActivityGift, getActivityGiftTime, getAlreadyBuyNum, getBagSize, getCollectUinNum, getFirstSeventDayGift, getFirstSeventDayTimeGift, getGenuisLv, getHorse, getHorseLevel, getHorseNum, getMiniBean, getMiniCoin, getNickModify, getNickModifyCost, getOWHighestScore, getOWScore, getQQLoginInfo, getSevenDayGiftFlag, getSkinTime, getVipInfo, getVipLevel, getVipType, isActivity, isCollectUin, isItemSeriesAward, isItemUnlock, isPaying, notifyServerClearCharge, setMiniBean, setPayExtendParamsToServer, unlockRole, upgradeGenuisLv
+
+-- ActorBoat : ClientActor
+   methods: create
+
+-- ActorRiverLantern : ClientActor
+   methods: create
+
+-- ActorHorse : ActorContainerMob
+   methods: armorSlotOpen, getCurCharge, getEnergy, getHorseCanAgeTick, getHorseDef, getHorseSkillList, getMaxCharge, getMaxJumpHeight, getRiddenFlySpeed, getRiddenLandSpeed, hasHorseSkill, isAccountBind, isTired
+
+-- ActorBall : ClientActor
+   methods: create
+
+-- ActorRocket : ClientActor
+   methods: create, teleportMap
+
+-- ChestInfo
+   methods: 
+   vars: state, time, type
+
+-- VisitInfo
+   methods: 
+   vars: action, model, nickName, skin, uin
+
+-- ChestTreeInfo
+   methods: 
+   vars: addLevel, chestNum, exp, isLevelUp, level, water
+
+-- ChestGiftItem
+   methods: 
+   vars: itemID, num
+
+-- ChestGiftInfo
+   methods: 
+   vars: exp, minibean, type
+
+-- HomeChest
+   methods: getBuddyChestTreeLevel, getChestGiftInfo, getChestGiftItem, getChestGiftItemsNum, getChestInfo, getChestInfosNum, getSelfChestTreeInfo, getVisitInfo, getVisitInfosNum, isFreeOpenGrowUp
+
+-- VipInfo
+   methods: LoadFromBriefInfo, SaveToBriefInfo, new, new_local
+   vars: vipExp, vipLevel, vipType
+
+-- FansData
+   methods: 
+   vars: model, nickname, skin, uin, vipinfo, yvid
+
+-- HttpDownloadMgr
+   methods: downloadHttpFile, downloadHttpFileHttps, getDownloadHttpProgress, getFileName, getHttpContentSize, getHttpContentStr, httpPost, report, reportPost, rpc
+
+-- HttpFileUpDownMgr
+   methods: downloadFile, getTaskProgress, getTaskRespCode, getTaskRespData, getTaskRespString, setDownloadSpeed, stopTask, uploadFile
+
+-- DebugDataMgr : Ogre::Singleton<DebugDataMgr>
+   methods: closePanel, getCameraFov, getCameraInfo, getRelativePos, pause, play, renderInfoSwitchFPS, screenshot, setRenderInfoFPS, speedDown, speedUp, step, switchCameraControlType, toggleDebugMenu, toggleRenderDraw
+
+-- CutScenesMgr : Ogre::Singleton<CutScenesMgr>
+   methods: disableInput, enableInput, getTimer, lerpCamera, moveActor, playCutScene, reset, setCameraTransform, spawnNoAIMob, startTimer, stopTimer, translateCamera
+
+-- PermitsManager
+   methods: banItem, canInteractorActor, canInteractorBlock, canUseItem, getBanAttackMode, getBanDangerMode, getGuestMode, getPlayerPermits, getRandSpawnMode, isItemBan, sendPermitMsg, setBanAttackMode, setBanDangerMode, setGuestMode, setPlayerPermits, setRandSpawnMode
+
+-- UIActorBodyMgr
+   methods: changeHSBToRGB, getAvatarBody, getHorseBody, getItemsBody, getMonsterBody, getPlantBody, getPlayerBody, getRoleBody, getScreenColor, getSkinBody, getSkinBodyIcon, releaseActorBody, releaseAvatarBody, resetAcotorTexture, setStretchScreenState, unAvatarResZip
+
+-- SnapshotForPC
+   methods: checkDirectory, isSnapshotFinished, requestSaveSnapshot, saveSnapshot
+
+-- ClientCSMgr
+   methods: CheckWorldSig, CreateWorldSig, beforeSwitchAccount, blockcmd, calcWorldSig, closeLuaWebSocket, createWorldRecord, getAccountCreateTime, getCltTye, getDeviceID, getHttpFriendServer, getHttpMailServer, getHttpMapServer, getHttpServer, getLatitude, getLongtitude, getOpenString, getPasswd, getResolveDnsFriendip, getResolveDnsInfo, getResolveDnsRoomip, getWorldType, init, isWorldRecordHaveCamera, onLogin, onSwitchAccountSucceed, openLuaWebSocket, startGameRecord, stopGameRecord
+
+-- UpDownWorldInfoPOD
+   methods: new, new_local
+   vars: activity, authormodel, authoruin, authorvip, createtime, downloadCount, from_tdr, gamelabel, open, rank, shareVersion
+
+-- MapInfoHttp
+   methods: new_local
+   vars: author_icon, author_name, author_uin, author_vip, canrecord, client_ver, create_time, download_count, download_dir, download_node, download_thumb_md5, from_tdr, have_mod, label, last_upload_time, memo, open, rank, record_original_uin, share_version, upload_count, week_download_count, worldtype
+
+-- UpDownWorldInfo
+   methods: new_local
+   vars: action, authorname, download_dir, download_node, download_servers, download_tried_servers, from_owid, memo, pod, taskid, uploadtoken, uploadurl, worldname
+
+-- WorldBackupInfo
+   methods: new_local
+   vars: clientVer, isOnlineBackup, thumb_path, time, uin
+
+-- ClientCSOWorld
+   methods: ContinueDownloadMap, DownloadMap, PauseDownloadMap, addDownloadServer, checkWorldHasBackup, cleanupDownload, cleanupUpload, createWorldBackup, deleteWorldAllBackups, deleteWorldBackup, downloadFail, downloadSucceed, getDownWorldBtnState, getDownloadServerNum, getMapServer, getS2, getWorldBackupDir, getWorldBackupInfo, getWorldBackupInfoNum, getWorldBackupThumbPath, getWorldBackupZipPath, getWorldOrdinaryBackupInfoNum, isDownloading, isGmCommandsEnabled, isQQMap, loadWorldBackupInfos, notifyServerDownloadFinish, onGameEvent, onSyncMyWorldFromServer, onSyncMyWorldFromServerFinish, reqDeleteUpload, reqDownload, reqPostUpload, reqPreUpload, reqSetMapBlack, reqSetMapChosen, reqStopDownload, reqStopUpload, reqUpload, resotreWorldBackup, respDownload, respPostUpload, respPreUpload, respUpload, setMapServer, setS2
+
+-- LuaWebSocket
+   methods: close, getState, open, send, setLuaCallback, setLuaStateCallback, tick
+
+-- ModManager : Ogre::Singleton<ModManager>
+   methods: GetNotDefaultModMaterialUUID, SetBiomeChunkArrayValByIndex, SetBiomeMonsterValByID, clearDisableWorldMods, copyModFromLibraryToWorld, deleteModByPath, enableClearMapDefaultOreWorld, findModFromLibrary, flushMods, foreignActorId2InnerId, foreignBlockId2InnerId, foreignCraftingId2InnerId, foreignFurnaceId2InnerId, foreignItemId2InnerId, foreignNpcPlotId2InnerId, foreignNpcTaskId2InnerId, getAllModCount, getBiomeModCount, getCurUserModVersion, getGameModActorCount, getGameModBiomeCount, getGameModBlockCount, getGameModCraftCount, getGameModFurnaceCount, getGameModItemCount, getGameModNpcPlotCount, getGameModNpcTaskCount, getMapDefaultModUUID, getMapModByIndex, getMapModByUUID, getMapModCount, getMapModDescByIndex, getMapModDescByUUID, getModDesc, getModDescByUUID, getMonsterIdByName, getOreModCount, getSelecedMods, getSurvivalMapDefaultModUUID, getUserDefaultModUUID, idValidate, isExistMod, loadSelectModsFromLib, loadWorldMods, loadWorldModsFromDir, markForAddMod, requestDeleteModByPath, resetAllocatedIdBase, setDisableWorldMod, tryGetBlockDef, tryGetBlockDefByIndex, tryGetItemDef, tryGetItemDefByIndex, unLoadCurMods, updateModList
+
+-- EditorEntryDef
+   methods: 
+   vars: Class, Desc, ENDesc, ENName, ID, InputType, Name, ParameterID, ParameterType, ShowID, TWDesc, maxValue, minValue, step
+   arrays: OptionNameID, OptionShowID, OptionVal
+
+-- ModModelDef
+   methods: 
+   vars: Class, ClassNameID, ID, RelevantID, Type
+
+-- EditorItemInfo
+   methods: new, new_local
+   vars: AccumulatorTime, AddFood, AddFoodSat, Attack, AttackType, AttackValue, Desc, Duration, Efficiency, Gravity, HealAmount, InitSpeed, IsDefFood, IsDefProjectile, IsDefTool, Name, Pickable, ProjectileAttackType, SpeedDecay, TriggerCondition, TriggerDelay, UseTarget, UseTime
+
+-- EditorBlockInfo
+   methods: new, new_local
+   vars: AntiExplode, BurnSpeed, CatchFire, Hardness, LightSrc, Name, Slipperiness
+
+-- EditorActorInfo
+   methods: new, new_local
+   vars: ArmorExplode, ArmorPunch, ArmorRange, Attack, Life, ModelScale, Name, PackNum, ViewDistance
+
+-- ModEditorManager : Ogre::Singleton<ModEditorManager>
+   methods: ReLoadNpcPlotMod, ReLoadNpcTaskMod, addBlockDef, addBlockItemDef, addCraftingDef, addFoodDef, addFurnaceDef, addGunDef, addItemDef, addMonsterDef, addNpcPlotDef, addNpcTaskDef, addProjectileDef, addToolDef, checkFileExit, clearBiomeDef, clearItemSkillID, clearMonsterAIID, clearOreDef, copyActor, copyBlock, copyCrafting, copyFurnace, copyItem, copyPlot, copyTask, delModSlotFile, delModSlotFileById, ensureMapHasDefualtMod, getActorForeignIds, getActorKey, getBiomeDef, getBiomeDefByID, getBlockDef, getBlockDefById, getBlockForeignIds, getBlockItemDefById, getBlockKey, getCraftingDef, getCraftingDefById, getCraftingForeignIds, getCraftingKey, getCurrentEditMod, getCurrentEditModDesc, getCurrentEditModPath, getCurrentEditModUuid, getCustomBioemCount, getCustomBlockCount, getCustomCraftingCount, getCustomFurnaceCount, getCustomItemCount, getCustomMonsterCount, getCustomNpcPlotCount, getCustomNpcTaskCount, getCustomOreCount, getEditorEntryDefByID, getEntryCount, getEntryDef, getFoodDefById, getFurnaceDef, getFurnaceDefById, getFurnaceForeignIds, getFurnaceKey, getGunDefById, getItemAllSkillString, getItemDef, getItemDefById, getItemForeignIds, getItemKey, getItemSkillDefById, getModModelDef, getModModelDefCount, getMonsterAINum, getMonsterAIString, getMonsterAllAIString, getMonsterDef, getMonsterDefById, getNpcPlotDef, getNpcPlotDefById, getNpcPlotForeignIds, getNpcPlotKey, getNpcTaskDef, getNpcTaskDefById, getNpcTaskForeignIds, getNpcTaskKey, getOreDef, getOreDefByID, getProjectileDefById, getToolDefById, isModEditing, modVersionToStr, onImagePicked, onleaveEditCurrentMod, requestChooseModIcon, requestCreateActor, requestCreateBiome, requestCreateBlock, requestCreateCrafting, requestCreateFurnace, requestCreateItem, requestCreateMod, requestCreateOre, requestCreatePlot, requestCreateTask, requestCreateTempMapMod, requestEditMod, requestImportPngTexture, requestModifyActor, requestModifyBlock, requestReplaceModIcon, requestSaveModSetting, requestSaveTempMapModSetting, requestSaveUserModAllocatedId, resetCurrentEditMod, retriveTempBiomeDef, retriveTempOreDef, saveItemSkillID, saveMonsterAIID, setActorForeignId, setBlockForeignId, setCraftingForeignId, setFurnaceForeignId, setItemForeignId, setNpcPlotForeignId, setNpcTaskForeignId
+
+-- IdAllocateInfo
+   methods: 
+   vars: idAllocated, idCountRequset, idEnd, idStart, type
+
+-- IdAllocated
+   methods: 
+   vars: actorIdAllocated, biomeIdAllocated, blockIdAllocated, buffIdAllocated, craftingIdAllocated, foodIdAllocated, furnaceIdAllocated, horseIdAllocated, itemIdAllocated, npcplotIdAllocated, npctaskIdAllocated, toolIdAllocated
+
+-- GameModDesc
+   methods: new, new_local
+   vars: allocated_id_count, apiVersion, author, authorUin, description, headicon, iconPath, modtype, name, openedit, packVersion, rootDir, size, standalone, uuid
+
+-- ConstAtLua
+   methods: 
+   vars: cactus_shanghai_beilv, chongci_yidong_beilv, default_shanghai_beilv, falling_shanghai_beilv, food_beilv, foodlevel, houtui_yidong_beilv, hpmax, kaijing_sensitivity_xishu, kaijing_yidong_xishu, kongshou_shanghai_beilv, nishui_shanghai_beilv, planet_cloud_crackperiod, planet_cloud_delperiod, planet_cloud_genperiod, planet_daynight_beilv, planet_gravity_beilv, planet_lightatten_beilv, planet_oxygenhurt_beilv, planet_oxygenuse_beilv, planet_safearea_radius, planet_tili_beilv, planet_totem_activeage, planet_totem_pollutionradius, planet_totem_pollutionspeed, sneaking_yidong_beilv, swimming_honey_yidong_beilv, swimming_yidong_beilv, tili_action_attack, tili_action_destroyblock, tili_action_food2hp, tili_action_hurt, tili_action_jump, tili_action_sprint, tili_action_sprintjump, tili_action_swim, tili_action_walk, xukong_shanghai_beilv, xuli_yidong_beilv, yanjiang_shanghai_beilv, zhixi_shanghai_beilv
+
+-- LuaInterface
+   methods: band, bnot, bor, dofile, foo, getAccountName, getApiId, getBindedEmailWithEncryption, getCltTye, getCltVersion, getDeviceID, getLantitude, getLongtitude, getOpenString, getPasswd, getRoleInfo, getRoleInfoWithAvatarSkin, getStdioRoot, getUin, get_lua_const, geturl, io_close, io_dir_exsit, io_line, io_open, io_read, io_write, isdebug, ispc, loadpackage, log, lshift, os_mkdir, postUseStashExec, postUseStashPrepare, postUseStashSetItem, random, randomseed, readline, rshift, setRoleInfo, setRoleInfoWithAvatarSkin
+
+-- GVoiceManager
+   methods: applyMessageKey, applyMsgKeySuc, changeNationalRole, closeMic, closeSpeaker, forbidMemberVoice, getNationalRole, init, isInit, isJoinRoom, isNationalVoice, joinNationalRoom, joinSpectatorRoom, joinTeamRoom, joinVoiceRoom, openMic, openSpeaker, quitRoom, sendToClientChangeRole, sendToHostChangeRoleResult, sendToHostVoice, setAppInfo, setMode, setNationalRole
+
+-- TApmManager
+   methods: markLevelLoad, putKVI, putKVS
+
+-- CameraConfig
+   methods: copyFrom, getCameraLookDir, getCameraPosition, getFov, getOption, isEqual, setCameraLookDir, setCameraPosition, setFov, setOption
+
+-- MapMarkingMgr
+   methods: deleteShape, newShape, setShapeColor, showShape, updateCircle, updateLine, updateRectangle
+
+-- BallConfig
+   methods: new, new_local
+   vars: ball_knock_up_motionX, ball_knock_up_motionY, ball_knock_up_motionZ, can_knock_up_motion, catch_ball_move_ratio, catch_ball_range, catch_cd_tick, charge_move_speed_ratio, football_way__move_ratio, hit_ball_motionX, hit_ball_motionY, hit_ball_motionZ, ignore_delay_max_charge, invalid_catch_tick, kick_ball_angularX_v, kick_ball_angularY_v, kick_ball_angularZ_v, normal_catch_maxv, not_onground_tackle_radio, pass_ball_uint, pass_ball_uintY, pb_full_charge_time, pb_initial_minV, pb_initial_motionY, pb_jump_initial_minV, pb_jump_initial_motionY, pb_keep_full_charge_time, pb_offset_motionY, physXscene_gravity, phys_Angular_damping, phys_dynamic_friciton, phys_linear_damping, phys_mass, phys_restitution, phys_static_friciton, section_dynamic_friciton, section_restitution, section_static_friciton, shoot_full_charge_time, shoot_initial_minV, shoot_initial_motionY, shoot_jump_initial_minV, shoot_jump_initial_motionY, shoot_keep_full_charge_time, shoot_offset_motionY, shoot_uint, shoot_uintY, strength_charge, tackle_box_ex_height, tackle_box_ex_size, tackle_catch_maxv, tackle_cd_tick, tackle_initial_v, tackle_stop_motion, threshold
+
+-- RocketConfig
+   methods: new, new_local
+   vars: add_max_v, add_v, dismount_state, drop_v, flying_ticks, flying_v, landing_height, landing_v, rotate
+
+-- NpcConfig
+   methods: 
+   vars: namedisplay_dist, namedisplay_offset_y
+
+-- SurviveGameConfig
+   methods: 
+   vars: ballconfig, npcconfig, rocketconfig
+
+-- WorldManager
+   methods: addBluePrint, addTotemPoint, buildBluePrint, getMaterialInfoByBP, getMaterialNumByBP, getScriptVar, getSpawnPoint, getSurviveGameConfig, getTotemPointNum, getWorldTime, resetRandSeed, sendScriptVars2Client, setScriptVar
+
+-- TerrainPrewView : CustomView
+   methods: clearTempWorld, refreshWorld, setCenter, setTempWorld
+
+-- TerrainMonsterPreview : CustomView
+   methods: getNeedAddNumForShowOneMonster, setBiomeMonster
+
+-- CameraNodeLua
+   methods: 
+   vars: pitch, relatenext, speed, start_time, x, y, yaw, z
+
+-- PlayInfoSoundNode
+   methods: 
+   vars: content, continued_time, loop, start_time
+
+-- PlayInfoCharactorNode
+   methods: 
+   vars: content, continued_time, front, pos, start_time
+
+-- RecordPkgManager
+   methods: addPatchNum, clearSound, delCameraPos, delCharacter, delSound, executePkgToTick, getCameraCurrentNode, getCameraNodeByIndex, getCameraNodeByStartTime, getCameraNum, getCharacterByIndex, getCharacterByStartTime, getCharacterNum, getCurrentTime, getPatchNum, getPlayCharacterByTime, getPlaySoundByTime, getSoundByIndex, getSoundByStartTime, getSoundNum, getSpeed, getTotalTime, isEdit, isPause, isRecordPlaying, isRecordStarted, setCameraPos, setCharacter, setCharacterByIndex, setEdit, setPause, setPosToThisCamera, setSound, setSoundByIndex, setSpeed, testCamera
+
+-- TaskContent
+   methods: 
+   vars: completednum, id, num, type
+
+-- TaskInfo
+   methods: getTaskContent, getTaskContentNum
+   vars: contents, plotid, state
+
+-- ActorGiant : ActorBoss
+   methods: setAttackCombo, setAttackLaser, setAttackNormal, setAttackRevengeroar, setAttackRockwave, setHP, setSleep, setStun, setTotem, setTransformState
+
+-- ActorHalfGiant : ActorBoss
+   methods: setBeatGround, setNormalState, setSleep
+
+
+==== tolua_UITolua_open (UI layer) ====
+root functions: ChangeCursorState, CopyToMemory, CreateButton, FindButton, FindFontString, FindTexture, GetControlKeyCode, GetCurrentCursor, GetCurrentCursorLevel, GetCurrentDialogFrame, GetCursorPosX, GetCursorPosY, GetFontTextWidth, GetScreenHeight, GetScreenScaleX, GetScreenScaleY, GetScreenUIScale, GetScreenUIScaleX, GetScreenUIScaleY, GetScreenWidth, HideUIPanel, IsAlpha, IsAltPress, IsCtrlPress, IsDigit, IsInExistence, IsPrint, IsShiftPress, Log, Ogre__CheckHasPermission, Ogre__SendTextMessage, SetCurrentCursor, ShowUIPanel, UIBeginDrag, UIEndDrag, UIIsInDragState, addChangedFrames, bitband, closePopWin, getRand, isAlreadyExistFrame, isFiliation, isInVisibleArea, isKeyPressed, isPointInFrame, isTwoFrameXConflict, playUISound, pushUnCloseWin, replaceFaceString, updateHeadBindingFrame
+root vars: DEFAULT_UI_HEIGHT, DEFAULT_UI_WIDTH
+root consts (5): DevicePermission_Camera=0, DevicePermission_Contacts=1, DevicePermission_Location=2, EDIT_EVENT_CHAR=0, EDIT_EVENT_KEY=1
+
+-- UIObject
+   methods: GetName, SetName
+
+-- tagRect_ToLua
+   methods: empty, getHeight, getWidth, new_local
+   vars: m_nBottom, m_nLeft, m_nRight, m_nTop
+
+-- LayoutFrame : UIObject
+   methods: Active, AddRelFrame, CalAbsRect, GetAnchorOffsetX, GetAnchorOffsetY, GetBottom, GetHeight, GetLeft, GetParent, GetParentFrame, GetRealBottom, GetRealHeight, GetRealLeft, GetRealRight, GetRealTop, GetRealWidth, GetRight, GetSelfScale, GetTextExtentHeight, GetTextExtentWidth, GetTop, GetWidth, Hide, IsShown, IsShownSelf, SetAnchorOffset, SetHeight, SetHeightEx, SetPoint, SetSelfScale, SetSize, SetSizeNoRecal, SetWidth, SetWidthEx, Show, extendRect, getAbsRect, getRootFrameName, removeRelFrames, resizeRect, setAbsRect, setInputTransparent
+
+-- FontString : LayoutFrame
+   methods: GetBlendAlpha, GetBuffStart, GetBuffTotal, GetScale, GetText, GetTextExtentHeight, GetTextExtentWidth, SetBlendAlpha, SetBufferTimer, SetScale, SetScrollNumber, SetScrollNumberWithUint, SetShadowBlendAlpha, SetShadowColor, SetText, SetTextColor
+   vars: __FontInstance__
+
+-- (root)
+   methods: AddText, ChangeTexUVWidth, ChangeTextureTemplate, Clear, GetAccurateViewLines, GetAlpha, GetAngle, GetBlendAlpha, GetDispPos, GetDispPosX, GetEndDispPos, GetLineHeight, GetLineWidth, GetMaxValue, GetMinValue, GetStartDispPos, GetTextExtentHeight, GetTextExtentWidth, GetTextLines, GetTextureHuires, GetTotalHeight, GetValue1, GetValue2, GetViewLines, IncrDispPos, IsGray, IsPlayAlphaAnim, ReplacePartialText, ScrollDown, ScrollEnd, ScrollFirst, ScrollUp, SetAlpha, SetAngle, SetAutoExtend, SetBlendAlpha, SetColor, SetDispPos, SetDispPosX, SetFaceTexRelUV, SetFaceTexUV, SetFaceTexture, SetFontType, SetGray, SetLinkTextColor, SetMaskColor, SetMaxValue, SetMinValue, SetOverlay, SetShadowColor, SetTexRelUV, SetTexUV, SetText, SetTexture, SetTextureHuires, SetTextureHuiresXml, SetTextureTemplate, SetUVAnimation, SetValue1, SetValue2, StartAlphaAmin, StopAlphaAmin, StopUVAnim, addBackgroundEffect, bindActorToAnchor, clearHistory, deleteBackgroundEffect, getActorOnScreenPoint, getActorPosX, getActorPosY, getActorbody, getFaceHeight, getFaceWidth, getLineRealWidth, getLineWidth, getLinkTextRect, getModelAngle, getPointToScreen, getRelHeight, getRelWidth, getRotateAngle, playActorAnim, playEffect, resizeRect, resizeRichHeight, resizeRichWidth, resizeText, setAbsRect, setActorCollide, setActorPosition, setActorScale, setBackground, setCameraFov, setCameraLookAt, setCameraWidthFov, setCenterLine, setCursorNormal, setMask, setModelAngle, setRotateAngle, setRotateSpeed, setTwoFaceInterval, setUvType, stopEffect
+   vars: agSwitch, xAngle, yAngle, zAngle
+
+-- Frame : LayoutFrame
+   methods: AddLevelRecursive, EndMoveFrame, GetBackDropBlendAlpha, GetClientID, GetClientString, GetClientUserData, GetClientUserDataLL, GetFrameLevel, IsRehide, IsReshow, MoveFrame, RegisterEvent, SetBackDropAttr, SetBackDropBlendAlpha, SetBackDropBorderTex, SetBackDropColor, SetBackDropEdgeTex, SetBlendAlpha, SetClientID, SetClientString, SetClientUserData, SetClientUserDataLL, SetClipByParentState, SetClipState, SetFrameLevel, SetFrameStrataInt, SetSelfScale, UnRegisterEvent, setDisable, setUpdateTime
+
+-- Button : Frame
+   methods: Checked, ClearPushState, CopyCooldownMembers, DisChecked, DisHighlight, Disable, Enable, GetAngle, GetCoolStart, GetCoolTotal, GetPushedState, GetText, Highlight, IsChecked, IsCooldown, IsEnable, IsHighlight, OnMouseDown, OnMouseUp, SetAngle, SetChecked, SetCooldownTextureRect, SetCooldownTimer, SetPushedState, SetText, SetTextColor, SwapCooldownMembers
+
+-- EditBox : Frame
+   methods: AddStringToHistory, AddText, Clear, GetCursorColor, GetDefaultText, GetPassWord, GetSelctTexLen, GetTextExtentWidth, IsAnyTextSelect, ReplaceSelectText, SelectAllText, SetCursorColor, SetDefaultText, SetPassword, SetText, SetTextColor, clearHistory, enableEdit, enableIME, getCursorPos, getSelBegin, setCursorPos, setMaxChar, setSelBegin
+
+-- ScrollFrame : Frame
+   methods: CalHorizonalScrollRange, CalVerticalScrollRange, GetHorizonalOffset, GetHorizonalScrollRange, GetValueStep, GetVerticalOffset, GetVerticalScrollRange, IncreaseHorizonalScroll, IncreaseScrollChildRect, IncreaseVerticalScroll, ResetChildAnchor, SetHorizonalScroll, SetHorizonalScrollRange, SetScrollChildRect, SetValueStep, SetVerticalScroll, SetVerticalScrollRange
+
+-- Slider : Frame
+   methods: GetLastValue, GetMaxValue, GetMinValue, GetValue, GetValueStep, SetMaxValue, SetMinValue, SetValue
+
+-- ListBox : Frame
+   methods: AddGroup, GetItemFrame, IsGroupOpen, Resize, SetFilterFunc, SetGroupHeaderHeight, SetItemHeight, SetItemTemplate, SetViewPos, ToggleGroupOpen, updatePos
+
+-- DrawLineFrame : LayoutFrame
+   methods: AddPoint, ClearDrawPointList, SetDrawPointList
+
+-- MultiEditBox : Frame
+   methods: AddText, Clear, GetText, SelectAllText, SetDefaultText, SetSliderValue, SetText, SetTextColor, enableEdit, enableIME, getCursorPos, getSelBegin, getTextBegin, getTextCount, getTextEnd, getTextIndexFromRichCharIndex, setCursorPos, setMaxWordCount, setSelBegin
+
+-- IconBar : Frame
+   methods: SetBackgroundIcon, SetCurValue, ShowSpecialIcon
+
+-- SlidingFrame : Frame
+   methods: getCanMoveBottomDistance, getCanMoveLeftDistance, getCanMoveRightDistance, getCanMoveTopDistance, getCurOffsetX, getCurOffsetY, resetOffsetPos, setCurOffsetX, setCurOffsetY, setDealMsg, setMovestartX, setMovestartY, setSlidingPlaneSize, setSlidingX, setSlidingY
+
+-- LineFrame : Frame
+   methods: AddLine, clearLine
+
+-- LineShape : LayoutFrame
+   methods: SetCircle, SetColor, SetDotted, SetLine
+
+-- HollowShade : Frame
+   methods: SetShadeRect
+
+-- FrameManager
+   methods: BringFrameAboveFrame, EnableAccelerator, FindLayoutFrame, ForceUpdateFramePos, GetEditMode, GetFrameByIndex, GetFrameCount, GetScreenScale, GetScreenScaleX, GetScreenScaleY, SetLayoutFrameToGlobal, frameHide, frameShow, getCurEditBox, hideAllFrame, setCurEditBox
+
+-- LuaColorRGBA
+   methods: new, new_local
+   vars: a, b, g, r
+
+-- QRCode
+   methods: EncodeStringToPngFile
+
+-- ContactPerson
+   methods: new, new_local
+   vars: name, phone

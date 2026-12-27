@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<Ui>
+	<Script file="ui/mobile/Spectator.lua"/>
+	<Frame name="SpectatorPlayerName" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="10">
+		<Size>
+			<AbsDimension x="270" y="50"/>
+		</Size>
+		<Anchors>
+			<Anchor point="top" relativePoint="top" relativeTo="PlayMainFrame">
+				<Offset>
+					<AbsDimension x="0" y="70"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<FontString name="$parentContent" fonttype="BlackFont24" fontStyle="border" justifyH="center" text="">
+					<Color r="255" g="245" b="212" />
+					<Size>
+						<AbsDimension x="270" y="50" />
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="5" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+	</Frame>			
+	<Frame name="SpectatorFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="10">
+		<Size>
+			<AbsDimension x="86" y="108"/>
+		</Size>
+		<Anchors>
+			<Anchor point="bottom" relativePoint="bottom" relativeTo="PlayMainFrame">
+				<Offset>
+					<AbsDimension x="0" y="-25"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Frames>
+			<Button name="SpectatorLastPlayer">
+				<Size>
+					<AbsDimension x="86" y="108"/>
+				</Size>
+				<Anchors>
+					<Anchor point="bottom" relativePoint="bottom" relativeTo="PlayMainFrame">
+						<Offset>
+							<AbsDimension x="-100" y="-25"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<Texture name="$parentBg" file="ui/mobile/texture/uitex4.xml" uvname="tlwrq_icon03">
+							<Size>
+								<AbsDimension x="42" y="34"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="-25"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<FontString name="$parentTip" fonttype="BlackFont" fontStyle="border" justifyH="center" text="$9073">
+							<Color r="255" g="245" b="212" />
+							<Size>
+								<AbsDimension x="81" y="20" />
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="5" />
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentNum" fonttype="BlackFont" fontStyle="border" justifyH="center" text="1">
+							<Color r="82" g="58" b="30" />
+							<Size>
+								<AbsDimension x="20" y="20" />
+							</Size>
+							<Anchors>
+								<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="-10" />
+									</Offset>
+								</Anchor>
+							</Anchors> 
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="tlwrq_btn01"/>
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="tlwrq_btn01">
+					<Size>
+						<AbsDimension x="77" y="97"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				 <Scripts>
+					<OnClick>SpectatorLastPlayerBtn_OnClick();</OnClick>
+				 </Scripts>
+			</Button>
+			<Button name="SpectatorNextPlayer">
+				<Size>
+					<AbsDimension x="86" y="108"/>
+				</Size>
+				<Anchors>
+					<Anchor point="bottom" relativePoint="bottom" relativeTo="PlayMainFrame">
+						<Offset>
+							<AbsDimension x="0" y="-25"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<Texture name="$parentBg" file="ui/mobile/texture/uitex4.xml" uvname="tlwrq_icon04">
+							<Size>
+								<AbsDimension x="42" y="34"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="-25"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<FontString name="$parentTip" fonttype="BlackFont" fontStyle="border" justifyH="center" text="$9074">
+							<Color r="255" g="245" b="212" />
+							<Size>
+								<AbsDimension x="81" y="20" />
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="5" />
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentNum" fonttype="BlackFont" fontStyle="border" justifyH="center" text="2">
+							<Color r="82" g="58" b="30" />
+							<Size>
+								<AbsDimension x="20" y="20" />
+							</Size>
+							<Anchors>
+								<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="-10" />
+									</Offset>
+								</Anchor>
+							</Anchors> 
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="tlwrq_btn01"/>
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="tlwrq_btn01">
+					<Size>
+						<AbsDimension x="77" y="97"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				 <Scripts>
+					<OnClick>SpectatorNextPlayerBtn_OnClick();</OnClick>
+				 </Scripts>
+			</Button>
+			
+			<Button name="SpectatorSwitchPlayer">
+				<Size>
+					<AbsDimension x="86" y="108"/>
+				</Size>
+				<Anchors>
+					<Anchor point="bottom" relativePoint="bottom" relativeTo="PlayMainFrame">
+						<Offset>
+							<AbsDimension x="100" y="-25"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<Texture name="$parentBg" file="ui/mobile/texture/uitex4.xml" uvname="tlwrq_icon05">
+							<Size>
+								<AbsDimension x="42" y="34"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="-25"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<FontString name="$parentTip" fonttype="BlackFont" fontStyle="border" justifyH="center" text="$9075">
+							<Color r="255" g="245" b="212" />
+							<Size>
+								<AbsDimension x="81" y="20" />
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="5" />
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentNum" fonttype="BlackFont" fontStyle="border" justifyH="center" text="3">
+							<Color r="82" g="58" b="30" />
+							<Size>
+								<AbsDimension x="20" y="20" />
+							</Size>
+							<Anchors>
+								<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="-10" />
+									</Offset>
+								</Anchor>
+							</Anchors> 
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="tlwrq_btn01"/>
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="tlwrq_btn01">
+					<Size>
+						<AbsDimension x="77" y="97"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				 <Scripts>
+					<OnClick>SpectatorSwitchTypeBtn_OnClick();</OnClick>
+				 </Scripts>
+			</Button>	
+		</Frames>
+		<Scripts>
+			<OnUpdate>SpectatorFrame_OnUpdate();</OnUpdate>
+		</Scripts>
+	</Frame>
+</Ui>
+	
+	
+	
+	
+	

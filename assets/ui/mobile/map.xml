@@ -1,0 +1,550 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<Ui>
+	<Script file="ui/mobile/map.lua" />	
+	<Frame name="OtherPlayerTemPlate" virtual="true">
+		<Size>
+			<AbsDimension x="50" y= "50"/>
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND" >
+				<Texture name="$parentBkg" file="ui/mobile/ui2.png" x="766" y="373" w="44" h="44">
+					<Size>
+						<AbsDimension x="50" y="50"/>
+					</Size>
+				</Texture>
+				<Texture name="$parentIcon">
+					<Size>
+						<AbsDimension x="36" y="36"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+			</Layer>
+		</Layers>
+	</Frame>
+	
+	<Frame name="MapFrame" parent="UIClient" frameStrata="HIGH" hidden="true" framelevel="1" input_transparent="true">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Layers>
+			<Layer level="ARTWORK">
+				<Texture name="$parentBkg" inherits="BkgTemplate64" >
+					<Size>
+						<AbsDimension x="205" y="254"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottomleft" relativePoint="bottomleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="10" y="-10"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentBkg1" inherits="BkgTemplate64">
+					<Size>
+						<AbsDimension x="205" y="94"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="top" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="0" y="-6"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentBkg2" inherits="BkgTemplate64" hidden="true">
+					<Size>
+						<AbsDimension x="205" y="94"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="top" relativeTo="$parentBkg1">
+							<Offset>
+								<AbsDimension x="0" y="-6"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentExtremityScoreTitle" fonttype="BlackFont26" text="$3192">
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="120" y="26"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg2">
+							<Offset>
+								<AbsDimension x="10" y="20"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentExtremityScore" fonttype="BlackFont26" text="999">
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="130" y="26"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentExtremityScoreTitle">
+							<Offset>
+								<AbsDimension x="125" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentSurviveDayTitle" fonttype="BlackFont26" text="$902">
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="185" y="26"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg1">
+							<Offset>
+								<AbsDimension x="10" y="20"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentSpaceSurviveDayTitle" fonttype="BlackFont26" text="$20200">
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="185" y="26"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg2">
+							<Offset>
+								<AbsDimension x="10" y="20"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentSpaceSurviveIcon" file="ui/mobile/texture/uitex3.xml" uvname="dtch_icon01">
+					<Size>
+						<AbsDimension x="28" y="31"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentSpaceSurviveDayTitle">
+							<Offset>
+								<AbsDimension x="11" y="3"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentSurviveIcon" file="ui/mobile/texture/uitex3.xml" uvname="dtch_icon01">
+					<Size>
+						<AbsDimension x="28" y="31"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentSurviveDayTitle">
+							<Offset>
+								<AbsDimension x="11" y="3"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentTimeTitle" fonttype="BlackFont26" text="$531">
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="70" y="26"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="10" y="20"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentTime" fonttype="BlackFont26">
+					<Color r="254" g="215" b="0"/>
+					<Size>
+						<AbsDimension x="70" y="26"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentTimeTitle">
+							<Offset>
+								<AbsDimension x="0" y="5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentDay" file="ui/mobile/texture/uitex3.xml" uvname="dtch_icon02" hidden="true">
+					<Size>
+						<AbsDimension x="28" y="28"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentTimeTitle">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentNight" file="ui/mobile/texture/uitex3.xml" uvname="dtch_icon03" hidden="true">
+					<Size>
+						<AbsDimension x="24" y="24"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentTimeTitle">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentCoordTitle" fonttype="BlackFont26" text="$532">
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="180" y="26"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentTimeTitle">
+							<Offset>
+								<AbsDimension x="0" y="77"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentCoord" fonttype="BlackFont24">
+					<Color r="254" g="215" b="0"/>
+					<Size>
+						<AbsDimension x="195" y="24"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentCoordTitle">
+							<Offset>
+								<AbsDimension x="0" y="5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentHeightTitle" fonttype="BlackFont26" text="$533">
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="180" y="26"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentCoordTitle">
+							<Offset>
+								<AbsDimension x="0" y="77"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentHeight" fonttype="BlackFont26">
+					<Color r="254" g="215" b="0"/>
+					<Size>
+						<AbsDimension x="70" y="26"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentHeightTitle">
+							<Offset>
+								<AbsDimension x="0" y="5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentRoleBkg" file="ui/mobile/texture/uitex4.xml" uvname="lzy_12" hidden="false">
+					<Size>
+						<AbsDimension x="61" y="82"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentRoleIcon">
+					<Size>
+						<AbsDimension x="54" y="54"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentRoleBkg">
+							<Offset>
+								<AbsDimension x="0" y="10"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentBoss" file="ui/mobile/texture/uitex4.xml" uvname="lzy_09" hidden="false">
+					<Size>
+						<AbsDimension x="73" y="95"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="100" y="100"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentBirthplace" file="ui/mobile/texture/uitex4.xml" uvname="lzy_07" hidden="false">
+					<Size>
+						<AbsDimension x="60" y="60"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottomright" relativePoint="bottomright" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-100" y="-100"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentDeathplace" file="ui/mobile/texture/uitex4.xml" uvname="lzy_08" hidden="false">
+					<Size>
+						<AbsDimension x="55" y="53"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottomleft" relativePoint="bottomleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="100" y="-100"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentDeathUv" file="ui/mobile/texture/uitex4.xml" uvname="lzy_06" hidden="false">
+					<Size>
+						<AbsDimension x="113" y="113"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentDeathplace">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentTotem1" file="ui/mobile/texture/uitex4.xml" uvname="lzy_59" hidden="true">
+					<Size>
+						<AbsDimension x="22" y="22"/>
+					</Size>
+					<Anchors>
+					<Anchor point="center" relativePoint="center" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="0" y="0"/>
+						</Offset>
+					</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentTotem2" file="ui/mobile/texture/uitex4.xml" uvname="lzy_59" hidden="true">
+					<Size>
+						<AbsDimension x="22" y="22"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentTotem3" file="ui/mobile/texture/uitex4.xml" uvname="lzy_59" hidden="true">
+					<Size>
+						<AbsDimension x="22" y="22"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentTotem4" file="ui/mobile/texture/uitex4.xml" uvname="lzy_59" hidden="true">
+					<Size>
+						<AbsDimension x="22" y="22"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentTotem5" file="ui/mobile/texture/uitex4.xml" uvname="lzy_59" hidden="true">
+					<Size>
+						<AbsDimension x="22" y="22"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentTotem6" file="ui/mobile/texture/uitex4.xml" uvname="lzy_59" hidden="true">
+					<Size>
+						<AbsDimension x="22" y="22"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentTotem7" file="ui/mobile/texture/uitex4.xml" uvname="lzy_59" hidden="true">
+					<Size>
+						<AbsDimension x="22" y="22"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentTotem8" file="ui/mobile/texture/uitex4.xml" uvname="lzy_59" hidden="true">
+					<Size>
+						<AbsDimension x="22" y="22"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentTotem9" file="ui/mobile/texture/uitex4.xml" uvname="lzy_59" hidden="true">
+					<Size>
+						<AbsDimension x="22" y="22"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentTotem10" file="ui/mobile/texture/uitex4.xml" uvname="lzy_59" hidden="true">
+					<Size>
+						<AbsDimension x="22" y="22"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>		
+			</Layer>
+		</Layers>
+		<Frames>
+			<RichText name="$parentSurviveDay" lineInterval="2" multiLine="false" fonttype="BlackFont26" fontStyle="border">
+				<Size>
+					<AbsDimension x="100" y="28"/>
+				</Size>
+				<Anchors>
+					<Anchor point="left" relativePoint="right" relativeTo="$parentSurviveIcon">
+						<Offset>
+							<AbsDimension x="10" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</RichText>
+			<Button name="$parentBackBtn">
+				<Size>
+					<AbsDimension x="110" y="100"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parent" relativePoint="topright">
+						<Offset>
+							<AbsDimension x="-17" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<Texture name="$parentIcon" file="ui/mobile/texture/uitex3.xml" uvname="jyzw_button_cha">
+							<Size>
+								<AbsDimension x="49" y="54" />
+							</Size>
+							<Anchors>
+								<Anchor point="top" relativeTo="$parent" relativePoint="top">
+									<Offset>
+										<AbsDimension x="0" y="23"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex3.xml" uvname="jyzw_diban_guanbi" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex3.xml" uvname="jyzw_diban_guanbi">
+					<Size>
+						<AbsDimension x="107" y="97"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativeTo="$parent" relativePoint="top">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>MapFrameBackBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<RichText name="$parentSpaceSurviveDay" lineInterval="2" multiLine="false" fonttype="BlackFont26" fontStyle="border">
+				<Size>
+					<AbsDimension x="100" y="28"/>
+				</Size>
+				<Anchors>
+					<Anchor point="left" relativePoint="right" relativeTo="$parentSpaceSurviveIcon">
+						<Offset>
+							<AbsDimension x="10" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</RichText>
+		</Frames>
+		<Scripts>
+			<Onload>MapFrame_OnLoad();</Onload>
+			<OnEvent>MapFrame_OnEvent();</OnEvent>
+			<OnUpdate>MapFrame_OnUpdate();</OnUpdate>
+			<OnShow>MapFrame_OnShow();</OnShow>
+			<OnHide>MapFrame_OnHide();</OnHide>
+		</Scripts>
+	</Frame>
+	
+	<Frame name="ItemMapOtherPlayerTemPlate" virtual="true">
+		<Size>
+			<AbsDimension x="50" y= "50"/>
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND" >
+				<Texture name="$parentBkg" file="ui/mobile/ui2.png" x="766" y="373" w="44" h="44">
+					<Size>
+						<AbsDimension x="50" y="50"/>
+					</Size>
+				</Texture>
+				<Texture name="$parentIcon">
+					<Size>
+						<AbsDimension x="36" y="36"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+			</Layer>
+		</Layers>
+	</Frame>
+</Ui>

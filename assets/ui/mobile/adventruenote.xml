@@ -1,0 +1,1334 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<Ui>
+	<Script file="ui/mobile/adventruenote.lua"/>	
+	
+	#UI继承类
+	<Texture name="taskNormalTemplate" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="npchat_btn_n" DrawType="center" >
+		<Center>
+				<Left			offsetX="0"  offsetY="0" w="30"	h="61"/>
+				<Center			offsetX="30" offsetY="0" w="30"	h="61"	/>
+				<Right			offsetX="60" offsetY="0" w="30"	h="61" />
+			</Center>
+	</Texture>
+
+	<Texture name="taskCheckedTemplate" virtual="true" file="ui/mobile/texture/uitex2.xml" uvname="npchat_btn_h" DrawType="center" >
+		<Center>
+				<Left			offsetX="0"  offsetY="0" w="30"	h="61"/>
+				<Center			offsetX="30" offsetY="0" w="30"	h="61"	/>
+				<Right			offsetX="60" offsetY="0" w="30"	h="61" />
+			</Center>
+	</Texture>
+
+	<Button name="AdventrueNoteTaskBtnTemplate" virtual="true" hidden="true" >
+		<Size>
+			<AbsDimension x="218" y="61"/>
+		</Size>
+		<Layers>
+			<Layer level="overlay">
+				<Texture name="$parentIcon" file="ui/mobile/texture/uitex2.xml" uvname="npchat_icon_attack" color ="cdffffff" >
+					
+					<Size>
+						<AbsDimension x="32" y="32"/>
+					</Size>
+					<Anchors> 
+						<Anchor point="left" relativePoint="left" relativeTo="$parentNormal" >
+							<Offset>
+								<AbsDimension x="15" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentName"  fonttype="BlackFont20" lineInterval="2"   text="$328">
+					<Color r="236" g="204" b="142"/>
+					<Size>
+						<AbsDimension x="150" y="32"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentIcon">
+							<Offset>
+								<AbsDimension x="7" y="6"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<NormalTexture name="$parentNormal" inherits = "taskNormalTemplate" />
+		<PushedTexture name="$parentPushedBG" inherits = "taskNormalTemplate" >
+			<Size>
+				<AbsDimension x="218" y="61"/>
+			</Size>
+			<Anchors>
+				<Anchor point="right" relativePoint="right" relativeTo="$parentNormal">
+					<Offset>
+						<AbsDimension x="0" y="-1"/>
+					</Offset>
+				</Anchor>
+			</Anchors>
+		</PushedTexture>
+		<CheckedTexture name="$parentCheckedBG" inherits = "taskCheckedTemplate" samplermode="2">
+			<Size>
+				<AbsDimension x="218" y="61"/>
+			</Size>
+			<Anchors>
+				<Anchor point="right" relativePoint="right" relativeTo="$parentNormal">
+					<Offset>
+						<AbsDimension x="0" y="0"/>
+					</Offset>
+				</Anchor>
+			</Anchors>
+		</CheckedTexture>
+		<Scripts>
+			<OnClick>AdventureNoteFrameTaskBtn()</OnClick>
+		</Scripts>
+	</Button>
+
+	<Button name="AdventrueNoteRewardBtnTemplate" virtual="true" hidden="true">
+		<Size>
+			<AbsDimension x="99" y="98"/>
+		</Size>
+		<Layers>
+			<Layer level="overlay">
+				<Texture name="$parentIcon" file="ui/mobile/texture/uitex2.xml" uvname="icon_exp" >
+					
+					<Size>
+						<AbsDimension x="89" y="88"/>
+					</Size>
+					<Anchors> 
+						<Anchor point="center" relativePoint="center" relativeTo="$parentNormal" >
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentNum"  fonttype="BlackFont24" lineInterval="2"   justifyH="right"  text="50">
+					<Color r="253" g="253" b="222"/>
+					<Size>
+						<AbsDimension x="60" y="30"/>
+					</Size>
+					<Anchors>
+						<Anchor point="right" relativePoint="right" relativeTo="$parentNormal">
+							<Offset>
+								<AbsDimension x="-10" y="35"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex.xml" uvname="juese_gezi03" />
+		<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex.xml" uvname="juese_gezi03" >
+			<Size>
+				<AbsDimension x="99" y="98"/>
+			</Size>
+			<Anchors>
+				<Anchor point="right" relativePoint="right" relativeTo="$parentNormal">
+					<Offset>
+						<AbsDimension x="0" y="0"/>
+					</Offset>
+				</Anchor>
+			</Anchors>
+		</PushedTexture>
+		<CheckedTexture name="$parentCheckedBG" file="ui/mobile/texture/uitex.xml" uvname="juese_gezi03">
+			<Size>
+				<AbsDimension x="99" y="98"/>
+			</Size>
+			<Anchors>
+				<Anchor point="right" relativePoint="right" relativeTo="$parentNormal">
+					<Offset>
+						<AbsDimension x="0" y="0"/>
+					</Offset>
+				</Anchor>
+			</Anchors>
+		</CheckedTexture>	
+	</Button>
+
+	## 冒险笔记
+	<Frame name="AdventureNoteFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="1000">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0" />
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentMask" file="ui/white.png" color="B1000000" framelevel="1" stretchedge="true"/>
+				<Texture name="$parentBkg" inherits="BkgTemplate18">
+					<Size>
+						<AbsDimension x="1000" y="670"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban01.png">
+					<Size>
+						<AbsDimension x="355" y="60"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="2" y="5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				
+				<FontString name="$parentTitle" fonttype="BlackFont46"  text="$11001" shadowcolor="ff6A3A0C">
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="300" y="46"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentTitleBkg">
+							<Offset>
+								<AbsDimension x="30" y="-3"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentIconBox" inherits="BkgTemplate3">
+					<Size>
+						<AbsDimension x="700" y="575"/>
+					</Size>
+					<Anchors>
+						<Anchor point="right" relativePoint="right" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="-25" y="25"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentTaskListBkg" file="ui/mobile/texture/uitex2.xml" uvname="npchat_bd_tab.png" DrawType="ninesquare">
+					<Size>
+						<AbsDimension x="244" y="575"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="20" y="30"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+					<NineSquare>
+						<Topleft		offsetX="0"  offsetY="0"	w="60"	h="60"/>
+						<Top			offsetX="60" offsetY="0"	w="60"  h="60"/>
+						<Topright		offsetX="120" offsetY="0"	w="60"	h="60"/>
+						<Left			offsetX="0"  offsetY="60"	w="60"	h="60"/>
+						<Center			offsetX="60" offsetY="60"	w="60"	h="60"/>
+						<Right			offsetX="120" offsetY="60"	w="60"	h="60"/>
+						<Bottomleft		offsetX="0"  offsetY="120"	w="60"	h="60"/>
+						<Bottom			offsetX="60" offsetY="120"	w="60"	h="60"/>
+						<Bottomright	offsetX="120" offsetY="120"	w="60"	h="60"/>
+						<OffSet x="60" y="60" />
+					</NineSquare>
+				</Texture>
+				<Texture name="$parentNullBkg" file="ui/mobile/texture/bigtex_comm/ckjm_diban04.png" hidden="true">
+					<Size>
+						<AbsDimension x="502" y="210"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentIconBox">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+
+				<FontString name="$parentNullTitle"  fonttype="BlackFont34"  text="$11207" hidden="true">
+							<Color r="98" g="65" b="48"/>
+							<Size>
+								<AbsDimension x="300" y="70"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parentIconBox">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+				
+			</Layer>
+		</Layers>
+		<Frames>
+			<Button name="$parentCloseBtn">
+				<Size>
+					<AbsDimension x="53" y="53"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentBkg" relativePoint="topright">
+						<Offset>
+							<AbsDimension x="-17" y="11"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" >
+					<Size>
+						<AbsDimension x="42" y="42"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>AdventureNoteFrame_Close()</OnClick>
+				</Scripts>
+			</Button>
+
+			##任务列表
+			<SlidingFrame name="$parentTaskList"  slidingY="true" slideplane="$parentPlane">
+				<Size>
+					<AbsDimension x="224" y="515"/>
+				</Size>
+				<Anchors>
+					<Anchor point="top" relativePoint="top" relativeTo="$parentTaskListBkg">
+						<Offset>
+							<AbsDimension x="0" y="30"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Frames>
+					<Frame name="$parentPlane" hidden="true">
+						<Size>
+							<AbsDimension x="224" y="690"/>
+						</Size>
+					</Frame>
+					<Button name="$parentTaskBtn1" inherits="AdventrueNoteTaskBtnTemplate" hidden="false">
+						<Anchors>
+							<Anchor point="top" relativePoint="top" relativeTo="$parentPlane">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>	
+						<Scripts>
+							<OnClick></OnClick>
+						</Scripts>
+					</Button>
+					<Button name="$parentTaskBtn2" inherits="AdventrueNoteTaskBtnTemplate" hidden="false">
+						<Anchors>
+							<Anchor point="top" relativePoint="bottom" relativeTo="$parentTaskBtn1">
+								<Offset>
+									<AbsDimension x="0" y="14"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						
+						<Scripts>
+							<OnClick></OnClick>
+						</Scripts>
+					</Button>
+					<Button name="$parentTaskBtn3" inherits="AdventrueNoteTaskBtnTemplate" hidden="false">
+						<Anchors>
+							<Anchor point="top" relativePoint="bottom" relativeTo="$parentTaskBtn2">
+								<Offset>
+									<AbsDimension x="0" y="14"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						
+						<Scripts>
+							<OnClick></OnClick>
+						</Scripts>
+					</Button>
+					<Button name="$parentTaskBtn4" inherits="AdventrueNoteTaskBtnTemplate" hidden="false">
+						<Anchors>
+							<Anchor point="top" relativePoint="top" relativeTo="$parentPlane">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>	
+						<Scripts>
+							<OnClick></OnClick>
+						</Scripts>
+					</Button>
+					<Button name="$parentTaskBtn5" inherits="AdventrueNoteTaskBtnTemplate" hidden="false">
+						<Anchors>
+							<Anchor point="top" relativePoint="bottom" relativeTo="$parentTaskBtn1">
+								<Offset>
+									<AbsDimension x="0" y="14"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						
+						<Scripts>
+							<OnClick></OnClick>
+						</Scripts>
+					</Button>
+					<Button name="$parentTaskBtn6" inherits="AdventrueNoteTaskBtnTemplate" hidden="false">
+						<Anchors>
+							<Anchor point="top" relativePoint="bottom" relativeTo="$parentTaskBtn2">
+								<Offset>
+									<AbsDimension x="0" y="14"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						
+						<Scripts>
+							<OnClick></OnClick>
+						</Scripts>
+					</Button>
+					<Button name="$parentTaskBtn7" inherits="AdventrueNoteTaskBtnTemplate" hidden="false">
+						<Anchors>
+							<Anchor point="top" relativePoint="top" relativeTo="$parentPlane">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>	
+						<Scripts>
+							<OnClick></OnClick>
+						</Scripts>
+					</Button>
+					<Button name="$parentTaskBtn8" inherits="AdventrueNoteTaskBtnTemplate" hidden="false">
+						<Anchors>
+							<Anchor point="top" relativePoint="bottom" relativeTo="$parentTaskBtn1">
+								<Offset>
+									<AbsDimension x="0" y="14"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						
+						<Scripts>
+							<OnClick></OnClick>
+						</Scripts>
+					</Button>
+					<Button name="$parentTaskBtn9" inherits="AdventrueNoteTaskBtnTemplate" hidden="false">
+						<Anchors>
+							<Anchor point="top" relativePoint="bottom" relativeTo="$parentTaskBtn2">
+								<Offset>
+									<AbsDimension x="0" y="14"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						
+						<Scripts>
+							<OnClick></OnClick>
+						</Scripts>
+					</Button>
+					<Button name="$parentTaskBtn10" inherits="AdventrueNoteTaskBtnTemplate" hidden="false">
+						<Anchors>
+							<Anchor point="top" relativePoint="top" relativeTo="$parentPlane">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>	
+						<Scripts>
+							<OnClick></OnClick>
+						</Scripts>
+					</Button>
+					<Button name="$parentTaskBtn11" inherits="AdventrueNoteTaskBtnTemplate" hidden="false">
+						<Anchors>
+							<Anchor point="top" relativePoint="bottom" relativeTo="$parentTaskBtn1">
+								<Offset>
+									<AbsDimension x="0" y="14"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						
+						<Scripts>
+							<OnClick></OnClick>
+						</Scripts>
+					</Button>
+					<Button name="$parentTaskBtn12" inherits="AdventrueNoteTaskBtnTemplate" hidden="false">
+						<Anchors>
+							<Anchor point="top" relativePoint="bottom" relativeTo="$parentTaskBtn2">
+								<Offset>
+									<AbsDimension x="0" y="14"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						
+						<Scripts>
+							<OnClick></OnClick>
+						</Scripts>
+					</Button>
+					<Button name="$parentTaskBtn13" inherits="AdventrueNoteTaskBtnTemplate" hidden="false">
+						<Anchors>
+							<Anchor point="top" relativePoint="top" relativeTo="$parentPlane">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>	
+						<Scripts>
+							<OnClick></OnClick>
+						</Scripts>
+					</Button>
+					<Button name="$parentTaskBtn14" inherits="AdventrueNoteTaskBtnTemplate" hidden="false">
+						<Anchors>
+							<Anchor point="top" relativePoint="bottom" relativeTo="$parentTaskBtn1">
+								<Offset>
+									<AbsDimension x="0" y="14"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						
+						<Scripts>
+							<OnClick></OnClick>
+						</Scripts>
+					</Button>
+					<Button name="$parentTaskBtn15" inherits="AdventrueNoteTaskBtnTemplate" hidden="false">
+						<Anchors>
+							<Anchor point="top" relativePoint="bottom" relativeTo="$parentTaskBtn2">
+								<Offset>
+									<AbsDimension x="0" y="14"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						
+						<Scripts>
+							<OnClick></OnClick>
+						</Scripts>
+					</Button>
+					<Button name="$parentTaskBtn16" inherits="AdventrueNoteTaskBtnTemplate" hidden="false">
+						<Anchors>
+							<Anchor point="top" relativePoint="top" relativeTo="$parentPlane">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>	
+						<Scripts>
+							<OnClick></OnClick>
+						</Scripts>
+					</Button>
+					<Button name="$parentTaskBtn17" inherits="AdventrueNoteTaskBtnTemplate" hidden="false">
+						<Anchors>
+							<Anchor point="top" relativePoint="bottom" relativeTo="$parentTaskBtn1">
+								<Offset>
+									<AbsDimension x="0" y="14"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						
+						<Scripts>
+							<OnClick></OnClick>
+						</Scripts>
+					</Button>
+					<Button name="$parentTaskBtn18" inherits="AdventrueNoteTaskBtnTemplate" hidden="false">
+						<Anchors>
+							<Anchor point="top" relativePoint="bottom" relativeTo="$parentTaskBtn2">
+								<Offset>
+									<AbsDimension x="0" y="14"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						
+						<Scripts>
+							<OnClick></OnClick>
+						</Scripts>
+					</Button>
+				</Frames>
+				<Scripts>
+					<OnShow>AdventureNoteFrameTaskList_OnShow()</OnShow>
+				</Scripts>
+			</SlidingFrame>
+
+			##任务详细面板
+			<Frame name="TaskDetailFrame" hidden="false">
+				<Size>
+					<AbsDimension x="700" y="575"/>
+				</Size>
+				<Anchors>
+					<Anchor point="center" relativePoint="center" relativeTo="$parentIconBox">
+						<Offset>
+							<AbsDimension x="0" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>	
+
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentTaskName"  fonttype="BlackFont38"  text="疯狂伐木工！">
+							<Color r="98" g="65" b="48"/>
+							<Size>
+								<AbsDimension x="300" y="70"/>
+							</Size>
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="35" y="25"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+
+						<Texture name="$parentLine" file="ui/mobile/texture/uitex2.xml" uvname="npchat_fengexian.png" DrawType="center">
+							<Size>
+								<AbsDimension x="640" y="2"/>
+							</Size>
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="40" y="80"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+							<Center>
+								<Left	offsetX="0"  offsetY="0" w="3"	h="2"/>
+								<Center	offsetX="3" offsetY="0" w="3"	h="2"	/>
+								<Right	offsetX="6" offsetY="0" w="3"	h="2" />
+							</Center>
+						</Texture>
+						
+						<FontString name="$parentTaskContent"  fonttype="BlackFont26" lineInterval="2" autowrap="true" text="">
+							<Color r="98" g="65" b="48"/>
+							<Size>
+								<AbsDimension x="600" y="120"/>
+							</Size>
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="35" y="115"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						
+						<FontString name="$parentTaskScheduleTitle"  fonttype="BlackFont26"  text="$11002">
+							<Color r="98" g="65" b="48"/>
+							<Size>
+								<AbsDimension x="300" y="70"/>
+							</Size>
+							<Anchors>
+								<Anchor point="left" relativePoint="left" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="35" y="25"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+
+						<FontString name="$parentTaskSchedule"  fonttype="BlackFont26" autowrap="true" lineInterval="2" text="采集木头（0/1）（1/1）">
+							<Color r="98" g="65" b="48"/>
+							<Size>
+								<AbsDimension x="600" y="70"/>
+							</Size>
+							<Anchors>
+								<Anchor point="left" relativePoint="left" relativeTo="$parentTaskScheduleTitle">
+									<Offset>
+										<AbsDimension x="70" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+
+						<FontString name="$parentRewardTitle"  fonttype="BlackFont26"  text="$11003">
+							<Color r="98" g="65" b="48"/>
+							<Size>
+								<AbsDimension x="300" y="70"/>
+							</Size>
+							<Anchors>
+								<Anchor point="left" relativePoint="left" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="35" y="90"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+
+						<FontString name="$parentDeliveryTargetTitle"  fonttype="BlackFont26"  text="$11004">
+							<Color r="98" g="65" b="48"/>
+							<Size>
+								<AbsDimension x="300" y="70"/>
+							</Size>
+							<Anchors>
+								<Anchor point="Bottomright" relativePoint="Bottomright" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="35" y="25"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Frames>
+					<!-- <Button name="$parentTrack">
+						<Size>
+							<AbsDimension x="44" y="44"/>
+						</Size>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<Texture name="$parentBkg" file="ui/mobile/texture/uitex2.xml" uvname="npchat_bd_zz" >
+									
+									<Size>
+										<AbsDimension x="150" y="42"/>
+									</Size>
+									<Anchors> 
+										<Anchor point="left" relativePoint="left" relativeTo="$parentNormal" >
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+								<FontString name="$parentName"  fonttype="BlackFont22" lineInterval="2" fontStyle="border"  text="未追踪">
+									<Color r="236" g="204" b="142"/>
+									<Size>
+										<AbsDimension x="150" y="32"/>
+									</Size>
+									<Anchors>
+										<Anchor point="left" relativePoint="left" relativeTo="$parentPushed">
+											<Offset>
+												<AbsDimension x="60" y="5"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Anchors>
+							<Anchor point="topright" relativeTo="$parent" relativePoint="topright">
+								<Offset>
+									<AbsDimension x="-220" y="20"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex2.xml" uvname="npchat_wzz.png" />
+						<PushedTexture name="$parentPushed" file="ui/mobile/texture/uitex2.xml" uvname="npchat_wzz.png" >
+							<Size>
+								<AbsDimension x="44" y="44"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</PushedTexture>
+						<CheckedTexture name="$parentChecked" file="ui/mobile/texture/uitex2.xml" uvname="npchat_zz.png">
+							<Size>
+								<AbsDimension x="44" y="44"/>
+							</Size>
+							<Anchors>
+								<Anchor point="right" relativePoint="right" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</CheckedTexture>	
+						<Scripts>
+							<OnClick></OnClick>
+						</Scripts>
+					</Button> -->
+
+					<Button name="$parentDelete">
+						<Size>
+							<AbsDimension x="44" y="48"/>
+						</Size>
+						<Anchors>
+							<Anchor point="topright" relativeTo="$parent" relativePoint="topright">
+								<Offset>
+									<AbsDimension x="-40" y="20"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="cjk_xinzengicon03.png" />
+						<PushedTexture name="$parentPushed" file="ui/mobile/texture/uitex4.xml" uvname="cjk_xinzengicon03.png" >
+							<Size>
+								<AbsDimension x="44" y="48"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</PushedTexture>
+						<CheckedTexture name="$parentChecked" file="ui/mobile/texture/uitex4.xml" uvname="cjk_xinzengicon03.png">
+							<Size>
+								<AbsDimension x="44" y="48"/>
+							</Size>
+							<Anchors>
+								<Anchor point="right" relativePoint="right" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</CheckedTexture>	
+						<Scripts>
+							<OnClick>AdventureNoteFrame_TaskDelete()</OnClick>
+						</Scripts>
+					</Button>
+
+					<Button name = "$parentRewardItem1" inherits = "AdventrueNoteRewardBtnTemplate" hidden="false">
+						<Anchors>
+							<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentRewardTitle">
+								<Offset>
+									<AbsDimension x="80" y="-6"/>
+								</Offset>
+							</Anchor>
+						</Anchors>	
+						<Scripts>
+							<OnClick></OnClick>
+						</Scripts>
+					</Button>
+
+					<Button name = "$parentRewardItem2" inherits = "AdventrueNoteRewardBtnTemplate" hidden="false">
+						<Anchors>
+							<Anchor point="left" relativePoint="left" relativeTo="$parentRewardItem1">
+								<Offset>
+									<AbsDimension x="135" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>	
+						<Scripts>
+							<OnClick></OnClick>
+						</Scripts>
+					</Button>
+
+					<Button name = "$parentRewardItem3" inherits = "AdventrueNoteRewardBtnTemplate" hidden="false">
+						<Anchors>
+							<Anchor point="left" relativePoint="left" relativeTo="$parentRewardItem2">
+								<Offset>
+									<AbsDimension x="135" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>	
+						<Scripts>
+							<OnClick></OnClick>
+						</Scripts>
+					</Button>
+
+					<Button name = "$parentRewardItem4" inherits = "AdventrueNoteRewardBtnTemplate" hidden="false">
+						<Anchors>
+							<Anchor point="left" relativePoint="left" relativeTo="$parentRewardItem3">
+								<Offset>
+									<AbsDimension x="135" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>	
+						<Scripts>
+							<OnClick></OnClick>
+						</Scripts>
+					</Button>
+
+					<Button name="$parentTargetNpc"  >
+						<Size>
+							<AbsDimension x="74" y="75"/>
+						</Size>
+						<Anchors>
+							<Anchor point="left" relativeTo="$parentDeliveryTargetTitle" relativePoint="left">
+								<Offset>
+									<AbsDimension x="130" y="-50"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<Texture name="$parentIcon" file="ui/mobile/texture/uitex2.xml" uvname="npchat_bd_role" >
+									
+									<Size>
+										<AbsDimension x="64" y="65"/>
+									</Size>
+									<Anchors> 
+										<Anchor point="center" relativePoint="center" relativeTo="$parentNormal" >
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+							</Layer>
+						</Layers>
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex2.xml" uvname="npchat_bd_role" />
+						<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex2.xml" uvname="npchat_bd_role" >
+							<Size>
+								<AbsDimension x="74" y="75"/>
+							</Size>
+							<Anchors>
+								<Anchor point="right" relativePoint="right" relativeTo="$parentNormal">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</PushedTexture>
+						<CheckedTexture name="$parentCheckedBG" file="ui/mobile/texture/uitex2.xml" uvname="npchat_bd_role">
+							<Size>
+								<AbsDimension x="74" y="75"/>
+							</Size>
+							<Anchors>
+								<Anchor point="right" relativePoint="right" relativeTo="$parentNormal">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</CheckedTexture>	
+					</Button>
+				</Frames>
+				<Scripts>
+					<OnShow>TaskDetailFrame_OnShow()</OnShow>
+				</Scripts>
+			</Frame>
+		</Frames>
+		<Scripts>
+			<OnShow>AdventureNoteFrame_OnShow()</OnShow>
+			<OnHide>AdventureNoteFrame_OnHide()</OnHide>
+		</Scripts>
+	</Frame>
+
+
+	## 任务接受和交付面板
+	<Frame name = "NpcTaskFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="1000" >
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0" />
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentMask" file="ui/white.png" color="B1000000" framelevel="1" stretchedge="true"/>
+				<Texture name="$parentBkg" inherits="BkgTemplate18">
+					<Size>
+						<AbsDimension x="730" y="599"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban01.png">
+					<Size>
+						<AbsDimension x="355" y="60"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="2" y="5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+
+				<Texture name="$parentIconBox" inherits="BkgTemplate3">
+					<Size>
+						<AbsDimension x="700" y="438"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				
+				<FontString name="$parentTitle" fonttype="BlackFont46"  text="接受任务" shadowcolor="ff6A3A0C">
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="300" y="46"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentTitleBkg">
+							<Offset>
+								<AbsDimension x="30" y="-3"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+
+		<Frames>
+			<Button name="$parentCloseBtn">
+				<Size>
+					<AbsDimension x="53" y="53"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentBkg" relativePoint="topright">
+						<Offset>
+							<AbsDimension x="-17" y="11"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" >
+					<Size>
+						<AbsDimension x="42" y="42"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>NpcTaskFrameClose_OnClick()</OnClick>
+				</Scripts>
+			</Button>
+
+
+			##任务详细面板
+			<Frame name="$parentDetail" hidden="false">
+				<Size>
+					<AbsDimension x="700" y="433"/>
+				</Size>
+				<Anchors>
+					<Anchor point="center" relativePoint="center" relativeTo="$parentIconBox">
+						<Offset>
+							<AbsDimension x="0" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>	
+
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentTaskName"  fonttype="BlackFont38" justifyH="center"  text="疯狂伐木工！">
+							<Color r="98" g="65" b="48"/>
+							<Size>
+								<AbsDimension x="300" y="70"/>
+							</Size>
+							<Anchors>
+								<Anchor point="top" relativePoint="top" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="10"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+
+						<Texture name="$parentLine" file="ui/mobile/texture/uitex2.xml" uvname="npchat_fengexian.png" DrawType="center">
+							<Size>
+								<AbsDimension x="640" y="2"/>
+							</Size>
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="40" y="52"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+							<Center>
+								<Left	offsetX="0"  offsetY="0" w="3"	h="2"/>
+								<Center	offsetX="3" offsetY="0" w="3"	h="2"	/>
+								<Right	offsetX="6" offsetY="0" w="3"	h="2" />
+							</Center>
+						</Texture>
+						
+						<FontString name="$parentTaskContent"  fonttype="BlackFont26" lineInterval="2" autowrap="true" text="">
+							<Color r="98" g="65" b="48"/>
+							<Size>
+								<AbsDimension x="600" y="100"/>
+							</Size>
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="35" y="66"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						
+						<FontString name="$parentTaskScheduleTitle"  fonttype="BlackFont26"  text="$11002">
+							<Color r="98" g="65" b="48"/>
+							<Size>
+								<AbsDimension x="300" y="70"/>
+							</Size>
+							<Anchors>
+								<Anchor point="left" relativePoint="left" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="33" y="-5"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+
+						<FontString name="$parentTaskSchedule"  fonttype="BlackFont26" autowrap="true" lineInterval="2" text="采集木头（0/1）（1/1）">
+							<Color r="98" g="65" b="48"/>
+							<Size>
+								<AbsDimension x="600" y="70"/>
+							</Size>
+							<Anchors>
+								<Anchor point="left" relativePoint="left" relativeTo="$parentTaskScheduleTitle">
+									<Offset>
+										<AbsDimension x="70" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+
+						<FontString name="$parentRewardTitle"  fonttype="BlackFont26"  text="$11003">
+							<Color r="98" g="65" b="48"/>
+							<Size>
+								<AbsDimension x="300" y="70"/>
+							</Size>
+							<Anchors>
+								<Anchor point="left" relativePoint="left" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="35" y="80"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+
+						<FontString name="$parentDeliveryTargetTitle"  fonttype="BlackFont26"  text="$11004">
+							<Color r="98" g="65" b="48"/>
+							<Size>
+								<AbsDimension x="300" y="70"/>
+							</Size>
+							<Anchors>
+								<Anchor point="Bottomright" relativePoint="Bottomright" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="58" y="-40"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Frames>			
+					<Button name = "$parentRewardItem1" inherits = "AdventrueNoteRewardBtnTemplate" hidden="false">
+						<Anchors>
+							<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentRewardTitle">
+								<Offset>
+									<AbsDimension x="80" y="-6"/>
+								</Offset>
+							</Anchor>
+						</Anchors>	
+						<Scripts>
+							<OnClick></OnClick>
+						</Scripts>
+					</Button>
+
+					<Button name = "$parentRewardItem2" inherits = "AdventrueNoteRewardBtnTemplate" hidden="false">
+						<Anchors>
+							<Anchor point="left" relativePoint="left" relativeTo="$parentRewardItem1">
+								<Offset>
+									<AbsDimension x="135" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>	
+						<Scripts>
+							<OnClick></OnClick>
+						</Scripts>
+					</Button>
+
+					<Button name = "$parentRewardItem3" inherits = "AdventrueNoteRewardBtnTemplate" hidden="false">
+						<Anchors>
+							<Anchor point="left" relativePoint="left" relativeTo="$parentRewardItem2">
+								<Offset>
+									<AbsDimension x="135" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>	
+						<Scripts>
+							<OnClick></OnClick>
+						</Scripts>
+					</Button>
+
+					<Button name = "$parentRewardItem4" inherits = "AdventrueNoteRewardBtnTemplate" hidden="false">
+						<Anchors>
+							<Anchor point="left" relativePoint="left" relativeTo="$parentRewardItem3">
+								<Offset>
+									<AbsDimension x="135" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>	
+						<Scripts>
+							<OnClick></OnClick>
+						</Scripts>
+					</Button>
+
+					<Button name="$parentTargetNpc"  >
+						<Size>
+							<AbsDimension x="74" y="75"/>
+						</Size>
+						<Anchors>
+							<Anchor point="left" relativeTo="$parentDeliveryTargetTitle" relativePoint="left">
+								<Offset>
+									<AbsDimension x="130" y="-50"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<Texture name="$parentIcon" file="ui/mobile/texture/uitex2.xml" uvname="npchat_bd_role" >
+									
+									<Size>
+										<AbsDimension x="64" y="65"/>
+									</Size>
+									<Anchors> 
+										<Anchor point="center" relativePoint="center" relativeTo="$parentNormal" >
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+							</Layer>
+						</Layers>
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex2.xml" uvname="npchat_bd_role" />
+						<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex2.xml" uvname="npchat_bd_role" >
+							<Size>
+								<AbsDimension x="74" y="75"/>
+							</Size>
+							<Anchors>
+								<Anchor point="right" relativePoint="right" relativeTo="$parentNormal">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</PushedTexture>
+						<CheckedTexture name="$parentCheckedBG" file="ui/mobile/texture/uitex2.xml" uvname="npchat_bd_role">
+							<Size>
+								<AbsDimension x="74" y="75"/>
+							</Size>
+							<Anchors>
+								<Anchor point="right" relativePoint="right" relativeTo="$parentNormal">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</CheckedTexture>	
+					</Button>
+
+
+				</Frames>
+				<Scripts>
+					<OnShow></OnShow>
+				</Scripts>
+
+			</Frame>
+
+			<Button name="$parentLeftBtn" >
+				<Size>
+					<AbsDimension x="169" y="55"/>
+				</Size>
+				<Anchors>
+					<Anchor point="bottomLeft" relativeTo="$parentBkg" relativePoint="bottomLeft">
+						<Offset>
+							<AbsDimension x="110" y="-17"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentName" fonttype="BlackFont24" text="$11052" justifyH="center" fontStyle="border">
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="180" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="fhjm_btn01.png"/>
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="fhjm_btn01.png">
+					<Size>
+						<AbsDimension x="165" y="52"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>NpcTaskFrame_LeftOnClick();</OnClick>
+				</Scripts>
+			</Button>
+
+			<Button name="$parentRightBtn" >
+				<Size>
+					<AbsDimension x="169" y="55"/>
+				</Size>
+				<Anchors>
+					<Anchor point="Bottomright" relativeTo="$parentBkg" relativePoint="Bottomright">
+						<Offset>
+							<AbsDimension x="-110" y="-17"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentName" fonttype="BlackFont24" text="$11218" justifyH="center" fontStyle="border">
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="180" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="fhjm_btn02.png"/>
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="fhjm_btn02.png">
+					<Size>
+						<AbsDimension x="165" y="52"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>NpcTaskFrame_RightOnClick();</OnClick>
+				</Scripts>
+			</Button>
+		
+		</Frames>
+
+		<Scripts>
+			<OnLoad>NpcTaskFrame_OnLoad();</OnLoad>
+			<OnEvent>NpcTaskFrame_OnEvent();</OnEvent>
+			<OnShow>NpcTaskFrame_OnShow();</OnShow>
+			<OnHide>NpcTaskFrame_OnHide();</OnHide>
+		</Scripts>
+
+	</Frame>
+
+</Ui>

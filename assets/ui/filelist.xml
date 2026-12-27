@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Texture Name="09" Path="ui/mobile/texture2/uitex.xml"/>
+
+<Texture Name="czjm_icon07" Path="ui/mobile/texture2/uitex.xml"/>
+
+<Texture Name="lzy_16" Path="ui/mobile/texture2/uitex4.xml"/>
+
+<Texture Name="fxjm_icon02" Path="ui/mobile/texture2/uitex3.xml"/>
+
+<Texture Name="luzhi_start" Path="ui/mobile/texture2/uitex2.xml"/>
+
+<Texture Name="luzhi_stop" Path="ui/mobile/texture2/uitex2.xml"/>
+
+<Texture Name="xsyd_diban05.png" Path="ui/mobile/texture2/uitex.xml"/>
+
+<Texture Name="xsyd_wenli01.png" Path="ui/mobile/texture2/uitex.xml"/>
+
+<Texture Name="xsyd_icon_atc.png" Path="ui/mobile/texture2/uitex2.xml"/>
+
+<Texture Name="juese_gezi04.png" Path="ui/mobile/texture2/uitcomm1.xml"/>
+
+<Texture Name="juese_xuanzhong.png" Path="ui/mobile/texture2/uitcomm1.xml"/>
+
+<Texture Name="czjm_kjj.png" Path="ui/mobile/texture2/uitex3.xml"/>
+
+<Texture Name="czjm_btn_zhuoji.png" Path="ui/mobile/texture2/uitex.xml"/>
+
+<Texture Name="czjm_ditudi.png" Path="ui/mobile/texture2/uitex.xml"/>
+
+<Texture Name="czjm_dituzz.png" Path="ui/mobile/texture2/uitex.xml"/>
+
+<Texture Name="lzy_07" Path="ui/mobile/texture2/uitex4.xml"/>
+
+<Texture Name="dtch_icon02" Path="ui/mobile/texture2/uitex3.xml"/>
+
+<Texture Name="czjm_btn_jiangbei.png" Path="ui/mobile/texture2/uitex.xml"/>
+
+<Texture Name="lzy_33" Path="ui/mobile/texture2/uitex4.xml"/>
+
+<Texture Name="lzy_34" Path="ui/mobile/texture2/uitex4.xml"/>
+
+<Texture Name="voice_switch" Path="ui/mobile/texture2/uitex4.xml"/>
+
+<Texture Name="speak_on" Path="ui/mobile/texture2/uitex4.xml"/>
+
+<Texture Name="play_on" Path="ui/mobile/texture2/uitex4.xml"/>
+
+<Texture Name="speakicon_on.png" Path="ui/mobile/texture2/uitex4.xml"/>
+
+<Texture Name="cdbf_icon01.png" Path="ui/mobile/texture2/uitex3.xml"/>
+
+<Texture Name="xsyd_icon_beibao.png" Path="ui/mobile/texture2/uitex.xml"/>
+

@@ -1,0 +1,494 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<Ui>
+	<Script file="ui/mobile/CommandHelp.lua" />
+	<!--命令帮助-->
+	<Frame name="CommandHelpFrame" parent="UIClient" frameStrata="HIGH" framelevel="3500" input_transparent="true">
+		<Size>
+			<RelDimension x="1.0" y="1.0" />
+		</Size>
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+			</Layer>
+		</Layers>
+		<Frames>
+			<Frame name="$parentContent" hidden="false">
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentPic" file="ui/mobile/texture/bigtex_comm/CommandHelpBkg.png" >
+							<Size>
+								<AbsDimension x="1280" y="720"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativeTo="$parent" relativePoint="center">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<FontString name="$parentPage" justifyH="center" fonttype="BlackFont28" fontStyle="border" text="1/3">
+							<Color r="98" g="65" b="48"/>
+							<Size>
+								<AbsDimension x="70" y="28"/>
+							</Size>
+							<Anchors>
+								<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentPic">
+									<Offset>
+										<AbsDimension x="0" y="-54"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Frames>
+					<Frame name="$parentWords1" hidden="true">
+						<Size>
+							<AbsDimension x="1280" y="720"/>
+						</Size>
+						<Anchors>
+							<Anchor point="center" relativeTo="$parent" relativePoint="center">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<FontString name="$parentTitle" fonttype="BlackFont38" fontStyle="border" text="$4938">
+									<Color r="248" g="182" b="10"/>
+									<Size>
+										<AbsDimension x="400" y="39"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="164" y="46"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont1" justifyH="center" lineInterval="8" fonttype="BlackFont21" fontStyle="border" text="$4939">
+									<Color r="140" g="100" b="52"/>
+									<Size>
+										<AbsDimension x="100" y="55"/>
+									</Size>
+									<Anchors>
+										<Anchor point="top" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="364" y="110"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont2" justifyH="center" fonttype="BlackFont21" fontStyle="border" text="$4940">
+									<Color r="253" g="249" b="213"/>
+									<Size>
+										<AbsDimension x="100" y="22"/>
+									</Size>
+									<Anchors>
+										<Anchor point="top" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="678" y="121"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont3" justifyH="right" fonttype="BlackFont21" fontStyle="border" text="$4941">
+									<Color r="253" g="249" b="213"/>
+									<Size>
+										<AbsDimension x="100" y="22"/>
+									</Size>
+									<Anchors>
+										<Anchor point="right" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="279" y="231"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont4" justifyH="left" fonttype="BlackFont21" fontStyle="border" text="$4942">
+									<Color r="253" g="249" b="213"/>
+									<Size>
+										<AbsDimension x="100" y="22"/>
+									</Size>
+									<Anchors>
+										<Anchor point="left" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="449" y="231"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont5" justifyH="center" fonttype="BlackFont21" fontStyle="border" text="$4943">
+									<Color r="253" g="249" b="213"/>
+									<Size>
+										<AbsDimension x="100" y="22"/>
+									</Size>
+									<Anchors>
+										<Anchor point="top" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="366" y="277"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont6" justifyH="left" fonttype="BlackFont24" fontStyle="border" text="$4944">
+									<Color r="140" g="100" b="52"/>
+									<Size>
+										<AbsDimension x="360" y="25"/>
+									</Size>
+									<Anchors>
+										<Anchor point="left" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="333" y="350"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont7" justifyH="left" fonttype="BlackFont24" fontStyle="border" text="$4945">
+									<Color r="140" g="100" b="52"/>
+									<Size>
+										<AbsDimension x="360" y="25"/>
+									</Size>
+									<Anchors>
+										<Anchor point="left" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="333" y="449"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont8" justifyH="right" lineInterval="3" fonttype="BlackFont24" fontStyle="border" text="$4946">
+									<Color r="253" g="249" b="213"/>
+									<Size>
+										<AbsDimension x="360" y="55"/>
+									</Size>
+									<Anchors>
+										<Anchor point="right" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="624" y="184"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont9" justifyH="left" lineInterval="3" fonttype="BlackFont24" fontStyle="border" text="$4947">
+									<Color r="253" g="249" b="213"/>
+									<Size>
+										<AbsDimension x="360" y="55"/>
+									</Size>
+									<Anchors>
+										<Anchor point="left" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="729" y="183"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+					</Frame>
+					<Frame name="$parentWords2" hidden="true">
+						<Size>
+							<AbsDimension x="1280" y="720"/>
+						</Size>
+						<Anchors>
+							<Anchor point="center" relativeTo="$parent" relativePoint="center">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<FontString name="$parentTitle" fonttype="BlackFont38" fontStyle="border" text="$4948">
+									<Color r="248" g="182" b="10"/>
+									<Size>
+										<AbsDimension x="400" y="39"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="164" y="46"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont1" fonttype="BlackFont24" fontStyle="border" text="$4949">
+									<Color r="140" g="100" b="52"/>
+									<Size>
+										<AbsDimension x="400" y="25"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="324" y="110"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont2" fonttype="BlackFont24" fontStyle="border" text="$4950">
+									<Color r="140" g="100" b="52"/>
+									<Size>
+										<AbsDimension x="400" y="25"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentFont1">
+											<Offset>
+												<AbsDimension x="-80" y="56"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont3" fonttype="BlackFont24" fontStyle="border" text="$4951">
+									<Color r="140" g="100" b="52"/>
+									<Size>
+										<AbsDimension x="400" y="25"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentFont2">
+											<Offset>
+												<AbsDimension x="80" y="187"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont4" fonttype="BlackFont24" fontStyle="border" text="$4952">
+									<Color r="140" g="100" b="52"/>
+									<Size>
+										<AbsDimension x="400" y="25"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentFont3">
+											<Offset>
+												<AbsDimension x="0" y="98"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+					</Frame>
+					<Frame name="$parentWords3" hidden="true">
+						<Size>
+							<AbsDimension x="1280" y="720"/>
+						</Size>
+						<Anchors>
+							<Anchor point="center" relativeTo="$parent" relativePoint="center">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<FontString name="$parentTitle" fonttype="BlackFont38" fontStyle="border" text="$4953">
+									<Color r="248" g="182" b="10"/>
+									<Size>
+										<AbsDimension x="400" y="39"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="164" y="46"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont1" fonttype="BlackFont24" fontStyle="border" text="$4954">
+									<Color r="140" g="100" b="52"/>
+									<Size>
+										<AbsDimension x="400" y="25"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="420" y="142"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont2" fonttype="BlackFont24" fontStyle="border" text="$4955">
+									<Color r="140" g="100" b="52"/>
+									<Size>
+										<AbsDimension x="400" y="25"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentFont1">
+											<Offset>
+												<AbsDimension x="-100" y="98"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont3" fonttype="BlackFont24" fontStyle="border" text="$4956">
+									<Color r="140" g="100" b="52"/>
+									<Size>
+										<AbsDimension x="400" y="25"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentFont2">
+											<Offset>
+												<AbsDimension x="0" y="96"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentFont4" fonttype="BlackFont24" fontStyle="border" text="$4957">
+									<Color r="140" g="100" b="52"/>
+									<Size>
+										<AbsDimension x="400" y="25"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentFont3">
+											<Offset>
+												<AbsDimension x="110" y="89"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+					</Frame>
+					<Button name="$parentCloseBtn" hidden="true">
+						<Size>
+							<AbsDimension x="49" y="49"/>
+						</Size>
+						<Anchors>
+							<Anchor point="center" relativeTo="$parentPic" relativePoint="topright">
+								<Offset>
+									<AbsDimension x="-117" y="74"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitpc.xml" uvname="xsyd_guanbianniu.png" UVType="turn180"/>
+						<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitpc.xml" uvname="xsyd_guanbianniu.png" >
+							<Size>
+								<AbsDimension x="40" y="40"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</PushedTexture>
+						<Scripts>
+							<OnClick>CommandHelpFrameContentCloseBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+
+					<!--左右键提示信息-->
+					<Frame name="$parentLeftInfoFrame" hidden="true">
+						<Size>
+							<AbsDimension x="180" y="20"/>
+						</Size>
+						<Anchors>
+							<Anchor point="right" relativeTo="$parentLeftBtn" relativePoint="left">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<FontString name="$parentLeftTip" fonttype="BlackFont18" text="$5224" hidden="false">
+									<Color r="122" g="48" b="10"/>
+									<Size>
+										<AbsDimension x="180" y="20"/>
+									</Size>
+									<Anchors>
+										<Anchor point="right" relativePoint="right" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+					</Frame>
+
+					<Frame name="$parentRightInfoFrame" hidden="false">
+						<Size>
+							<AbsDimension x="180" y="20"/>
+						</Size>
+						<Anchors>
+							<Anchor point="left" relativeTo="$parentRightBtn" relativePoint="right">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<FontString name="$parentRightTip" fonttype="BlackFont18" text="$5225" hidden="false">
+									<Color r="122" g="48" b="10"/>
+									<Size>
+										<AbsDimension x="180" y="20"/>
+									</Size>
+									<Anchors>
+										<Anchor point="left" relativePoint="left" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+					</Frame>
+
+					<Button name="$parentLeftBtn">
+						<Size>
+							<AbsDimension x="57" y="44"/>
+						</Size>
+						<Anchors>
+							<Anchor point="right" relativeTo="$parentPage" relativePoint="left">
+								<Offset>
+									<AbsDimension x="-25" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitpc.xml" uvname="xsyd_jiantou01.png" />
+						<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitpc.xml" uvname="xsyd_jiantou02.png" />
+						<Scripts>
+							<OnClick>CommandHelpFrameContentLeftBtn_OnClick()</OnClick>
+						</Scripts>
+					</Button>
+					<Button name="$parentRightBtn">
+						<Size>
+							<AbsDimension x="57" y="44"/>
+						</Size>
+						<Anchors>
+							<Anchor point="left" relativeTo="$parentPage" relativePoint="right">
+								<Offset>
+									<AbsDimension x="25" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitpc.xml" uvname="xsyd_jiantou01.png" UVType="mirroeu"/>
+						<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitpc.xml" uvname="xsyd_jiantou02.png" UVType="mirroeu"/>
+						<Scripts>
+							<OnClick>CommandHelpFrameContentRightBtn_OnClick()</OnClick>
+						</Scripts>
+					</Button>
+				</Frames>
+				<Scripts>
+					<OnLoad>CommandHelpFrameContent_OnLoad()</OnLoad>
+					<OnShow>CommandHelpFrameContent_OnShow();</OnShow>
+					<OnHide>CommandHelpFrameContent_OnHide();</OnHide>
+					<OnUpdate>CommandHelpFrameContent_OnUpdate();</OnUpdate>
+				</Scripts>
+			</Frame>
+		</Frames>
+	</Frame>
+</Ui>

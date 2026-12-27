@@ -1,0 +1,1864 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<Ui>
+ 	<Script file="ui/mobile/blueprintdrawing.lua" />
+	
+	<Frame name="BluePrintDrawingFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="10">
+		<Size>
+			<AbsDimension x="1129" y="575"/>
+		</Size>
+		<Anchors>
+			<Anchor point="bottom" relativePoint="top" relativeTo="PlayShortcut">
+				<Offset>
+					<AbsDimension x="0" y="-15" />
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" inherits="BkgTemplate18"/>
+				<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban01.png">
+					<Size>
+						<AbsDimension x="355" y="60"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="2" y="5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentTitle" fonttype="BlackFont46" fontStyle="border" text="图纸名称" shadowcolor="ff6A3A0C">
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="300" y="46"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentTitleBkg">
+							<Offset>
+								<AbsDimension x="25" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentVLine" inherits="LineTemplate1">
+					<Size>
+						<AbsDimension x="69" y="508"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="0" y="62"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentLeftTitle" justifyW="center" justifyH="center" fonttype="BlackFont26" text="物品栏">
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="500" y="34"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="topleft" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="280" y="83"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentLeftBkg" inherits="BkgTemplate3">
+					<Size>
+						<AbsDimension x="527" y="434"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="20" y="60"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+
+
+				<FontString name="$parentBlueprintInfo" justifyH="center" fonttype="BlackFont22" text="图纸信息">
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="300" y="34"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentRightBkg">
+							<Offset>
+								<AbsDimension x="0" y="40"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentRangeTitle" justifyH="left" fonttype="BlackFont18" text="建筑范围：">
+					<Color r="113" g="101" b="87"/>
+					<Size>
+						<AbsDimension x="300" y="34"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottomleft" relativePoint="bottomleft" relativeTo="$parentRightBkg">
+							<Offset>
+								<AbsDimension x="12" y="76"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentRange" justifyH="left" fonttype="BlackFont18" text="20x20x20">
+					<Color r="113" g="101" b="87"/>
+					<Size>
+						<AbsDimension x="300" y="34"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentRangeTitle">
+							<Offset>
+								<AbsDimension x="87" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentAuthorTitle" justifyH="left" fonttype="BlackFont18" text="作者：">
+					<Color r="113" g="101" b="87"/>
+					<Size>
+						<AbsDimension x="300" y="34"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottomleft" relativePoint="bottomleft" relativeTo="$parentRightBkg">
+							<Offset>
+								<AbsDimension x="12" y="104"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentAuthor" justifyH="left" fonttype="BlackFont18" text="名字最多七个字">
+					<Color r="113" g="101" b="87"/>
+					<Size>
+						<AbsDimension x="300" y="34"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentAuthorTitle">
+							<Offset>
+								<AbsDimension x="51" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentDescribeTitle" justifyH="left" fonttype="BlackFont18" text="描述：">
+					<Color r="113" g="101" b="87"/>
+					<Size>
+						<AbsDimension x="300" y="34"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottomleft" relativePoint="bottomleft" relativeTo="$parentRightBkg">
+							<Offset>
+								<AbsDimension x="12" y="130"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentDescribe" justifyH="left" fonttype="BlackFont18" autowrap="true" text="描述32字描述32字描述32字描述32字描述32字描述32字描述32字描述32字描述32字描述32字描述32字描述32字描述32字描述32字描述32字描述32字描述32字描述32字描述32字描述32字描述32字描述32字描述32字描述32字描述32字描述32字描述32字描述32字描述32字描述32字描述32字描述32字描述32字描述32字描述32字">
+					<Color r="113" g="101" b="87"/>
+					<Size>
+						<AbsDimension x="450" y="50"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentDescribeTitle">
+							<Offset>
+								<AbsDimension x="51" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentLine" file="ui/mobile/texture/uitex3.xml" uvname="zhiling_line.png" abs_x="500" abs_y="2">
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentRightBkg">
+							<Offset>
+								<AbsDimension x="0" y="33"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+
+				<FontString name="$parentNum" justifyH="left" fonttype="BlackFont22" text="50/200">
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="150" y="50"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentRightBkg">
+							<Offset>
+								<AbsDimension x="10" y="-20"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentRightBkg" inherits="BkgTemplate3">
+					<Size>
+						<AbsDimension x="527" y="275"/>
+					</Size>
+					<Anchors>
+						<Anchor point="right" relativePoint="right" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="-15" y="-20"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentRightTitle" justifyH="center" fonttype="BlackFont26" text="所需材料">
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="300" y="34"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentRightBkg">
+							<Offset>
+								<AbsDimension x="0" y="-40"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentDesc" fonttype="BlackFont21" lineInterval="2" fontStyle="border">
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="500" y="22"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentTitleBkg">
+							<Offset>
+								<AbsDimension x="50" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Button name="$parentHelpBtn">
+                <Size>
+                    <AbsDimension x="48" y="51"/>
+                </Size>
+                <Anchors>
+                    <Anchor point="left" relativePoint="right" relativeTo="$parentTitle">
+                        <Offset>
+                            <AbsDimension x="-50" y="0"/>
+                        </Offset>
+                    </Anchor>
+                </Anchors>
+                <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="mngf_bzanniu.png"/>
+                <PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="mngf_bzanniu.png">
+                    <Size>
+                        <AbsDimension x="45" y="48"/>
+                    </Size>
+                    <Anchors>
+                        <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="0" y="0"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </PushedTexture>
+                <Scripts>
+                    <OnClick>BFHelpBtn_OnClick()</OnClick>
+                </Scripts>
+            </Button>
+			<Button name="$parentCloseBtn">
+				<Size>
+					<AbsDimension x="53" y="53"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentBkg" relativePoint="topright">
+						<Offset>
+							<AbsDimension x="-17" y="11"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" >
+					<Size>
+						<AbsDimension x="42" y="42"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick> BlueprintDrawingFrameClose_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="$parentPutInBtn" inherits="BtnTemplate1">
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentBkg" relativePoint="topright">
+						<Offset>
+							<AbsDimension x="-22" y="70"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<FontString name="$parentName" fonttype="BlackFont24" justifyH="center" text="一键放入">
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="150" y="28"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="4"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Scripts>
+					<OnClick>BF_PutInAll_OnClick();</OnClick>
+				</Scripts>
+			</Button>   
+			<SlidingFrame platform="mobile" name="BluePrintLeftBox" slidingY="true" slideplane="$parentPlane">
+				<Size>
+					<AbsDimension x="503" y="414"/>
+				</Size>
+				<Anchors>
+				<Anchor point="top" relativePoint="top" relativeTo="$parentLeftBkg">
+						<Offset>
+							<AbsDimension x="0" y="10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Frames>
+					<Frame name="$parentPlane" hidden="true">
+						<Size>
+							<AbsDimension x="503" y="580"/>
+						</Size>
+					</Frame>
+					<Button name="$parentItem1" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem2" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem3" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem4" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem5" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem6" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem7" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem8" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem9" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem10" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem11" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem12" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem13" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem14" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem15" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem16" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem17" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem18" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem19" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem20" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem21" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem22" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem23" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem24" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem25" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem26" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem27" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem28" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem29" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem30" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem31" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem32" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem33" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem34" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem35" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem36" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem37" inherits="CraftingTableGridBtnTemplate" />
+					<Button name="$parentItem38" inherits="CraftingTableGridBtnTemplate" />
+				</Frames>
+			</SlidingFrame>
+			<SlidingFrame platform="pc" name="BluePrintLeftBox" slidingY="true" slideplane="$parentPlane">
+				<Size>
+					<AbsDimension x="503" y="414"/>
+				</Size>
+				<Anchors>
+				<Anchor point="top" relativePoint="top" relativeTo="$parentLeftBkg">
+						<Offset>
+							<AbsDimension x="0" y="10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Frames>
+					<Frame name="$parentPlane" hidden="true">
+						<Size>
+							<AbsDimension x="503" y="580"/>
+						</Size>
+					</Frame>
+					<Button name="$parentItem1" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem2" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem3" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem4" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem5" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem6" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem7" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem8" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem9" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem10" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem11" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem12" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem13" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem14" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem15" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem16" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem17" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem18" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem19" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem20" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem21" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem22" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem23" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem24" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem25" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem26" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem27" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem28" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem29" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem30" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem31" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem32" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem33" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem34" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem35" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem36" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem37" inherits="GridButtonTemplate2" />
+					<Button name="$parentItem38" inherits="GridButtonTemplate2" />
+				</Frames>
+			</SlidingFrame>
+			<SlidingFrame platform="mobile" name="BluePrintRightBox" slidingY="true" slideplane="$parentPlane">
+				<Size>
+					<AbsDimension x="503" y="245"/>
+				</Size>
+				<Anchors>
+				<Anchor point="top" relativePoint="top" relativeTo="$parentRightBkg">
+						<Offset>
+							<AbsDimension x="0" y="10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Frames>
+					<Frame name="$parentPlane" hidden="true">
+						<Size>
+							<AbsDimension x="503" y="1000"/>
+						</Size>
+					</Frame>
+						<Button name="$parentStuffItem1" inherits="CraftingTableGridBtnTemplate" id="27001"/>
+						<Button name="$parentStuffItem2" inherits="CraftingTableGridBtnTemplate" id="27002"/>
+						<Button name="$parentStuffItem3" inherits="CraftingTableGridBtnTemplate" id="27003"/>
+						<Button name="$parentStuffItem4" inherits="CraftingTableGridBtnTemplate" id="27004"/>
+						<Button name="$parentStuffItem5" inherits="CraftingTableGridBtnTemplate" id="27005"/>
+						<Button name="$parentStuffItem6" inherits="CraftingTableGridBtnTemplate" id="27006"/>
+						<Button name="$parentStuffItem7" inherits="CraftingTableGridBtnTemplate" id="27007"/>
+						<Button name="$parentStuffItem8" inherits="CraftingTableGridBtnTemplate" id="27008"/>
+						<Button name="$parentStuffItem9" inherits="CraftingTableGridBtnTemplate" id="27009"/>
+						<Button name="$parentStuffItem10" inherits="CraftingTableGridBtnTemplate" id="27010"/>
+						<Button name="$parentStuffItem11" inherits="CraftingTableGridBtnTemplate" id="27011"/>
+						<Button name="$parentStuffItem12" inherits="CraftingTableGridBtnTemplate" id="27012"/>
+						<Button name="$parentStuffItem13" inherits="CraftingTableGridBtnTemplate" id="27013"/>
+						<Button name="$parentStuffItem14" inherits="CraftingTableGridBtnTemplate" id="27014"/>
+						<Button name="$parentStuffItem15" inherits="CraftingTableGridBtnTemplate" id="27015"/>
+						<Button name="$parentStuffItem16" inherits="CraftingTableGridBtnTemplate" id="27016"/>
+						<Button name="$parentStuffItem17" inherits="CraftingTableGridBtnTemplate" id="27017"/>
+						<Button name="$parentStuffItem18" inherits="CraftingTableGridBtnTemplate" id="27018"/>
+						<Button name="$parentStuffItem19" inherits="CraftingTableGridBtnTemplate" id="27019"/>
+						<Button name="$parentStuffItem20" inherits="CraftingTableGridBtnTemplate" id="27020"/>
+						<Button name="$parentStuffItem21" inherits="CraftingTableGridBtnTemplate" id="27021"/>
+						<Button name="$parentStuffItem22" inherits="CraftingTableGridBtnTemplate" id="27022"/>
+						<Button name="$parentStuffItem23" inherits="CraftingTableGridBtnTemplate" id="27023"/>
+						<Button name="$parentStuffItem24" inherits="CraftingTableGridBtnTemplate" id="27024"/>
+						<Button name="$parentStuffItem25" inherits="CraftingTableGridBtnTemplate" id="27025"/>	
+						<Button name="$parentStuffItem26" inherits="CraftingTableGridBtnTemplate" id="27026"/>
+						<Button name="$parentStuffItem27" inherits="CraftingTableGridBtnTemplate" id="27027"/>
+						<Button name="$parentStuffItem28" inherits="CraftingTableGridBtnTemplate" id="27028"/>
+						<Button name="$parentStuffItem29" inherits="CraftingTableGridBtnTemplate" id="27029"/>
+						<Button name="$parentStuffItem30" inherits="CraftingTableGridBtnTemplate" id="27030"/>
+						<Button name="$parentStuffItem31" inherits="CraftingTableGridBtnTemplate" id="27031"/>
+						<Button name="$parentStuffItem32" inherits="CraftingTableGridBtnTemplate" id="27032"/>
+						<Button name="$parentStuffItem33" inherits="CraftingTableGridBtnTemplate" id="27033"/>
+						<Button name="$parentStuffItem34" inherits="CraftingTableGridBtnTemplate" id="27034"/>
+						<Button name="$parentStuffItem35" inherits="CraftingTableGridBtnTemplate" id="27035"/>
+						<Button name="$parentStuffItem36" inherits="CraftingTableGridBtnTemplate" id="27036"/>
+						<Button name="$parentStuffItem37" inherits="CraftingTableGridBtnTemplate" id="27037"/>
+						<Button name="$parentStuffItem38" inherits="CraftingTableGridBtnTemplate" id="27038"/>
+						<Button name="$parentStuffItem39" inherits="CraftingTableGridBtnTemplate" id="27039"/>
+						<Button name="$parentStuffItem40" inherits="CraftingTableGridBtnTemplate" id="27040"/>
+						<Button name="$parentStuffItem41" inherits="CraftingTableGridBtnTemplate" id="27041"/>
+						<Button name="$parentStuffItem42" inherits="CraftingTableGridBtnTemplate" id="27042"/>
+						<Button name="$parentStuffItem43" inherits="CraftingTableGridBtnTemplate" id="27043"/>
+						<Button name="$parentStuffItem44" inherits="CraftingTableGridBtnTemplate" id="27044"/>
+						<Button name="$parentStuffItem45" inherits="CraftingTableGridBtnTemplate" id="27045"/>
+						<Button name="$parentStuffItem46" inherits="CraftingTableGridBtnTemplate" id="27046"/>
+						<Button name="$parentStuffItem47" inherits="CraftingTableGridBtnTemplate" id="27047"/>
+						<Button name="$parentStuffItem48" inherits="CraftingTableGridBtnTemplate" id="27048"/>
+						<Button name="$parentStuffItem49" inherits="CraftingTableGridBtnTemplate" id="27049"/>
+						<Button name="$parentStuffItem50" inherits="CraftingTableGridBtnTemplate" id="27050"/>
+						<Button name="$parentStuffItem51" inherits="CraftingTableGridBtnTemplate" id="27051"/>
+						<Button name="$parentStuffItem52" inherits="CraftingTableGridBtnTemplate" id="27052"/>
+						<Button name="$parentStuffItem53" inherits="CraftingTableGridBtnTemplate" id="27053"/>
+						<Button name="$parentStuffItem54" inherits="CraftingTableGridBtnTemplate" id="27054"/>
+						<Button name="$parentStuffItem55" inherits="CraftingTableGridBtnTemplate" id="27055"/>
+						<Button name="$parentStuffItem56" inherits="CraftingTableGridBtnTemplate" id="27056"/>
+						<Button name="$parentStuffItem57" inherits="CraftingTableGridBtnTemplate" id="27057"/>
+						<Button name="$parentStuffItem58" inherits="CraftingTableGridBtnTemplate" id="27058"/>
+						<Button name="$parentStuffItem59" inherits="CraftingTableGridBtnTemplate" id="27059"/>
+						<Button name="$parentStuffItem60" inherits="CraftingTableGridBtnTemplate" id="27060"/>
+						<Button name="$parentStuffItem61" inherits="CraftingTableGridBtnTemplate" id="27061"/>
+						<Button name="$parentStuffItem62" inherits="CraftingTableGridBtnTemplate" id="27062"/>
+						<Button name="$parentStuffItem63" inherits="CraftingTableGridBtnTemplate" id="27063"/>
+						<Button name="$parentStuffItem64" inherits="CraftingTableGridBtnTemplate" id="27064"/>
+						<Button name="$parentStuffItem65" inherits="CraftingTableGridBtnTemplate" id="27065"/>
+						<Button name="$parentStuffItem66" inherits="CraftingTableGridBtnTemplate" id="27066"/>
+						<Button name="$parentStuffItem67" inherits="CraftingTableGridBtnTemplate" id="27067"/>
+						<Button name="$parentStuffItem68" inherits="CraftingTableGridBtnTemplate" id="27068"/>
+						<Button name="$parentStuffItem69" inherits="CraftingTableGridBtnTemplate" id="27069"/>
+						<Button name="$parentStuffItem70" inherits="CraftingTableGridBtnTemplate" id="27070"/>
+						<Button name="$parentStuffItem71" inherits="CraftingTableGridBtnTemplate" id="27071"/>
+						<Button name="$parentStuffItem72" inherits="CraftingTableGridBtnTemplate" id="27072"/>
+						<Button name="$parentStuffItem73" inherits="CraftingTableGridBtnTemplate" id="27073"/>
+						<Button name="$parentStuffItem74" inherits="CraftingTableGridBtnTemplate" id="27074"/>
+						<Button name="$parentStuffItem75" inherits="CraftingTableGridBtnTemplate" id="27075"/>
+						<Button name="$parentStuffItem76" inherits="CraftingTableGridBtnTemplate" id="27076"/>
+						<Button name="$parentStuffItem77" inherits="CraftingTableGridBtnTemplate" id="27077"/>
+						<Button name="$parentStuffItem78" inherits="CraftingTableGridBtnTemplate" id="27078"/>
+						<Button name="$parentStuffItem79" inherits="CraftingTableGridBtnTemplate" id="27079"/>
+						<Button name="$parentStuffItem80" inherits="CraftingTableGridBtnTemplate" id="27080"/>
+						<Button name="$parentStuffItem81" inherits="CraftingTableGridBtnTemplate" id="27081"/>
+						<Button name="$parentStuffItem82" inherits="CraftingTableGridBtnTemplate" id="27082"/>
+						<Button name="$parentStuffItem83" inherits="CraftingTableGridBtnTemplate" id="27083"/>
+						<Button name="$parentStuffItem84" inherits="CraftingTableGridBtnTemplate" id="27084"/>
+						<Button name="$parentStuffItem85" inherits="CraftingTableGridBtnTemplate" id="27085"/>
+						<Button name="$parentStuffItem86" inherits="CraftingTableGridBtnTemplate" id="27086"/>
+						<Button name="$parentStuffItem87" inherits="CraftingTableGridBtnTemplate" id="27087"/>
+						<Button name="$parentStuffItem88" inherits="CraftingTableGridBtnTemplate" id="27088"/>
+						<Button name="$parentStuffItem89" inherits="CraftingTableGridBtnTemplate" id="27089"/>
+						<Button name="$parentStuffItem90" inherits="CraftingTableGridBtnTemplate" id="27090"/>
+						<Button name="$parentStuffItem91" inherits="CraftingTableGridBtnTemplate" id="27091"/>
+						<Button name="$parentStuffItem92" inherits="CraftingTableGridBtnTemplate" id="27092"/>
+						<Button name="$parentStuffItem93" inherits="CraftingTableGridBtnTemplate" id="27093"/>
+						<Button name="$parentStuffItem94" inherits="CraftingTableGridBtnTemplate" id="27094"/>
+						<Button name="$parentStuffItem95" inherits="CraftingTableGridBtnTemplate" id="27095"/>
+						<Button name="$parentStuffItem96" inherits="CraftingTableGridBtnTemplate" id="27096"/>
+						<Button name="$parentStuffItem97" inherits="CraftingTableGridBtnTemplate" id="27097"/>
+						<Button name="$parentStuffItem98" inherits="CraftingTableGridBtnTemplate" id="27098"/>
+						<Button name="$parentStuffItem99" inherits="CraftingTableGridBtnTemplate" id="27099"/>
+						<Button name="$parentStuffItem100" inherits="CraftingTableGridBtnTemplate" id="27100"/>
+						<Button name="$parentStuffItem101" inherits="CraftingTableGridBtnTemplate" id="27101"/>
+						<Button name="$parentStuffItem102" inherits="CraftingTableGridBtnTemplate" id="27102"/>
+						<Button name="$parentStuffItem103" inherits="CraftingTableGridBtnTemplate" id="27103"/>
+						<Button name="$parentStuffItem104" inherits="CraftingTableGridBtnTemplate" id="27104"/>
+						<Button name="$parentStuffItem105" inherits="CraftingTableGridBtnTemplate" id="27105"/>	
+						<Button name="$parentStuffItem106" inherits="CraftingTableGridBtnTemplate" id="27106"/>
+						<Button name="$parentStuffItem107" inherits="CraftingTableGridBtnTemplate" id="27107"/>
+						<Button name="$parentStuffItem108" inherits="CraftingTableGridBtnTemplate" id="27108"/>
+						<Button name="$parentStuffItem109" inherits="CraftingTableGridBtnTemplate" id="27109"/>
+						<Button name="$parentStuffItem110" inherits="CraftingTableGridBtnTemplate" id="27110"/>
+						<Button name="$parentStuffItem111" inherits="CraftingTableGridBtnTemplate" id="27111"/>
+						<Button name="$parentStuffItem112" inherits="CraftingTableGridBtnTemplate" id="27112"/>
+						<Button name="$parentStuffItem113" inherits="CraftingTableGridBtnTemplate" id="27113"/>
+						<Button name="$parentStuffItem114" inherits="CraftingTableGridBtnTemplate" id="27114"/>
+						<Button name="$parentStuffItem115" inherits="CraftingTableGridBtnTemplate" id="27115"/>
+						<Button name="$parentStuffItem116" inherits="CraftingTableGridBtnTemplate" id="27116"/>
+						<Button name="$parentStuffItem117" inherits="CraftingTableGridBtnTemplate" id="27117"/>
+						<Button name="$parentStuffItem118" inherits="CraftingTableGridBtnTemplate" id="27118"/>
+						<Button name="$parentStuffItem119" inherits="CraftingTableGridBtnTemplate" id="27119"/>
+						<Button name="$parentStuffItem120" inherits="CraftingTableGridBtnTemplate" id="27120"/>
+						<Button name="$parentStuffItem121" inherits="CraftingTableGridBtnTemplate" id="27121"/>
+						<Button name="$parentStuffItem122" inherits="CraftingTableGridBtnTemplate" id="27122"/>
+						<Button name="$parentStuffItem123" inherits="CraftingTableGridBtnTemplate" id="27123"/>
+						<Button name="$parentStuffItem124" inherits="CraftingTableGridBtnTemplate" id="27124"/>
+						<Button name="$parentStuffItem125" inherits="CraftingTableGridBtnTemplate" id="27125"/>
+						<Button name="$parentStuffItem126" inherits="CraftingTableGridBtnTemplate" id="27126"/>
+						<Button name="$parentStuffItem127" inherits="CraftingTableGridBtnTemplate" id="27127"/>
+						<Button name="$parentStuffItem128" inherits="CraftingTableGridBtnTemplate" id="27128"/>
+						<Button name="$parentStuffItem129" inherits="CraftingTableGridBtnTemplate" id="27129"/>
+						<Button name="$parentStuffItem130" inherits="CraftingTableGridBtnTemplate" id="27130"/>
+						<Button name="$parentStuffItem131" inherits="CraftingTableGridBtnTemplate" id="27131"/>
+						<Button name="$parentStuffItem132" inherits="CraftingTableGridBtnTemplate" id="27132"/>
+						<Button name="$parentStuffItem133" inherits="CraftingTableGridBtnTemplate" id="27133"/>
+						<Button name="$parentStuffItem134" inherits="CraftingTableGridBtnTemplate" id="27134"/>
+						<Button name="$parentStuffItem135" inherits="CraftingTableGridBtnTemplate" id="27135"/>
+						<Button name="$parentStuffItem136" inherits="CraftingTableGridBtnTemplate" id="27136"/>
+						<Button name="$parentStuffItem137" inherits="CraftingTableGridBtnTemplate" id="27137"/>
+						<Button name="$parentStuffItem138" inherits="CraftingTableGridBtnTemplate" id="27138"/>
+						<Button name="$parentStuffItem139" inherits="CraftingTableGridBtnTemplate" id="27139"/>
+						<Button name="$parentStuffItem140" inherits="CraftingTableGridBtnTemplate" id="27140"/>
+						<Button name="$parentStuffItem141" inherits="CraftingTableGridBtnTemplate" id="27141"/>
+						<Button name="$parentStuffItem142" inherits="CraftingTableGridBtnTemplate" id="27142"/>
+						<Button name="$parentStuffItem143" inherits="CraftingTableGridBtnTemplate" id="27143"/>
+						<Button name="$parentStuffItem144" inherits="CraftingTableGridBtnTemplate" id="27144"/>
+						<Button name="$parentStuffItem145" inherits="CraftingTableGridBtnTemplate" id="27145"/>
+						<Button name="$parentStuffItem146" inherits="CraftingTableGridBtnTemplate" id="27146"/>
+						<Button name="$parentStuffItem147" inherits="CraftingTableGridBtnTemplate" id="27147"/>
+						<Button name="$parentStuffItem148" inherits="CraftingTableGridBtnTemplate" id="27148"/>
+						<Button name="$parentStuffItem149" inherits="CraftingTableGridBtnTemplate" id="27149"/>
+						<Button name="$parentStuffItem150" inherits="CraftingTableGridBtnTemplate" id="27150"/>
+						<Button name="$parentStuffItem151" inherits="CraftingTableGridBtnTemplate" id="27151"/>
+						<Button name="$parentStuffItem152" inherits="CraftingTableGridBtnTemplate" id="27152"/>
+						<Button name="$parentStuffItem153" inherits="CraftingTableGridBtnTemplate" id="27153"/>
+						<Button name="$parentStuffItem154" inherits="CraftingTableGridBtnTemplate" id="27154"/>
+						<Button name="$parentStuffItem155" inherits="CraftingTableGridBtnTemplate" id="27155"/>
+						<Button name="$parentStuffItem156" inherits="CraftingTableGridBtnTemplate" id="27156"/>
+						<Button name="$parentStuffItem157" inherits="CraftingTableGridBtnTemplate" id="27157"/>
+						<Button name="$parentStuffItem158" inherits="CraftingTableGridBtnTemplate" id="27158"/>
+						<Button name="$parentStuffItem159" inherits="CraftingTableGridBtnTemplate" id="27159"/>
+						<Button name="$parentStuffItem160" inherits="CraftingTableGridBtnTemplate" id="27160"/>
+						<Button name="$parentStuffItem161" inherits="CraftingTableGridBtnTemplate" id="27161"/>
+						<Button name="$parentStuffItem162" inherits="CraftingTableGridBtnTemplate" id="27162"/>
+						<Button name="$parentStuffItem163" inherits="CraftingTableGridBtnTemplate" id="27163"/>
+						<Button name="$parentStuffItem164" inherits="CraftingTableGridBtnTemplate" id="27164"/>
+						<Button name="$parentStuffItem165" inherits="CraftingTableGridBtnTemplate" id="27165"/>	
+						<Button name="$parentStuffItem166" inherits="CraftingTableGridBtnTemplate" id="27166"/>
+						<Button name="$parentStuffItem167" inherits="CraftingTableGridBtnTemplate" id="27167"/>
+						<Button name="$parentStuffItem168" inherits="CraftingTableGridBtnTemplate" id="27168"/>
+						<Button name="$parentStuffItem169" inherits="CraftingTableGridBtnTemplate" id="27169"/>
+						<Button name="$parentStuffItem170" inherits="CraftingTableGridBtnTemplate" id="27170"/>
+						<Button name="$parentStuffItem171" inherits="CraftingTableGridBtnTemplate" id="27171"/>
+						<Button name="$parentStuffItem172" inherits="CraftingTableGridBtnTemplate" id="27172"/>
+						<Button name="$parentStuffItem173" inherits="CraftingTableGridBtnTemplate" id="27173"/>
+						<Button name="$parentStuffItem174" inherits="CraftingTableGridBtnTemplate" id="27174"/>
+						<Button name="$parentStuffItem175" inherits="CraftingTableGridBtnTemplate" id="27175"/>
+						<Button name="$parentStuffItem176" inherits="CraftingTableGridBtnTemplate" id="27176"/>
+						<Button name="$parentStuffItem177" inherits="CraftingTableGridBtnTemplate" id="27177"/>
+						<Button name="$parentStuffItem178" inherits="CraftingTableGridBtnTemplate" id="27178"/>
+						<Button name="$parentStuffItem179" inherits="CraftingTableGridBtnTemplate" id="27179"/>
+						<Button name="$parentStuffItem180" inherits="CraftingTableGridBtnTemplate" id="27180"/>
+						<Button name="$parentStuffItem181" inherits="CraftingTableGridBtnTemplate" id="27181"/>
+						<Button name="$parentStuffItem182" inherits="CraftingTableGridBtnTemplate" id="27182"/>
+						<Button name="$parentStuffItem183" inherits="CraftingTableGridBtnTemplate" id="27183"/>
+						<Button name="$parentStuffItem184" inherits="CraftingTableGridBtnTemplate" id="27184"/>
+						<Button name="$parentStuffItem185" inherits="CraftingTableGridBtnTemplate" id="27185"/>
+						<Button name="$parentStuffItem186" inherits="CraftingTableGridBtnTemplate" id="27186"/>
+						<Button name="$parentStuffItem187" inherits="CraftingTableGridBtnTemplate" id="27187"/>
+						<Button name="$parentStuffItem188" inherits="CraftingTableGridBtnTemplate" id="27188"/>
+						<Button name="$parentStuffItem189" inherits="CraftingTableGridBtnTemplate" id="27189"/>
+						<Button name="$parentStuffItem190" inherits="CraftingTableGridBtnTemplate" id="27190"/>
+						<Button name="$parentStuffItem191" inherits="CraftingTableGridBtnTemplate" id="27191"/>
+						<Button name="$parentStuffItem192" inherits="CraftingTableGridBtnTemplate" id="27192"/>
+						<Button name="$parentStuffItem193" inherits="CraftingTableGridBtnTemplate" id="27193"/>
+						<Button name="$parentStuffItem194" inherits="CraftingTableGridBtnTemplate" id="27194"/>
+						<Button name="$parentStuffItem195" inherits="CraftingTableGridBtnTemplate" id="27195"/>
+						<Button name="$parentStuffItem196" inherits="CraftingTableGridBtnTemplate" id="27196"/>
+						<Button name="$parentStuffItem197" inherits="CraftingTableGridBtnTemplate" id="27197"/>
+						<Button name="$parentStuffItem198" inherits="CraftingTableGridBtnTemplate" id="27198"/>
+						<Button name="$parentStuffItem199" inherits="CraftingTableGridBtnTemplate" id="27199"/>
+						<Button name="$parentStuffItem200" inherits="CraftingTableGridBtnTemplate" id="27200"/>
+						<Button name="$parentStuffItem201" inherits="CraftingTableGridBtnTemplate" id="27201"/>
+						<Button name="$parentStuffItem202" inherits="CraftingTableGridBtnTemplate" id="27202"/>
+						<Button name="$parentStuffItem203" inherits="CraftingTableGridBtnTemplate" id="27203"/>
+						<Button name="$parentStuffItem204" inherits="CraftingTableGridBtnTemplate" id="27204"/>
+						<Button name="$parentStuffItem205" inherits="CraftingTableGridBtnTemplate" id="27205"/>
+						<Button name="$parentStuffItem206" inherits="CraftingTableGridBtnTemplate" id="27206"/>
+						<Button name="$parentStuffItem207" inherits="CraftingTableGridBtnTemplate" id="27207"/>
+						<Button name="$parentStuffItem208" inherits="CraftingTableGridBtnTemplate" id="27208"/>
+						<Button name="$parentStuffItem209" inherits="CraftingTableGridBtnTemplate" id="27209"/>
+						<Button name="$parentStuffItem210" inherits="CraftingTableGridBtnTemplate" id="27210"/>
+						<Button name="$parentStuffItem211" inherits="CraftingTableGridBtnTemplate" id="27211"/>
+						<Button name="$parentStuffItem212" inherits="CraftingTableGridBtnTemplate" id="27212"/>
+						<Button name="$parentStuffItem213" inherits="CraftingTableGridBtnTemplate" id="27213"/>
+						<Button name="$parentStuffItem214" inherits="CraftingTableGridBtnTemplate" id="27214"/>
+						<Button name="$parentStuffItem215" inherits="CraftingTableGridBtnTemplate" id="27215"/>
+						<Button name="$parentStuffItem216" inherits="CraftingTableGridBtnTemplate" id="27216"/>
+						<Button name="$parentStuffItem217" inherits="CraftingTableGridBtnTemplate" id="27217"/>
+						<Button name="$parentStuffItem218" inherits="CraftingTableGridBtnTemplate" id="27218"/>
+						<Button name="$parentStuffItem219" inherits="CraftingTableGridBtnTemplate" id="27219"/>
+						<Button name="$parentStuffItem220" inherits="CraftingTableGridBtnTemplate" id="27220"/>
+						<Button name="$parentStuffItem221" inherits="CraftingTableGridBtnTemplate" id="27221"/>
+						<Button name="$parentStuffItem222" inherits="CraftingTableGridBtnTemplate" id="27222"/>
+						<Button name="$parentStuffItem223" inherits="CraftingTableGridBtnTemplate" id="27223"/>
+						<Button name="$parentStuffItem224" inherits="CraftingTableGridBtnTemplate" id="27224"/>
+						<Button name="$parentStuffItem225" inherits="CraftingTableGridBtnTemplate" id="27225"/>
+						<Button name="$parentStuffItem226" inherits="CraftingTableGridBtnTemplate" id="27226"/>
+						<Button name="$parentStuffItem227" inherits="CraftingTableGridBtnTemplate" id="27227"/>
+						<Button name="$parentStuffItem228" inherits="CraftingTableGridBtnTemplate" id="27228"/>
+						<Button name="$parentStuffItem229" inherits="CraftingTableGridBtnTemplate" id="27229"/>
+						<Button name="$parentStuffItem230" inherits="CraftingTableGridBtnTemplate" id="27230"/>
+						<Button name="$parentStuffItem231" inherits="CraftingTableGridBtnTemplate" id="27231"/>
+						<Button name="$parentStuffItem232" inherits="CraftingTableGridBtnTemplate" id="27232"/>
+						<Button name="$parentStuffItem233" inherits="CraftingTableGridBtnTemplate" id="27233"/>
+						<Button name="$parentStuffItem234" inherits="CraftingTableGridBtnTemplate" id="27234"/>
+						<Button name="$parentStuffItem235" inherits="CraftingTableGridBtnTemplate" id="27235"/>
+						<Button name="$parentStuffItem236" inherits="CraftingTableGridBtnTemplate" id="27236"/>
+						<Button name="$parentStuffItem237" inherits="CraftingTableGridBtnTemplate" id="27237"/>
+						<Button name="$parentStuffItem238" inherits="CraftingTableGridBtnTemplate" id="27238"/>
+						<Button name="$parentStuffItem239" inherits="CraftingTableGridBtnTemplate" id="27239"/>
+						<Button name="$parentStuffItem240" inherits="CraftingTableGridBtnTemplate" id="27240"/>
+						<Button name="$parentStuffItem241" inherits="CraftingTableGridBtnTemplate" id="27241"/>
+						<Button name="$parentStuffItem242" inherits="CraftingTableGridBtnTemplate" id="27242"/>
+						<Button name="$parentStuffItem243" inherits="CraftingTableGridBtnTemplate" id="27243"/>
+						<Button name="$parentStuffItem244" inherits="CraftingTableGridBtnTemplate" id="27244"/>
+						<Button name="$parentStuffItem245" inherits="CraftingTableGridBtnTemplate" id="27245"/>
+						<Button name="$parentStuffItem246" inherits="CraftingTableGridBtnTemplate" id="27246"/>
+						<Button name="$parentStuffItem247" inherits="CraftingTableGridBtnTemplate" id="27247"/>
+						<Button name="$parentStuffItem248" inherits="CraftingTableGridBtnTemplate" id="27248"/>
+						<Button name="$parentStuffItem249" inherits="CraftingTableGridBtnTemplate" id="27249"/>
+						<Button name="$parentStuffItem250" inherits="CraftingTableGridBtnTemplate" id="27250"/>
+						<Button name="$parentStuffItem251" inherits="CraftingTableGridBtnTemplate" id="27251"/>
+						<Button name="$parentStuffItem252" inherits="CraftingTableGridBtnTemplate" id="27252"/>
+						<Button name="$parentStuffItem253" inherits="CraftingTableGridBtnTemplate" id="27253"/>
+						<Button name="$parentStuffItem254" inherits="CraftingTableGridBtnTemplate" id="27254"/>
+						<Button name="$parentStuffItem255" inherits="CraftingTableGridBtnTemplate" id="27255"/>
+						<Button name="$parentStuffItem256" inherits="CraftingTableGridBtnTemplate" id="27256"/>
+						<Button name="$parentStuffItem257" inherits="CraftingTableGridBtnTemplate" id="27257"/>
+						<Button name="$parentStuffItem258" inherits="CraftingTableGridBtnTemplate" id="27258"/>
+						<Button name="$parentStuffItem259" inherits="CraftingTableGridBtnTemplate" id="27259"/>
+						<Button name="$parentStuffItem260" inherits="CraftingTableGridBtnTemplate" id="27260"/>
+						<Button name="$parentStuffItem261" inherits="CraftingTableGridBtnTemplate" id="27261"/>
+						<Button name="$parentStuffItem262" inherits="CraftingTableGridBtnTemplate" id="27262"/>
+						<Button name="$parentStuffItem263" inherits="CraftingTableGridBtnTemplate" id="27263"/>
+						<Button name="$parentStuffItem264" inherits="CraftingTableGridBtnTemplate" id="27264"/>
+						<Button name="$parentStuffItem265" inherits="CraftingTableGridBtnTemplate" id="27265"/>
+						<Button name="$parentStuffItem266" inherits="CraftingTableGridBtnTemplate" id="27266"/>
+						<Button name="$parentStuffItem267" inherits="CraftingTableGridBtnTemplate" id="27267"/>
+						<Button name="$parentStuffItem268" inherits="CraftingTableGridBtnTemplate" id="27268"/>
+						<Button name="$parentStuffItem269" inherits="CraftingTableGridBtnTemplate" id="27269"/>
+						<Button name="$parentStuffItem270" inherits="CraftingTableGridBtnTemplate" id="27270"/>
+						<Button name="$parentStuffItem271" inherits="CraftingTableGridBtnTemplate" id="27271"/>
+						<Button name="$parentStuffItem272" inherits="CraftingTableGridBtnTemplate" id="27272"/>
+						<Button name="$parentStuffItem273" inherits="CraftingTableGridBtnTemplate" id="27273"/>
+						<Button name="$parentStuffItem274" inherits="CraftingTableGridBtnTemplate" id="27274"/>
+						<Button name="$parentStuffItem275" inherits="CraftingTableGridBtnTemplate" id="27275"/>
+						<Button name="$parentStuffItem276" inherits="CraftingTableGridBtnTemplate" id="27276"/>
+						<Button name="$parentStuffItem277" inherits="CraftingTableGridBtnTemplate" id="27277"/>
+						<Button name="$parentStuffItem278" inherits="CraftingTableGridBtnTemplate" id="27278"/>
+						<Button name="$parentStuffItem279" inherits="CraftingTableGridBtnTemplate" id="27279"/>
+						<Button name="$parentStuffItem280" inherits="CraftingTableGridBtnTemplate" id="27280"/>
+						<Button name="$parentStuffItem281" inherits="CraftingTableGridBtnTemplate" id="27281"/>
+						<Button name="$parentStuffItem282" inherits="CraftingTableGridBtnTemplate" id="27282"/>
+						<Button name="$parentStuffItem283" inherits="CraftingTableGridBtnTemplate" id="27283"/>
+						<Button name="$parentStuffItem284" inherits="CraftingTableGridBtnTemplate" id="27284"/>
+						<Button name="$parentStuffItem285" inherits="CraftingTableGridBtnTemplate" id="27285"/>
+						<Button name="$parentStuffItem286" inherits="CraftingTableGridBtnTemplate" id="27286"/>
+						<Button name="$parentStuffItem287" inherits="CraftingTableGridBtnTemplate" id="27287"/>
+						<Button name="$parentStuffItem288" inherits="CraftingTableGridBtnTemplate" id="27288"/>
+						<Button name="$parentStuffItem289" inherits="CraftingTableGridBtnTemplate" id="27289"/>
+						<Button name="$parentStuffItem290" inherits="CraftingTableGridBtnTemplate" id="27290"/>
+						<Button name="$parentStuffItem291" inherits="CraftingTableGridBtnTemplate" id="27291"/>
+						<Button name="$parentStuffItem292" inherits="CraftingTableGridBtnTemplate" id="27292"/>
+						<Button name="$parentStuffItem293" inherits="CraftingTableGridBtnTemplate" id="27293"/>
+						<Button name="$parentStuffItem294" inherits="CraftingTableGridBtnTemplate" id="27294"/>
+						<Button name="$parentStuffItem295" inherits="CraftingTableGridBtnTemplate" id="27295"/>
+						<Button name="$parentStuffItem296" inherits="CraftingTableGridBtnTemplate" id="27296"/>
+						<Button name="$parentStuffItem297" inherits="CraftingTableGridBtnTemplate" id="27297"/>
+						<Button name="$parentStuffItem298" inherits="CraftingTableGridBtnTemplate" id="27298"/>
+						<Button name="$parentStuffItem299" inherits="CraftingTableGridBtnTemplate" id="27299"/>
+						<Button name="$parentStuffItem300" inherits="CraftingTableGridBtnTemplate" id="27300"/>
+						<Button name="$parentStuffItem301" inherits="CraftingTableGridBtnTemplate" id="27301"/>
+						<Button name="$parentStuffItem302" inherits="CraftingTableGridBtnTemplate" id="27302"/>
+						<Button name="$parentStuffItem303" inherits="CraftingTableGridBtnTemplate" id="27303"/>
+						<Button name="$parentStuffItem304" inherits="CraftingTableGridBtnTemplate" id="27304"/>
+						<Button name="$parentStuffItem305" inherits="CraftingTableGridBtnTemplate" id="27305"/>
+						<Button name="$parentStuffItem306" inherits="CraftingTableGridBtnTemplate" id="27306"/>
+						<Button name="$parentStuffItem307" inherits="CraftingTableGridBtnTemplate" id="27307"/>
+						<Button name="$parentStuffItem308" inherits="CraftingTableGridBtnTemplate" id="27308"/>
+						<Button name="$parentStuffItem309" inherits="CraftingTableGridBtnTemplate" id="27309"/>
+						<Button name="$parentStuffItem310" inherits="CraftingTableGridBtnTemplate" id="27310"/>
+						<Button name="$parentStuffItem311" inherits="CraftingTableGridBtnTemplate" id="27311"/>
+						<Button name="$parentStuffItem312" inherits="CraftingTableGridBtnTemplate" id="27312"/>
+						<Button name="$parentStuffItem313" inherits="CraftingTableGridBtnTemplate" id="27313"/>
+						<Button name="$parentStuffItem314" inherits="CraftingTableGridBtnTemplate" id="27314"/>
+						<Button name="$parentStuffItem315" inherits="CraftingTableGridBtnTemplate" id="27315"/>
+						<Button name="$parentStuffItem316" inherits="CraftingTableGridBtnTemplate" id="27316"/>
+						<Button name="$parentStuffItem317" inherits="CraftingTableGridBtnTemplate" id="27317"/>
+						<Button name="$parentStuffItem318" inherits="CraftingTableGridBtnTemplate" id="27318"/>
+						<Button name="$parentStuffItem319" inherits="CraftingTableGridBtnTemplate" id="27319"/>
+						<Button name="$parentStuffItem320" inherits="CraftingTableGridBtnTemplate" id="27320"/>
+						<Button name="$parentStuffItem321" inherits="CraftingTableGridBtnTemplate" id="27321"/>
+						<Button name="$parentStuffItem322" inherits="CraftingTableGridBtnTemplate" id="27322"/>
+						<Button name="$parentStuffItem323" inherits="CraftingTableGridBtnTemplate" id="27323"/>
+						<Button name="$parentStuffItem324" inherits="CraftingTableGridBtnTemplate" id="27324"/>
+						<Button name="$parentStuffItem325" inherits="CraftingTableGridBtnTemplate" id="27325"/>
+						<Button name="$parentStuffItem326" inherits="CraftingTableGridBtnTemplate" id="27326"/>
+						<Button name="$parentStuffItem327" inherits="CraftingTableGridBtnTemplate" id="27327"/>
+						<Button name="$parentStuffItem328" inherits="CraftingTableGridBtnTemplate" id="27328"/>
+						<Button name="$parentStuffItem329" inherits="CraftingTableGridBtnTemplate" id="27329"/>
+						<Button name="$parentStuffItem330" inherits="CraftingTableGridBtnTemplate" id="27330"/>
+						<Button name="$parentStuffItem331" inherits="CraftingTableGridBtnTemplate" id="27331"/>
+						<Button name="$parentStuffItem332" inherits="CraftingTableGridBtnTemplate" id="27332"/>
+						<Button name="$parentStuffItem333" inherits="CraftingTableGridBtnTemplate" id="27333"/>
+						<Button name="$parentStuffItem334" inherits="CraftingTableGridBtnTemplate" id="27334"/>
+						<Button name="$parentStuffItem335" inherits="CraftingTableGridBtnTemplate" id="27335"/>
+						<Button name="$parentStuffItem336" inherits="CraftingTableGridBtnTemplate" id="27336"/>
+						<Button name="$parentStuffItem337" inherits="CraftingTableGridBtnTemplate" id="27337"/>
+						<Button name="$parentStuffItem338" inherits="CraftingTableGridBtnTemplate" id="27338"/>
+						<Button name="$parentStuffItem339" inherits="CraftingTableGridBtnTemplate" id="27339"/>
+						<Button name="$parentStuffItem340" inherits="CraftingTableGridBtnTemplate" id="27340"/>
+						<Button name="$parentStuffItem341" inherits="CraftingTableGridBtnTemplate" id="27341"/>
+						<Button name="$parentStuffItem342" inherits="CraftingTableGridBtnTemplate" id="27342"/>
+						<Button name="$parentStuffItem343" inherits="CraftingTableGridBtnTemplate" id="27343"/>
+						<Button name="$parentStuffItem344" inherits="CraftingTableGridBtnTemplate" id="27344"/>
+						<Button name="$parentStuffItem345" inherits="CraftingTableGridBtnTemplate" id="27345"/>
+						<Button name="$parentStuffItem346" inherits="CraftingTableGridBtnTemplate" id="27346"/>
+						<Button name="$parentStuffItem347" inherits="CraftingTableGridBtnTemplate" id="27347"/>
+						<Button name="$parentStuffItem348" inherits="CraftingTableGridBtnTemplate" id="27348"/>
+						<Button name="$parentStuffItem349" inherits="CraftingTableGridBtnTemplate" id="27349"/>
+						<Button name="$parentStuffItem350" inherits="CraftingTableGridBtnTemplate" id="27350"/>
+						<Button name="$parentStuffItem351" inherits="CraftingTableGridBtnTemplate" id="27351"/>
+						<Button name="$parentStuffItem352" inherits="CraftingTableGridBtnTemplate" id="27352"/>
+						<Button name="$parentStuffItem353" inherits="CraftingTableGridBtnTemplate" id="27353"/>
+						<Button name="$parentStuffItem354" inherits="CraftingTableGridBtnTemplate" id="27354"/>
+						<Button name="$parentStuffItem355" inherits="CraftingTableGridBtnTemplate" id="27355"/>
+						<Button name="$parentStuffItem356" inherits="CraftingTableGridBtnTemplate" id="27356"/>
+						<Button name="$parentStuffItem357" inherits="CraftingTableGridBtnTemplate" id="27357"/>
+						<Button name="$parentStuffItem358" inherits="CraftingTableGridBtnTemplate" id="27358"/>
+						<Button name="$parentStuffItem359" inherits="CraftingTableGridBtnTemplate" id="27359"/>
+						<Button name="$parentStuffItem360" inherits="CraftingTableGridBtnTemplate" id="27360"/>
+						<Button name="$parentStuffItem361" inherits="CraftingTableGridBtnTemplate" id="27361"/>
+						<Button name="$parentStuffItem362" inherits="CraftingTableGridBtnTemplate" id="27362"/>
+						<Button name="$parentStuffItem363" inherits="CraftingTableGridBtnTemplate" id="27363"/>
+						<Button name="$parentStuffItem364" inherits="CraftingTableGridBtnTemplate" id="27364"/>
+						<Button name="$parentStuffItem365" inherits="CraftingTableGridBtnTemplate" id="27365"/>
+						<Button name="$parentStuffItem366" inherits="CraftingTableGridBtnTemplate" id="27366"/>
+						<Button name="$parentStuffItem367" inherits="CraftingTableGridBtnTemplate" id="27367"/>
+						<Button name="$parentStuffItem368" inherits="CraftingTableGridBtnTemplate" id="27368"/>
+						<Button name="$parentStuffItem369" inherits="CraftingTableGridBtnTemplate" id="27369"/>
+						<Button name="$parentStuffItem370" inherits="CraftingTableGridBtnTemplate" id="27370"/>
+						<Button name="$parentStuffItem371" inherits="CraftingTableGridBtnTemplate" id="27371"/>
+						<Button name="$parentStuffItem372" inherits="CraftingTableGridBtnTemplate" id="27372"/>
+						<Button name="$parentStuffItem373" inherits="CraftingTableGridBtnTemplate" id="27373"/>
+						<Button name="$parentStuffItem374" inherits="CraftingTableGridBtnTemplate" id="27374"/>
+						<Button name="$parentStuffItem375" inherits="CraftingTableGridBtnTemplate" id="27375"/>
+						<Button name="$parentStuffItem376" inherits="CraftingTableGridBtnTemplate" id="27376"/>
+						<Button name="$parentStuffItem377" inherits="CraftingTableGridBtnTemplate" id="27377"/>
+						<Button name="$parentStuffItem378" inherits="CraftingTableGridBtnTemplate" id="27378"/>
+						<Button name="$parentStuffItem379" inherits="CraftingTableGridBtnTemplate" id="27379"/>
+						<Button name="$parentStuffItem380" inherits="CraftingTableGridBtnTemplate" id="27380"/>
+						<Button name="$parentStuffItem381" inherits="CraftingTableGridBtnTemplate" id="27381"/>
+						<Button name="$parentStuffItem382" inherits="CraftingTableGridBtnTemplate" id="27382"/>
+						<Button name="$parentStuffItem383" inherits="CraftingTableGridBtnTemplate" id="27383"/>
+						<Button name="$parentStuffItem384" inherits="CraftingTableGridBtnTemplate" id="27384"/>
+						<Button name="$parentStuffItem385" inherits="CraftingTableGridBtnTemplate" id="27385"/>
+						<Button name="$parentStuffItem386" inherits="CraftingTableGridBtnTemplate" id="27386"/>
+						<Button name="$parentStuffItem387" inherits="CraftingTableGridBtnTemplate" id="27387"/>
+						<Button name="$parentStuffItem388" inherits="CraftingTableGridBtnTemplate" id="27388"/>
+						<Button name="$parentStuffItem389" inherits="CraftingTableGridBtnTemplate" id="27389"/>
+						<Button name="$parentStuffItem390" inherits="CraftingTableGridBtnTemplate" id="27390"/>
+						<Button name="$parentStuffItem391" inherits="CraftingTableGridBtnTemplate" id="27391"/>
+						<Button name="$parentStuffItem392" inherits="CraftingTableGridBtnTemplate" id="27392"/>
+						<Button name="$parentStuffItem393" inherits="CraftingTableGridBtnTemplate" id="27393"/>
+						<Button name="$parentStuffItem394" inherits="CraftingTableGridBtnTemplate" id="27394"/>
+						<Button name="$parentStuffItem395" inherits="CraftingTableGridBtnTemplate" id="27395"/>
+						<Button name="$parentStuffItem396" inherits="CraftingTableGridBtnTemplate" id="27396"/>
+						<Button name="$parentStuffItem397" inherits="CraftingTableGridBtnTemplate" id="27397"/>
+						<Button name="$parentStuffItem398" inherits="CraftingTableGridBtnTemplate" id="27398"/>
+						<Button name="$parentStuffItem399" inherits="CraftingTableGridBtnTemplate" id="27399"/>
+						<Button name="$parentStuffItem400" inherits="CraftingTableGridBtnTemplate" id="27400"/>
+						<Button name="$parentStuffItem401" inherits="CraftingTableGridBtnTemplate" id="27401"/>
+						<Button name="$parentStuffItem402" inherits="CraftingTableGridBtnTemplate" id="27402"/>
+						<Button name="$parentStuffItem403" inherits="CraftingTableGridBtnTemplate" id="27403"/>
+						<Button name="$parentStuffItem404" inherits="CraftingTableGridBtnTemplate" id="27404"/>
+						<Button name="$parentStuffItem405" inherits="CraftingTableGridBtnTemplate" id="27405"/>
+						<Button name="$parentStuffItem406" inherits="CraftingTableGridBtnTemplate" id="27406"/>
+						<Button name="$parentStuffItem407" inherits="CraftingTableGridBtnTemplate" id="27407"/>
+						<Button name="$parentStuffItem408" inherits="CraftingTableGridBtnTemplate" id="27408"/>
+						<Button name="$parentStuffItem409" inherits="CraftingTableGridBtnTemplate" id="27409"/>
+						<Button name="$parentStuffItem410" inherits="CraftingTableGridBtnTemplate" id="27410"/>
+						<Button name="$parentStuffItem411" inherits="CraftingTableGridBtnTemplate" id="27411"/>
+						<Button name="$parentStuffItem412" inherits="CraftingTableGridBtnTemplate" id="27412"/>
+						<Button name="$parentStuffItem413" inherits="CraftingTableGridBtnTemplate" id="27413"/>
+						<Button name="$parentStuffItem414" inherits="CraftingTableGridBtnTemplate" id="27414"/>
+						<Button name="$parentStuffItem415" inherits="CraftingTableGridBtnTemplate" id="27415"/>
+						<Button name="$parentStuffItem416" inherits="CraftingTableGridBtnTemplate" id="27416"/>
+						<Button name="$parentStuffItem417" inherits="CraftingTableGridBtnTemplate" id="27417"/>
+						<Button name="$parentStuffItem418" inherits="CraftingTableGridBtnTemplate" id="27418"/>
+						<Button name="$parentStuffItem419" inherits="CraftingTableGridBtnTemplate" id="27419"/>
+						<Button name="$parentStuffItem420" inherits="CraftingTableGridBtnTemplate" id="27420"/>
+						<Button name="$parentStuffItem421" inherits="CraftingTableGridBtnTemplate" id="27421"/>
+						<Button name="$parentStuffItem422" inherits="CraftingTableGridBtnTemplate" id="27422"/>
+						<Button name="$parentStuffItem423" inherits="CraftingTableGridBtnTemplate" id="27423"/>
+						<Button name="$parentStuffItem424" inherits="CraftingTableGridBtnTemplate" id="27424"/>
+						<Button name="$parentStuffItem425" inherits="CraftingTableGridBtnTemplate" id="27425"/>
+						<Button name="$parentStuffItem426" inherits="CraftingTableGridBtnTemplate" id="27426"/>
+						<Button name="$parentStuffItem427" inherits="CraftingTableGridBtnTemplate" id="27427"/>
+						<Button name="$parentStuffItem428" inherits="CraftingTableGridBtnTemplate" id="27428"/>
+						<Button name="$parentStuffItem429" inherits="CraftingTableGridBtnTemplate" id="27429"/>
+						<Button name="$parentStuffItem430" inherits="CraftingTableGridBtnTemplate" id="27430"/>
+						<Button name="$parentStuffItem431" inherits="CraftingTableGridBtnTemplate" id="27431"/>
+						<Button name="$parentStuffItem432" inherits="CraftingTableGridBtnTemplate" id="27432"/>
+						<Button name="$parentStuffItem433" inherits="CraftingTableGridBtnTemplate" id="27433"/>
+						<Button name="$parentStuffItem434" inherits="CraftingTableGridBtnTemplate" id="27434"/>
+						<Button name="$parentStuffItem435" inherits="CraftingTableGridBtnTemplate" id="27435"/>
+						<Button name="$parentStuffItem436" inherits="CraftingTableGridBtnTemplate" id="27436"/>
+						<Button name="$parentStuffItem437" inherits="CraftingTableGridBtnTemplate" id="27437"/>
+						<Button name="$parentStuffItem438" inherits="CraftingTableGridBtnTemplate" id="27438"/>
+						<Button name="$parentStuffItem439" inherits="CraftingTableGridBtnTemplate" id="27439"/>
+						<Button name="$parentStuffItem440" inherits="CraftingTableGridBtnTemplate" id="27440"/>
+						<Button name="$parentStuffItem441" inherits="CraftingTableGridBtnTemplate" id="27441"/>
+						<Button name="$parentStuffItem442" inherits="CraftingTableGridBtnTemplate" id="27442"/>
+						<Button name="$parentStuffItem443" inherits="CraftingTableGridBtnTemplate" id="27443"/>
+						<Button name="$parentStuffItem444" inherits="CraftingTableGridBtnTemplate" id="27444"/>
+						<Button name="$parentStuffItem445" inherits="CraftingTableGridBtnTemplate" id="27445"/>
+						<Button name="$parentStuffItem446" inherits="CraftingTableGridBtnTemplate" id="27446"/>
+						<Button name="$parentStuffItem447" inherits="CraftingTableGridBtnTemplate" id="27447"/>
+						<Button name="$parentStuffItem448" inherits="CraftingTableGridBtnTemplate" id="27448"/>
+						<Button name="$parentStuffItem449" inherits="CraftingTableGridBtnTemplate" id="27449"/>
+						<Button name="$parentStuffItem450" inherits="CraftingTableGridBtnTemplate" id="27450"/>
+						<Button name="$parentStuffItem451" inherits="CraftingTableGridBtnTemplate" id="27451"/>
+						<Button name="$parentStuffItem452" inherits="CraftingTableGridBtnTemplate" id="27452"/>
+						<Button name="$parentStuffItem453" inherits="CraftingTableGridBtnTemplate" id="27453"/>
+						<Button name="$parentStuffItem454" inherits="CraftingTableGridBtnTemplate" id="27454"/>
+						<Button name="$parentStuffItem455" inherits="CraftingTableGridBtnTemplate" id="27455"/>
+						<Button name="$parentStuffItem456" inherits="CraftingTableGridBtnTemplate" id="27456"/>
+						<Button name="$parentStuffItem457" inherits="CraftingTableGridBtnTemplate" id="27457"/>
+						<Button name="$parentStuffItem458" inherits="CraftingTableGridBtnTemplate" id="27458"/>
+						<Button name="$parentStuffItem459" inherits="CraftingTableGridBtnTemplate" id="27459"/>
+						<Button name="$parentStuffItem460" inherits="CraftingTableGridBtnTemplate" id="27460"/>
+						<Button name="$parentStuffItem461" inherits="CraftingTableGridBtnTemplate" id="27461"/>
+						<Button name="$parentStuffItem462" inherits="CraftingTableGridBtnTemplate" id="27462"/>
+						<Button name="$parentStuffItem463" inherits="CraftingTableGridBtnTemplate" id="27463"/>
+						<Button name="$parentStuffItem464" inherits="CraftingTableGridBtnTemplate" id="27464"/>
+						<Button name="$parentStuffItem465" inherits="CraftingTableGridBtnTemplate" id="27465"/>
+						<Button name="$parentStuffItem466" inherits="CraftingTableGridBtnTemplate" id="27466"/>
+						<Button name="$parentStuffItem467" inherits="CraftingTableGridBtnTemplate" id="27467"/>
+						<Button name="$parentStuffItem468" inherits="CraftingTableGridBtnTemplate" id="27468"/>
+						<Button name="$parentStuffItem469" inherits="CraftingTableGridBtnTemplate" id="27469"/>
+						<Button name="$parentStuffItem470" inherits="CraftingTableGridBtnTemplate" id="27470"/>
+						<Button name="$parentStuffItem471" inherits="CraftingTableGridBtnTemplate" id="27471"/>
+						<Button name="$parentStuffItem472" inherits="CraftingTableGridBtnTemplate" id="27472"/>
+						<Button name="$parentStuffItem473" inherits="CraftingTableGridBtnTemplate" id="27473"/>
+						<Button name="$parentStuffItem474" inherits="CraftingTableGridBtnTemplate" id="27474"/>
+						<Button name="$parentStuffItem475" inherits="CraftingTableGridBtnTemplate" id="27475"/>
+						<Button name="$parentStuffItem476" inherits="CraftingTableGridBtnTemplate" id="27476"/>
+						<Button name="$parentStuffItem477" inherits="CraftingTableGridBtnTemplate" id="27477"/>
+						<Button name="$parentStuffItem478" inherits="CraftingTableGridBtnTemplate" id="27478"/>
+						<Button name="$parentStuffItem479" inherits="CraftingTableGridBtnTemplate" id="27479"/>
+						<Button name="$parentStuffItem480" inherits="CraftingTableGridBtnTemplate" id="27480"/>
+						<Button name="$parentStuffItem481" inherits="CraftingTableGridBtnTemplate" id="27481"/>
+						<Button name="$parentStuffItem482" inherits="CraftingTableGridBtnTemplate" id="27482"/>
+						<Button name="$parentStuffItem483" inherits="CraftingTableGridBtnTemplate" id="27483"/>
+						<Button name="$parentStuffItem484" inherits="CraftingTableGridBtnTemplate" id="27484"/>
+						<Button name="$parentStuffItem485" inherits="CraftingTableGridBtnTemplate" id="27485"/>
+						<Button name="$parentStuffItem486" inherits="CraftingTableGridBtnTemplate" id="27486"/>
+						<Button name="$parentStuffItem487" inherits="CraftingTableGridBtnTemplate" id="27487"/>
+						<Button name="$parentStuffItem488" inherits="CraftingTableGridBtnTemplate" id="27488"/>
+						<Button name="$parentStuffItem489" inherits="CraftingTableGridBtnTemplate" id="27489"/>
+						<Button name="$parentStuffItem490" inherits="CraftingTableGridBtnTemplate" id="27490"/>
+						<Button name="$parentStuffItem491" inherits="CraftingTableGridBtnTemplate" id="27491"/>
+						<Button name="$parentStuffItem492" inherits="CraftingTableGridBtnTemplate" id="27492"/>
+						<Button name="$parentStuffItem493" inherits="CraftingTableGridBtnTemplate" id="27493"/>
+						<Button name="$parentStuffItem494" inherits="CraftingTableGridBtnTemplate" id="27494"/>
+						<Button name="$parentStuffItem495" inherits="CraftingTableGridBtnTemplate" id="27495"/>
+						<Button name="$parentStuffItem496" inherits="CraftingTableGridBtnTemplate" id="27496"/>
+						<Button name="$parentStuffItem497" inherits="CraftingTableGridBtnTemplate" id="27497"/>
+						<Button name="$parentStuffItem498" inherits="CraftingTableGridBtnTemplate" id="27498"/>
+						<Button name="$parentStuffItem499" inherits="CraftingTableGridBtnTemplate" id="27499"/>
+						<Button name="$parentStuffItem500" inherits="CraftingTableGridBtnTemplate" id="27500"/>
+						<Button name="$parentStuffItem501" inherits="CraftingTableGridBtnTemplate" id="27501"/>
+						<Button name="$parentStuffItem502" inherits="CraftingTableGridBtnTemplate" id="27502"/>
+						<Button name="$parentStuffItem503" inherits="CraftingTableGridBtnTemplate" id="27503"/>
+						<Button name="$parentStuffItem504" inherits="CraftingTableGridBtnTemplate" id="27504"/>
+						<Button name="$parentStuffItem505" inherits="CraftingTableGridBtnTemplate" id="27505"/>
+						<Button name="$parentStuffItem506" inherits="CraftingTableGridBtnTemplate" id="27506"/>
+						<Button name="$parentStuffItem507" inherits="CraftingTableGridBtnTemplate" id="27507"/>
+						<Button name="$parentStuffItem508" inherits="CraftingTableGridBtnTemplate" id="27508"/>
+						<Button name="$parentStuffItem509" inherits="CraftingTableGridBtnTemplate" id="27509"/>
+						<Button name="$parentStuffItem510" inherits="CraftingTableGridBtnTemplate" id="27510"/>
+						<Button name="$parentStuffItem511" inherits="CraftingTableGridBtnTemplate" id="27511"/>
+						<Button name="$parentStuffItem512" inherits="CraftingTableGridBtnTemplate" id="27512"/>
+						<Button name="$parentStuffItem513" inherits="CraftingTableGridBtnTemplate" id="27513"/>
+						<Button name="$parentStuffItem514" inherits="CraftingTableGridBtnTemplate" id="27514"/>
+						<Button name="$parentStuffItem515" inherits="CraftingTableGridBtnTemplate" id="27515"/>
+						<Button name="$parentStuffItem516" inherits="CraftingTableGridBtnTemplate" id="27516"/>
+						<Button name="$parentStuffItem517" inherits="CraftingTableGridBtnTemplate" id="27517"/>
+						<Button name="$parentStuffItem518" inherits="CraftingTableGridBtnTemplate" id="27518"/>
+						<Button name="$parentStuffItem519" inherits="CraftingTableGridBtnTemplate" id="27519"/>
+						<Button name="$parentStuffItem520" inherits="CraftingTableGridBtnTemplate" id="27520"/>
+						<Button name="$parentStuffItem521" inherits="CraftingTableGridBtnTemplate" id="27521"/>
+						<Button name="$parentStuffItem522" inherits="CraftingTableGridBtnTemplate" id="27522"/>
+						<Button name="$parentStuffItem523" inherits="CraftingTableGridBtnTemplate" id="27523"/>
+						<Button name="$parentStuffItem524" inherits="CraftingTableGridBtnTemplate" id="27524"/>
+						<Button name="$parentStuffItem525" inherits="CraftingTableGridBtnTemplate" id="27525"/>
+						<Button name="$parentStuffItem526" inherits="CraftingTableGridBtnTemplate" id="27526"/>
+						<Button name="$parentStuffItem527" inherits="CraftingTableGridBtnTemplate" id="27527"/>
+						<Button name="$parentStuffItem528" inherits="CraftingTableGridBtnTemplate" id="27528"/>
+						<Button name="$parentStuffItem529" inherits="CraftingTableGridBtnTemplate" id="27529"/>
+						<Button name="$parentStuffItem530" inherits="CraftingTableGridBtnTemplate" id="27530"/>
+						<Button name="$parentStuffItem531" inherits="CraftingTableGridBtnTemplate" id="27531"/>
+						<Button name="$parentStuffItem532" inherits="CraftingTableGridBtnTemplate" id="27532"/>
+						<Button name="$parentStuffItem533" inherits="CraftingTableGridBtnTemplate" id="27533"/>
+						<Button name="$parentStuffItem534" inherits="CraftingTableGridBtnTemplate" id="27534"/>
+						<Button name="$parentStuffItem535" inherits="CraftingTableGridBtnTemplate" id="27535"/>
+						<Button name="$parentStuffItem536" inherits="CraftingTableGridBtnTemplate" id="27536"/>
+						<Button name="$parentStuffItem537" inherits="CraftingTableGridBtnTemplate" id="27537"/>
+						<Button name="$parentStuffItem538" inherits="CraftingTableGridBtnTemplate" id="27538"/>
+						<Button name="$parentStuffItem539" inherits="CraftingTableGridBtnTemplate" id="27539"/>
+						<Button name="$parentStuffItem540" inherits="CraftingTableGridBtnTemplate" id="27540"/>
+						<Button name="$parentStuffItem541" inherits="CraftingTableGridBtnTemplate" id="27541"/>
+						<Button name="$parentStuffItem542" inherits="CraftingTableGridBtnTemplate" id="27542"/>
+						<Button name="$parentStuffItem543" inherits="CraftingTableGridBtnTemplate" id="27543"/>
+						<Button name="$parentStuffItem544" inherits="CraftingTableGridBtnTemplate" id="27544"/>
+						<Button name="$parentStuffItem545" inherits="CraftingTableGridBtnTemplate" id="27545"/>
+						<Button name="$parentStuffItem546" inherits="CraftingTableGridBtnTemplate" id="27546"/>
+						<Button name="$parentStuffItem547" inherits="CraftingTableGridBtnTemplate" id="27547"/>
+						<Button name="$parentStuffItem548" inherits="CraftingTableGridBtnTemplate" id="27548"/>
+						<Button name="$parentStuffItem549" inherits="CraftingTableGridBtnTemplate" id="27549"/>
+						<Button name="$parentStuffItem550" inherits="CraftingTableGridBtnTemplate" id="27550"/>
+						<Button name="$parentStuffItem551" inherits="CraftingTableGridBtnTemplate" id="27551"/>
+						<Button name="$parentStuffItem552" inherits="CraftingTableGridBtnTemplate" id="27552"/>
+						<Button name="$parentStuffItem553" inherits="CraftingTableGridBtnTemplate" id="27553"/>
+						<Button name="$parentStuffItem554" inherits="CraftingTableGridBtnTemplate" id="27554"/>
+						<Button name="$parentStuffItem555" inherits="CraftingTableGridBtnTemplate" id="27555"/>
+						<Button name="$parentStuffItem556" inherits="CraftingTableGridBtnTemplate" id="27556"/>
+						<Button name="$parentStuffItem557" inherits="CraftingTableGridBtnTemplate" id="27557"/>
+						<Button name="$parentStuffItem558" inherits="CraftingTableGridBtnTemplate" id="27558"/>
+						<Button name="$parentStuffItem559" inherits="CraftingTableGridBtnTemplate" id="27559"/>
+						<Button name="$parentStuffItem560" inherits="CraftingTableGridBtnTemplate" id="27560"/>
+						<Button name="$parentStuffItem561" inherits="CraftingTableGridBtnTemplate" id="27561"/>
+						<Button name="$parentStuffItem562" inherits="CraftingTableGridBtnTemplate" id="27562"/>
+						<Button name="$parentStuffItem563" inherits="CraftingTableGridBtnTemplate" id="27563"/>
+						<Button name="$parentStuffItem564" inherits="CraftingTableGridBtnTemplate" id="27564"/>
+						<Button name="$parentStuffItem565" inherits="CraftingTableGridBtnTemplate" id="27565"/>
+						<Button name="$parentStuffItem566" inherits="CraftingTableGridBtnTemplate" id="27566"/>
+						<Button name="$parentStuffItem567" inherits="CraftingTableGridBtnTemplate" id="27567"/>
+						<Button name="$parentStuffItem568" inherits="CraftingTableGridBtnTemplate" id="27568"/>
+						<Button name="$parentStuffItem569" inherits="CraftingTableGridBtnTemplate" id="27569"/>
+						<Button name="$parentStuffItem570" inherits="CraftingTableGridBtnTemplate" id="27570"/>
+						<Button name="$parentStuffItem571" inherits="CraftingTableGridBtnTemplate" id="27571"/>
+						<Button name="$parentStuffItem572" inherits="CraftingTableGridBtnTemplate" id="27572"/>
+						<Button name="$parentStuffItem573" inherits="CraftingTableGridBtnTemplate" id="27573"/>
+						<Button name="$parentStuffItem574" inherits="CraftingTableGridBtnTemplate" id="27574"/>
+						<Button name="$parentStuffItem575" inherits="CraftingTableGridBtnTemplate" id="27575"/>
+						<Button name="$parentStuffItem576" inherits="CraftingTableGridBtnTemplate" id="27576"/>
+						<Button name="$parentStuffItem577" inherits="CraftingTableGridBtnTemplate" id="27577"/>
+						<Button name="$parentStuffItem578" inherits="CraftingTableGridBtnTemplate" id="27578"/>
+						<Button name="$parentStuffItem579" inherits="CraftingTableGridBtnTemplate" id="27579"/>
+						<Button name="$parentStuffItem580" inherits="CraftingTableGridBtnTemplate" id="27580"/>
+						<Button name="$parentStuffItem581" inherits="CraftingTableGridBtnTemplate" id="27581"/>
+						<Button name="$parentStuffItem582" inherits="CraftingTableGridBtnTemplate" id="27582"/>
+						<Button name="$parentStuffItem583" inherits="CraftingTableGridBtnTemplate" id="27583"/>
+						<Button name="$parentStuffItem584" inherits="CraftingTableGridBtnTemplate" id="27584"/>
+						<Button name="$parentStuffItem585" inherits="CraftingTableGridBtnTemplate" id="27585"/>
+						<Button name="$parentStuffItem586" inherits="CraftingTableGridBtnTemplate" id="27586"/>
+						<Button name="$parentStuffItem587" inherits="CraftingTableGridBtnTemplate" id="27587"/>
+						<Button name="$parentStuffItem588" inherits="CraftingTableGridBtnTemplate" id="27588"/>
+						<Button name="$parentStuffItem589" inherits="CraftingTableGridBtnTemplate" id="27589"/>
+						<Button name="$parentStuffItem590" inherits="CraftingTableGridBtnTemplate" id="27590"/>
+						<Button name="$parentStuffItem591" inherits="CraftingTableGridBtnTemplate" id="27591"/>
+						<Button name="$parentStuffItem592" inherits="CraftingTableGridBtnTemplate" id="27592"/>
+						<Button name="$parentStuffItem593" inherits="CraftingTableGridBtnTemplate" id="27593"/>
+						<Button name="$parentStuffItem594" inherits="CraftingTableGridBtnTemplate" id="27594"/>
+						<Button name="$parentStuffItem595" inherits="CraftingTableGridBtnTemplate" id="27595"/>
+						<Button name="$parentStuffItem596" inherits="CraftingTableGridBtnTemplate" id="27596"/>
+						<Button name="$parentStuffItem597" inherits="CraftingTableGridBtnTemplate" id="27597"/>
+						<Button name="$parentStuffItem598" inherits="CraftingTableGridBtnTemplate" id="27598"/>
+						<Button name="$parentStuffItem599" inherits="CraftingTableGridBtnTemplate" id="27599"/>
+						<Button name="$parentStuffItem600" inherits="CraftingTableGridBtnTemplate" id="27600"/>		
+				</Frames>
+			</SlidingFrame>
+			<SlidingFrame platform="pc" name="BluePrintRightBox" slidingY="true" slideplane="$parentPlane">
+				<Size>
+					<AbsDimension x="503" y="245"/>
+				</Size>
+				<Anchors>
+				<Anchor point="top" relativePoint="top" relativeTo="$parentRightBkg">
+						<Offset>
+							<AbsDimension x="0" y="10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Frames>
+					<Frame name="$parentPlane" hidden="true">
+						<Size>
+							<AbsDimension x="503" y="414"/>
+						</Size>
+					</Frame>
+						<Button name="$parentStuffItem1" inherits="GridButtonTemplate2" id="27001"/>
+						<Button name="$parentStuffItem2" inherits="GridButtonTemplate2" id="27002"/>
+						<Button name="$parentStuffItem3" inherits="GridButtonTemplate2" id="27003"/>
+						<Button name="$parentStuffItem4" inherits="GridButtonTemplate2" id="27004"/>
+						<Button name="$parentStuffItem5" inherits="GridButtonTemplate2" id="27005"/>
+						<Button name="$parentStuffItem6" inherits="GridButtonTemplate2" id="27006"/>
+						<Button name="$parentStuffItem7" inherits="GridButtonTemplate2" id="27007"/>
+						<Button name="$parentStuffItem8" inherits="GridButtonTemplate2" id="27008"/>
+						<Button name="$parentStuffItem9" inherits="GridButtonTemplate2" id="27009"/>
+						<Button name="$parentStuffItem10" inherits="GridButtonTemplate2" id="27010"/>
+						<Button name="$parentStuffItem11" inherits="GridButtonTemplate2" id="27011"/>
+						<Button name="$parentStuffItem12" inherits="GridButtonTemplate2" id="27012"/>
+						<Button name="$parentStuffItem13" inherits="GridButtonTemplate2" id="27013"/>
+						<Button name="$parentStuffItem14" inherits="GridButtonTemplate2" id="27014"/>
+						<Button name="$parentStuffItem15" inherits="GridButtonTemplate2" id="27015"/>
+						<Button name="$parentStuffItem16" inherits="GridButtonTemplate2" id="27016"/>
+						<Button name="$parentStuffItem17" inherits="GridButtonTemplate2" id="27017"/>
+						<Button name="$parentStuffItem18" inherits="GridButtonTemplate2" id="27018"/>
+						<Button name="$parentStuffItem19" inherits="GridButtonTemplate2" id="27019"/>
+						<Button name="$parentStuffItem20" inherits="GridButtonTemplate2" id="27020"/>
+						<Button name="$parentStuffItem21" inherits="GridButtonTemplate2" id="27021"/>
+						<Button name="$parentStuffItem22" inherits="GridButtonTemplate2" id="27022"/>
+						<Button name="$parentStuffItem23" inherits="GridButtonTemplate2" id="27023"/>
+						<Button name="$parentStuffItem24" inherits="GridButtonTemplate2" id="27024"/>
+						<Button name="$parentStuffItem25" inherits="GridButtonTemplate2" id="27025"/>
+						<Button name="$parentStuffItem26" inherits="GridButtonTemplate2" id="27026"/>
+						<Button name="$parentStuffItem27" inherits="GridButtonTemplate2" id="27027"/>
+						<Button name="$parentStuffItem28" inherits="GridButtonTemplate2" id="27028"/>
+						<Button name="$parentStuffItem29" inherits="GridButtonTemplate2" id="27029"/>
+						<Button name="$parentStuffItem30" inherits="GridButtonTemplate2" id="27030"/>
+						<Button name="$parentStuffItem31" inherits="GridButtonTemplate2" id="27031"/>
+						<Button name="$parentStuffItem32" inherits="GridButtonTemplate2" id="27032"/>
+						<Button name="$parentStuffItem33" inherits="GridButtonTemplate2" id="27033"/>
+						<Button name="$parentStuffItem34" inherits="GridButtonTemplate2" id="27034"/>
+						<Button name="$parentStuffItem35" inherits="GridButtonTemplate2" id="27035"/>
+						<Button name="$parentStuffItem36" inherits="GridButtonTemplate2" id="27036"/>
+						<Button name="$parentStuffItem37" inherits="GridButtonTemplate2" id="27037"/>
+						<Button name="$parentStuffItem38" inherits="GridButtonTemplate2" id="27038"/>
+						<Button name="$parentStuffItem39" inherits="GridButtonTemplate2" id="27039"/>
+						<Button name="$parentStuffItem40" inherits="GridButtonTemplate2" id="27040"/>
+						<Button name="$parentStuffItem41" inherits="GridButtonTemplate2" id="27041"/>
+						<Button name="$parentStuffItem42" inherits="GridButtonTemplate2" id="27042"/>
+						<Button name="$parentStuffItem43" inherits="GridButtonTemplate2" id="27043"/>
+						<Button name="$parentStuffItem44" inherits="GridButtonTemplate2" id="27044"/>
+						<Button name="$parentStuffItem45" inherits="GridButtonTemplate2" id="27045"/>
+						<Button name="$parentStuffItem46" inherits="GridButtonTemplate2" id="27046"/>
+						<Button name="$parentStuffItem47" inherits="GridButtonTemplate2" id="27047"/>
+						<Button name="$parentStuffItem48" inherits="GridButtonTemplate2" id="27048"/>
+						<Button name="$parentStuffItem49" inherits="GridButtonTemplate2" id="27049"/>
+						<Button name="$parentStuffItem50" inherits="GridButtonTemplate2" id="27050"/>
+						<Button name="$parentStuffItem51" inherits="GridButtonTemplate2" id="27051"/>
+						<Button name="$parentStuffItem52" inherits="GridButtonTemplate2" id="27052"/>
+						<Button name="$parentStuffItem53" inherits="GridButtonTemplate2" id="27053"/>
+						<Button name="$parentStuffItem54" inherits="GridButtonTemplate2" id="27054"/>
+						<Button name="$parentStuffItem55" inherits="GridButtonTemplate2" id="27055"/>
+						<Button name="$parentStuffItem56" inherits="GridButtonTemplate2" id="27056"/>
+						<Button name="$parentStuffItem57" inherits="GridButtonTemplate2" id="27057"/>
+						<Button name="$parentStuffItem58" inherits="GridButtonTemplate2" id="27058"/>
+						<Button name="$parentStuffItem59" inherits="GridButtonTemplate2" id="27059"/>
+						<Button name="$parentStuffItem60" inherits="GridButtonTemplate2" id="27060"/>
+						<Button name="$parentStuffItem61" inherits="GridButtonTemplate2" id="27061"/>
+						<Button name="$parentStuffItem62" inherits="GridButtonTemplate2" id="27062"/>
+						<Button name="$parentStuffItem63" inherits="GridButtonTemplate2" id="27063"/>
+						<Button name="$parentStuffItem64" inherits="GridButtonTemplate2" id="27064"/>
+						<Button name="$parentStuffItem65" inherits="GridButtonTemplate2" id="27065"/>
+						<Button name="$parentStuffItem66" inherits="GridButtonTemplate2" id="27066"/>
+						<Button name="$parentStuffItem67" inherits="GridButtonTemplate2" id="27067"/>
+						<Button name="$parentStuffItem68" inherits="GridButtonTemplate2" id="27068"/>
+						<Button name="$parentStuffItem69" inherits="GridButtonTemplate2" id="27069"/>
+						<Button name="$parentStuffItem70" inherits="GridButtonTemplate2" id="27070"/>
+						<Button name="$parentStuffItem71" inherits="GridButtonTemplate2" id="27071"/>
+						<Button name="$parentStuffItem72" inherits="GridButtonTemplate2" id="27072"/>
+						<Button name="$parentStuffItem73" inherits="GridButtonTemplate2" id="27073"/>
+						<Button name="$parentStuffItem74" inherits="GridButtonTemplate2" id="27074"/>
+						<Button name="$parentStuffItem75" inherits="GridButtonTemplate2" id="27075"/>
+						<Button name="$parentStuffItem76" inherits="GridButtonTemplate2" id="27076"/>
+						<Button name="$parentStuffItem77" inherits="GridButtonTemplate2" id="27077"/>
+						<Button name="$parentStuffItem78" inherits="GridButtonTemplate2" id="27078"/>
+						<Button name="$parentStuffItem79" inherits="GridButtonTemplate2" id="27079"/>
+						<Button name="$parentStuffItem80" inherits="GridButtonTemplate2" id="27080"/>
+						<Button name="$parentStuffItem81" inherits="GridButtonTemplate2" id="27081"/>
+						<Button name="$parentStuffItem82" inherits="GridButtonTemplate2" id="27082"/>
+						<Button name="$parentStuffItem83" inherits="GridButtonTemplate2" id="27083"/>
+						<Button name="$parentStuffItem84" inherits="GridButtonTemplate2" id="27084"/>
+						<Button name="$parentStuffItem85" inherits="GridButtonTemplate2" id="27085"/>
+						<Button name="$parentStuffItem86" inherits="GridButtonTemplate2" id="27086"/>
+						<Button name="$parentStuffItem87" inherits="GridButtonTemplate2" id="27087"/>
+						<Button name="$parentStuffItem88" inherits="GridButtonTemplate2" id="27088"/>
+						<Button name="$parentStuffItem89" inherits="GridButtonTemplate2" id="27089"/>
+						<Button name="$parentStuffItem90" inherits="GridButtonTemplate2" id="27090"/>
+						<Button name="$parentStuffItem91" inherits="GridButtonTemplate2" id="27091"/>
+						<Button name="$parentStuffItem92" inherits="GridButtonTemplate2" id="27092"/>
+						<Button name="$parentStuffItem93" inherits="GridButtonTemplate2" id="27093"/>
+						<Button name="$parentStuffItem94" inherits="GridButtonTemplate2" id="27094"/>
+						<Button name="$parentStuffItem95" inherits="GridButtonTemplate2" id="27095"/>
+						<Button name="$parentStuffItem96" inherits="GridButtonTemplate2" id="27096"/>
+						<Button name="$parentStuffItem97" inherits="GridButtonTemplate2" id="27097"/>
+						<Button name="$parentStuffItem98" inherits="GridButtonTemplate2" id="27098"/>
+						<Button name="$parentStuffItem99" inherits="GridButtonTemplate2" id="27099"/>
+						<Button name="$parentStuffItem100" inherits="GridButtonTemplate2" id="27100"/>
+						<Button name="$parentStuffItem101" inherits="GridButtonTemplate2" id="27101"/>
+						<Button name="$parentStuffItem102" inherits="GridButtonTemplate2" id="27102"/>
+						<Button name="$parentStuffItem103" inherits="GridButtonTemplate2" id="27103"/>
+						<Button name="$parentStuffItem104" inherits="GridButtonTemplate2" id="27104"/>
+						<Button name="$parentStuffItem105" inherits="GridButtonTemplate2" id="27105"/>
+						<Button name="$parentStuffItem106" inherits="GridButtonTemplate2" id="27106"/>
+						<Button name="$parentStuffItem107" inherits="GridButtonTemplate2" id="27107"/>
+						<Button name="$parentStuffItem108" inherits="GridButtonTemplate2" id="27108"/>
+						<Button name="$parentStuffItem109" inherits="GridButtonTemplate2" id="27109"/>
+						<Button name="$parentStuffItem110" inherits="GridButtonTemplate2" id="27110"/>
+						<Button name="$parentStuffItem111" inherits="GridButtonTemplate2" id="27111"/>
+						<Button name="$parentStuffItem112" inherits="GridButtonTemplate2" id="27112"/>
+						<Button name="$parentStuffItem113" inherits="GridButtonTemplate2" id="27113"/>
+						<Button name="$parentStuffItem114" inherits="GridButtonTemplate2" id="27114"/>
+						<Button name="$parentStuffItem115" inherits="GridButtonTemplate2" id="27115"/>
+						<Button name="$parentStuffItem116" inherits="GridButtonTemplate2" id="27116"/>
+						<Button name="$parentStuffItem117" inherits="GridButtonTemplate2" id="27117"/>
+						<Button name="$parentStuffItem118" inherits="GridButtonTemplate2" id="27118"/>
+						<Button name="$parentStuffItem119" inherits="GridButtonTemplate2" id="27119"/>
+						<Button name="$parentStuffItem120" inherits="GridButtonTemplate2" id="27120"/>
+						<Button name="$parentStuffItem121" inherits="GridButtonTemplate2" id="27121"/>
+						<Button name="$parentStuffItem122" inherits="GridButtonTemplate2" id="27122"/>
+						<Button name="$parentStuffItem123" inherits="GridButtonTemplate2" id="27123"/>
+						<Button name="$parentStuffItem124" inherits="GridButtonTemplate2" id="27124"/>
+						<Button name="$parentStuffItem125" inherits="GridButtonTemplate2" id="27125"/>
+						<Button name="$parentStuffItem126" inherits="GridButtonTemplate2" id="27126"/>
+						<Button name="$parentStuffItem127" inherits="GridButtonTemplate2" id="27127"/>
+						<Button name="$parentStuffItem128" inherits="GridButtonTemplate2" id="27128"/>
+						<Button name="$parentStuffItem129" inherits="GridButtonTemplate2" id="27129"/>
+						<Button name="$parentStuffItem130" inherits="GridButtonTemplate2" id="27130"/>
+						<Button name="$parentStuffItem131" inherits="GridButtonTemplate2" id="27131"/>
+						<Button name="$parentStuffItem132" inherits="GridButtonTemplate2" id="27132"/>
+						<Button name="$parentStuffItem133" inherits="GridButtonTemplate2" id="27133"/>
+						<Button name="$parentStuffItem134" inherits="GridButtonTemplate2" id="27134"/>
+						<Button name="$parentStuffItem135" inherits="GridButtonTemplate2" id="27135"/>
+						<Button name="$parentStuffItem136" inherits="GridButtonTemplate2" id="27136"/>
+						<Button name="$parentStuffItem137" inherits="GridButtonTemplate2" id="27137"/>
+						<Button name="$parentStuffItem138" inherits="GridButtonTemplate2" id="27138"/>
+						<Button name="$parentStuffItem139" inherits="GridButtonTemplate2" id="27139"/>
+						<Button name="$parentStuffItem140" inherits="GridButtonTemplate2" id="27140"/>
+						<Button name="$parentStuffItem141" inherits="GridButtonTemplate2" id="27141"/>
+						<Button name="$parentStuffItem142" inherits="GridButtonTemplate2" id="27142"/>
+						<Button name="$parentStuffItem143" inherits="GridButtonTemplate2" id="27143"/>
+						<Button name="$parentStuffItem144" inherits="GridButtonTemplate2" id="27144"/>
+						<Button name="$parentStuffItem145" inherits="GridButtonTemplate2" id="27145"/>
+						<Button name="$parentStuffItem146" inherits="GridButtonTemplate2" id="27146"/>
+						<Button name="$parentStuffItem147" inherits="GridButtonTemplate2" id="27147"/>
+						<Button name="$parentStuffItem148" inherits="GridButtonTemplate2" id="27148"/>
+						<Button name="$parentStuffItem149" inherits="GridButtonTemplate2" id="27149"/>
+						<Button name="$parentStuffItem150" inherits="GridButtonTemplate2" id="27150"/>
+						<Button name="$parentStuffItem151" inherits="GridButtonTemplate2" id="27151"/>
+						<Button name="$parentStuffItem152" inherits="GridButtonTemplate2" id="27152"/>
+						<Button name="$parentStuffItem153" inherits="GridButtonTemplate2" id="27153"/>
+						<Button name="$parentStuffItem154" inherits="GridButtonTemplate2" id="27154"/>
+						<Button name="$parentStuffItem155" inherits="GridButtonTemplate2" id="27155"/>
+						<Button name="$parentStuffItem156" inherits="GridButtonTemplate2" id="27156"/>
+						<Button name="$parentStuffItem157" inherits="GridButtonTemplate2" id="27157"/>
+						<Button name="$parentStuffItem158" inherits="GridButtonTemplate2" id="27158"/>
+						<Button name="$parentStuffItem159" inherits="GridButtonTemplate2" id="27159"/>
+						<Button name="$parentStuffItem160" inherits="GridButtonTemplate2" id="27160"/>
+						<Button name="$parentStuffItem161" inherits="GridButtonTemplate2" id="27161"/>
+						<Button name="$parentStuffItem162" inherits="GridButtonTemplate2" id="27162"/>
+						<Button name="$parentStuffItem163" inherits="GridButtonTemplate2" id="27163"/>
+						<Button name="$parentStuffItem164" inherits="GridButtonTemplate2" id="27164"/>
+						<Button name="$parentStuffItem165" inherits="GridButtonTemplate2" id="27165"/>
+						<Button name="$parentStuffItem166" inherits="GridButtonTemplate2" id="27166"/>
+						<Button name="$parentStuffItem167" inherits="GridButtonTemplate2" id="27167"/>
+						<Button name="$parentStuffItem168" inherits="GridButtonTemplate2" id="27168"/>
+						<Button name="$parentStuffItem169" inherits="GridButtonTemplate2" id="27169"/>
+						<Button name="$parentStuffItem170" inherits="GridButtonTemplate2" id="27170"/>
+						<Button name="$parentStuffItem171" inherits="GridButtonTemplate2" id="27171"/>
+						<Button name="$parentStuffItem172" inherits="GridButtonTemplate2" id="27172"/>
+						<Button name="$parentStuffItem173" inherits="GridButtonTemplate2" id="27173"/>
+						<Button name="$parentStuffItem174" inherits="GridButtonTemplate2" id="27174"/>
+						<Button name="$parentStuffItem175" inherits="GridButtonTemplate2" id="27175"/>
+						<Button name="$parentStuffItem176" inherits="GridButtonTemplate2" id="27176"/>
+						<Button name="$parentStuffItem177" inherits="GridButtonTemplate2" id="27177"/>
+						<Button name="$parentStuffItem178" inherits="GridButtonTemplate2" id="27178"/>
+						<Button name="$parentStuffItem179" inherits="GridButtonTemplate2" id="27179"/>
+						<Button name="$parentStuffItem180" inherits="GridButtonTemplate2" id="27180"/>
+						<Button name="$parentStuffItem181" inherits="GridButtonTemplate2" id="27181"/>
+						<Button name="$parentStuffItem182" inherits="GridButtonTemplate2" id="27182"/>
+						<Button name="$parentStuffItem183" inherits="GridButtonTemplate2" id="27183"/>
+						<Button name="$parentStuffItem184" inherits="GridButtonTemplate2" id="27184"/>
+						<Button name="$parentStuffItem185" inherits="GridButtonTemplate2" id="27185"/>
+						<Button name="$parentStuffItem186" inherits="GridButtonTemplate2" id="27186"/>
+						<Button name="$parentStuffItem187" inherits="GridButtonTemplate2" id="27187"/>
+						<Button name="$parentStuffItem188" inherits="GridButtonTemplate2" id="27188"/>
+						<Button name="$parentStuffItem189" inherits="GridButtonTemplate2" id="27189"/>
+						<Button name="$parentStuffItem190" inherits="GridButtonTemplate2" id="27190"/>
+						<Button name="$parentStuffItem191" inherits="GridButtonTemplate2" id="27191"/>
+						<Button name="$parentStuffItem192" inherits="GridButtonTemplate2" id="27192"/>
+						<Button name="$parentStuffItem193" inherits="GridButtonTemplate2" id="27193"/>
+						<Button name="$parentStuffItem194" inherits="GridButtonTemplate2" id="27194"/>
+						<Button name="$parentStuffItem195" inherits="GridButtonTemplate2" id="27195"/>
+						<Button name="$parentStuffItem196" inherits="GridButtonTemplate2" id="27196"/>
+						<Button name="$parentStuffItem197" inherits="GridButtonTemplate2" id="27197"/>
+						<Button name="$parentStuffItem198" inherits="GridButtonTemplate2" id="27198"/>
+						<Button name="$parentStuffItem199" inherits="GridButtonTemplate2" id="27199"/>
+						<Button name="$parentStuffItem200" inherits="GridButtonTemplate2" id="27200"/>
+						<Button name="$parentStuffItem201" inherits="GridButtonTemplate2" id="27201"/>
+						<Button name="$parentStuffItem202" inherits="GridButtonTemplate2" id="27202"/>
+						<Button name="$parentStuffItem203" inherits="GridButtonTemplate2" id="27203"/>
+						<Button name="$parentStuffItem204" inherits="GridButtonTemplate2" id="27204"/>
+						<Button name="$parentStuffItem205" inherits="GridButtonTemplate2" id="27205"/>
+						<Button name="$parentStuffItem206" inherits="GridButtonTemplate2" id="27206"/>
+						<Button name="$parentStuffItem207" inherits="GridButtonTemplate2" id="27207"/>
+						<Button name="$parentStuffItem208" inherits="GridButtonTemplate2" id="27208"/>
+						<Button name="$parentStuffItem209" inherits="GridButtonTemplate2" id="27209"/>
+						<Button name="$parentStuffItem210" inherits="GridButtonTemplate2" id="27210"/>
+						<Button name="$parentStuffItem211" inherits="GridButtonTemplate2" id="27211"/>
+						<Button name="$parentStuffItem212" inherits="GridButtonTemplate2" id="27212"/>
+						<Button name="$parentStuffItem213" inherits="GridButtonTemplate2" id="27213"/>
+						<Button name="$parentStuffItem214" inherits="GridButtonTemplate2" id="27214"/>
+						<Button name="$parentStuffItem215" inherits="GridButtonTemplate2" id="27215"/>
+						<Button name="$parentStuffItem216" inherits="GridButtonTemplate2" id="27216"/>
+						<Button name="$parentStuffItem217" inherits="GridButtonTemplate2" id="27217"/>
+						<Button name="$parentStuffItem218" inherits="GridButtonTemplate2" id="27218"/>
+						<Button name="$parentStuffItem219" inherits="GridButtonTemplate2" id="27219"/>
+						<Button name="$parentStuffItem220" inherits="GridButtonTemplate2" id="27220"/>
+						<Button name="$parentStuffItem221" inherits="GridButtonTemplate2" id="27221"/>
+						<Button name="$parentStuffItem222" inherits="GridButtonTemplate2" id="27222"/>
+						<Button name="$parentStuffItem223" inherits="GridButtonTemplate2" id="27223"/>
+						<Button name="$parentStuffItem224" inherits="GridButtonTemplate2" id="27224"/>
+						<Button name="$parentStuffItem225" inherits="GridButtonTemplate2" id="27225"/>
+						<Button name="$parentStuffItem226" inherits="GridButtonTemplate2" id="27226"/>
+						<Button name="$parentStuffItem227" inherits="GridButtonTemplate2" id="27227"/>
+						<Button name="$parentStuffItem228" inherits="GridButtonTemplate2" id="27228"/>
+						<Button name="$parentStuffItem229" inherits="GridButtonTemplate2" id="27229"/>
+						<Button name="$parentStuffItem230" inherits="GridButtonTemplate2" id="27230"/>
+						<Button name="$parentStuffItem231" inherits="GridButtonTemplate2" id="27231"/>
+						<Button name="$parentStuffItem232" inherits="GridButtonTemplate2" id="27232"/>
+						<Button name="$parentStuffItem233" inherits="GridButtonTemplate2" id="27233"/>
+						<Button name="$parentStuffItem234" inherits="GridButtonTemplate2" id="27234"/>
+						<Button name="$parentStuffItem235" inherits="GridButtonTemplate2" id="27235"/>
+						<Button name="$parentStuffItem236" inherits="GridButtonTemplate2" id="27236"/>
+						<Button name="$parentStuffItem237" inherits="GridButtonTemplate2" id="27237"/>
+						<Button name="$parentStuffItem238" inherits="GridButtonTemplate2" id="27238"/>
+						<Button name="$parentStuffItem239" inherits="GridButtonTemplate2" id="27239"/>
+						<Button name="$parentStuffItem240" inherits="GridButtonTemplate2" id="27240"/>
+						<Button name="$parentStuffItem241" inherits="GridButtonTemplate2" id="27241"/>
+						<Button name="$parentStuffItem242" inherits="GridButtonTemplate2" id="27242"/>
+						<Button name="$parentStuffItem243" inherits="GridButtonTemplate2" id="27243"/>
+						<Button name="$parentStuffItem244" inherits="GridButtonTemplate2" id="27244"/>
+						<Button name="$parentStuffItem245" inherits="GridButtonTemplate2" id="27245"/>
+						<Button name="$parentStuffItem246" inherits="GridButtonTemplate2" id="27246"/>
+						<Button name="$parentStuffItem247" inherits="GridButtonTemplate2" id="27247"/>
+						<Button name="$parentStuffItem248" inherits="GridButtonTemplate2" id="27248"/>
+						<Button name="$parentStuffItem249" inherits="GridButtonTemplate2" id="27249"/>
+						<Button name="$parentStuffItem250" inherits="GridButtonTemplate2" id="27250"/>
+						<Button name="$parentStuffItem251" inherits="GridButtonTemplate2" id="27251"/>
+						<Button name="$parentStuffItem252" inherits="GridButtonTemplate2" id="27252"/>
+						<Button name="$parentStuffItem253" inherits="GridButtonTemplate2" id="27253"/>
+						<Button name="$parentStuffItem254" inherits="GridButtonTemplate2" id="27254"/>
+						<Button name="$parentStuffItem255" inherits="GridButtonTemplate2" id="27255"/>
+						<Button name="$parentStuffItem256" inherits="GridButtonTemplate2" id="27256"/>
+						<Button name="$parentStuffItem257" inherits="GridButtonTemplate2" id="27257"/>
+						<Button name="$parentStuffItem258" inherits="GridButtonTemplate2" id="27258"/>
+						<Button name="$parentStuffItem259" inherits="GridButtonTemplate2" id="27259"/>
+						<Button name="$parentStuffItem260" inherits="GridButtonTemplate2" id="27260"/>
+						<Button name="$parentStuffItem261" inherits="GridButtonTemplate2" id="27261"/>
+						<Button name="$parentStuffItem262" inherits="GridButtonTemplate2" id="27262"/>
+						<Button name="$parentStuffItem263" inherits="GridButtonTemplate2" id="27263"/>
+						<Button name="$parentStuffItem264" inherits="GridButtonTemplate2" id="27264"/>
+						<Button name="$parentStuffItem265" inherits="GridButtonTemplate2" id="27265"/>
+						<Button name="$parentStuffItem266" inherits="GridButtonTemplate2" id="27266"/>
+						<Button name="$parentStuffItem267" inherits="GridButtonTemplate2" id="27267"/>
+						<Button name="$parentStuffItem268" inherits="GridButtonTemplate2" id="27268"/>
+						<Button name="$parentStuffItem269" inherits="GridButtonTemplate2" id="27269"/>
+						<Button name="$parentStuffItem270" inherits="GridButtonTemplate2" id="27270"/>
+						<Button name="$parentStuffItem271" inherits="GridButtonTemplate2" id="27271"/>
+						<Button name="$parentStuffItem272" inherits="GridButtonTemplate2" id="27272"/>
+						<Button name="$parentStuffItem273" inherits="GridButtonTemplate2" id="27273"/>
+						<Button name="$parentStuffItem274" inherits="GridButtonTemplate2" id="27274"/>
+						<Button name="$parentStuffItem275" inherits="GridButtonTemplate2" id="27275"/>
+						<Button name="$parentStuffItem276" inherits="GridButtonTemplate2" id="27276"/>
+						<Button name="$parentStuffItem277" inherits="GridButtonTemplate2" id="27277"/>
+						<Button name="$parentStuffItem278" inherits="GridButtonTemplate2" id="27278"/>
+						<Button name="$parentStuffItem279" inherits="GridButtonTemplate2" id="27279"/>
+						<Button name="$parentStuffItem280" inherits="GridButtonTemplate2" id="27280"/>
+						<Button name="$parentStuffItem281" inherits="GridButtonTemplate2" id="27281"/>
+						<Button name="$parentStuffItem282" inherits="GridButtonTemplate2" id="27282"/>
+						<Button name="$parentStuffItem283" inherits="GridButtonTemplate2" id="27283"/>
+						<Button name="$parentStuffItem284" inherits="GridButtonTemplate2" id="27284"/>
+						<Button name="$parentStuffItem285" inherits="GridButtonTemplate2" id="27285"/>
+						<Button name="$parentStuffItem286" inherits="GridButtonTemplate2" id="27286"/>
+						<Button name="$parentStuffItem287" inherits="GridButtonTemplate2" id="27287"/>
+						<Button name="$parentStuffItem288" inherits="GridButtonTemplate2" id="27288"/>
+						<Button name="$parentStuffItem289" inherits="GridButtonTemplate2" id="27289"/>
+						<Button name="$parentStuffItem290" inherits="GridButtonTemplate2" id="27290"/>
+						<Button name="$parentStuffItem291" inherits="GridButtonTemplate2" id="27291"/>
+						<Button name="$parentStuffItem292" inherits="GridButtonTemplate2" id="27292"/>
+						<Button name="$parentStuffItem293" inherits="GridButtonTemplate2" id="27293"/>
+						<Button name="$parentStuffItem294" inherits="GridButtonTemplate2" id="27294"/>
+						<Button name="$parentStuffItem295" inherits="GridButtonTemplate2" id="27295"/>
+						<Button name="$parentStuffItem296" inherits="GridButtonTemplate2" id="27296"/>
+						<Button name="$parentStuffItem297" inherits="GridButtonTemplate2" id="27297"/>
+						<Button name="$parentStuffItem298" inherits="GridButtonTemplate2" id="27298"/>
+						<Button name="$parentStuffItem299" inherits="GridButtonTemplate2" id="27299"/>
+						<Button name="$parentStuffItem300" inherits="GridButtonTemplate2" id="27300"/>
+						<Button name="$parentStuffItem301" inherits="GridButtonTemplate2" id="27301"/>
+						<Button name="$parentStuffItem302" inherits="GridButtonTemplate2" id="27302"/>
+						<Button name="$parentStuffItem303" inherits="GridButtonTemplate2" id="27303"/>
+						<Button name="$parentStuffItem304" inherits="GridButtonTemplate2" id="27304"/>
+						<Button name="$parentStuffItem305" inherits="GridButtonTemplate2" id="27305"/>
+						<Button name="$parentStuffItem306" inherits="GridButtonTemplate2" id="27306"/>
+						<Button name="$parentStuffItem307" inherits="GridButtonTemplate2" id="27307"/>
+						<Button name="$parentStuffItem308" inherits="GridButtonTemplate2" id="27308"/>
+						<Button name="$parentStuffItem309" inherits="GridButtonTemplate2" id="27309"/>
+						<Button name="$parentStuffItem310" inherits="GridButtonTemplate2" id="27310"/>
+						<Button name="$parentStuffItem311" inherits="GridButtonTemplate2" id="27311"/>
+						<Button name="$parentStuffItem312" inherits="GridButtonTemplate2" id="27312"/>
+						<Button name="$parentStuffItem313" inherits="GridButtonTemplate2" id="27313"/>
+						<Button name="$parentStuffItem314" inherits="GridButtonTemplate2" id="27314"/>
+						<Button name="$parentStuffItem315" inherits="GridButtonTemplate2" id="27315"/>
+						<Button name="$parentStuffItem316" inherits="GridButtonTemplate2" id="27316"/>
+						<Button name="$parentStuffItem317" inherits="GridButtonTemplate2" id="27317"/>
+						<Button name="$parentStuffItem318" inherits="GridButtonTemplate2" id="27318"/>
+						<Button name="$parentStuffItem319" inherits="GridButtonTemplate2" id="27319"/>
+						<Button name="$parentStuffItem320" inherits="GridButtonTemplate2" id="27320"/>
+						<Button name="$parentStuffItem321" inherits="GridButtonTemplate2" id="27321"/>
+						<Button name="$parentStuffItem322" inherits="GridButtonTemplate2" id="27322"/>
+						<Button name="$parentStuffItem323" inherits="GridButtonTemplate2" id="27323"/>
+						<Button name="$parentStuffItem324" inherits="GridButtonTemplate2" id="27324"/>
+						<Button name="$parentStuffItem325" inherits="GridButtonTemplate2" id="27325"/>
+						<Button name="$parentStuffItem326" inherits="GridButtonTemplate2" id="27326"/>
+						<Button name="$parentStuffItem327" inherits="GridButtonTemplate2" id="27327"/>
+						<Button name="$parentStuffItem328" inherits="GridButtonTemplate2" id="27328"/>
+						<Button name="$parentStuffItem329" inherits="GridButtonTemplate2" id="27329"/>
+						<Button name="$parentStuffItem330" inherits="GridButtonTemplate2" id="27330"/>
+						<Button name="$parentStuffItem331" inherits="GridButtonTemplate2" id="27331"/>
+						<Button name="$parentStuffItem332" inherits="GridButtonTemplate2" id="27332"/>
+						<Button name="$parentStuffItem333" inherits="GridButtonTemplate2" id="27333"/>
+						<Button name="$parentStuffItem334" inherits="GridButtonTemplate2" id="27334"/>
+						<Button name="$parentStuffItem335" inherits="GridButtonTemplate2" id="27335"/>
+						<Button name="$parentStuffItem336" inherits="GridButtonTemplate2" id="27336"/>
+						<Button name="$parentStuffItem337" inherits="GridButtonTemplate2" id="27337"/>
+						<Button name="$parentStuffItem338" inherits="GridButtonTemplate2" id="27338"/>
+						<Button name="$parentStuffItem339" inherits="GridButtonTemplate2" id="27339"/>
+						<Button name="$parentStuffItem340" inherits="GridButtonTemplate2" id="27340"/>
+						<Button name="$parentStuffItem341" inherits="GridButtonTemplate2" id="27341"/>
+						<Button name="$parentStuffItem342" inherits="GridButtonTemplate2" id="27342"/>
+						<Button name="$parentStuffItem343" inherits="GridButtonTemplate2" id="27343"/>
+						<Button name="$parentStuffItem344" inherits="GridButtonTemplate2" id="27344"/>
+						<Button name="$parentStuffItem345" inherits="GridButtonTemplate2" id="27345"/>
+						<Button name="$parentStuffItem346" inherits="GridButtonTemplate2" id="27346"/>
+						<Button name="$parentStuffItem347" inherits="GridButtonTemplate2" id="27347"/>
+						<Button name="$parentStuffItem348" inherits="GridButtonTemplate2" id="27348"/>
+						<Button name="$parentStuffItem349" inherits="GridButtonTemplate2" id="27349"/>
+						<Button name="$parentStuffItem350" inherits="GridButtonTemplate2" id="27350"/>
+						<Button name="$parentStuffItem351" inherits="GridButtonTemplate2" id="27351"/>
+						<Button name="$parentStuffItem352" inherits="GridButtonTemplate2" id="27352"/>
+						<Button name="$parentStuffItem353" inherits="GridButtonTemplate2" id="27353"/>
+						<Button name="$parentStuffItem354" inherits="GridButtonTemplate2" id="27354"/>
+						<Button name="$parentStuffItem355" inherits="GridButtonTemplate2" id="27355"/>
+						<Button name="$parentStuffItem356" inherits="GridButtonTemplate2" id="27356"/>
+						<Button name="$parentStuffItem357" inherits="GridButtonTemplate2" id="27357"/>
+						<Button name="$parentStuffItem358" inherits="GridButtonTemplate2" id="27358"/>
+						<Button name="$parentStuffItem359" inherits="GridButtonTemplate2" id="27359"/>
+						<Button name="$parentStuffItem360" inherits="GridButtonTemplate2" id="27360"/>
+						<Button name="$parentStuffItem361" inherits="GridButtonTemplate2" id="27361"/>
+						<Button name="$parentStuffItem362" inherits="GridButtonTemplate2" id="27362"/>
+						<Button name="$parentStuffItem363" inherits="GridButtonTemplate2" id="27363"/>
+						<Button name="$parentStuffItem364" inherits="GridButtonTemplate2" id="27364"/>
+						<Button name="$parentStuffItem365" inherits="GridButtonTemplate2" id="27365"/>
+						<Button name="$parentStuffItem366" inherits="GridButtonTemplate2" id="27366"/>
+						<Button name="$parentStuffItem367" inherits="GridButtonTemplate2" id="27367"/>
+						<Button name="$parentStuffItem368" inherits="GridButtonTemplate2" id="27368"/>
+						<Button name="$parentStuffItem369" inherits="GridButtonTemplate2" id="27369"/>
+						<Button name="$parentStuffItem370" inherits="GridButtonTemplate2" id="27370"/>
+						<Button name="$parentStuffItem371" inherits="GridButtonTemplate2" id="27371"/>
+						<Button name="$parentStuffItem372" inherits="GridButtonTemplate2" id="27372"/>
+						<Button name="$parentStuffItem373" inherits="GridButtonTemplate2" id="27373"/>
+						<Button name="$parentStuffItem374" inherits="GridButtonTemplate2" id="27374"/>
+						<Button name="$parentStuffItem375" inherits="GridButtonTemplate2" id="27375"/>
+						<Button name="$parentStuffItem376" inherits="GridButtonTemplate2" id="27376"/>
+						<Button name="$parentStuffItem377" inherits="GridButtonTemplate2" id="27377"/>
+						<Button name="$parentStuffItem378" inherits="GridButtonTemplate2" id="27378"/>
+						<Button name="$parentStuffItem379" inherits="GridButtonTemplate2" id="27379"/>
+						<Button name="$parentStuffItem380" inherits="GridButtonTemplate2" id="27380"/>
+						<Button name="$parentStuffItem381" inherits="GridButtonTemplate2" id="27381"/>
+						<Button name="$parentStuffItem382" inherits="GridButtonTemplate2" id="27382"/>
+						<Button name="$parentStuffItem383" inherits="GridButtonTemplate2" id="27383"/>
+						<Button name="$parentStuffItem384" inherits="GridButtonTemplate2" id="27384"/>
+						<Button name="$parentStuffItem385" inherits="GridButtonTemplate2" id="27385"/>
+						<Button name="$parentStuffItem386" inherits="GridButtonTemplate2" id="27386"/>
+						<Button name="$parentStuffItem387" inherits="GridButtonTemplate2" id="27387"/>
+						<Button name="$parentStuffItem388" inherits="GridButtonTemplate2" id="27388"/>
+						<Button name="$parentStuffItem389" inherits="GridButtonTemplate2" id="27389"/>
+						<Button name="$parentStuffItem390" inherits="GridButtonTemplate2" id="27390"/>
+						<Button name="$parentStuffItem391" inherits="GridButtonTemplate2" id="27391"/>
+						<Button name="$parentStuffItem392" inherits="GridButtonTemplate2" id="27392"/>
+						<Button name="$parentStuffItem393" inherits="GridButtonTemplate2" id="27393"/>
+						<Button name="$parentStuffItem394" inherits="GridButtonTemplate2" id="27394"/>
+						<Button name="$parentStuffItem395" inherits="GridButtonTemplate2" id="27395"/>
+						<Button name="$parentStuffItem396" inherits="GridButtonTemplate2" id="27396"/>
+						<Button name="$parentStuffItem397" inherits="GridButtonTemplate2" id="27397"/>
+						<Button name="$parentStuffItem398" inherits="GridButtonTemplate2" id="27398"/>
+						<Button name="$parentStuffItem399" inherits="GridButtonTemplate2" id="27399"/>
+						<Button name="$parentStuffItem400" inherits="GridButtonTemplate2" id="27400"/>
+						<Button name="$parentStuffItem401" inherits="GridButtonTemplate2" id="27401"/>
+						<Button name="$parentStuffItem402" inherits="GridButtonTemplate2" id="27402"/>
+						<Button name="$parentStuffItem403" inherits="GridButtonTemplate2" id="27403"/>
+						<Button name="$parentStuffItem404" inherits="GridButtonTemplate2" id="27404"/>
+						<Button name="$parentStuffItem405" inherits="GridButtonTemplate2" id="27405"/>
+						<Button name="$parentStuffItem406" inherits="GridButtonTemplate2" id="27406"/>
+						<Button name="$parentStuffItem407" inherits="GridButtonTemplate2" id="27407"/>
+						<Button name="$parentStuffItem408" inherits="GridButtonTemplate2" id="27408"/>
+						<Button name="$parentStuffItem409" inherits="GridButtonTemplate2" id="27409"/>
+						<Button name="$parentStuffItem410" inherits="GridButtonTemplate2" id="27410"/>
+						<Button name="$parentStuffItem411" inherits="GridButtonTemplate2" id="27411"/>
+						<Button name="$parentStuffItem412" inherits="GridButtonTemplate2" id="27412"/>
+						<Button name="$parentStuffItem413" inherits="GridButtonTemplate2" id="27413"/>
+						<Button name="$parentStuffItem414" inherits="GridButtonTemplate2" id="27414"/>
+						<Button name="$parentStuffItem415" inherits="GridButtonTemplate2" id="27415"/>
+						<Button name="$parentStuffItem416" inherits="GridButtonTemplate2" id="27416"/>
+						<Button name="$parentStuffItem417" inherits="GridButtonTemplate2" id="27417"/>
+						<Button name="$parentStuffItem418" inherits="GridButtonTemplate2" id="27418"/>
+						<Button name="$parentStuffItem419" inherits="GridButtonTemplate2" id="27419"/>
+						<Button name="$parentStuffItem420" inherits="GridButtonTemplate2" id="27420"/>
+						<Button name="$parentStuffItem421" inherits="GridButtonTemplate2" id="27421"/>
+						<Button name="$parentStuffItem422" inherits="GridButtonTemplate2" id="27422"/>
+						<Button name="$parentStuffItem423" inherits="GridButtonTemplate2" id="27423"/>
+						<Button name="$parentStuffItem424" inherits="GridButtonTemplate2" id="27424"/>
+						<Button name="$parentStuffItem425" inherits="GridButtonTemplate2" id="27425"/>
+						<Button name="$parentStuffItem426" inherits="GridButtonTemplate2" id="27426"/>
+						<Button name="$parentStuffItem427" inherits="GridButtonTemplate2" id="27427"/>
+						<Button name="$parentStuffItem428" inherits="GridButtonTemplate2" id="27428"/>
+						<Button name="$parentStuffItem429" inherits="GridButtonTemplate2" id="27429"/>
+						<Button name="$parentStuffItem430" inherits="GridButtonTemplate2" id="27430"/>
+						<Button name="$parentStuffItem431" inherits="GridButtonTemplate2" id="27431"/>
+						<Button name="$parentStuffItem432" inherits="GridButtonTemplate2" id="27432"/>
+						<Button name="$parentStuffItem433" inherits="GridButtonTemplate2" id="27433"/>
+						<Button name="$parentStuffItem434" inherits="GridButtonTemplate2" id="27434"/>
+						<Button name="$parentStuffItem435" inherits="GridButtonTemplate2" id="27435"/>
+						<Button name="$parentStuffItem436" inherits="GridButtonTemplate2" id="27436"/>
+						<Button name="$parentStuffItem437" inherits="GridButtonTemplate2" id="27437"/>
+						<Button name="$parentStuffItem438" inherits="GridButtonTemplate2" id="27438"/>
+						<Button name="$parentStuffItem439" inherits="GridButtonTemplate2" id="27439"/>
+						<Button name="$parentStuffItem440" inherits="GridButtonTemplate2" id="27440"/>
+						<Button name="$parentStuffItem441" inherits="GridButtonTemplate2" id="27441"/>
+						<Button name="$parentStuffItem442" inherits="GridButtonTemplate2" id="27442"/>
+						<Button name="$parentStuffItem443" inherits="GridButtonTemplate2" id="27443"/>
+						<Button name="$parentStuffItem444" inherits="GridButtonTemplate2" id="27444"/>
+						<Button name="$parentStuffItem445" inherits="GridButtonTemplate2" id="27445"/>
+						<Button name="$parentStuffItem446" inherits="GridButtonTemplate2" id="27446"/>
+						<Button name="$parentStuffItem447" inherits="GridButtonTemplate2" id="27447"/>
+						<Button name="$parentStuffItem448" inherits="GridButtonTemplate2" id="27448"/>
+						<Button name="$parentStuffItem449" inherits="GridButtonTemplate2" id="27449"/>
+						<Button name="$parentStuffItem450" inherits="GridButtonTemplate2" id="27450"/>
+						<Button name="$parentStuffItem451" inherits="GridButtonTemplate2" id="27451"/>
+						<Button name="$parentStuffItem452" inherits="GridButtonTemplate2" id="27452"/>
+						<Button name="$parentStuffItem453" inherits="GridButtonTemplate2" id="27453"/>
+						<Button name="$parentStuffItem454" inherits="GridButtonTemplate2" id="27454"/>
+						<Button name="$parentStuffItem455" inherits="GridButtonTemplate2" id="27455"/>
+						<Button name="$parentStuffItem456" inherits="GridButtonTemplate2" id="27456"/>
+						<Button name="$parentStuffItem457" inherits="GridButtonTemplate2" id="27457"/>
+						<Button name="$parentStuffItem458" inherits="GridButtonTemplate2" id="27458"/>
+						<Button name="$parentStuffItem459" inherits="GridButtonTemplate2" id="27459"/>
+						<Button name="$parentStuffItem460" inherits="GridButtonTemplate2" id="27460"/>
+						<Button name="$parentStuffItem461" inherits="GridButtonTemplate2" id="27461"/>
+						<Button name="$parentStuffItem462" inherits="GridButtonTemplate2" id="27462"/>
+						<Button name="$parentStuffItem463" inherits="GridButtonTemplate2" id="27463"/>
+						<Button name="$parentStuffItem464" inherits="GridButtonTemplate2" id="27464"/>
+						<Button name="$parentStuffItem465" inherits="GridButtonTemplate2" id="27465"/>
+						<Button name="$parentStuffItem466" inherits="GridButtonTemplate2" id="27466"/>
+						<Button name="$parentStuffItem467" inherits="GridButtonTemplate2" id="27467"/>
+						<Button name="$parentStuffItem468" inherits="GridButtonTemplate2" id="27468"/>
+						<Button name="$parentStuffItem469" inherits="GridButtonTemplate2" id="27469"/>
+						<Button name="$parentStuffItem470" inherits="GridButtonTemplate2" id="27470"/>
+						<Button name="$parentStuffItem471" inherits="GridButtonTemplate2" id="27471"/>
+						<Button name="$parentStuffItem472" inherits="GridButtonTemplate2" id="27472"/>
+						<Button name="$parentStuffItem473" inherits="GridButtonTemplate2" id="27473"/>
+						<Button name="$parentStuffItem474" inherits="GridButtonTemplate2" id="27474"/>
+						<Button name="$parentStuffItem475" inherits="GridButtonTemplate2" id="27475"/>
+						<Button name="$parentStuffItem476" inherits="GridButtonTemplate2" id="27476"/>
+						<Button name="$parentStuffItem477" inherits="GridButtonTemplate2" id="27477"/>
+						<Button name="$parentStuffItem478" inherits="GridButtonTemplate2" id="27478"/>
+						<Button name="$parentStuffItem479" inherits="GridButtonTemplate2" id="27479"/>
+						<Button name="$parentStuffItem480" inherits="GridButtonTemplate2" id="27480"/>
+						<Button name="$parentStuffItem481" inherits="GridButtonTemplate2" id="27481"/>
+						<Button name="$parentStuffItem482" inherits="GridButtonTemplate2" id="27482"/>
+						<Button name="$parentStuffItem483" inherits="GridButtonTemplate2" id="27483"/>
+						<Button name="$parentStuffItem484" inherits="GridButtonTemplate2" id="27484"/>
+						<Button name="$parentStuffItem485" inherits="GridButtonTemplate2" id="27485"/>
+						<Button name="$parentStuffItem486" inherits="GridButtonTemplate2" id="27486"/>
+						<Button name="$parentStuffItem487" inherits="GridButtonTemplate2" id="27487"/>
+						<Button name="$parentStuffItem488" inherits="GridButtonTemplate2" id="27488"/>
+						<Button name="$parentStuffItem489" inherits="GridButtonTemplate2" id="27489"/>
+						<Button name="$parentStuffItem490" inherits="GridButtonTemplate2" id="27490"/>
+						<Button name="$parentStuffItem491" inherits="GridButtonTemplate2" id="27491"/>
+						<Button name="$parentStuffItem492" inherits="GridButtonTemplate2" id="27492"/>
+						<Button name="$parentStuffItem493" inherits="GridButtonTemplate2" id="27493"/>
+						<Button name="$parentStuffItem494" inherits="GridButtonTemplate2" id="27494"/>
+						<Button name="$parentStuffItem495" inherits="GridButtonTemplate2" id="27495"/>
+						<Button name="$parentStuffItem496" inherits="GridButtonTemplate2" id="27496"/>
+						<Button name="$parentStuffItem497" inherits="GridButtonTemplate2" id="27497"/>
+						<Button name="$parentStuffItem498" inherits="GridButtonTemplate2" id="27498"/>
+						<Button name="$parentStuffItem499" inherits="GridButtonTemplate2" id="27499"/>
+						<Button name="$parentStuffItem500" inherits="GridButtonTemplate2" id="27500"/>
+						<Button name="$parentStuffItem501" inherits="GridButtonTemplate2" id="27501"/>
+						<Button name="$parentStuffItem502" inherits="GridButtonTemplate2" id="27502"/>
+						<Button name="$parentStuffItem503" inherits="GridButtonTemplate2" id="27503"/>
+						<Button name="$parentStuffItem504" inherits="GridButtonTemplate2" id="27504"/>
+						<Button name="$parentStuffItem505" inherits="GridButtonTemplate2" id="27505"/>
+						<Button name="$parentStuffItem506" inherits="GridButtonTemplate2" id="27506"/>
+						<Button name="$parentStuffItem507" inherits="GridButtonTemplate2" id="27507"/>
+						<Button name="$parentStuffItem508" inherits="GridButtonTemplate2" id="27508"/>
+						<Button name="$parentStuffItem509" inherits="GridButtonTemplate2" id="27509"/>
+						<Button name="$parentStuffItem510" inherits="GridButtonTemplate2" id="27510"/>
+						<Button name="$parentStuffItem511" inherits="GridButtonTemplate2" id="27511"/>
+						<Button name="$parentStuffItem512" inherits="GridButtonTemplate2" id="27512"/>
+						<Button name="$parentStuffItem513" inherits="GridButtonTemplate2" id="27513"/>
+						<Button name="$parentStuffItem514" inherits="GridButtonTemplate2" id="27514"/>
+						<Button name="$parentStuffItem515" inherits="GridButtonTemplate2" id="27515"/>
+						<Button name="$parentStuffItem516" inherits="GridButtonTemplate2" id="27516"/>
+						<Button name="$parentStuffItem517" inherits="GridButtonTemplate2" id="27517"/>
+						<Button name="$parentStuffItem518" inherits="GridButtonTemplate2" id="27518"/>
+						<Button name="$parentStuffItem519" inherits="GridButtonTemplate2" id="27519"/>
+						<Button name="$parentStuffItem520" inherits="GridButtonTemplate2" id="27520"/>
+						<Button name="$parentStuffItem521" inherits="GridButtonTemplate2" id="27521"/>
+						<Button name="$parentStuffItem522" inherits="GridButtonTemplate2" id="27522"/>
+						<Button name="$parentStuffItem523" inherits="GridButtonTemplate2" id="27523"/>
+						<Button name="$parentStuffItem524" inherits="GridButtonTemplate2" id="27524"/>
+						<Button name="$parentStuffItem525" inherits="GridButtonTemplate2" id="27525"/>
+						<Button name="$parentStuffItem526" inherits="GridButtonTemplate2" id="27526"/>
+						<Button name="$parentStuffItem527" inherits="GridButtonTemplate2" id="27527"/>
+						<Button name="$parentStuffItem528" inherits="GridButtonTemplate2" id="27528"/>
+						<Button name="$parentStuffItem529" inherits="GridButtonTemplate2" id="27529"/>
+						<Button name="$parentStuffItem530" inherits="GridButtonTemplate2" id="27530"/>
+						<Button name="$parentStuffItem531" inherits="GridButtonTemplate2" id="27531"/>
+						<Button name="$parentStuffItem532" inherits="GridButtonTemplate2" id="27532"/>
+						<Button name="$parentStuffItem533" inherits="GridButtonTemplate2" id="27533"/>
+						<Button name="$parentStuffItem534" inherits="GridButtonTemplate2" id="27534"/>
+						<Button name="$parentStuffItem535" inherits="GridButtonTemplate2" id="27535"/>
+						<Button name="$parentStuffItem536" inherits="GridButtonTemplate2" id="27536"/>
+						<Button name="$parentStuffItem537" inherits="GridButtonTemplate2" id="27537"/>
+						<Button name="$parentStuffItem538" inherits="GridButtonTemplate2" id="27538"/>
+						<Button name="$parentStuffItem539" inherits="GridButtonTemplate2" id="27539"/>
+						<Button name="$parentStuffItem540" inherits="GridButtonTemplate2" id="27540"/>
+						<Button name="$parentStuffItem541" inherits="GridButtonTemplate2" id="27541"/>
+						<Button name="$parentStuffItem542" inherits="GridButtonTemplate2" id="27542"/>
+						<Button name="$parentStuffItem543" inherits="GridButtonTemplate2" id="27543"/>
+						<Button name="$parentStuffItem544" inherits="GridButtonTemplate2" id="27544"/>
+						<Button name="$parentStuffItem545" inherits="GridButtonTemplate2" id="27545"/>
+						<Button name="$parentStuffItem546" inherits="GridButtonTemplate2" id="27546"/>
+						<Button name="$parentStuffItem547" inherits="GridButtonTemplate2" id="27547"/>
+						<Button name="$parentStuffItem548" inherits="GridButtonTemplate2" id="27548"/>
+						<Button name="$parentStuffItem549" inherits="GridButtonTemplate2" id="27549"/>
+						<Button name="$parentStuffItem550" inherits="GridButtonTemplate2" id="27550"/>
+						<Button name="$parentStuffItem551" inherits="GridButtonTemplate2" id="27551"/>
+						<Button name="$parentStuffItem552" inherits="GridButtonTemplate2" id="27552"/>
+						<Button name="$parentStuffItem553" inherits="GridButtonTemplate2" id="27553"/>
+						<Button name="$parentStuffItem554" inherits="GridButtonTemplate2" id="27554"/>
+						<Button name="$parentStuffItem555" inherits="GridButtonTemplate2" id="27555"/>
+						<Button name="$parentStuffItem556" inherits="GridButtonTemplate2" id="27556"/>
+						<Button name="$parentStuffItem557" inherits="GridButtonTemplate2" id="27557"/>
+						<Button name="$parentStuffItem558" inherits="GridButtonTemplate2" id="27558"/>
+						<Button name="$parentStuffItem559" inherits="GridButtonTemplate2" id="27559"/>
+						<Button name="$parentStuffItem560" inherits="GridButtonTemplate2" id="27560"/>
+						<Button name="$parentStuffItem561" inherits="GridButtonTemplate2" id="27561"/>
+						<Button name="$parentStuffItem562" inherits="GridButtonTemplate2" id="27562"/>
+						<Button name="$parentStuffItem563" inherits="GridButtonTemplate2" id="27563"/>
+						<Button name="$parentStuffItem564" inherits="GridButtonTemplate2" id="27564"/>
+						<Button name="$parentStuffItem565" inherits="GridButtonTemplate2" id="27565"/>
+						<Button name="$parentStuffItem566" inherits="GridButtonTemplate2" id="27566"/>
+						<Button name="$parentStuffItem567" inherits="GridButtonTemplate2" id="27567"/>
+						<Button name="$parentStuffItem568" inherits="GridButtonTemplate2" id="27568"/>
+						<Button name="$parentStuffItem569" inherits="GridButtonTemplate2" id="27569"/>
+						<Button name="$parentStuffItem570" inherits="GridButtonTemplate2" id="27570"/>
+						<Button name="$parentStuffItem571" inherits="GridButtonTemplate2" id="27571"/>
+						<Button name="$parentStuffItem572" inherits="GridButtonTemplate2" id="27572"/>
+						<Button name="$parentStuffItem573" inherits="GridButtonTemplate2" id="27573"/>
+						<Button name="$parentStuffItem574" inherits="GridButtonTemplate2" id="27574"/>
+						<Button name="$parentStuffItem575" inherits="GridButtonTemplate2" id="27575"/>
+						<Button name="$parentStuffItem576" inherits="GridButtonTemplate2" id="27576"/>
+						<Button name="$parentStuffItem577" inherits="GridButtonTemplate2" id="27577"/>
+						<Button name="$parentStuffItem578" inherits="GridButtonTemplate2" id="27578"/>
+						<Button name="$parentStuffItem579" inherits="GridButtonTemplate2" id="27579"/>
+						<Button name="$parentStuffItem580" inherits="GridButtonTemplate2" id="27580"/>
+						<Button name="$parentStuffItem581" inherits="GridButtonTemplate2" id="27581"/>
+						<Button name="$parentStuffItem582" inherits="GridButtonTemplate2" id="27582"/>
+						<Button name="$parentStuffItem583" inherits="GridButtonTemplate2" id="27583"/>
+						<Button name="$parentStuffItem584" inherits="GridButtonTemplate2" id="27584"/>
+						<Button name="$parentStuffItem585" inherits="GridButtonTemplate2" id="27585"/>
+						<Button name="$parentStuffItem586" inherits="GridButtonTemplate2" id="27586"/>
+						<Button name="$parentStuffItem587" inherits="GridButtonTemplate2" id="27587"/>
+						<Button name="$parentStuffItem588" inherits="GridButtonTemplate2" id="27588"/>
+						<Button name="$parentStuffItem589" inherits="GridButtonTemplate2" id="27589"/>
+						<Button name="$parentStuffItem590" inherits="GridButtonTemplate2" id="27590"/>
+						<Button name="$parentStuffItem591" inherits="GridButtonTemplate2" id="27591"/>
+						<Button name="$parentStuffItem592" inherits="GridButtonTemplate2" id="27592"/>
+						<Button name="$parentStuffItem593" inherits="GridButtonTemplate2" id="27593"/>
+						<Button name="$parentStuffItem594" inherits="GridButtonTemplate2" id="27594"/>
+						<Button name="$parentStuffItem595" inherits="GridButtonTemplate2" id="27595"/>
+						<Button name="$parentStuffItem596" inherits="GridButtonTemplate2" id="27596"/>
+						<Button name="$parentStuffItem597" inherits="GridButtonTemplate2" id="27597"/>
+						<Button name="$parentStuffItem598" inherits="GridButtonTemplate2" id="27598"/>
+						<Button name="$parentStuffItem599" inherits="GridButtonTemplate2" id="27599"/>
+						<Button name="$parentStuffItem600" inherits="GridButtonTemplate2" id="27600"/>
+				</Frames>
+			</SlidingFrame>
+		</Frames>
+		<Scripts>
+			<OnLoad>BlueprintDrawingFrameOnLoad();</OnLoad>
+			<OnShow>BlueprintDrawingFrameOnShow();</OnShow>
+			<OnHide>BlueprintDrawingFrameOnHide();</OnHide>
+			<OnEvent>BlueprintDrawingFrameOnEvent();</OnEvent>
+		</Scripts>
+	</Frame>
+	
+	<Frame name="BluePrintDrawingHelpFrame" parent="UIClient" frameStrata="MEDIUM" framelevel="2700" hidden="true">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="-20" />
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/white.png" stretchedge="true" color="40000000">
+					<Size>
+						<RelDimension x="1.0" y="1.3"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentBkg1" inherits="BkgTemplate1">
+					<Size>
+						<AbsDimension x="961" y="548"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentChenDi" inherits="BkgTemplate21">
+					<Size>
+						<AbsDimension x="953" y="485"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentBkg1">
+							<Offset>
+								<AbsDimension x="0" y="-1"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="hdfl_diban01.png" >
+					<Size>
+						<AbsDimension x="354" y="60"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg1">
+							<Offset>
+								<AbsDimension x="5" y="3"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				
+				<FontString name="$parentTitle" fonttype="BlackFont34"  lineInterval="2" fontStyle="border" text="$4765">
+					<Color r="254" g="232" b="153"/>
+					<Size>
+						<AbsDimension x="260" y="36"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentTitleBkg">
+							<Offset>
+								<AbsDimension x="36" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Button name="$parentCloseBtn">
+				<Size>
+					<AbsDimension x="53" y="53"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentBkg1" relativePoint="topright">
+						<Offset>
+							<AbsDimension x="-17" y="10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" >
+					<Size>
+						<AbsDimension x="41" y="41"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>BFHelpBtnClose_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+
+
+			<SlidingFrame name="$parentBox" slidingY="true" slideplane="$parentPlane">
+				<Size>
+					<AbsDimension x="890" y="370"/>
+				</Size>
+				<Anchors>
+					<Anchor point="top" relativePoint="top" relativeTo="$parentBkg1">
+						<Offset>
+							<AbsDimension x="0" y="80"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Frames>
+					<Frame name="$parentPlane" hidden="true">
+						<Size>
+							<AbsDimension x="890" y="800"/>
+						</Size>
+					</Frame>		
+					<RichText name="$parentContent" lineInterval="5" multiLine="false" fonttype="BlackFont21" autoextend="false" input_transparent="true">
+						<Size>
+							<AbsDimension x="870" y="3000" />
+						</Size>
+						<Anchors>
+							<Anchor point="topleft" relativeTo="$parentPlane" relativePoint="topleft">
+								<Offset>
+									<AbsDimension x="10" y="0" />
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</RichText>				
+				</Frames>
+			</SlidingFrame>
+
+			<Button name="$parentOkBtn" hidden="true">
+				<Size>
+					<AbsDimension x="169" y="55" />
+				</Size>
+				<Anchors>
+					<Anchor point="bottom" relativeTo="$parentBkg1" relativePoint="bottom">
+						<Offset>
+							<AbsDimension x="0" y="-20"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentText" fonttype="BlackFont28" justifyH="center" lineInterval="2" fontStyle="border" text="$157">
+							<Color r="254" g="249" b="224"/>
+							<Size>
+								<AbsDimension x="150" y="29"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_anniu_huang.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_anniu_huang.png" >
+					<Size>
+						<AbsDimension x="136" y="44"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+			</Button>
+		</Frames>
+	</Frame>
+</Ui>

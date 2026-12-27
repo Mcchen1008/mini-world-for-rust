@@ -1,0 +1,1050 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<Ui>
+    <Script file="ui/mobile/friendservice.lua"/>
+    <Script file="ui/mobile/friend.lua"/>
+    <Script file="ui/mobile/friendchat.lua"/>
+
+    ##通用好友基本信息模板
+    <Frame name="FriendChat_BasicInfoTemplate" virtual="true">
+        <Anchors>
+            <Anchor point="left" relativePoint="left" relativeTo="$parent">
+                <Offset>
+                    <AbsDimension x="0" y="0"/>
+                </Offset>
+            </Anchor>
+        </Anchors>
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture name="$parentBkg" inherits="TexTemplate_hyxt_diban09">
+                    <Anchors>
+                        <Anchor point="left" relativePoint="left" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="-1" y="-1"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </Texture>
+                <Texture name="$parentChecked" inherits="BkgTemplate53" hidden="true">
+                    <Anchors>
+                        <Anchor point="center" relativePoint="center" relativeTo="$parentBkg">
+                            <Offset>
+                                <AbsDimension x="-1" y="-1"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </Texture>
+                <FontString name="$parentName" fonttype="BlackFont20" text="名字最多七个字" abs_x="256" abs_y="20">
+                    <Color r="108" g="75" b="59"/>
+                    <Anchors>
+                        <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="90" y="17"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </FontString>
+                <FontString name="$parentUin" fonttype="BlackFont20" text="迷你号：123456789" abs_x="243" abs_y="20">
+                    <Color r="108" g="75" b="59"/>
+                    <Anchors>
+                        <Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentName">
+                            <Offset>
+                                <AbsDimension x="0" y="5"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </FontString>
+                <Texture name="$parentGenderIcon" file="ui/mobile/texture/uitex4.xml" uvname="txbj_icon01" abs_x="20" abs_y="20">
+                    <Anchors>
+                        <Anchor point="left" relativePoint="left" relativeTo="$parentName">
+                            <Offset>
+                                <AbsDimension x="180" y="0"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </Texture>
+                <FontString name="$parentStatus" justifyH="left" fonttype="BlackFont20" text="$4715" abs_x="150" abs_y="20">
+                    <Color r="18" g="162" b="76"/>
+                    <Anchors>
+                        <Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentUin">
+                            <Offset>
+                                <AbsDimension x="0" y="5"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </FontString>
+                <Texture name="$parentRedTag" file="ui/mobile/texture/uitex.xml" uvname="czjm_hongdian" hidden="true" abs_x="21" abs_y="24">
+                    <Anchors>
+                        <Anchor point="topright" relativePoint="topright" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="6" y="-6"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </Texture>
+            </Layer>
+        </Layers>
+        <Frames>
+            <Button name="$parentHead" abs_x="85" abs_y="85">
+                <Anchors>
+                    <Anchor point="left" relativePoint="left" relativeTo="$parent">
+                        <Offset>
+                            <AbsDimension x="2" y="0"/>
+                        </Offset>
+                    </Anchor>
+                </Anchors>
+
+                <NormalTexture name="$parentFrameNormal"   file="ui/headframes/1.png" />
+                <PushedTexture name="$parentFramePushedBG" file="ui/headframes/1.png" abs_x="100" abs_y="100">
+                    <Anchors>
+                        <Anchor point="center" relativePoint="center" relativeTo="$parent" />
+                    </Anchors>
+                </PushedTexture>
+                <Layers>
+                    <Layer level="background">
+                        <Texture name="$parentBkg" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_txdikuang02.png" abs_x="70" abs_y="70">
+                            <Anchors>
+                                <Anchor point="center" relativePoint="center" relativeTo="$parent" />
+                            </Anchors>
+                        </Texture>
+                        <Texture name="$parentIcon" file="ui/roleicons/1.png" abs_x="70" abs_y="70">
+                            <Anchors>
+                                <Anchor point="center" relativePoint="center" relativeTo="$parent" />
+                            </Anchors>
+                        </Texture>
+                    </Layer>
+                </Layers>
+                <Scripts>
+                    <OnClick>FriendChat_BasicInfoTemplateeHead_OnClick();</OnClick>
+                </Scripts>
+            </Button>
+        </Frames>
+        <Scripts>
+            <OnClick>FriendChat_BasicInfoTemplate_OnClick();</OnClick>
+        </Scripts>
+    </Frame>
+
+    ##好友条目模板
+    <Frame name="FriendChat_FriendItemTemplate" virtual="true" abs_x="290" abs_y="98">
+        <Layers>
+            <Layer level="BACKGROUND">
+                <!-- <Texture name="$parentBkg" file="ui/white.png" stretchedge="true" color="C0000000" /> -->
+            </Layer>
+        </Layers>
+        <Frames>
+            <Frame name="$parentBasicInfo" inherits="FriendChat_BasicInfoTemplate"/>
+        </Frames>
+    </Frame>
+
+    ##tab按钮模板
+    <Button name="FriendChat_FriendTabBtnTemplate" virtual="true" abs_x="150" abs_y="55">
+        <Layers>
+            <Layer level="background">
+                <Texture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="grzx_fenye02" />
+                <Texture name="$parentSelected" file="ui/mobile/texture/uitex4.xml" uvname="grzx_fenye01"/>
+                <FontString name="$parentName" fonttype="BlackFont24" justifyH="center" text="$4719" abs_x="155" abs_y="24">
+                    <Color r="108" g="75" b="59"/>
+                    <Anchors>
+                        <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="0" y="-5"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </FontString>
+                <FontString name="$parentNum" fonttype="BlackFont18" justifyH="center" text="12/100" abs_x="155" abs_y="18">
+                    <Color r="108" g="75" b="59"/>
+                    <Anchors>
+                        <Anchor point="bottom" relativePoint="bottom" relativeTo="$parent" >
+                            <Offset>
+                                <AbsDimension x="0" y="-5"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </FontString>
+                <Texture name="$parentLock" hidden="true" file="ui/mobile/texture/uitex4.xml" uvname="grzx_suo" abs_x="31" abs_y="37">
+                    <Anchors>
+                        <Anchor point="center" relativePoint="center" relativeTo="$parent" />
+                    </Anchors>
+                </Texture>
+            </Layer>
+        </Layers>
+        <Scripts>
+            <OnClick>FriendChat_FriendTabBtnTemplate_OnClick();</OnClick>
+        </Scripts>
+    </Button>
+
+    ##迷你队长聊天-问题类型模板
+    <Button name="MiniCaptionTypeBtnTemplate" virtual="true">
+        <Size>
+            <AbsDimension x="210" y="50"/>
+        </Size>
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture name="$parentNormal" file="ui/mobile/texture/uitex3.xml" uvname="ltjm_mndz_btn01"/>
+                <Texture name="$parentChecked" file="ui/mobile/texture/uitex3.xml" uvname="ltjm_mndz_btn03" hidden="true"/>
+                <FontString name="$parentName" justifyH="center" fonttype="BlackFont30" text="$3092">
+                    <Color r="237" g="206" b="160"/>
+                    <Size>
+                        <AbsDimension x="200" y="30"/>
+                    </Size>
+                    <Anchors>
+                        <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="0" y="0"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+        <Scripts>
+            <OnClick>MiniCaptionTypeBtnTemplate_OnClick();</OnClick>
+        </Scripts>
+    </Button>
+
+    ##主界面
+    <Frame name="FriendChatFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="810" abs_x="1280" abs_y="720">
+        <Frames>
+            <Frame name="$parentMain" abs_x="1037" abs_y="720">
+                <Anchors>
+                    <Anchor point="left" relativePoint="left" relativeTo="$parent" />
+                </Anchors>
+                <Layers>
+                    <Layer level="BACKGROUND">
+                        <Texture name="$parentBkg" inherits="BkgTemplate96" abs_x="1037" abs_y="1000" >
+                            <Anchors>
+                                <Anchor point="center" relativePoint="center" relativeTo="$parent" />
+                            </Anchors>
+                        </Texture>
+                    </Layer>
+                </Layers>
+
+                <Frames>
+                    ##好友/社团
+                    <Button name="$parentTab1" inherits="FriendChat_FriendTabBtnTemplate" id="1">
+                        <Anchors>
+                            <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                                <Offset>
+                                    <AbsDimension x="0" y="1"/>
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                    </Button>
+                    <Button name="$parentTab2" inherits="FriendChat_FriendTabBtnTemplate" id="2" hidden="true">
+                        <Anchors>
+                            <Anchor point="left" relativePoint="right" relativeTo="$parentTab1">
+                                <Offset>
+                                    <AbsDimension x="10" y="0"/>
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                    </Button>
+
+                    ##好友列表
+                    <SlidingFrame name="$parentList" slidingY="true" slideplane="$parentPlane" abs_x="310" abs_y="594">
+                        <Anchors>
+                            <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                                <Offset>
+                                    <AbsDimension x="3" y="55"/>
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                        <Layers>
+                            <Layer level="BACKGROUND" >
+                                <Texture name="$parentBkg" inherits="hyxt_diban10"/>
+                            </Layer>
+                        </Layers>
+                        <Frames>
+                            <Frame name="$parentPlane" hidden="true" abs_x="310" abs_y="580" />
+                            <Button name="$parentItem1" inherits="FriendChat_FriendItemTemplate" id="1"/>
+                            <Button name="$parentItem2" inherits="FriendChat_FriendItemTemplate" id="2"/>
+                            <Button name="$parentItem3" inherits="FriendChat_FriendItemTemplate" id="3"/>
+                            <Button name="$parentItem4" inherits="FriendChat_FriendItemTemplate" id="4"/>
+                            <Button name="$parentItem5" inherits="FriendChat_FriendItemTemplate" id="5"/>
+                            <Button name="$parentItem6" inherits="FriendChat_FriendItemTemplate" id="6"/>
+                            <Button name="$parentItem7" inherits="FriendChat_FriendItemTemplate" id="7"/>
+                            <Button name="$parentItem8" inherits="FriendChat_FriendItemTemplate" id="8"/>
+                            <Button name="$parentItem9" inherits="FriendChat_FriendItemTemplate" id="9"/>
+                            <Button name="$parentItem10" inherits="FriendChat_FriendItemTemplate" id="10"/>
+                            <Button name="$parentItem11" inherits="FriendChat_FriendItemTemplate" id="11"/>
+                            <Button name="$parentItem12" inherits="FriendChat_FriendItemTemplate" id="12"/>
+                            <Button name="$parentItem13" inherits="FriendChat_FriendItemTemplate" id="13"/>
+                            <Button name="$parentItem14" inherits="FriendChat_FriendItemTemplate" id="14"/>
+                            <Button name="$parentItem15" inherits="FriendChat_FriendItemTemplate" id="15"/>
+                            <Button name="$parentItem16" inherits="FriendChat_FriendItemTemplate" id="16"/>
+                            <Button name="$parentItem17" inherits="FriendChat_FriendItemTemplate" id="17"/>
+                            <Button name="$parentItem18" inherits="FriendChat_FriendItemTemplate" id="18"/>
+                            <Button name="$parentItem19" inherits="FriendChat_FriendItemTemplate" id="19"/>
+                            <Button name="$parentItem20" inherits="FriendChat_FriendItemTemplate" id="20"/>
+                            <Button name="$parentItem21" inherits="FriendChat_FriendItemTemplate" id="21"/>
+                            <Button name="$parentItem22" inherits="FriendChat_FriendItemTemplate" id="22"/>
+                            <Button name="$parentItem23" inherits="FriendChat_FriendItemTemplate" id="23"/>
+                            <Button name="$parentItem24" inherits="FriendChat_FriendItemTemplate" id="24"/>
+                            <Button name="$parentItem25" inherits="FriendChat_FriendItemTemplate" id="25"/>
+                            <Button name="$parentItem26" inherits="FriendChat_FriendItemTemplate" id="26"/>
+                            <Button name="$parentItem27" inherits="FriendChat_FriendItemTemplate" id="27"/>
+                            <Button name="$parentItem28" inherits="FriendChat_FriendItemTemplate" id="28"/>
+                            <Button name="$parentItem29" inherits="FriendChat_FriendItemTemplate" id="29"/>
+                            <Button name="$parentItem30" inherits="FriendChat_FriendItemTemplate" id="30"/>
+                            <Button name="$parentItem31" inherits="FriendChat_FriendItemTemplate" id="31"/>
+                            <Button name="$parentItem32" inherits="FriendChat_FriendItemTemplate" id="32"/>
+                            <Button name="$parentItem33" inherits="FriendChat_FriendItemTemplate" id="33"/>
+                            <Button name="$parentItem34" inherits="FriendChat_FriendItemTemplate" id="34"/>
+                            <Button name="$parentItem35" inherits="FriendChat_FriendItemTemplate" id="35"/>
+                            <Button name="$parentItem36" inherits="FriendChat_FriendItemTemplate" id="36"/>
+                            <Button name="$parentItem37" inherits="FriendChat_FriendItemTemplate" id="37"/>
+                            <Button name="$parentItem38" inherits="FriendChat_FriendItemTemplate" id="38"/>
+                            <Button name="$parentItem39" inherits="FriendChat_FriendItemTemplate" id="39"/>
+                            <Button name="$parentItem40" inherits="FriendChat_FriendItemTemplate" id="40"/>
+                            <Button name="$parentItem41" inherits="FriendChat_FriendItemTemplate" id="41"/>
+                            <Button name="$parentItem42" inherits="FriendChat_FriendItemTemplate" id="42"/>
+                            <Button name="$parentItem43" inherits="FriendChat_FriendItemTemplate" id="43"/>
+                            <Button name="$parentItem44" inherits="FriendChat_FriendItemTemplate" id="44"/>
+                            <Button name="$parentItem45" inherits="FriendChat_FriendItemTemplate" id="45"/>
+                            <Button name="$parentItem46" inherits="FriendChat_FriendItemTemplate" id="46"/>
+                            <Button name="$parentItem47" inherits="FriendChat_FriendItemTemplate" id="47"/>
+                            <Button name="$parentItem48" inherits="FriendChat_FriendItemTemplate" id="48"/>
+                            <Button name="$parentItem49" inherits="FriendChat_FriendItemTemplate" id="49"/>
+                            <Button name="$parentItem50" inherits="FriendChat_FriendItemTemplate" id="50"/>
+                            <Button name="$parentItem51" inherits="FriendChat_FriendItemTemplate" id="51"/>
+                            <Button name="$parentItem52" inherits="FriendChat_FriendItemTemplate" id="52"/>
+                            <Button name="$parentItem53" inherits="FriendChat_FriendItemTemplate" id="53"/>
+                            <Button name="$parentItem54" inherits="FriendChat_FriendItemTemplate" id="54"/>
+                            <Button name="$parentItem55" inherits="FriendChat_FriendItemTemplate" id="55"/>
+                            <Button name="$parentItem56" inherits="FriendChat_FriendItemTemplate" id="56"/>
+                            <Button name="$parentItem57" inherits="FriendChat_FriendItemTemplate" id="57"/>
+                            <Button name="$parentItem58" inherits="FriendChat_FriendItemTemplate" id="58"/>
+                            <Button name="$parentItem59" inherits="FriendChat_FriendItemTemplate" id="59"/>
+                            <Button name="$parentItem60" inherits="FriendChat_FriendItemTemplate" id="60"/>
+                            <Button name="$parentItem61" inherits="FriendChat_FriendItemTemplate" id="61"/>
+                            <Button name="$parentItem62" inherits="FriendChat_FriendItemTemplate" id="62"/>
+                            <Button name="$parentItem63" inherits="FriendChat_FriendItemTemplate" id="63"/>
+                            <Button name="$parentItem64" inherits="FriendChat_FriendItemTemplate" id="64"/>
+                            <Button name="$parentItem65" inherits="FriendChat_FriendItemTemplate" id="65"/>
+                            <Button name="$parentItem66" inherits="FriendChat_FriendItemTemplate" id="66"/>
+                            <Button name="$parentItem67" inherits="FriendChat_FriendItemTemplate" id="67"/>
+                            <Button name="$parentItem68" inherits="FriendChat_FriendItemTemplate" id="68"/>
+                            <Button name="$parentItem69" inherits="FriendChat_FriendItemTemplate" id="69"/>
+                            <Button name="$parentItem70" inherits="FriendChat_FriendItemTemplate" id="70"/>
+                            <Button name="$parentItem71" inherits="FriendChat_FriendItemTemplate" id="71"/>
+                            <Button name="$parentItem72" inherits="FriendChat_FriendItemTemplate" id="72"/>
+                            <Button name="$parentItem73" inherits="FriendChat_FriendItemTemplate" id="73"/>
+                            <Button name="$parentItem74" inherits="FriendChat_FriendItemTemplate" id="74"/>
+                            <Button name="$parentItem75" inherits="FriendChat_FriendItemTemplate" id="75"/>
+                            <Button name="$parentItem76" inherits="FriendChat_FriendItemTemplate" id="76"/>
+                            <Button name="$parentItem77" inherits="FriendChat_FriendItemTemplate" id="77"/>
+                            <Button name="$parentItem78" inherits="FriendChat_FriendItemTemplate" id="78"/>
+                            <Button name="$parentItem79" inherits="FriendChat_FriendItemTemplate" id="79"/>
+                            <Button name="$parentItem80" inherits="FriendChat_FriendItemTemplate" id="80"/>
+                            <Button name="$parentItem81" inherits="FriendChat_FriendItemTemplate" id="81"/>
+                            <Button name="$parentItem82" inherits="FriendChat_FriendItemTemplate" id="82"/>
+                            <Button name="$parentItem83" inherits="FriendChat_FriendItemTemplate" id="83"/>
+                            <Button name="$parentItem84" inherits="FriendChat_FriendItemTemplate" id="84"/>
+                            <Button name="$parentItem85" inherits="FriendChat_FriendItemTemplate" id="85"/>
+                            <Button name="$parentItem86" inherits="FriendChat_FriendItemTemplate" id="86"/>
+                            <Button name="$parentItem87" inherits="FriendChat_FriendItemTemplate" id="87"/>
+                            <Button name="$parentItem88" inherits="FriendChat_FriendItemTemplate" id="88"/>
+                            <Button name="$parentItem89" inherits="FriendChat_FriendItemTemplate" id="89"/>
+                            <Button name="$parentItem90" inherits="FriendChat_FriendItemTemplate" id="90"/>
+                            <Button name="$parentItem91" inherits="FriendChat_FriendItemTemplate" id="91"/>
+                            <Button name="$parentItem92" inherits="FriendChat_FriendItemTemplate" id="92"/>
+                            <Button name="$parentItem93" inherits="FriendChat_FriendItemTemplate" id="93"/>
+                            <Button name="$parentItem94" inherits="FriendChat_FriendItemTemplate" id="94"/>
+                            <Button name="$parentItem95" inherits="FriendChat_FriendItemTemplate" id="95"/>
+                            <Button name="$parentItem96" inherits="FriendChat_FriendItemTemplate" id="96"/>
+                            <Button name="$parentItem97" inherits="FriendChat_FriendItemTemplate" id="97"/>
+                            <Button name="$parentItem98" inherits="FriendChat_FriendItemTemplate" id="98"/>
+                            <Button name="$parentItem99" inherits="FriendChat_FriendItemTemplate" id="99"/>
+                            <Button name="$parentItem100" inherits="FriendChat_FriendItemTemplate" id="100"/>
+                            <Button name="$parentItem101" inherits="FriendChat_FriendItemTemplate" id="101"/>
+                            <Button name="$parentItem102" inherits="FriendChat_FriendItemTemplate" id="102"/>
+                            <Button name="$parentItem103" inherits="FriendChat_FriendItemTemplate" id="103"/>
+                            <Button name="$parentItem104" inherits="FriendChat_FriendItemTemplate" id="104"/>
+                            <Button name="$parentItem105" inherits="FriendChat_FriendItemTemplate" id="105"/>
+                            <Button name="$parentItem106" inherits="FriendChat_FriendItemTemplate" id="106"/>
+                            <Button name="$parentItem107" inherits="FriendChat_FriendItemTemplate" id="107"/>
+                            <Button name="$parentItem108" inherits="FriendChat_FriendItemTemplate" id="108"/>
+                            <Button name="$parentItem109" inherits="FriendChat_FriendItemTemplate" id="109"/>
+                            <Button name="$parentItem110" inherits="FriendChat_FriendItemTemplate" id="110"/>
+                            <Button name="$parentItem111" inherits="FriendChat_FriendItemTemplate" id="111"/>
+                            <Button name="$parentItem112" inherits="FriendChat_FriendItemTemplate" id="112"/>
+                            <Button name="$parentItem113" inherits="FriendChat_FriendItemTemplate" id="113"/>
+                            <Button name="$parentItem114" inherits="FriendChat_FriendItemTemplate" id="114"/>
+                            <Button name="$parentItem115" inherits="FriendChat_FriendItemTemplate" id="115"/>
+                            <Button name="$parentItem116" inherits="FriendChat_FriendItemTemplate" id="116"/>
+                            <Button name="$parentItem117" inherits="FriendChat_FriendItemTemplate" id="117"/>
+                            <Button name="$parentItem118" inherits="FriendChat_FriendItemTemplate" id="118"/>
+                            <Button name="$parentItem119" inherits="FriendChat_FriendItemTemplate" id="119"/>
+                            <Button name="$parentItem120" inherits="FriendChat_FriendItemTemplate" id="120"/>
+                        </Frames>
+                    </SlidingFrame>
+
+                    ##聊天消息界面
+                    <Frame name="$parentChat" hidden="true" abs_x="722" abs_y="594">
+                        <Anchors>
+                            <Anchor point="topleft" relativePoint="topright" relativeTo="$parentList">
+                                <Offset>
+                                    <AbsDimension x="0" y="0"/>
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                        <Layers>
+                            <Layer level="BACKGROUND">
+                                <Texture name="$parentBkg" inherits="hyxt_diban10"/>
+                                <Texture name="$parentTipsIcon" file="ui/mobile/texture/uitex4.xml" uvname="hyxt_icon08" abs_x="20" abs_y="20">
+                                    <Anchors>
+                                        <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                                            <Offset>
+                                                <AbsDimension x="10" y="8"/>
+                                            </Offset>
+                                        </Anchor>
+                                    </Anchors>
+                                </Texture>
+                            </Layer>
+                        </Layers>
+                        <Frames>
+                            <SlidingFrame name="ChatMessages" slidingY="true" slideplane="$parentPlane" abs_x="624" abs_y="520">
+                                <Anchors>
+                                    <Anchor point="top" relativePoint="top" relativeTo="$parent">
+                                        <Offset>
+                                            <AbsDimension x="0" y="60"/>
+                                        </Offset>
+                                    </Anchor>
+                                </Anchors>
+                                <Frames>
+                                    <Frame name="$parentPlane" hidden="true" abs_x="624" abs_y="520" />
+                                    <Frame name="$parentMsg1" inherits="MessageTemplate" id="1"/>
+                                    <Frame name="$parentMsg2" inherits="MessageTemplate" id="2"/>
+                                    <Frame name="$parentMsg3" inherits="MessageTemplate" id="3"/>
+                                    <Frame name="$parentMsg4" inherits="MessageTemplate" id="4"/>
+                                    <Frame name="$parentMsg5" inherits="MessageTemplate" id="5"/>
+                                    <Frame name="$parentMsg6" inherits="MessageTemplate" id="6"/>
+                                    <Frame name="$parentMsg7" inherits="MessageTemplate" id="7"/>
+                                    <Frame name="$parentMsg8" inherits="MessageTemplate" id="8"/>
+                                    <Frame name="$parentMsg9" inherits="MessageTemplate" id="9"/>
+                                    <Frame name="$parentMsg10" inherits="MessageTemplate" id="10"/>
+                                    <Frame name="$parentMsg11" inherits="MessageTemplate" id="11"/>
+                                    <Frame name="$parentMsg12" inherits="MessageTemplate" id="12"/>
+                                    <Frame name="$parentMsg13" inherits="MessageTemplate" id="13"/>
+                                    <Frame name="$parentMsg14" inherits="MessageTemplate" id="14"/>
+                                    <Frame name="$parentMsg15" inherits="MessageTemplate" id="15"/>
+                                    <Frame name="$parentMsg16" inherits="MessageTemplate" id="16"/>
+                                    <Frame name="$parentMsg17" inherits="MessageTemplate" id="17"/>
+                                    <Frame name="$parentMsg18" inherits="MessageTemplate" id="18"/>
+                                    <Frame name="$parentMsg19" inherits="MessageTemplate" id="19"/>
+                                    <Frame name="$parentMsg20" inherits="MessageTemplate" id="20"/>
+                                    <Frame name="$parentMsg21" inherits="MessageTemplate" id="21"/>
+                                    <Frame name="$parentMsg22" inherits="MessageTemplate" id="22"/>
+                                    <Frame name="$parentMsg23" inherits="MessageTemplate" id="23"/>
+                                    <Frame name="$parentMsg24" inherits="MessageTemplate" id="24"/>
+                                    <Frame name="$parentMsg25" inherits="MessageTemplate" id="25"/>
+                                    <Frame name="$parentMsg26" inherits="MessageTemplate" id="26"/>
+                                    <Frame name="$parentMsg27" inherits="MessageTemplate" id="27"/>
+                                    <Frame name="$parentMsg28" inherits="MessageTemplate" id="28"/>
+                                    <Frame name="$parentMsg29" inherits="MessageTemplate" id="29"/>
+                                    <Frame name="$parentMsg30" inherits="MessageTemplate" id="30"/>
+                                    <Frame name="$parentMsg31" inherits="MessageTemplate" id="31"/>
+                                    <Frame name="$parentMsg32" inherits="MessageTemplate" id="32"/>
+                                    <Frame name="$parentMsg33" inherits="MessageTemplate" id="33"/>
+                                    <Frame name="$parentMsg34" inherits="MessageTemplate" id="34"/>
+                                    <Frame name="$parentMsg35" inherits="MessageTemplate" id="35"/>
+                                    <Frame name="$parentMsg36" inherits="MessageTemplate" id="36"/>
+                                    <Frame name="$parentMsg37" inherits="MessageTemplate" id="37"/>
+                                    <Frame name="$parentMsg38" inherits="MessageTemplate" id="38"/>
+                                    <Frame name="$parentMsg39" inherits="MessageTemplate" id="39"/>
+                                    <Frame name="$parentMsg40" inherits="MessageTemplate" id="40"/>
+                                    <Frame name="$parentMsg41" inherits="MessageTemplate" id="41"/>
+                                    <Frame name="$parentMsg42" inherits="MessageTemplate" id="42"/>
+                                    <Frame name="$parentMsg43" inherits="MessageTemplate" id="43"/>
+                                    <Frame name="$parentMsg44" inherits="MessageTemplate" id="44"/>
+                                    <Frame name="$parentMsg45" inherits="MessageTemplate" id="45"/>
+                                    <Frame name="$parentMsg46" inherits="MessageTemplate" id="46"/>
+                                    <Frame name="$parentMsg47" inherits="MessageTemplate" id="47"/>
+                                    <Frame name="$parentMsg48" inherits="MessageTemplate" id="48"/>
+                                    <Frame name="$parentMsg49" inherits="MessageTemplate" id="49"/>
+                                    <Frame name="$parentMsg50" inherits="MessageTemplate" id="50"/>
+                                </Frames>
+                            </SlidingFrame>
+                            <RichText name="$parentTipsTxt" fonttype="BlackFont20" lineInterval="2" multiLine="false" abs_x="533" abs_y="20">
+                                <Color r="254" g="249" b="209"/>
+                                <Anchors>
+                                    <Anchor point="left" relativePoint="right" relativeTo="$parentTipsIcon">
+                                        <Offset>
+                                            <AbsDimension x="10" y="0"/>
+                                        </Offset>
+                                    </Anchor>
+                                </Anchors>
+                            </RichText>
+                            <Frame name="$parentProtectTipFrame" abs_x="440" abs_y="40" hidden="true" >
+                                <Anchors>
+                                    <Anchor point="bottom" relativeTo="$parentChatEdit" relativePoint="top">
+                                        <Offset>
+                                            <AbsDimension x="0" y="-10" />
+                                        </Offset>
+                                    </Anchor>
+                                </Anchors>
+                                <Layers>
+                                    <Layer level="BACKGROUND">
+                                        <Texture name="$parentBkg" inherits="TexTemplate_fjxx_diban03" />
+                                        <FontString name="$parentTip" fonttype="BlackFont21"  text="$20210" justifyH="center" abs_x="400" abs_y="21">
+                                            <Color r="171" g="138" b="76"/>
+                                            <Anchors>
+                                                <Anchor point="center" relativePoint="center" relativeTo="$parent" />
+                                            </Anchors>
+                                        </FontString>
+                                    </Layer>
+                                </Layers>
+                            </Frame>
+                        </Frames>
+                    </Frame>
+
+                    ##底部面板
+                    <Frame name="$parentBottom" abs_x="1037" abs_y="75">
+                        <Anchors>
+                            <Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+                                <Offset>
+                                    <AbsDimension x="0" y="0"/>
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                        <Layers>
+                            <Layer level="BACKGROUND">
+                                <Texture name="$parentBkg" inherits="hyxt_diban10"/>
+                                <Texture name="$parentChatEditBkg" file="ui/mobile/texture/uitex2.xml" uvname="jsxz_bd_font.png" DrawType="center" abs_x="568" abs_y="52">
+                                    <Anchors>
+                                        <Anchor point="left" relativePoint="left" relativeTo="$parent">
+                                            <Offset>
+                                                <AbsDimension x="320" y="0"/>
+                                            </Offset>
+                                        </Anchor>
+                                    </Anchors>
+                                    <Center>
+                                        <Left offsetX="0" offsetY="0" w="30" h="52"/>
+                                        <Center offsetX="30" offsetY="0" w="30" h="52"/>
+                                        <Right offsetX="60" offsetY="0" w="30" h="52"/>
+                                    </Center>
+                                </Texture>
+                                <Texture name="$parentPenIcon" file="ui/mobile/texture/uitex2.xml" uvname="hyxt_icon_pen" abs_x="26" abs_y="27">
+                                    <Anchors>
+                                        <Anchor point="left" relativePoint="left" relativeTo="$parentChatEditBkg">
+                                            <Offset>
+                                                <AbsDimension x="10" y="0"/>
+                                            </Offset>
+                                        </Anchor>
+                                    </Anchors>
+                                </Texture>
+                            </Layer>
+                        </Layers>
+                        <Frames>
+                            ##更多功能按钮
+                            <Button name="$parentFuncBtn" abs_x="56" abs_y="61">
+                                <Anchors>
+                                    <Anchor point="left" relativePoint="left" relativeTo="$parent">
+                                        <Offset>
+                                            <AbsDimension x="30" y="5"/>
+                                        </Offset>
+                                    </Anchor>
+                                </Anchors>
+                                <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex2.xml" uvname="hyxt_icon_more"/>
+                                <PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex2.xml" uvname="hyxt_icon_more" abs_x="50" abs_y="57">
+                                    <Anchors>
+                                        <Anchor point="center" relativePoint="center" relativeTo="$parent" />
+                                    </Anchors>
+                                </PushedTexture>
+                                <Scripts>
+                                    <OnClick>FriendChatFrameMainBottomFuncBtn_OnClick();</OnClick>
+                                </Scripts>
+                            </Button>
+                            ##一键查看按钮
+                            <Button name="$parentSeeBtn" abs_x="56" abs_y="61">
+                                <Anchors>
+                                    <Anchor point="left" relativePoint="right" relativeTo="$parentFuncBtn">
+                                        <Offset>
+                                            <AbsDimension x="50" y="0"/>
+                                        </Offset>
+                                    </Anchor>
+                                </Anchors>
+                                <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex2.xml" uvname="hyxt_icon_yidu"/>
+                                <PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex2.xml" uvname="hyxt_icon_yidu" abs_x="50" abs_y="57">
+                                    <Anchors>
+                                        <Anchor point="center" relativePoint="center" relativeTo="$parent" />
+                                    </Anchors>
+                                </PushedTexture>
+                                <Scripts>
+                                    <OnClick>FriendChatFrameMainBottomSeeBtn_OnClick();</OnClick>
+                                </Scripts>
+                            </Button>
+                            ##表情按钮
+                            <Button name="$parentEmojiBtn" abs_x="56" abs_y="61">
+                                <Anchors>
+                                    <Anchor point="left" relativePoint="right" relativeTo="$parentSeeBtn">
+                                        <Offset>
+                                            <AbsDimension x="50" y="0"/>
+                                        </Offset>
+                                    </Anchor>
+                                </Anchors>
+                                <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="hyxt_icon07"/>
+                                <PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="hyxt_icon07" abs_x="50" abs_y="57">
+                                    <Anchors>
+                                        <Anchor point="center" relativePoint="center" relativeTo="$parent" />
+                                    </Anchors>
+                                </PushedTexture>
+                                <Scripts>
+                                    <OnClick>FriendChatFrameMainBottomEmojiBtn_OnClick();</OnClick>
+                                </Scripts>
+                            </Button>
+                            ##输入框
+                            <EditBox name="$parentChatEdit" letters="120" historyLines="1" multiLine="false" abs_x="450" abs_y="25">
+                                <Anchors>
+                                    <Anchor point="center" relativePoint="center" relativeTo="$parentChatEditBkg" />
+                                </Anchors>
+                                <FontString name="$parentFont" fonttype="BlackFont24">
+                                    <Color r="255" g="253" b="233"/>
+                                </FontString>
+                                <FontString name="$parentDefault" default="true" fonttype="BlackFont24" text="$3094" textcolor="ff796449"/>
+                                <Scripts>
+                                    <OnFocusLost>FriendChatFrameMainBottomChatEdit_OnFocusLost();</OnFocusLost>
+                                    <OnEnterPressed platform="pc">FriendChatFrameMainBottomChatEdit_OnEnterPressed();</OnEnterPressed>
+                                </Scripts>
+                            </EditBox>
+                            ##发送按钮
+                            <Button name="$parentSendBtn" abs_x="124" abs_y="55">
+                                <Anchors>
+                                    <Anchor point="left" relativePoint="right" relativeTo="$parentChatEditBkg">
+                                        <Offset>
+                                            <AbsDimension x="10" y="0"/>
+                                        </Offset>
+                                    </Anchor>
+                                </Anchors>
+                                <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="grzx_huangsebtn02"/>
+                                <PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="grzx_huangsebtn02" abs_x="114" abs_y="45">
+                                    <Anchors>
+                                        <Anchor point="center" relativePoint="center" relativeTo="$parent" />
+                                    </Anchors>
+                                </PushedTexture>
+                                <Layers>
+                                    <Layer level="overlay">
+                                        <FontString name="$parentTxt" fonttype="BlackFont30" justifyH="center" text="$4717" abs_x="114" abs_y="34">
+                                            <Color r="255" g="249" b="226"/>
+                                            <Anchors>
+                                                <Anchor point="center" relativePoint="center" relativeTo="$parent" >
+                                                    <Offset>
+                                                        <AbsDimension x="0" y="5"/>
+                                                    </Offset>
+                                                </Anchor>
+                                            </Anchors>
+                                        </FontString>
+                                    </Layer>
+                                </Layers>
+                                <Scripts>
+                                    <OnClick>FriendChatFrameMainBottomSendBtn_OnClick();</OnClick>
+                                </Scripts>
+                            </Button>
+                        </Frames>
+                    </Frame>
+
+                    ##功能按钮面板
+                    <Frame name="$parentFuncFrame" hidden="true" abs_x="1280" abs_y="720">
+                        <Layers>
+                            <Layer level="BACKGROUND">
+                                <Texture name="$parentBkg" inherits="TranslateTemplate" abs_x="254" abs_y="86" >
+                                    <Anchors>
+                                        <Anchor point="bottomleft" relativePoint="bottomleft" relativeTo="$parent" >
+                                            <Offset>
+                                                <AbsDimension x="23" y="-80"/>
+                                            </Offset>
+                                        </Anchor>
+                                    </Anchors>
+                                </Texture>
+                                <Texture name="$parentDownArrow" file="ui/mobile/texture/uitex2.xml" uvname="mngf_tips_2" abs_x="30" abs_y="17">
+                                    <Anchors>
+                                        <Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentBkg">
+                                            <Offset>
+                                                <AbsDimension x="20" y="-3"/>
+                                            </Offset>
+                                        </Anchor>
+                                    </Anchors>
+                                </Texture>
+                            </Layer>
+                        </Layers>
+                        <Frames>
+                            ##删除
+                            <Button name="$parentDelBtn" abs_x="65" abs_y="75">
+                                <Anchors>
+                                    <Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+                                        <Offset>
+                                            <AbsDimension x="10" y="5"/>
+                                        </Offset>
+                                    </Anchor>
+                                </Anchors>
+                                <Layers>
+                                    <Layer level="BACKGROUND" >
+                                        <Texture name="$parentIcon" file="ui/mobile/texture/uitex4.xml" uvname="hyxt_icon02" abs_x="31" abs_y="36">
+                                            <Anchors>
+                                                <Anchor point="top" relativePoint="top" relativeTo="$parent">
+                                                    <Offset>
+                                                        <AbsDimension x="0" y="10"/>
+                                                    </Offset>
+                                                </Anchor>
+                                            </Anchors>
+                                        </Texture>
+                                        <FontString name="$parentName" justifyH="center" fonttype="BlackFont18" text="$9310" abs_x="100" abs_y="18">
+                                            <Color r="108" g="75" b="59"/>
+                                            <Anchors>
+                                                <Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+                                                    <Offset>
+                                                        <AbsDimension x="0" y="-5"/>
+                                                    </Offset>
+                                                </Anchor>
+                                            </Anchors>
+                                        </FontString>
+                                    </Layer>
+                                </Layers>
+                                <Scripts>
+                                    <OnClick>FriendChatFrameMainFuncFrameDelBtn_OnClick();</OnClick>
+                                </Scripts>
+                            </Button>
+                            ##屏蔽
+                            <Button name="$parentIgnoreBtn" abs_x="65" abs_y="75">
+                                <Anchors>
+                                    <Anchor point="left" relativePoint="right" relativeTo="$parentDelBtn">
+                                        <Offset>
+                                            <AbsDimension x="20" y="0"/>
+                                        </Offset>
+                                    </Anchor>
+                                </Anchors>
+                                <Layers>
+                                    <Layer level="BACKGROUND" >
+                                        <Texture name="$parentIcon" file="ui/mobile/texture/uitex3.xml" uvname="zhiling_icon_disable" abs_x="36" abs_y="37">
+                                            <Anchors>
+                                                <Anchor point="top" relativePoint="top" relativeTo="$parent">
+                                                    <Offset>
+                                                        <AbsDimension x="0" y="10"/>
+                                                    </Offset>
+                                                </Anchor>
+                                            </Anchors>
+                                        </Texture>
+                                        <FontString name="$parentName" justifyH="center" fonttype="BlackFont18" text="$9311" abs_x="100" abs_y="18">
+                                            <Color r="108" g="75" b="59"/>
+                                            <Anchors>
+                                                <Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+                                                    <Offset>
+                                                        <AbsDimension x="0" y="-5"/>
+                                                    </Offset>
+                                                </Anchor>
+                                            </Anchors>
+                                        </FontString>
+                                    </Layer>
+                                </Layers>
+                                <Scripts>
+                                    <OnClick>FriendChatFrameMainFuncFrameIgnoreBtn_OnClick();</OnClick>
+                                </Scripts>
+                            </Button>
+                            ##追踪
+                            <Button name="$parentFollowBtn" abs_x="65" abs_y="75">
+                                <Anchors>
+                                    <Anchor point="left" relativePoint="right" relativeTo="$parentIgnoreBtn">
+                                        <Offset>
+                                            <AbsDimension x="20" y="0"/>
+                                        </Offset>
+                                    </Anchor>
+                                </Anchors>
+                                <Layers>
+                                    <Layer level="BACKGROUND" >
+                                        <Texture name="$parentIcon" file="ui/mobile/texture/uitex2.xml" uvname="hyxt_icon01" abs_x="34" abs_y="37">
+                                            <Anchors>
+                                                <Anchor point="top" relativePoint="top" relativeTo="$parent">
+                                                    <Offset>
+                                                        <AbsDimension x="0" y="10"/>
+                                                    </Offset>
+                                                </Anchor>
+                                            </Anchors>
+                                        </Texture>
+                                        <FontString name="$parentName" justifyH="center" fonttype="BlackFont18" text="$9312" abs_x="100" abs_y="18">
+                                            <Color r="108" g="75" b="59"/>
+                                            <Anchors>
+                                                <Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+                                                    <Offset>
+                                                        <AbsDimension x="0" y="-5"/>
+                                                    </Offset>
+                                                </Anchor>
+                                            </Anchors>
+                                        </FontString>
+                                    </Layer>
+                                </Layers>
+                                <Scripts>
+                                    <OnClick>FriendChatFrameMainFuncFrameFollowBtn_OnClick();</OnClick>
+                                </Scripts>
+                            </Button>
+                        </Frames>
+                        <Scripts>
+                            <OnClick>FriendChatFrameMainFuncFrame_OnClick();</OnClick>
+                        </Scripts>
+                    </Frame>
+
+                    ##迷你队长问题选项
+                    <Frame name="$parentMiniCaption" hidden="true" abs_x="654" abs_y="63">
+                        <Anchors>
+                            <Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+                                <Offset>
+                                    <AbsDimension x="160" y="0"/>
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                        <Frames>
+                            <Button name="$parentTypeBtn1" inherits="MiniCaptionTypeBtnTemplate" id="1">
+                                <Anchors>
+                                    <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                                        <Offset>
+                                            <AbsDimension x="16" y="0"/>
+                                        </Offset>
+                                    </Anchor>
+                                </Anchors>
+                            </Button>
+                            <Button name="$parentTypeBtn2" inherits="MiniCaptionTypeBtnTemplate" id="2">
+                                <Anchors>
+                                    <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                                        <Offset>
+                                            <AbsDimension x="225" y="0"/>
+                                        </Offset>
+                                    </Anchor>
+                                </Anchors>
+                            </Button>
+                            <Button name="$parentTypeBtn3" inherits="MiniCaptionTypeBtnTemplate" id="3">
+                                <Anchors>
+                                    <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                                        <Offset>
+                                            <AbsDimension x="433" y="0"/>
+                                        </Offset>
+                                    </Anchor>
+                                </Anchors>
+                            </Button>
+                            <Frame name="$parentQuestion" hidden="true" abs_x="603" abs_y="314">
+                                <Anchors>
+                                    <Anchor point="bottom" relativePoint="top" relativeTo="$parent">
+                                        <Offset>
+                                            <AbsDimension x="0" y="-30"/>
+                                        </Offset>
+                                    </Anchor>
+                                </Anchors>
+                                <Layers>
+                                    <Layer level="BACKGROUND">
+                                        <Texture name="$parentBkg" inherits="BkgTemplate66"/>
+                                        <Texture name="$parentArrow" file="ui/mobile/texture/uitex3.xml" uvname="ltjm_mndz_jiantou" abs_x="43" abs_y="28">
+                                            <Anchors>
+                                                <Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parent">
+                                                    <Offset>
+                                                        <AbsDimension x="74" y="-3"/>
+                                                    </Offset>
+                                                </Anchor>
+                                            </Anchors>
+                                        </Texture>
+                                    </Layer>
+                                </Layers>
+                                <Frames>
+                                    <Button name="$parentBtn1" inherits="MiniCaptionQuestionBtnTemplate" id="1"/>
+                                    <Button name="$parentBtn2" inherits="MiniCaptionQuestionBtnTemplate" id="2"/>
+                                    <Button name="$parentBtn3" inherits="MiniCaptionQuestionBtnTemplate" id="3"/>
+                                    <Button name="$parentBtn4" inherits="MiniCaptionQuestionBtnTemplate" id="4"/>
+                                    <Button name="$parentBtn5" inherits="MiniCaptionQuestionBtnTemplate" id="5"/>
+                                    <Button name="$parentBtn6" inherits="MiniCaptionQuestionBtnTemplate" id="6"/>
+                                    <Button name="$parentBtn7" inherits="MiniCaptionQuestionBtnTemplate" id="7"/>
+                                    <Button name="$parentBtn8" inherits="MiniCaptionQuestionBtnTemplate" id="8"/>
+                                    <Button name="$parentBtn9" inherits="MiniCaptionQuestionBtnTemplate" id="9"/>
+                                    <Button name="$parentBtn10" inherits="MiniCaptionQuestionBtnTemplate" id="10"/>
+                                </Frames>
+                            </Frame>
+                        </Frames>
+                    </Frame>
+                </Frames>
+            </Frame>
+            ##关闭
+            <Frame name="$parentClose" abs_x="230" abs_y="720">
+                <Anchors>
+                    <Anchor point="left" relativePoint="right" relativeTo="$parentMain" />
+                </Anchors>
+                <Layers>
+                    <Layer level="BACKGROUND">
+                        <Texture name="$parentJianTou" file="ui/mobile/texture/uitex3.xml" uvname="sdjm_btn01" abs_x="41" abs_y="75" >
+                            <Anchors>
+                                <Anchor point="left" relativePoint="left" relativeTo="$parent" />
+                            </Anchors>
+                        </Texture>
+                    </Layer>
+                </Layers>
+                <Scripts>
+                    <OnClick>FriendChatFrameClose_OnClick();</OnClick>
+                </Scripts>
+            </Frame>
+        </Frames>
+        <Scripts>
+            <OnLoad>FriendChatFrame_OnLoad();</OnLoad>
+            <OnEvent>FriendChatFrame_OnEvent();</OnEvent>
+            <OnShow>FriendChatFrame_OnShow();</OnShow>
+            <OnHide>FriendChatFrame_OnHide();</OnHide>
+            <OnUpdate>FriendChatFrame_OnUpdate();</OnUpdate>
+        </Scripts>
+    </Frame>
+
+    <!--表情按钮-->
+    <Button name="EmojiBtnTemplate" virtual="true">
+        <Size>
+            <AbsDimension x="100" y="100"/>
+        </Size>
+        <Anchors>
+            <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                <Offset>
+                    <AbsDimension x="0" y="0"/>
+                </Offset>
+            </Anchor>
+        </Anchors>
+        <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex2.xml" uvname="face6"/>
+        <PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex2.xml" uvname="face6">
+            <Size>
+                <AbsDimension x="90" y="90"/>
+            </Size>
+            <Anchors>
+                <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                    <Offset>
+                        <AbsDimension x="0" y="0"/>
+                    </Offset>
+                </Anchor>
+            </Anchors>
+        </PushedTexture>
+        <Scripts>
+            <OnClick>EmojiBtnTemplate_OnClick();</OnClick>
+        </Scripts>
+    </Button>
+
+    <!--表情面板-->
+    <Frame name="ChatEmojiFrameMask" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="2000">
+        <Size>
+            <RelDimension x="1" y="1"/>
+        </Size>
+        <Anchors>
+            <Anchor point="center" relativePoint="center" relativeTo="">
+                <Offset>
+                    <AbsDimension x="0" y="0"/>
+                </Offset>
+            </Anchor>
+        </Anchors>
+        <Frames>
+            <Frame name="ChatEmojiFrame" parent="UIClient" frameStrata="MEDIUM" framelevel="3000">
+                <Size>
+                    <AbsDimension x="385" y="234"/>
+                </Size>
+                <Anchors>
+                    <Anchor point="bottomleft" relativePoint="top" relativeTo="FriendChatFrameMainBottomEmojiBtn">
+                        <Offset>
+                            <AbsDimension x="-29" y="-1"/>
+                        </Offset>
+                    </Anchor>
+                </Anchors>
+                <Layers>
+                    <Layer level="BACKGROUND">
+                        <Texture name="$parentBkg" file="ui/mobile/texture/uitex2.xml" uvname="grzx_biaoqingdiban">
+                            <Size>
+                                <RelDimension x="1" y="1"/>
+                            </Size>
+                            <Anchors>
+                                <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                                    <Offset>
+                                        <AbsDimension x="0" y="0"/>
+                                    </Offset>
+                                </Anchor>
+                            </Anchors>
+                        </Texture>
+                    </Layer>
+                </Layers>
+                <Frames>
+                    <Button name="$parentCloseBtn">
+                        <Size>
+                            <AbsDimension x="31" y="32"/>
+                        </Size>
+                        <Anchors>
+                            <Anchor point="topright" relativePoint="topright" relativeTo="$parent">
+                                <Offset>
+                                    <AbsDimension x="-17" y="2"/>
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                        <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi02"/>
+                        <PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi02">
+                            <Size>
+                                <AbsDimension x="23" y="22"/>
+                            </Size>
+                            <Anchors>
+                                <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                                    <Offset>
+                                        <AbsDimension x="0" y="0"/>
+                                    </Offset>
+                                </Anchor>
+                            </Anchors>
+                        </PushedTexture>
+                        <Scripts>
+                            <OnClick>ChatEmojiFrameCloseBtn_OnClick();</OnClick>
+                        </Scripts>
+                    </Button>
+                    <Button name="$parentEmojiBtn1" inherits="EmojiBtnTemplate" id="1">
+                        <Anchors>
+                            <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                                <Offset>
+                                    <AbsDimension x="12" y="6"/>
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                    </Button>
+                    <Button name="$parentEmojiBtn2" inherits="EmojiBtnTemplate" id="2">
+                        <Anchors>
+                            <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                                <Offset>
+                                    <AbsDimension x="122" y="6"/>
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                    </Button>
+                    <Button name="$parentEmojiBtn3" inherits="EmojiBtnTemplate" id="3">
+                        <Anchors>
+                            <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                                <Offset>
+                                    <AbsDimension x="232" y="6"/>
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                    </Button>
+                    <Button name="$parentEmojiBtn4" inherits="EmojiBtnTemplate" id="4">
+                        <Anchors>
+                            <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                                <Offset>
+                                    <AbsDimension x="12" y="106"/>
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                    </Button>
+                    <Button name="$parentEmojiBtn5" inherits="EmojiBtnTemplate" id="5">
+                        <Anchors>
+                            <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                                <Offset>
+                                    <AbsDimension x="122" y="106"/>
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                    </Button>
+                    <Button name="$parentEmojiBtn6" inherits="EmojiBtnTemplate" id="6">
+                        <Anchors>
+                            <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                                <Offset>
+                                    <AbsDimension x="232" y="106"/>
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                    </Button>
+                </Frames>
+            </Frame>
+        </Frames>
+        <Scripts>
+            <OnClick>ChatEmojiFrameMask_OnClick();</OnClick>
+        </Scripts>
+    </Frame>
+</Ui>
+

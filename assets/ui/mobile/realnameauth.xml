@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<Ui>
+	<Script file="ui/mobile/realnameauth.lua" />
+	<Frame name="RealNameAuthFrame" parent="UIClient" frameStrata="HIGH" hidden="true" framelevel="4900">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0" />
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentMask" file="ui/white.png" color="80000000" stretchedge="true"/>
+				<Texture name="$parentBkg" inherits = "BkgTemplate18">
+					<Size>
+						<AbsDimension x="663" y="552"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban01.png">
+					<Size>
+						<AbsDimension x="355" y="60"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="2" y="5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentTitle" fonttype="BlackFont46" fontStyle="border" text="$4986" shadowcolor="fffffde9">
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="300" y="46"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentTitleBkg">
+							<Offset>
+								<AbsDimension x="43" y="-3"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentDescTitle" fonttype="BlackFont28" text="$4987">
+					<Color r="234" g="101" b="21"/>
+					<Size>
+						<AbsDimension x="530" y="28"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="40" y="99"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentPointIcon1" file="ui/mobile/texture/uitex.xml" uvname="smrz_dian.png">
+					<Size>
+						<AbsDimension x="6" y="6"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentDescTitle">
+							<Offset>
+								<AbsDimension x="-3" y="50"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentPointIcon2" file="ui/mobile/texture/uitex.xml" uvname="smrz_dian.png">
+					<Size>
+						<AbsDimension x="6" y="6"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentPointIcon1">
+							<Offset>
+								<AbsDimension x="0" y="34"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentDesc" fonttype="BlackFont24" lineInterval="10" text="$4988">
+					<Color r="130" g="107" b="75"/>
+					<Size>
+						<AbsDimension x="565" y="65"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentDescTitle">
+							<Offset>
+								<AbsDimension x="28" y="40"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentRemainNum" fonttype="BlackFont24" text="$1055">
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="600" y="28"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentDesc">
+							<Offset>
+								<AbsDimension x="0" y="80"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentNameIcon" file="ui/mobile/texture/uitex.xml" uvname="smrz_icon01.png">
+					<Size>
+						<AbsDimension x="36" y="36"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="21" y="255"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentNameEditBkg" inherits="TexTemplate_smrz_diban01">
+					<Size>
+						<AbsDimension x="566" y="50"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentNameIcon">
+							<Offset>
+								<AbsDimension x="49" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentCertificateIcon" file="ui/mobile/texture/uitex.xml" uvname="smrz_icon02.png">
+					<Size>
+						<AbsDimension x="31" y="23"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentNameIcon">
+							<Offset>
+								<AbsDimension x="0" y="85"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentCertificateEditBkg" inherits="TexTemplate_smrz_diban01">
+					<Size>
+						<AbsDimension x="566" y="50"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentCertificateIcon">
+							<Offset>
+								<AbsDimension x="47" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Button name="$parentCloseBtn">
+				<Size>
+					<AbsDimension x="53" y="53"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentBkg" relativePoint="topright">
+						<Offset>
+								<AbsDimension x="-17" y="10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" >
+					<Size>
+						<AbsDimension x="48" y="48"/>
+					</Size>
+					<Anchors>
+						<Anchor point="right" relativePoint="right" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>RealNameAuthFrameCloseBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<EditBox name="$parentNameEdit" letters="30" multiLine="false" editMethod="527" cursorColor="ff000000">
+				<Size>
+					<AbsDimension x="370" y="21" />
+				</Size>
+				<Anchors>
+					<Anchor point="left" relativeTo="$parentNameEditBkg" relativePoint="left">
+						<Offset>
+							<AbsDimension x="17" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<FontString name="$parentFont" fonttype="BlackFont21" >
+					<Color r="195" g="178" b="136"/>
+				</FontString>
+				<FontString name="$parentDefault" default="true" fonttype="BlackFont21" text="$4989" textcolor="ffc3b288"/>
+				<Scripts>
+					<OnTabPressed platform="pc">RealNameAuthFrameNameEdit_OnTabPressed();</OnTabPressed>
+				</Scripts>
+			</EditBox>
+			<EditBox name="$parentCertificateEdit" letters="30" multiLine="false" editMethod="527" cursorColor="ff000000">
+				<Size>
+					<AbsDimension x="370" y="21" />
+				</Size>
+				<Anchors>
+					<Anchor point="left" relativeTo="$parentCertificateEditBkg" relativePoint="left">
+						<Offset>
+							<AbsDimension x="17" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<FontString name="$parentFont" fonttype="BlackFont21" >
+					<Color r="195" g="178" b="136"/>
+				</FontString>
+				<FontString name="$parentDefault" default="true" fonttype="BlackFont21" text="$4990" textcolor="ffc3b288"/>
+				<Scripts>
+					<OnTabPressed platform="pc">RealNameAuthFrameCertificateEdit_OnTabPressed();</OnTabPressed>
+				</Scripts>
+			</EditBox>
+			<Button name="$parentCheckBtn" inherits="BtnTemplate4">
+				<Anchors>
+					<Anchor point="bottom" relativeTo="$parentBkg" relativePoint="bottom">
+						<Offset>
+							<AbsDimension x="0" y="-45"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentText" fonttype="BlackFont34" justifyH="center" fontStyle="border" text="$4991">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="160" y="34"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="5"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnClick>RealNameAuthFrameCheckBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+		</Frames>
+		<Scripts>
+			<OnShow>RealNameAuthFrame_OnShow();</OnShow>
+		</Scripts>
+	</Frame>
+</Ui>

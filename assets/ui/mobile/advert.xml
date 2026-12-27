@@ -1,0 +1,713 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<Ui>
+	<Script file="ui/mobile/advert.lua" />
+
+	#可下拉框中的按钮模版
+	<Button name="AdvertSlideCellTemplate" virtual="true" hidden="true" abs_x="371" abs_y="86" framelevel="2" click_threshold="50" >
+
+		<Anchors>
+			<Anchor point="center" relativePoint="center">
+				<Offset>
+					<AbsDimension x="0" y="0" />
+				</Offset>				
+			</Anchor>
+		</Anchors>
+
+	    <!--NormalTexture name="$parentNormal"    inherits="BkgTemplate22"  abs_x="365" abs_y="87"   />
+		<PushedTexture name="$parentPushedBG"    inherits="BkgTemplate22"  abs_x="365" abs_y="87"    / -->
+
+
+	    <NormalTexture name="$parentNormal"    file="ui/mobile/texture/uitex2.xml"  uvname="ggjm_diban01.png" abs_x="371" abs_y="86"   />
+		<PushedTexture name="$parentPushedBG"    file="ui/mobile/texture/uitex2.xml"  uvname="ggjm_diban02.png" abs_x="371" abs_y="86"    />		
+
+		<Layers>
+			<Layer level="overlay">
+
+				#小图标框
+				<Texture name="$parentIcon1Frame"  file="ui/mobile/texture/uitcomm1.xml"  uvname="hdfl_gezi01.png" abs_x="72" abs_y="72" >
+					<Anchors>
+						<Anchor point="left" relativePoint="left">
+							<Offset>
+								<AbsDimension x="10" y="-2" />
+							</Offset>							
+						</Anchor>
+					</Anchors>
+				</Texture>
+
+
+				#小图标
+				<Texture name="$parentIcon1"  file="ui/mobile/texture/uitex4.xml"  uvname="yjjm_icon01.png" abs_x="55" abs_y="55" >
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentIcon1Frame" >
+							<Offset>
+								<AbsDimension x="0" y="0" />
+							</Offset>							
+						</Anchor>
+					</Anchors>
+				</Texture>
+
+
+				#上下翻转图片
+				#小图标
+				<Texture name="$parentIcon1UpDown"  file="ui/mobile/texture/uitex2.xml"  uvname="ggjm_btn03.png" abs_x="50" abs_y="27" >
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentIcon1Frame" >
+							<Offset>
+								<AbsDimension x="280" y="0" />
+							</Offset>							
+						</Anchor>
+					</Anchors>
+				</Texture>
+			
+					
+				<Texture name="$parentIcon1Light"  inherits="BkgTemplate23"  hidden="false">
+					<Size>
+						<AbsDimension x="371" y="86"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" >
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				
+			</Layer>
+		</Layers>
+
+		<Scripts>
+			<OnClick>AdvertCellBtn_OnClick();</OnClick>
+		</Scripts>
+
+		<Frames>
+
+			#按钮的title文字
+			<RichText name="$parentText"  fonttype="BlackFont20" lineInterval="2"  input_transparent="true" fontStyle="normal" multiLine="false" abs_x="320" abs_y="51" >
+				<Anchors>
+					<Anchor point="left" relativePoint="left">
+						<Offset>
+							<AbsDimension x="90" y="-8" />
+						</Offset>						
+					</Anchor>
+				</Anchors>
+			</RichText>
+
+			<RichText name="$parentText2"  fonttype="BlackFont18" lineInterval="2" input_transparent="true" fontStyle="normal" multiLine="false" abs_x="320" abs_y="51" >
+				<Anchors>
+					<Anchor point="left" relativePoint="left">
+						<Offset>
+							<AbsDimension x="90" y="37" />
+						</Offset>						
+					</Anchor>
+				</Anchors>
+			</RichText>
+
+
+			#详情frame
+			<Frame name="$parentInfo" hidden="true" framelevel="1" abs_x="361" abs_y="350">
+				<Anchors>
+					<Anchor point="top" relativePoint="top">
+						<Offset>
+							<AbsDimension x="1" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+
+				<Layers>
+					<Layer level="overlay">
+						#详情背景
+						<Texture name="$parentBkg"  inherits="BkgTemplate22" abs_x="361" abs_y="350" >
+							<Anchors>
+								<Anchor point="center" relativePoint="center">
+								</Anchor>
+							</Anchors>
+						</Texture>
+					</Layer>
+				</Layers>
+
+
+				<Frames>
+
+					#详情文字rich
+					<RichText name="$parentRichText" lineInterval="2" multiLine="true" fonttype="BlackFont18" fontStyle="normal" input_transparent="true" abs_x="331" abs_y="200" >
+						<Anchors>
+							<Anchor point="top" relativePoint="top">
+								<Offset>
+									<AbsDimension x="0" y="90"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</RichText>
+
+
+					#跳转按钮
+					<Button name="$parentGoto" abs_x="131" abs_y="43" framelevel="2" >
+
+						<Anchors>
+							<Anchor point="bottomright" relativePoint="bottomright">
+								<Offset>
+									<AbsDimension x="-21" y="-12"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+
+						<NormalTexture name="$parentNormal"   file="ui/mobile/texture/uitcomm1.xml"  uvname="hdfl_btn_tz.png"  />
+						<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml"  uvname="hdfl_btn_tz.png" abs_x="121" abs_y="40" >
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</PushedTexture>
+
+						<Scripts>
+							<OnClick>AdvertBtnGoto_OnClick();</OnClick>
+						</Scripts>
+						
+						#文字
+						<FontString name="$parentText" justifyH="center" fonttype="BlackFont20" lineInterval="2" fontStyle="border" text="$3451" abs_x="220" abs_y="22">
+							<Color r="250" g="250" b="210"/>
+							<Anchors>
+								<Anchor point="center" relativePoint="center">
+									<AbsDimension x="0" y="0"/>
+								</Anchor>
+							</Anchors>
+						</FontString>				
+					</Button>					
+					
+					
+					
+				</Frames>				
+				
+			</Frame>			
+		</Frames>
+
+	</Button>
+
+
+	
+	#游戏公告 main
+	<Frame name="AdvertFrame" parent="UIClient" frameStrata="HIGH" hidden="true" framelevel="1" input_transparent="false" >
+
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+
+		<Anchors>
+			<Anchor point="center" relativePoint="center">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+
+
+		<Layers>
+			<Layer level="ARTWORK">
+				<Texture name="$parentMask" file="ui/white.png" color="B1000000" framelevel="1" stretchedge="true"/>
+
+
+				#大背景
+				<Texture name="$parentBkg" inherits="BkgTemplate18" abs_x="970" abs_y="570" >
+					<Anchors>
+						<Anchor point="center" relativePoint="center">
+							<Offset>
+								<AbsDimension x="50" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+
+
+				#公告按钮fake
+				<!-- Texture name="$parentFrameAD" file="ui/mobile/texture/uitcomm1.xml"  uvname="juese_biaoqian01.png" abs_x="120" abs_y="94" >				
+					<Anchors>
+						<Anchor point="topright" relativeTo="$parentBkg" relativePoint="topleft">
+							<Offset>
+								<AbsDimension x="9" y="67"/>
+							</Offset>
+						</Anchor>
+					</Anchors>					
+				</Texture>
+
+
+				<FontString name="$parentADName" fonttype="BlackFont34" lineInterval="2" fontStyle="border" text="公 告">
+					<Color r="98" g="65" b="48"/>					
+					<Size>
+						<AbsDimension x="85" y="34"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentFrameAD">
+							<Offset>
+								<AbsDimension x="20" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString -->				
+
+				#滑动背景
+				<Texture name="$parentSliderBkg" file="ui/mobile/texture/uitex.xml"  uvname="hdfl_diban05.png" abs_x="391" abs_y="490" >
+					<Anchors>
+						<Anchor point="right" relativePoint="right" relativeTo="$parentBkg" >
+							<Offset>
+								<AbsDimension x="-15" y="30"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+
+
+				#title 活动福利
+				<Texture name="$parentTitleBkg1" file="ui/mobile/texture/uitcomm1.xml"  uvname="hdfl_diban01.png" abs_x="354" abs_y="60"  >
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg" >
+							<Offset>
+								<AbsDimension x="5" y="4"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+
+
+				<Texture name="$parentTitleBkg2" file="ui/mobile/texture/uitex2.xml"  uvname="notice.png" abs_x="68" abs_y="75"  >
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg" >
+							<Offset>
+								<AbsDimension x="35" y="-7"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+
+
+				<FontString name="$parentTitle" justifyH="center" fonttype="BlackFont38" lineInterval="2" fontStyle="border" text="$3453" abs_x="220" abs_y="51" >
+					<Color r="250" g="250" b="230"/>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentTitleBkg1" >
+							<Offset>
+								<AbsDimension x="10" y="6"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+
+
+				#大图片
+				<Texture name="$parentBigPic" file="ui/mobile/texture/empty.png" abs_x="520" abs_y="400"  hidden="true" >
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentFrame2" >
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+
+				<FontString name="$parentBigPicText" justifyH="center" fonttype="BlackFont34" lineInterval="2" text="0/0" abs_x="220" abs_y="51" >
+					<Color r="98" g="65" b="48"/>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg" >
+							<Offset>
+								<AbsDimension x="160" y="505"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+
+
+				<Texture name="$parentFrame2" file="ui/mobile/texture/bigtex_comm/ggjm_zhuangshi01.png" hidden="true" abs_x="555" abs_y="436"   >
+					<Anchors>
+						<Anchor point="left" relativePoint="left"relativeTo="$parentBkg" >
+							<Offset>
+								<AbsDimension x="5" y="5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+
+			</Layer>
+		</Layers>
+
+		<Frames>
+			#图片按钮
+			<Button name="$parenPicBtn" abs_x="390" abs_y="390" framelevel="2" >
+				<Anchors>
+					<Anchor point="left" relativePoint="left" relativeTo="$parentBkg" >
+						<Offset>
+							<AbsDimension x="80" y="30"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex2.xml"  uvname="ggjm_btn02.png" alpha="0.0" abs_x="0" abs_y="0" />
+
+				<Scripts>
+					<OnClick>AdvertPicBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			#屏蔽下层的所有按钮
+			<!--Frame name="$parentFrameMask" abs_x="2048" abs_y="1024" framelevel="0" / -->
+
+			#返回按钮
+			<Button name="$parentBackBtn" abs_x="50" abs_y="50">
+				<Anchors>
+					<Anchor point="topright" relativePoint="topright" relativeTo="$parentBkg" >
+						<Offset>
+							<AbsDimension x="-15" y="10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" >
+					<Size>
+						<AbsDimension x="41" y="41"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+
+
+				<Scripts>
+					<OnClick>AdvertFrameBackBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			
+			#公告
+			<Button name="$parentADBtn" framelevel="2" >
+				<Size>
+					<AbsDimension x="121" y="94"/>
+				</Size>
+				
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentBkg" relativePoint="topleft">
+						<Offset>
+							<AbsDimension x="17" y="67"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_biaoqian02.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_biaoqian02.png" >
+					<Size>
+						<AbsDimension x="121" y="94"/>
+					</Size>
+					<Anchors>
+						<Anchor point="right" relativePoint="right" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<CheckedTexture name="$parentCheckedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_biaoqian01.png" samplermode="2">
+					<Anchors>
+						<Anchor point="right" relativePoint="right" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-2" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</CheckedTexture>				
+				
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentName" fonttype="BlackFont30" lineInterval="2" fontStyle="border" text="$3449" justifyH="center">
+							<Color r="98" g="65" b="48"/>
+							<Size>
+								<AbsDimension x="95" y="30"/>
+							</Size>
+							<Anchors>
+								<Anchor point="left" relativePoint="left" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="15" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+			</Button>			
+
+			#福利			
+			<Button name="$parentMABtn" framelevel="2" >
+				<Size>
+					<AbsDimension x="121" y="94"/>
+				</Size>
+				
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentBkg" relativePoint="topleft">
+						<Offset>
+							<!-- AbsDimension x="17" y="177"/ -->
+							<AbsDimension x="17" y="287"/>							
+						</Offset>
+					</Anchor>
+				</Anchors>
+
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_biaoqian02.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_biaoqian02.png" >
+					<Size>
+						<AbsDimension x="121" y="94"/>
+					</Size>
+					<Anchors>
+						<Anchor point="right" relativePoint="right" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<!-- CheckedTexture name="$parentCheckedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_biaoqian01.png" >
+					<Anchors>
+						<Anchor point="right" relativePoint="right" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-2" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</CheckedTexture-->
+				
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentName" fonttype="BlackFont30" lineInterval="2" fontStyle="border" text="$3450" justifyH="center">
+							<Color r="220" g="210" b="200" />							
+							<Size>
+								<AbsDimension x="95" y="30"/>
+							</Size>
+							<Anchors>
+								<Anchor point="left" relativePoint="left" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="15" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+
+						<Texture name="$parentRedTag" file="ui/mobile/texture/uitex.xml" uvname="czjm_hongdian" hidden="false">
+							<Size>
+								<AbsDimension x="25" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="left" relativePoint="left" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="6" y="-23"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnClick>OpenMABtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+
+
+			#活动
+			<Button name="$parentACTBtn" framelevel="2" >
+				<Size>
+					<AbsDimension x="121" y="94"/>
+				</Size>
+				
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentBkg" relativePoint="topleft">
+						<Offset>
+							<AbsDimension x="17" y="177"/>
+							<!--AbsDimension x="17" y="287"/-->
+						</Offset>
+					</Anchor>
+				</Anchors>
+
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_biaoqian02.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_biaoqian02.png" >
+					<Size>
+						<AbsDimension x="121" y="94"/>
+					</Size>
+					<Anchors>
+						<Anchor point="right" relativePoint="right" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<!-- CheckedTexture name="$parentCheckedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_biaoqian01.png" >
+					<Anchors>
+						<Anchor point="right" relativePoint="right" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-2" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</CheckedTexture -->
+
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentName" fonttype="BlackFont30" lineInterval="2" fontStyle="border" text="$3451" justifyH="center">
+							<Color r="220" g="210" b="200" />							
+							<Size>
+								<AbsDimension x="95" y="30"/>
+							</Size>
+							<Anchors>
+								<Anchor point="left" relativePoint="left" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="15" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+
+						<Texture name="$parentRedTag" file="ui/mobile/texture/uitex.xml" uvname="czjm_hongdian" hidden="false">
+							<Size>
+								<AbsDimension x="25" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="left" relativePoint="left" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="6" y="-23"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnClick>OpenACTBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>			
+			
+			
+			#左按钮
+			<Button name="$parenLeftBtn" abs_x="39" abs_y="49" framelevel="2" >			
+				<Anchors>
+					<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg" >
+						<Offset>
+							<AbsDimension x="170" y="500"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex2.xml"  uvname="ggjm_btn02.png" UVType="mirroeu" >					
+				</NormalTexture>
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex2.xml"  uvname="ggjm_btn01.png"  abs_x="36" abs_y="46" >
+				</PushedTexture>
+				
+				<Scripts>
+					<OnClick>AdvertLeftBtn_OnClick();</OnClick>
+				</Scripts>		
+
+			</Button>
+
+
+			#右按钮
+			<Button name="$parenRightBtn" abs_x="39" abs_y="49" framelevel="2" >			
+				<Anchors>
+					<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg" >
+						<Offset>
+							<AbsDimension x="330" y="500"/>
+						</Offset>
+					</Anchor>
+				</Anchors>						
+				
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex2.xml"  uvname="ggjm_btn02.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex2.xml"  uvname="ggjm_btn01.png"  UVType="mirroeu" abs_x="36" abs_y="46" />
+				
+				<Scripts>
+					<OnClick>AdvertRightBtn_OnClick();</OnClick>
+				</Scripts>				
+
+			</Button>
+
+
+
+			#滑动背景
+			<SlidingFrame name="$parentContentSliderBox" slidingY="true" slideplane="$parentPlane" abs_x="375" abs_y="450" >
+				<Anchors>
+					<Anchor point="top" relativePoint="top" relativeTo="$parentSliderBkg">
+						<Offset>
+							<AbsDimension x="0" y="15"/>
+						</Offset>						
+					</Anchor>
+				</Anchors>
+				
+				<Frames>
+					<Frame name="$parentPlane" hidden="true" abs_x="630" abs_y="1800">
+					</Frame>
+
+					<Frame name="AdvertSlideCell1" inherits="AdvertSlideCellTemplate" id="1" />
+					<Frame name="AdvertSlideCell2" inherits="AdvertSlideCellTemplate" id="2" />
+					<Frame name="AdvertSlideCell3" inherits="AdvertSlideCellTemplate" id="3" />
+					<Frame name="AdvertSlideCell4" inherits="AdvertSlideCellTemplate" id="4" />
+					<Frame name="AdvertSlideCell5" inherits="AdvertSlideCellTemplate" id="5" />
+					<Frame name="AdvertSlideCell6" inherits="AdvertSlideCellTemplate" id="6" />
+					<Frame name="AdvertSlideCell7" inherits="AdvertSlideCellTemplate" id="7" />
+					<Frame name="AdvertSlideCell8" inherits="AdvertSlideCellTemplate" id="8" />
+					<Frame name="AdvertSlideCell9" inherits="AdvertSlideCellTemplate" id="9" />
+
+					<Frame name="AdvertSlideCell10" inherits="AdvertSlideCellTemplate" id="10" />
+					<Frame name="AdvertSlideCell11" inherits="AdvertSlideCellTemplate" id="11" />
+					<Frame name="AdvertSlideCell12" inherits="AdvertSlideCellTemplate" id="12" />
+					<Frame name="AdvertSlideCell13" inherits="AdvertSlideCellTemplate" id="13" />
+					<Frame name="AdvertSlideCell14" inherits="AdvertSlideCellTemplate" id="14" />
+					<Frame name="AdvertSlideCell15" inherits="AdvertSlideCellTemplate" id="15" />
+					
+
+					<Frame name="$parentUpdownMask" framelevel="3" input_transparent="true" >
+						<Layers>
+							<Layer level="overlay">
+								#上下遮盖
+								<Texture name="$parentSliderBkgup1" file="ui/mobile/texture/uitex2.xml"  uvname="bkg_mask1.png" abs_x="385" abs_y="30" hidden="true" >
+									<Anchors>
+										<Anchor point="top" relativePoint="top"  >
+											<Offset>
+												<AbsDimension x="-2" y="-13"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+
+								<Texture name="$parentSliderBkgup2" file="ui/mobile/texture/uitex2.xml"  uvname="bkg_mask2.png" abs_x="385" abs_y="30" hidden="true" >
+									<Anchors>
+										<Anchor point="bottom" relativePoint="bottom" >
+											<Offset>
+												<AbsDimension x="-2" y="10"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>		
+
+							</Layer>
+						</Layers>				
+					</Frame>
+					
+					
+				</Frames>
+		
+			</SlidingFrame>
+
+
+		</Frames>
+
+
+
+		<Scripts>
+			<OnLoad>AdvertFrame_OnLoad();</OnLoad>
+			<OnEvent>AdvertFrame_OnEvent();</OnEvent>
+			<OnShow>AdvertFrame_OnShow();</OnShow>
+			<OnHide>AdvertFrame_OnHide();</OnHide>
+			<OnUpdate>AdvertFrame_OnUpdate();</OnUpdate>
+
+		</Scripts>
+	</Frame>
+	
+	
+</Ui>
+

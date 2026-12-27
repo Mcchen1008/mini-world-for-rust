@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with TexturePacker http://texturepacker.com-->
+<!-- $TexturePacker:SmartUpdate:4d252c2126e338a395e5928a2dede21c$ -->
+<!--Format:
+n  => name of the sprite
+x  => sprite x pos in texture
+y  => sprite y pos in texture
+w  => sprite width (may be trimmed)
+h  => sprite height (may be trimmed)
+oX => sprite's x-corner offset (only available if trimmed)
+oY => sprite's y-corner offset (only available if trimmed)
+oW => sprite's original width (only available if trimmed)
+oH => sprite's original height (only available if trimmed)
+r => 'y' only set if sprite is rotated
+-->
+<TextureAtlas imagePath="operate.png" width="1024" height="1024">
+    <sprite n="icon_adventure_notes" x="169" y="561" w="29" h="31"/><!-- 图标_冒险笔记 -->
+    <sprite n="icon_backpack" x="879" y="300" w="54" h="51"/><!-- 图标_背包 -->
+    <sprite n="icon_ball" x="759" y="449" w="18" h="18"/><!-- 图标_球 -->
+    <sprite n="icon_blocking" x="575" y="124" w="117" h="119"/><!-- 图标_格挡 -->
+    <sprite n="icon_bullet" x="509" y="479" w="49" h="51"/><!-- 图标_子弹 -->
+    <sprite n="icon_bullet_install" x="184" y="273" w="38" h="29"/><!-- 图标_子弹_装填 -->
+    <sprite n="icon_chat" x="184" y="304" w="37" h="37"/><!-- 图标_聊天 -->
+    <sprite n="icon_chicken_leg" x="304" y="547" w="19" h="20"/><!-- 图标_鸡腿 -->
+    <sprite n="icon_colour" x="184" y="355" w="35" h="35"/><!-- 图标_颜色 -->
+    <sprite n="icon_colour_c" x="752" y="510" w="25" h="25"/><!-- 图标_颜色_自定义 -->
+    <sprite n="icon_day" x="665" y="272" w="26" h="26"/><!-- 图标_白天 -->
+    <sprite n="icon_direction" x="509" y="532" w="24" h="22"/><!-- 图标_方向 -->
+    <sprite n="icon_down" x="2" y="686" w="89" h="91"/><!-- 图标_下 -->
+    <sprite n="icon_expression" x="879" y="407" w="51" h="49"/><!-- 图标_表情 -->
+    <sprite n="icon_football1" x="213" y="534" w="89" h="91"/><!-- 图标_足球1 -->
+    <sprite n="icon_football2" x="325" y="476" w="89" h="91"/><!-- 图标_足球2 -->
+    <sprite n="icon_heart" x="759" y="431" w="20" h="16"/><!-- 图标_爱心 -->
+    <sprite n="icon_horn" x="180" y="526" w="31" h="33"/><!-- 图标_喇叭 -->
+    <sprite n="icon_horn_no" x="184" y="234" w="38" h="37"/><!-- 图标_喇叭_关闭 -->
+    <sprite n="icon_jump" x="816" y="123" w="117" h="119"/><!-- 图标_跳跃 -->
+    <sprite n="icon_kaijing" x="418" y="461" w="89" h="91"/><!-- 图标_开镜 -->
+    <sprite n="icon_last" x="514" y="445" w="45" h="32"/><!-- 图标_上一个 -->
+    <sprite n="icon_more_w" x="184" y="343" w="36" h="10"/><!-- 图标_更多_白 -->
+    <sprite n="icon_mount" x="561" y="431" w="89" h="91"/><!-- 图标_上马 -->
+    <sprite n="icon_mount_down" x="692" y="338" w="89" h="91"/><!-- 图标_下马 -->
+    <sprite n="icon_next" x="514" y="411" w="45" h="32"/><!-- 图标_下一个 -->
+    <sprite n="icon_night" x="665" y="245" w="27" h="25"/><!-- 图标_夜晚 -->
+    <sprite n="icon_obstruct" x="788" y="337" w="89" h="91"/><!-- 图标_障碍 -->
+    <sprite n="icon_pass" x="788" y="244" w="89" h="91"/><!-- 图标_传球 -->
+    <sprite n="icon_plugin_white" x="181" y="428" w="34" h="34"/><!-- 图标_插件_白 -->
+    <sprite n="icon_praise" x="169" y="626" w="29" h="26"/><!-- 图标_点赞 -->
+    <sprite n="icon_resource_library" x="652" y="459" w="28" h="34"/><!-- 图标_资源库 -->
+    <sprite n="icon_rocker" x="694" y="244" w="92" h="92"/><!-- 图标_摇杆 -->
+    <sprite n="icon_rocker_circle" x="93" y="632" w="74" h="74"/><!-- 图标_摇杆_圆形 -->
+    <sprite n="icon_rocket" x="697" y="123" w="117" h="119"/><!-- 图标_火箭 -->
+    <sprite n="icon_rule_set" x="529" y="343" w="32" h="32"/><!-- 图标_规则设置 -->
+    <sprite n="icon_self" x="759" y="469" w="18" h="11"/><!-- 图标_自己 -->
+    <sprite n="icon_set" x="184" y="392" w="35" h="34"/><!-- 图标_设置 -->
+    <sprite n="icon_share" x="181" y="464" w="32" h="31"/><!-- 图标_分享 -->
+    <sprite n="icon_shoot" x="2" y="593" w="89" h="91"/><!-- 图标_投篮 -->
+    <sprite n="icon_shooting" x="2" y="500" w="89" h="91"/><!-- 图标_射击 -->
+    <sprite n="icon_shoppingcart" x="529" y="307" w="32" h="34"/><!-- 图标_购物车 -->
+    <sprite n="icon_sneak" x="217" y="441" w="89" h="91"/><!-- 图标_潜行 -->
+    <sprite n="icon_sprint" x="818" y="2" w="117" h="119"/><!-- 图标_冲刺 -->
+    <sprite n="icon_steals" x="327" y="383" w="89" h="91"/><!-- 图标_抢断 -->
+    <sprite n="icon_swap_operat" x="423" y="368" w="89" h="91"/><!-- 图标_切换操作 -->
+    <sprite n="icon_switch" x="514" y="377" w="45" h="32"/><!-- 图标_切换 -->
+    <sprite n="icon_tackle" x="563" y="338" w="89" h="91"/><!-- 图标_铲球 -->
+    <sprite n="icon_track" x="169" y="594" w="29" h="30"/><!-- 图标_轨迹 -->
+    <sprite n="icon_trophy" x="529" y="274" w="34" h="31"/><!-- 图标_奖杯 -->
+    <sprite n="icon_trophy_no" x="534" y="235" w="38" h="37"/><!-- 图标_奖杯_关闭 -->
+    <sprite n="icon_up" x="574" y="245" w="89" h="91"/><!-- 图标_上 -->
+    <sprite n="icon_up_down" x="184" y="38" w="42" h="26"/><!-- 图标_上下 -->
+    <sprite n="icon_use" x="332" y="290" w="89" h="91"/><!-- 图标_使用 -->
+    <sprite n="icon_voice" x="665" y="300" w="25" h="34"/><!-- 图标_语音 -->
+    <sprite n="icon_voice_no" x="534" y="196" w="38" h="37"/><!-- 图标_语音_关闭 -->
+    <sprite n="icon_wtb" x="332" y="197" w="89" h="91"/><!-- 图标_？ -->
+    <sprite n="img_blood_strip_blue" x="308" y="495" w="15" h="16"/><!-- 图片_血条_蓝 -->
+    <sprite n="img_blood_strip_board" x="308" y="530" w="15" h="15"/><!-- 图片_血条_底板 -->
+    <sprite n="img_blood_strip_red" x="308" y="477" w="15" h="16"/><!-- 图片_血条_红 -->
+    <sprite n="img_blood_strip_yellow" x="308" y="459" w="15" h="16"/><!-- 图片_血条_黄 -->
+    <sprite n="img_board_expression" x="654" y="427" w="30" h="30"/><!-- 图片_底板_表情 -->
+    <sprite n="img_board_expression1" x="654" y="427" w="30" h="30"/><!-- 图片_底板_表情1 -->
+    <sprite n="img_board_healthmode_1" x="2" y="2" w="224" h="34"/><!-- 图片_底板_健康模式1 -->
+    <sprite n="img_board_map" x="2" y="220" w="180" h="180"/><!-- 图片_底板_地图 -->
+    <sprite n="img_board_res" x="423" y="154" w="109" h="106"/><!-- 图片_底板_资源 -->
+    <sprite n="img_board_res_1" x="223" y="305" w="102" h="134"/><!-- 图片_底板_资源1 -->
+    <sprite n="img_board_scoring" x="371" y="621" w="62" h="55"/><!-- 图片_底板_得分 -->
+    <sprite n="img_board_scoring_s" x="93" y="750" w="60" h="40"/><!-- 图片_底板_得分_小 -->
+    <sprite n="img_board_scoring_sel_s" x="93" y="708" w="60" h="40"/><!-- 图片_底板_得分_选中_小 -->
+    <sprite n="img_board_tips" x="308" y="513" w="15" h="15"/><!-- 图片_底板_提示 -->
+    <sprite n="img_down_bar" x="267" y="636" w="60" h="70"/><!-- 图片_下方栏 -->
+    <sprite n="img_expression_arrow" x="652" y="495" w="28" h="15"/><!-- 图片_表情_箭头 -->
+    <sprite n="img_icon_board" x="879" y="244" w="54" h="54"/><!-- 图片_图标_底板 -->
+    <sprite n="img_item" x="2" y="779" w="58" h="12"/><!-- 图片_物品 -->
+    <sprite n="img_item_box" x="654" y="395" w="30" h="30"/><!-- 图片_物品_框 -->
+    <sprite n="img_item_box_circle" x="102" y="478" w="76" h="76"/><!-- 图片_物品_框_圆形 -->
+    <sprite n="img_item_box_selected" x="654" y="363" w="30" h="30"/><!-- 图片_物品_框_选中 -->
+    <sprite n="img_north" x="2" y="38" w="180" h="180"/><!-- 图片_北方 -->
+    <sprite n="img_operating_bar_r" x="423" y="262" w="104" h="104"/><!-- 图片_操作栏_右 -->
+    <sprite n="img_operating_board_r" x="937" y="88" w="80" h="80"/><!-- 图片_操作底板_右 -->
+    <sprite n="img_operating_board_s" x="935" y="255" w="74" h="74"/><!-- 图片_操作底板_小 -->
+    <sprite n="img_progress_bar" x="563" y="307" w="9" h="8"/><!-- 图片_进度条 -->
+    <sprite n="img_progress_bar_orange" x="563" y="317" w="9" h="6"/><!-- 图片_进度条_橙色 -->
+    <sprite n="img_progress_bar_yellow" x="1016" y="170" w="5" h="6"/><!-- 图片_进度条_黄色 -->
+    <sprite n="img_steering_wheel" x="682" y="510" w="68" h="68"/><!-- 图片_方向盘 -->
+    <sprite n="juese_xingxing02" x="534" y="154" w="38" h="40"/><!-- 角色_星星02 -->
+    <sprite n="juese_xingxing03" x="184" y="192" w="38" h="40"/><!-- 角色_星星03 -->
+    <sprite n="juese_xingxing04" x="184" y="150" w="38" h="40"/><!-- 角色_星星04 -->
+    <sprite n="juese_xingxing05" x="184" y="108" w="38" h="40"/><!-- 角色_星星05 -->
+    <sprite n="juese_xingxing06" x="184" y="66" w="38" h="40"/><!-- 角色_星星06 -->
+    <sprite n="lzy_10" x="935" y="170" w="79" h="83"/><!-- 例子源（什么狗屁缩写）_10 -->
+    <sprite n="lzy_11" x="686" y="431" w="71" h="77"/><!-- 例子源（什么狗屁缩写）_11 -->
+    <sprite n="lzy_23" x="652" y="512" w="25" h="25"/><!-- 例子源（什么狗屁缩写）_23 -->
+    <sprite n="lzy_23_green" x="665" y="336" w="25" h="25"/><!-- 例子源（什么狗屁缩写）_23_绿 -->
+    <sprite n="lzy_24" x="180" y="497" w="32" h="27"/><!-- 例子源（什么狗屁缩写）_24 -->
+    <sprite n="lzy_31" x="102" y="402" w="77" h="74"/><!-- 例子源（什么狗屁缩写）_31 -->
+    <sprite n="lzy_37" x="2" y="402" w="98" h="96"/><!-- 例子源（什么狗屁缩写）_37 -->
+    <sprite n="lzy_38" x="935" y="331" w="71" h="77"/><!-- 例子源（什么狗屁缩写）_38 -->
+    <sprite n="npchat_icon_jiaoyi" x="169" y="694" w="60" h="60"/><!-- 语音聊天_图标_交易 -->
+    <sprite n="npchat_icon_jrw" x="200" y="627" w="65" h="65"/><!-- 语音聊天_图标_节日任务 -->
+    <sprite n="npchat_icon_jrw_d" x="304" y="569" w="65" h="65"/><!-- 语音聊天_图标_节日任务_暗 -->
+    <sprite n="npchat_icon_juqing" x="483" y="556" w="65" h="65"/><!-- 语音聊天_图标_剧情 -->
+    <sprite n="npchat_icon_juqing_d" x="416" y="554" w="65" h="65"/><!-- 语音聊天_图标_剧情_暗 -->
+    <sprite n="npcshop_icon" x="560" y="524" w="65" h="65"/><!-- NPC商店_图标 -->
+    <sprite n="operating_board_bar" x="697" y="2" w="119" h="119"/><!-- 操作板_栏 -->
+    <sprite n="operating_board_l" x="932" y="410" w="89" h="90"/><!-- 操作板_左 -->
+    <sprite n="operating_board_m" x="575" y="2" w="120" h="120"/><!-- 操作板_中 -->
+    <sprite n="operating_board_s" x="937" y="2" w="80" h="84"/><!-- 操作板_小 -->
+    <sprite n="operating_board_square" x="783" y="430" w="88" h="88"/><!-- 操作板_方形 -->
+    <sprite n="operating_special_effects" x="423" y="2" w="150" h="150"/><!-- 操作_特效 -->
+    <sprite n="operating_special_open_b" x="93" y="556" w="74" h="74"/><!-- 操作_特殊_开启_蓝 -->
+    <sprite n="operating_special_open_r" x="224" y="197" w="106" h="106"/><!-- 操作_特殊_开启_红 -->
+    <sprite n="operating_steering_wheel" x="228" y="2" w="193" h="193"/><!-- 操作_方向盘 -->
+    <sprite n="sight" x="879" y="353" w="52" h="52"/><!-- 准星 -->
+    <sprite n="white" x="308" y="441" w="16" h="16"/><!-- 白色 -->
+</TextureAtlas>
+

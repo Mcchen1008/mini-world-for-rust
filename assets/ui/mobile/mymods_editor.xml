@@ -1,0 +1,2765 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<Ui>
+	<Script file="ui/mobile/mymods_editor.lua" />
+
+
+	<Button name="EditorTabTemplate" virtual="true">
+		<Size>
+			<AbsDimension x="144" y="62"/>
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentNormal" inherits="BkgTemplate77"/>
+				<Texture name="$parentChecked" inherits="BkgTemplate78"/>
+				<FontString name="$parentName" fonttype="BlackFont28" justifyH="center" fontStyle="normal" text="$3929">
+					<Color r="99" g="72" b="42"/>
+					<Size>
+						<AbsDimension x="150" y="35"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick>EditorTabTemplate_OnClick();</OnClick>
+		</Scripts>
+	</Button>
+
+	<Button name="EditorSlotTemplate" virtual="true">
+		<Size>
+			<AbsDimension x="96" y="125"/>
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/mobile/texture/uitex4.xml" uvname="cjk_fkd"/>
+				<Texture name="$parentChecked" file="ui/mobile/texture/uitex4.xml" uvname="cjk_fkd02" hidden="true"/>
+				<Texture name="$parentIcon" file="items/apple.png" alphamode="alphablend">
+					<Size>
+						<AbsDimension x="75" y="75"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativeTo="$parent" relativePoint="top">
+							<Offset>
+								<AbsDimension x="0" y="12" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+
+				<FontString name="$parentName" fonttype="BlackFont21" justifyH="center" text="方块名称">
+					<Color r="99" g="72" b="42"/>
+					<Size>
+						<AbsDimension x="90" y="21"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="-11"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Button name="$parentSelBtn" hidden="true">
+				<Size>
+					<AbsDimension x="53" y="53"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativePoint="topright" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="17" y="-17"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="bjjm_anniudi" abs_x="31" abs_y="32">
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</NormalTexture>
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="bjjm_anniudi" abs_x="28" abs_y="29">
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>EditorSlotTemplateSelBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+		</Frames>
+		<Scripts>
+			<OnClick>EditorSlotTemplate_OnClick();</OnClick>
+		</Scripts>
+	</Button>
+
+
+
+	<Frame name="MyModsEditorFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="2200" input_transparent="false">
+		<Size>
+			<AbsDimension x="1280" y="720"/>
+		</Size>
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" inherits="BkgTemplate72"/>
+				<Texture name="$parentTitleBkg1" inherits="BkgTemplate80" >
+					<Size>
+						<AbsDimension x="444" y="60"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="3" y="3"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentTitleBkg2" inherits="BkgTemplate88" >
+					<Size>
+						<AbsDimension x="444" y="60"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="3" y="3"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+								
+				<Texture name="$parentTabsBkg" inherits="BkgTemplate79">
+					<Size>
+						<AbsDimension x="165" y="534"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="30" y="84"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+			</Layer>
+		</Layers>
+
+		<Frames>
+
+<!-- 标题栏 start -->
+			<RichText name="$parentTitle" lineInterval="1" multiLine="false" fonttype="BlackFont46" fontStyle="border" autoextend="false" input_transparent="true">
+				<Size>
+					<AbsDimension x="400" y="47" />
+				</Size>
+				<Anchors>
+					<Anchor point="left" relativePoint="left" relativeTo="$parentTitleBkg1">
+						<Offset>
+							<AbsDimension x="45" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</RichText>
+
+			<Button name="$parentCloseBtn">
+				<Size>
+					<AbsDimension x="53" y="53"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentBkg" relativePoint="topright">
+						<Offset>
+								<AbsDimension x="-17" y="10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" >
+					<Size>
+						<AbsDimension x="48" y="48"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>MyModsEditorFrameCloseBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+
+			<Button name="$parentDelBtn" hidden="true">
+				<Size>
+					<AbsDimension x="45" y="53"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativePoint="topright" relativeTo="MyModsEditorFrame">
+						<Offset>
+							<AbsDimension x="-109" y="8"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="cjk_xinzengicon03" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="cjk_xinzengicon03" >
+					<Size>
+						<AbsDimension x="41" y="49"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>MyModsEditorFrameDelBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="$parentCancelDelBtn" hidden="true">
+				<Size>
+					<AbsDimension x="45" y="53"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativePoint="topright" relativeTo="MyModsEditorFrame">
+						<Offset>
+							<AbsDimension x="-109" y="8"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="cjk_xinzengicon04" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="cjk_xinzengicon04" >
+					<Size>
+						<AbsDimension x="41" y="49"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>MyModsEditorFrameCancelDelBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="$parentConfirmDelBtn" inherits="BtnTemplate9">
+				<Anchors>
+					<Anchor point="bottomright" relativePoint="bottomright" relativeTo="MyModsEditorFrame">
+						<Offset>
+							<AbsDimension x="-270" y="-22"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentName" fonttype="BlackFont24" justifyH="center" fontStyle="border" shadowcolor="ff4e2b09" text="$3952">
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="137" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>							
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnClick>MyModsEditorFrameConfirmDelBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+
+<!-- 标题栏 end -->
+			
+<!-- 右侧翻页按钮 start -->
+			<Frame name="$parentPageFrame" hidden="true">
+				<Size>
+					<AbsDimension x="81" y="572"/>					
+				</Size>
+				<Anchors>
+					<Anchor point="right" relativePoint="right" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="-5" y="-9"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentBkg" file="ui/mobile/texture/uitex4.xml" uvname="cjk_xuanxiagndi02.png" />
+						<FontString name="$parentFont" fonttype="BlackFont30" justifyH="center" fontStyle="border" text="4/5">
+							<Color r="99" g="72" b="42"/>
+							<Size>
+								<AbsDimension x="80" y="30"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Frames>
+					<Button name="$parentUpBtn" >
+						<Size>
+							<AbsDimension x="64" y="42"/>					
+						</Size>
+						<Anchors>
+							<Anchor point="top" relativePoint="top" relativeTo="$parent">
+								<Offset>
+									<AbsDimension x="5" y="171"/>
+								</Offset>
+							</Anchor>
+						</Anchors>	
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="cjk_anniu10.png" >
+							<Size>
+								<AbsDimension x="53" y="34"/>					
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</NormalTexture>
+						<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="cjk_anniu09.png">
+							<Size>
+								<AbsDimension x="53" y="34"/>					
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</PushedTexture>
+						<Scripts>
+							<OnClick>MyModsEditorFramePageFrameUpBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+					<Button name="$parentDownBtn" >
+						<Size>
+							<AbsDimension x="64" y="42"/>					
+						</Size>
+						<Anchors>
+							<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+								<Offset>
+									<AbsDimension x="5" y="-177"/>
+								</Offset>
+							</Anchor>
+						</Anchors>	
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="cjk_anniu10.png" UVType="mirroev">
+							<Size>
+								<AbsDimension x="53" y="34"/>					
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</NormalTexture>
+						<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="cjk_anniu09.png" UVType="mirroev">
+							<Size>
+								<AbsDimension x="53" y="34"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</PushedTexture>
+						<Scripts>
+							<OnClick>MyModsEditorFramePageFrameDownBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+				</Frames>
+			</Frame> 
+<!-- 右侧翻页按钮 end -->
+
+<!--parentEditorTabs frame start -->
+			<Frame name="$parentEditorTabs" hidden="false">
+				<Size>
+					<AbsDimension x="185" y="534"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="18" y="95"/>
+						</Offset>
+					</Anchor>
+				</Anchors>	
+				<Frames>
+				
+					<Button name="ModEditorTab1" inherits="EditorTabTemplate" id="1">
+						<Anchors>
+							<Anchor point="top" relativeTo="$parent" relativePoint="top">
+								<Offset>
+										<AbsDimension x="5" y="20"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</Button>
+					<Button name="ModEditorTab2" inherits="EditorTabTemplate" id="2" hidden = "true">
+						<Anchors>
+							<Anchor point="top" relativeTo="ModEditorTab1" relativePoint="top">
+								<Offset>
+										<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</Button>
+					<Button name="ModEditorTab3" inherits="EditorTabTemplate" id="3" >
+						<Anchors>
+							<Anchor point="top" relativeTo="ModEditorTab2" relativePoint="top">
+								<Offset>
+										<AbsDimension x="0" y="75"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</Button>
+
+					<Button name="ModEditorTab4" inherits="EditorTabTemplate" id="4">
+						<Anchors>
+							<Anchor point="top" relativeTo="ModEditorTab3" relativePoint="top">
+								<Offset>
+										<AbsDimension x="0" y="75"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</Button>
+
+					<Button name="ModEditorTab5" inherits="EditorTabTemplate" id="5" hidden = "false">
+						<Anchors>
+							<Anchor point="top" relativeTo="ModEditorTab4" relativePoint="top">
+								<Offset>
+										<AbsDimension x="0" y="75"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</Button>
+          
+		          <Button name="ModEditorTab6" inherits="EditorTabTemplate" id="6" hidden = "false">
+		            <Anchors>
+		              <Anchor point="top" relativeTo="ModEditorTab5" relativePoint="top">
+		                <Offset>
+		                  <AbsDimension x="0" y="75"/>
+		                </Offset>
+		              </Anchor>
+		            </Anchors>
+		          </Button>
+		          <Button name="ModEditorTab7" inherits="EditorTabTemplate" id="7" hidden = "false">
+		            <Anchors>
+		              <Anchor point="top" relativeTo="ModEditorTab6" relativePoint="top">
+		                <Offset>
+		                  <AbsDimension x="0" y="75"/>
+		                </Offset>
+		              </Anchor>
+		            </Anchors>
+		          </Button>
+		          <Button name="ModEditorTab8" inherits="EditorTabTemplate" id="8" hidden = "false">
+		            <Anchors>
+		              <Anchor point="top" relativeTo="ModEditorTab7" relativePoint="top">
+		                <Offset>
+		                  <AbsDimension x="0" y="75"/>
+		                </Offset>
+		              </Anchor>
+		            </Anchors>
+		          </Button>
+
+				</Frames>
+				<Scripts>
+					<OnLoad>ModEditorTabs_OnLoad();</OnLoad>
+					<OnShow>ModEditorTabs_OnShow();</OnShow>
+					<OnHide>ModEditorTabs_OnHide();</OnHide>
+				</Scripts>
+			</Frame>
+<!--parentEditorTabs frame end -->
+
+<!-- 插件设置界面 start -->
+			<Frame name="TabSettingFrame" hidden="false">
+				<Size>
+					<AbsDimension x="805" y="534"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="230" y="90"/>
+						</Offset>
+					</Anchor>
+				</Anchors>	
+				<Layers>
+					<Layer level="BACKGROUND">
+
+						<FontString name="$parentThumbTitle" fonttype="BlackFont24" fontStyle="normal" justifyH="right" text="$4054">
+						<Color r="98" g="70" b="40"/>
+						<Size>
+							<AbsDimension x="225" y="40"/>
+						</Size>
+						<Anchors>
+							<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="30" y="10"/>
+									</Offset>
+								</Anchor>
+						</Anchors>
+					</FontString>
+
+					<FontString name="$parentNameTitle" fonttype="BlackFont24" fontStyle="normal" justifyH="right" text="$4055">
+							<Color r="98" g="70" b="40"/>
+						<Size>
+							<AbsDimension x="225" y="30"/>
+						</Size>
+						<Anchors>
+							<Anchor point="top" relativePoint="top" relativeTo="$parentThumbTitle">
+								<Offset>
+									<AbsDimension x="0" y="250"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</FontString>
+
+					<FontString name="$parentDescTitle" fonttype="BlackFont24" fontStyle="normal" justifyH="right" text="$4056">
+							<Color r="98" g="70" b="40"/>
+						<Size>
+							<AbsDimension x="225" y="33"/>
+						</Size>
+						<Anchors>
+							<Anchor point="top" relativePoint="top" relativeTo="$parentNameTitle">
+								<Offset>
+									<AbsDimension x="0" y="60"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</FontString>
+
+
+						<Texture name="$parentModNameBkg" inherits="BkgTemplate82">
+							<Size>
+								<AbsDimension x="420" y="49"/>
+							</Size>
+							<Anchors>
+								<Anchor point="left" relativePoint="right" relativeTo="$parentNameTitle">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+
+						<Texture name="$parentModDescBkg" inherits="BkgTemplate5" >
+							<Size>
+								<AbsDimension x="422" y="200"/>
+							</Size>
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topRight" relativeTo="$parentDescTitle">
+									<Offset>
+										<AbsDimension x="0" y="-3"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+					</Layer>
+				</Layers>
+
+				<Frames>
+
+					<Frame name="ModThumbFrame">
+						<Size>
+							<AbsDimension x="616" y="240"/>
+						</Size>
+						<Anchors>
+
+							<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+								<Offset>
+
+									<AbsDimension x="165" y="0"/>
+								</Offset>
+							</Anchor>
+
+						</Anchors>	
+						<Layers>
+
+							<Layer level="BACKGROUND">
+								<Texture name="$parentLogo" file="ui/mobile/texture/bigtex_comm/cjk_tydt02.png">
+									<Size>
+
+										<AbsDimension x="416" y="240"/>
+									</Size>
+									<Anchors>
+
+										<Anchor point="center" relativeTo="$parent" relativePoint="center">
+											<Offset>
+
+												<AbsDimension x="0" y="0" />
+											</Offset>
+										</Anchor>
+									</Anchors>
+
+								</Texture>
+							</Layer>
+						</Layers>
+
+						<Frames>
+							<Button name="$parentSetLogoBtn" hidden = "true">
+								<Size>
+
+									<AbsDimension x="416" y="45" />
+								</Size>
+								<Anchors>
+
+									<Anchor point="top" relativeTo="$parentLogo" relativePoint="bottom">
+										<Offset>
+
+											<AbsDimension x="0" y="-45"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+
+								<Layers>
+									<Layer level="overlay">
+										<FontString name="$parentText" fonttype="BlackFont24" justifyH="center" lineInterval="2" fontStyle="normal" text="$3924">
+											<Color r="255" g="255" b="255"/>
+											<Size>
+												<AbsDimension x="135" y="34"/>
+											</Size>
+											<Anchors>
+												<Anchor point="center" relativePoint="center" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="0" y="5"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>
+									</Layer>
+								</Layers>
+								<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="cjk_heidi.png"/>
+								<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="cjk_heidi.png">
+									<Size>
+										<AbsDimension x="416" y="42"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</PushedTexture>
+								<Scripts>
+									<OnClick>CreateModSetLogoBtn_OnClick();</OnClick>
+								</Scripts>
+							</Button>
+
+						</Frames>
+						<Scripts>
+							<OnClick>CreateModSetLogo_OnClick();</OnClick>
+						</Scripts>
+					</Frame>
+
+					<!--插件名称-->
+					<EditBox name="$parentModNameEdit" letters="26" multiLine="false" editMethod="527">
+						<Size>
+							<AbsDimension x="380" y="30" />
+						</Size>
+						<Anchors>
+							<Anchor point="left" relativeTo="$parentModNameBkg" relativePoint="left">
+								<Offset>
+									<AbsDimension x="15" y="0" />
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<FontString name="$parentFont" fonttype="BlackFont24" >
+							<Color r="240" g="240" b="240"/>
+						</FontString>
+						<FontString name="$parentDefault" justifyH="center" default="true" fonttype="BlackFont24" text="$3925" textcolor="ffc3b288"/>
+						<Scripts>
+							<OnTabPressed platform="pc">ModNameEdit_OnTabPressed();</OnTabPressed>
+						</Scripts>
+					</EditBox>
+
+
+					<!--插件描述-->
+					<RichText name="$parentModDescTip" lineInterval="5" multiLine="false" fonttype="BlackFont24" fontStyle="normal" autoextend="false" input_transparent="true">
+						<Size>
+							<AbsDimension x="390" y="185" />
+						</Size>
+						<Anchors>
+							<Anchor point="top" relativeTo="$parentModDescBkg" relativePoint="top">
+								<Offset>
+									<AbsDimension x="0" y="10" />
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</RichText>	
+
+					<MultiEditBox name="$parentModDescEdit" letters="1500" multiLine="false" editMethod="527">
+						<Size>
+							<AbsDimension x="380" y="185" />
+						</Size>
+						<Anchors>
+							<Anchor point="center" relativeTo="$parentModDescBkg" relativePoint="center">
+								<Offset>
+									<AbsDimension x="0" y="5" />
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<textcolor r="240" g="240" b="240"/>
+
+						<FontString name="$parentFont" fonttype="BlackFont24" >
+							<Color r="195" g="178" b="136"/>
+						</FontString>
+
+						<Scripts>
+							<OnFocusLost>ModDescEdit_OnFocusLost();</OnFocusLost>
+							<OnFocusGained>ModDescEdit_OnFocusGained();</OnFocusGained>
+							<OnTabPressed platform="pc">ModDescEdit_OnTabPressed();</OnTabPressed>
+						</Scripts>
+					</MultiEditBox>
+
+
+					<Button name="$parentEditableChecker" hidden="true">
+						<Size>
+							<AbsDimension x="40" y="30"/>
+						</Size>
+
+						<Anchors>
+							<Anchor point="topright" relativeTo="$parent" relativePoint="topright">
+								<Offset>
+									<AbsDimension x="-230" y="10"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+
+						<Layers>
+							<Layer level="BACKGROUND" >
+								<Texture name="$parentBkg" file="ui/mobile/texture/uitex3.xml" uvname="cjsj_diban05" >
+									<Size>
+										<AbsDimension x="45" y="45"/>
+									</Size>
+									<Anchors>
+										<Anchor point="left" relativePoint="left" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>	
+								</Texture>
+								<Texture name="$parentTick" file="ui/mobile/texture/uitex3.xml" uvname="cjsj_gou" hidden="true">
+									<Size>
+										<AbsDimension x="46" y="38"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parentBkg">
+											<Offset>
+												<AbsDimension x="7" y="-4"/>
+											</Offset>
+										</Anchor>
+									</Anchors>	
+								</Texture>
+								<FontString name="$parentName" fonttype="BlackFont28"  justifyH="left" text="$3927">
+									<Color r="126" g="103" b="71"/>
+									<Size>
+										<AbsDimension x="112" y="30"/>
+									</Size>
+									<Anchors>
+										<Anchor point="left" relativePoint="left" relativeTo="$parentBkg">
+											<Offset>
+												<AbsDimension x="60" y="1"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Scripts>
+							<OnClick>SettingEditableChecker_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+
+					<Button name="$parentLoadOnlyOneChecker" hidden="true">
+						<Size>
+							<AbsDimension x="40" y="30"/>
+						</Size>
+
+						<Anchors>
+							<Anchor point="top" relativeTo="$parentEditableChecker" relativePoint="bottom">
+								<Offset>
+									<AbsDimension x="0" y="20"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+
+						<Layers>
+							<Layer level="BACKGROUND">
+								<Texture name="$parentBkg" file="ui/mobile/texture/uitex3.xml" uvname="cjsj_diban05" >
+									<Size>
+										<AbsDimension x="45" y="45"/>
+									</Size>
+									<Anchors>
+										<Anchor point="left" relativePoint="left" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>	
+								</Texture>
+								<Texture name="$parentTick" file="ui/mobile/texture/uitex3.xml" uvname="cjsj_gou" hidden="true">
+									<Size>
+										<AbsDimension x="46" y="38"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parentBkg">
+											<Offset>
+												<AbsDimension x="7" y="-4"/>
+											</Offset>
+										</Anchor>
+									</Anchors>	
+								</Texture>
+								<FontString name="$parentName" fonttype="BlackFont28"  justifyH="left" text="$3928">
+									<Color r="126" g="103" b="71"/>
+									<Size>
+										<AbsDimension x="242" y="30"/>
+									</Size>
+									<Anchors>
+										<Anchor point="left" relativePoint="left" relativeTo="$parentBkg">
+											<Offset>
+												<AbsDimension x="60" y="1"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Scripts>
+							<OnClick>SettingLoadOnlyOneChecker_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+
+		
+					<Button name="$parentSaveModBtn">
+						<Size>
+							<AbsDimension x="169" y="55"/>
+						</Size>
+						<Anchors>
+							<Anchor point="bottomright" relativeTo="$parent" relativePoint="bottomright">
+								<Offset>
+									<AbsDimension x="210" y="75" />
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<FontString name="$parentFont" fonttype="BlackFont24" justifyH="center" text="$3934" >
+									<Color r="255" g="253" b="233"/>
+									<Size>
+										<AbsDimension x="150" y="24"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="dtxx_button_xiazai.png" />
+						<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="dtxx_button_xiazai.png" >
+							<Size>
+								<AbsDimension x="160" y="50"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</PushedTexture>
+						<Scripts>
+							<OnClick>ModEditorSaveModBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+				</Frames>
+				<Scripts>
+					<OnLoad>TabSettingFrame_OnLoad();</OnLoad>
+				</Scripts>
+			</Frame>
+<!-- 插件设置界面 end -->
+
+<!-- 所有方块界面 start -->
+			<Frame name="BlockGalleryFrame" hidden="true">
+				<Size>
+					<AbsDimension x="1020" y="567"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="166" y="57"/>
+						</Offset>
+					</Anchor>
+				</Anchors>	
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentModThumb" file="ui/login_bg.png" hidden="true">
+							<Size>
+								<AbsDimension x="416" y="240"/>
+							</Size>
+							<Anchors>
+								<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+									<Offset>
+										<AbsDimension x="0" y="0" />
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+					</Layer>
+				</Layers>
+				<Frames>
+					
+					<Button name="$parentNewBlockBtn" inherits="BtnTemplate1" hidden="true">
+						<Anchors>
+							<Anchor point="bottomright" relativePoint="bottomright" relativeTo="MyModsEditorFrame">
+								<Offset>
+									<AbsDimension x="-90" y="-22"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<FontString name="$parentName" fonttype="BlackFont24" justifyH="center" fontStyle="border" shadowcolor="ff4e2b09" text="$3953">
+									<Color r="255" g="253" b="233"/>
+									<Size>
+										<AbsDimension x="137" y="25"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>							
+							</Layer>
+						</Layers>
+						<Scripts>
+							<OnClick>BlockGalleryFrameNewBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+				</Frames>
+				<Scripts>
+					<OnShow>BlockGalleryFrame_OnShow();</OnShow>
+					<OnHide>BlockGalleryFrame_OnHide();</OnHide>
+				</Scripts>
+			</Frame>
+<!-- 所有方块界面 end -->
+
+<!-- 所有Actor界面 start -->
+			<Frame name="ActorGalleryFrame" hidden="true">
+				<Size>
+					<AbsDimension x="1020" y="567"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="166" y="57"/>
+						</Offset>
+					</Anchor>
+				</Anchors>	
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentModThumb" file="ui/rideicons/3435.png" hidden="true">
+							<Size>
+								<AbsDimension x="240" y="240"/>
+							</Size>
+							<Anchors>
+								<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+									<Offset>
+										<AbsDimension x="0" y="0" />
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+					</Layer>
+				</Layers>
+				<Frames>
+					<Button name="$parentNewBlockBtn" inherits="BtnTemplate1" hidden="true">
+						<Anchors>
+							<Anchor point="bottomright" relativePoint="bottomright" relativeTo="MyModsEditorFrame">
+								<Offset>
+									<AbsDimension x="-90" y="-22"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<FontString name="$parentName" fonttype="BlackFont24" justifyH="center" fontStyle="border" shadowcolor="ff4e2b09" text="$3968">
+									<Color r="255" g="253" b="233"/>
+									<Size>
+										<AbsDimension x="137" y="25"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>							
+							</Layer>
+						</Layers>
+						<Scripts>
+							<OnClick>ActorGalleryFrameNewBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+				</Frames>
+				<Scripts>
+					<OnShow>ActorGalleryFrame_OnShow();</OnShow>
+					<OnHide>ActorGalleryFrame_OnHide();</OnHide>
+				</Scripts>
+			</Frame>
+<!-- 所有Actor界面 end -->
+
+<!-- 所有Item界面 start -->
+			<Frame name="ItemGalleryFrame" hidden="true">
+				<Size>
+					<AbsDimension x="1020" y="567"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="166" y="57"/>
+						</Offset>
+					</Anchor>
+				</Anchors>	
+				<Frames>
+					<Button name="$parentNewBlockBtn" inherits="BtnTemplate1" hidden="true">
+						<Anchors>
+							<Anchor point="bottomright" relativePoint="bottomright" relativeTo="MyModsEditorFrame">
+								<Offset>
+									<AbsDimension x="-90" y="-22"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<FontString name="$parentName" fonttype="BlackFont24" justifyH="center" fontStyle="border" shadowcolor="ff4e2b09" text="$3754">
+									<Color r="255" g="253" b="233"/>
+									<Size>
+										<AbsDimension x="137" y="25"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>							
+							</Layer>
+						</Layers>
+						<Scripts>
+							<OnClick>ItemGalleryFrameNewBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+				</Frames>
+				<Scripts>
+					<OnShow>ItemGalleryFrame_OnShow();</OnShow>
+				</Scripts>
+			</Frame>
+<!-- 所有Item界面 end -->
+
+<!-- 所有Craft界面 start -->
+			<Frame name="CraftGalleryFrame" hidden="true">
+				<Size>
+					<AbsDimension x="1020" y="567"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="166" y="57"/>
+						</Offset>
+					</Anchor>
+				</Anchors>	
+				<Frames>
+					<Button name="$parentNewBlockBtn" inherits="BtnTemplate1" hidden="true">
+						<Anchors>
+							<Anchor point="bottomright" relativePoint="bottomright" relativeTo="MyModsEditorFrame">
+								<Offset>
+									<AbsDimension x="-90" y="-22"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<FontString name="$parentName" fonttype="BlackFont24" justifyH="center" fontStyle="border" shadowcolor="ff4e2b09" text="$3754">
+									<Color r="255" g="253" b="233"/>
+									<Size>
+										<AbsDimension x="137" y="25"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>							
+							</Layer>
+						</Layers>
+						<Scripts>
+							<OnClick>CraftGalleryFrameNewBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+				</Frames>
+				<Scripts>
+					<OnShow>CraftGalleryFrame_OnShow();</OnShow>
+				</Scripts>
+			</Frame>
+<!-- 所有Craft界面 end -->
+
+<!-- 所有Furnace界面 start -->
+			<Frame name="FurnaceGalleryFrame" hidden="true">
+				<Size>
+					<AbsDimension x="1020" y="567"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="166" y="57"/>
+						</Offset>
+					</Anchor>
+				</Anchors>	
+				<Frames>
+					<Button name="$parentNewBlockBtn" inherits="BtnTemplate1" hidden="true">
+						<Anchors>
+							<Anchor point="bottomright" relativePoint="bottomright" relativeTo="MyModsEditorFrame">
+								<Offset>
+									<AbsDimension x="-90" y="-22"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<FontString name="$parentName" fonttype="BlackFont24" justifyH="center" fontStyle="border" shadowcolor="ff4e2b09" text="$3754">
+									<Color r="255" g="253" b="233"/>
+									<Size>
+										<AbsDimension x="137" y="25"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>							
+							</Layer>
+						</Layers>
+						<Scripts>
+							<OnClick>FurnaceGalleryFrameNewBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+				</Frames>
+				<Scripts>
+					<OnShow>FurnaceGalleryFrame_OnShow();</OnShow>
+				</Scripts>
+			</Frame>
+<!-- 所有Furance界面 end -->
+
+			##剧情编辑页面
+			<Frame name="PlotEditFrame" hidden="true" abs_x="1020" abs_y="567">
+				<Anchors>
+					<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="166" y="57"/>
+						</Offset>
+					</Anchor>
+				</Anchors>	
+				<Frames>
+					<Button name="$parentNewStoryBtn" inherits="BtnTemplate1" hidden="true">
+						<Anchors>
+							<Anchor point="bottomright" relativePoint="bottomright" relativeTo="MyModsEditorFrame">
+								<Offset>
+									<AbsDimension x="-90" y="-22"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<FontString name="$parentName" fonttype="BlackFont24" justifyH="center" fontStyle="border" shadowcolor="ff4e2b09" text="$3754">
+									<Color r="255" g="253" b="233"/>
+									<Size>
+										<AbsDimension x="137" y="25"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>							
+							</Layer>
+						</Layers>
+						<Scripts>
+							<OnClick>PlotEditFrameNewBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+				</Frames>
+				<Scripts>
+					<OnShow>PlotEditFrame_OnShow();</OnShow>
+				</Scripts>
+			</Frame>
+
+<!-- 背景 -->
+			<Frame name="$parentBkgTips" hidden="true">
+				<Size>
+					<AbsDimension x="945" y="533"/>
+				</Size>
+				<Anchors>
+					<Anchor point="top" relativePoint="top" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="57" y="80"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentDecorate" file="ui/mobile/texture/bigtex_comm/ckjm_diban04.png"/>
+						<FontString name="$parentFont" fonttype="BlackFont24" text="$3996">
+							<Color r="98" g="65" b="48"/>
+							<Size>
+								<AbsDimension x="645" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="135"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Frames>
+					<Frame name="$parentGuide" hidden="true" framelevel="2000">
+						<Size>
+							<AbsDimension x="236" y="57" />
+						</Size>
+						<Anchors>
+							<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+								<Offset>
+									<AbsDimension x="-5" y="145"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<Texture name="$parentArrow" file="ui/mobile/texture/uitex3.xml" uvname="ltjm_mndz_jiantou" UVType="mirroev">
+									<Size>
+										<AbsDimension x="43" y="28" />
+									</Size>
+									<Anchors>
+										<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+											<Offset>
+												<AbsDimension x="30" y="-26"/>
+											</Offset>
+										</Anchor>
+									</Anchors>	
+								</Texture>
+								<Texture name="$parentBkg" inherits="BkgTemplate66" />										
+								<FontString name="$parentName" justifyH="center" fonttype="BlackFont18" fontStyle="border" text="$3942" >
+									<Color r="254" g="244" b="204"/>
+									<Size>
+										<AbsDimension x="236" y="18"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Scripts>
+							<OnClick>MyModsEditorFrameBkgTipsGuide_OnClick();</OnClick>
+						</Scripts>
+					</Frame>
+				</Frames>
+			</Frame>
+
+<!-- EditorSlotBox start -->
+			<SlidingFrame name="EditorSlotBox" slidingY="true" slideplane="$parentPlane">
+				<Size>
+					<AbsDimension x="945" y="533"/>
+				</Size>
+				<Anchors>
+					<Anchor point="top" relativePoint="top" relativeTo="$parent">
+						<Offset>
+							<AbsDimension x="57" y="80"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Frames>
+					<Frame name="$parentPlane" hidden="false">
+						<Size>
+							<AbsDimension x="945" y="533"/>
+						</Size>
+					</Frame>
+					<Button name="EditorSlot1" inherits="EditorSlotTemplate" id="1"/>
+					<Button name="EditorSlot2" inherits="EditorSlotTemplate" id="2"/>
+					<Button name="EditorSlot3" inherits="EditorSlotTemplate" id="3"/>
+					<Button name="EditorSlot4" inherits="EditorSlotTemplate" id="4"/>
+					<Button name="EditorSlot5" inherits="EditorSlotTemplate" id="5"/>
+					<Button name="EditorSlot6" inherits="EditorSlotTemplate" id="6"/>
+					<Button name="EditorSlot7" inherits="EditorSlotTemplate" id="7"/>
+					<Button name="EditorSlot8" inherits="EditorSlotTemplate" id="8"/>
+					<Button name="EditorSlot9" inherits="EditorSlotTemplate" id="9"/>
+					<Button name="EditorSlot10" inherits="EditorSlotTemplate" id="10"/>
+					<Button name="EditorSlot11" inherits="EditorSlotTemplate" id="11"/>
+					<Button name="EditorSlot12" inherits="EditorSlotTemplate" id="12"/>
+					<Button name="EditorSlot13" inherits="EditorSlotTemplate" id="13"/>
+					<Button name="EditorSlot14" inherits="EditorSlotTemplate" id="14"/>
+					<Button name="EditorSlot15" inherits="EditorSlotTemplate" id="15"/>
+					<Button name="EditorSlot16" inherits="EditorSlotTemplate" id="16"/>
+					<Button name="EditorSlot17" inherits="EditorSlotTemplate" id="17"/>
+					<Button name="EditorSlot18" inherits="EditorSlotTemplate" id="18"/>
+					<Button name="EditorSlot19" inherits="EditorSlotTemplate" id="19"/>
+					<Button name="EditorSlot20" inherits="EditorSlotTemplate" id="10"/>
+					<Button name="EditorSlot21" inherits="EditorSlotTemplate" id="21"/>
+					<Button name="EditorSlot22" inherits="EditorSlotTemplate" id="22"/>
+					<Button name="EditorSlot23" inherits="EditorSlotTemplate" id="23"/>
+					<Button name="EditorSlot24" inherits="EditorSlotTemplate" id="24"/>
+					<Button name="EditorSlot25" inherits="EditorSlotTemplate" id="25"/>
+					<Button name="EditorSlot26" inherits="EditorSlotTemplate" id="26"/>
+					<Button name="EditorSlot27" inherits="EditorSlotTemplate" id="27"/>
+					<Button name="EditorSlot28" inherits="EditorSlotTemplate" id="28"/>
+					<Button name="EditorSlot29" inherits="EditorSlotTemplate" id="29"/>
+					<Button name="EditorSlot30" inherits="EditorSlotTemplate" id="30"/>
+					<Button name="EditorSlot31" inherits="EditorSlotTemplate" id="31"/>
+					<Button name="EditorSlot32" inherits="EditorSlotTemplate" id="32"/>
+
+					<Button name="EditorSlotCreateBtn" hidden="true">
+						<Size>
+							<AbsDimension x="96" y="125"/>
+						</Size>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<Texture name="$parentBkg" file="ui/mobile/texture/uitex4.xml" uvname="cjk_fkd03"/>
+								<FontString name="$parentName" fonttype="BlackFont21" justifyH="center" text="">
+									<Color r="246" g="232" b="210"/>
+									<Size>
+										<AbsDimension x="90" y="21"/>
+									</Size>
+									<Anchors>
+										<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="-11"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Frames>
+						</Frames>
+						<Scripts>
+							<OnClick>EditorSlotCreateBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+
+				</Frames>
+			</SlidingFrame>
+<!-- EditorSlotBox start -->
+
+			<Button name="$parentShowMyModsBtn" inherits="BtnTemplate1">
+				<Anchors>
+					<Anchor point="bottomleft" relativePoint="bottomleft" relativeTo="MyModsEditorFrame">
+						<Offset>
+							<AbsDimension x="50" y="-22"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentName" fonttype="BlackFont24" justifyH="center" fontStyle="border" shadowcolor="ff4e2b09" text="$4058">
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="137" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>							
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnClick>MyModsEditorFrameShowMyModsBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+
+			<Button name="$parentSelectMapModsBtn" inherits="BtnTemplate1">
+				<Anchors>
+					<Anchor point="bottomleft" relativePoint="bottomleft" relativeTo="MyModsEditorFrame">
+						<Offset>
+							<AbsDimension x="50" y="-22"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentName" fonttype="BlackFont24" justifyH="center" fontStyle="border" shadowcolor="ff4e2b09" text="$4060">
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="137" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>							
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnClick>MyModsEditorFrameSelectMapModsBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+
+			<Button name="$parentAddComponentBtn" inherits="BtnTemplate1">
+				<Anchors>
+					<Anchor point="bottomright" relativePoint="bottomright" relativeTo="MyModsEditorFrame">
+						<Offset>
+							<AbsDimension x="-90" y="-22"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentName" fonttype="BlackFont24" justifyH="center" fontStyle="border" shadowcolor="ff4e2b09" text="$4061">
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="160" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>							
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnClick>MyModsEditorFrameAddComponentBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+
+			<Button name="$parentConfirmMapModsBtn" inherits="BtnTemplate1">
+				<Anchors>
+					<Anchor point="bottomright" relativePoint="bottomright" relativeTo="MyModsEditorFrame">
+						<Offset>
+							<AbsDimension x="-90" y="-22"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentName" fonttype="BlackFont24" justifyH="center" fontStyle="border" shadowcolor="ff4e2b09" text="$4097">
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="160" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>							
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnClick>MyModsEditorFrameConfirmMapModsBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+
+			<Button name="$parentStartGameBtn" inherits="BtnTemplate1">
+				<Anchors>
+					<Anchor point="bottomright" relativePoint="bottomright" relativeTo="MyModsEditorFrame">
+						<Offset>
+							<AbsDimension x="-90" y="-22"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentName" fonttype="BlackFont24" justifyH="center" fontStyle="border" shadowcolor="ff4e2b09" text="$4102">
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="160" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>							
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnClick>MyModsEditorFrameStartGameBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+
+			<Button name="$parentConfirmAddBtn" inherits="BtnTemplate1">
+				<Anchors>
+					<Anchor point="bottomright" relativePoint="bottomright" relativeTo="MyModsEditorFrame">
+						<Offset>
+							<AbsDimension x="-90" y="-22"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentName" fonttype="BlackFont24" justifyH="center" fontStyle="border" shadowcolor="ff4e2b09" text="$4062">
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="137" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>							
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnClick>MyModsEditorFrameConfirmAddBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+
+			<Frame name="$parentMapModStateFrame">
+				<Size>
+					<AbsDimension x="450" y="70"/>
+				</Size>
+				<Anchors>
+					<Anchor point="bottom" relativePoint="bottom" relativeTo="MyModsEditorFrame">
+						<Offset>
+							<AbsDimension x="-128" y="-8"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentLine1" fonttype="BlackFont22" justifyH="center" text="$4096">
+							<Color r="99" g="72" b="42"/>
+							<Size>
+								<AbsDimension x="600" y="35"/>
+							</Size>
+							<Anchors>
+								<Anchor point="top" relativePoint="top" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentLine2" fonttype="BlackFont22" justifyH="center" text="$4095">
+							<Color r="99" g="72" b="42"/>
+							<Size>
+								<AbsDimension x="450" y="35"/>
+							</Size>
+							<Anchors>
+								<Anchor point="top" relativePoint="top" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="35"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+			</Frame>
+
+			<Frame name="$parentAddComponentTip">
+				<Size>
+					<AbsDimension x="370" y="22"/>
+				</Size>
+				<Anchors>
+					<Anchor point="bottomright" relativePoint="bottomright" relativeTo="MyModsEditorFrame">
+						<Offset>
+							<AbsDimension x="-277" y="-37"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentLine1" fonttype="BlackFont22" justifyH="right" text="$4098">
+							<Color r="99" g="72" b="42"/>
+							<Size>
+								<AbsDimension x="370" y="22"/>
+							</Size>
+							<Anchors>
+								<Anchor point="top" relativePoint="top" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+			</Frame>
+
+<!-- HelpBtn start -->
+			<Button name="$parentHelpBtn" >
+				<Size>
+					<AbsDimension x="48" y="51"/>					
+				</Size>
+				<Anchors>
+					<Anchor point="left" relativePoint="right" relativeTo="$parentTitle">
+						<Offset>
+							<AbsDimension x="-100" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>	
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="mngf_bzanniu.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="mngf_bzanniu.png">
+					<Size>
+						<AbsDimension x="45" y="48"/>					
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</PushedTexture>
+				<Frames>
+					<Frame name="$parentGuide" hidden="false">
+						<Size>
+							<AbsDimension x="270" y="77" />
+						</Size>
+						<Anchors>
+							<Anchor point="topright" relativePoint="bottomleft" relativeTo="$parent">
+								<Offset>
+									<AbsDimension x="150" y="25"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<Texture name="$parentArrow" file="ui/mobile/texture/uitex3.xml" uvname="ltjm_mndz_jiantou" UVType="mirroev">
+									<Size>
+										<AbsDimension x="43" y="28" />
+									</Size>
+									<Anchors>
+										<Anchor point="bottomright" relativeTo="$parent" relativePoint="topright">
+											<Offset>
+												<AbsDimension x="-105" y="3"/>
+											</Offset>
+										</Anchor>
+									</Anchors>	
+								</Texture>
+								<Texture name="$parentBkg" inherits="BkgTemplate66" />										
+								<FontString name="$parentName" fonttype="BlackFont18" lineInterval="5" fontStyle="border" autowrap="true" text="$3999" >
+									<Color r="254" g="244" b="204"/>
+									<Size>
+										<AbsDimension x="250" y="45"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Scripts>
+							<OnClick>MyModsEditorFrameHelpBtnGuide_OnClick();</OnClick>
+						</Scripts>
+					</Frame>
+				</Frames>
+				<Scripts>
+					<OnClick>MyModsEditorFrameHelpBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+<!-- HelpBtn start -->
+
+		</Frames>
+
+		<Scripts>
+			<OnLoad>MyModsEditorFrame_OnLoad();</OnLoad>
+			<OnShow>MyModsEditorFrame_OnShow();</OnShow>
+			<OnHide>MyModsEditorFrame_OnHide();</OnHide>
+			<OnUpdate>MyModsEditorFrame_OnUpdate();</OnUpdate>
+		</Scripts>
+	</Frame>
+
+	<!--选择修改原有的还是新建-->
+	<Frame name="ChooseModifyAndNewFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="2300">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0" />
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentMask" file="ui/white.png" color="80000000" stretchedge="true"/>
+				<Texture name="$parentBkg" inherits="BkgTemplate18" >
+					<Size>
+						<AbsDimension x="724" y="391"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban01.png">
+					<Size>
+						<AbsDimension x="355" y="60"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="3" y="5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentTitle" fonttype="BlackFont46" text="$3954" >
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="220" y="46"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentTitleBkg">
+							<Offset>
+								<AbsDimension x="80" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>	
+		<Frames>
+			<Button name="$parentCloseBtn">
+				<Size>
+					<AbsDimension x="53" y="53"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentBkg" relativePoint="topright">
+						<Offset>
+							<AbsDimension x="-17" y="10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" >
+					<Size>
+						<AbsDimension x="41" y="41"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>ChooseModifyAndNewFrameCloseBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="$parentModifyBtn" >
+				<Size>
+					<AbsDimension x="310" y="170"/>
+				</Size>
+				<Anchors>
+					<Anchor point="right" relativePoint="center" relativeTo="$parentBkg">
+						<Offset>
+							<AbsDimension x="-19" y="25"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentName" fonttype="BlackFont34" justifyH="center" text="$3955">
+							<Color r="104" g="73" b="55"/>
+							<Size>
+								<AbsDimension x="210" y="70"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>							
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="cjk_anniu03.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="cjk_anniu03.png" >
+					<Size>
+						<AbsDimension x="307" y="167"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>ChooseModifyAndNewFrameModifyBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="$parentNewBtn" >
+				<Size>
+					<AbsDimension x="310" y="170"/>
+				</Size>
+				<Anchors>
+					<Anchor point="left" relativePoint="center" relativeTo="$parentBkg">
+						<Offset>
+							<AbsDimension x="19" y="25"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentName" fonttype="BlackFont34" justifyH="center" text="$3956">
+							<Color r="79" g="104" b="55"/>
+							<Size>
+								<AbsDimension x="210" y="70"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>							
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="cjk_anniu04.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="cjk_anniu04.png" >
+					<Size>
+						<AbsDimension x="307" y="167"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>ChooseModifyAndNewFrameNewBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+		</Frames>
+	</Frame>
+
+	<Frame name="MyModsEditorHelpFrame" parent="UIClient" frameStrata="MEDIUM" framelevel="2700" hidden="true">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="-20" />
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/white.png" stretchedge="true" color="40000000">
+					<Size>
+						<RelDimension x="1.0" y="1.0"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentBkg1" inherits="BkgTemplate1">
+					<Size>
+						<AbsDimension x="961" y="548"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentChenDi" inherits="BkgTemplate21">
+					<Size>
+						<AbsDimension x="953" y="485"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentBkg1">
+							<Offset>
+								<AbsDimension x="0" y="-1"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="hdfl_diban01.png" >
+					<Size>
+						<AbsDimension x="354" y="60"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg1">
+							<Offset>
+								<AbsDimension x="5" y="3"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				
+				<FontString name="$parentTitle" fonttype="BlackFont34"  lineInterval="2" fontStyle="border" text="$3983">
+					<Color r="254" g="232" b="153"/>
+					<Size>
+						<AbsDimension x="260" y="36"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentTitleBkg">
+							<Offset>
+								<AbsDimension x="36" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Button name="$parentCloseBtn">
+				<Size>
+					<AbsDimension x="53" y="53"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentBkg1" relativePoint="topright">
+						<Offset>
+							<AbsDimension x="-17" y="10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" >
+					<Size>
+						<AbsDimension x="41" y="41"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>MyModsEditorHelpFrameClose_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+
+
+			<SlidingFrame name="ModsEditorHelpBox" slidingY="true" slideplane="$parentPlane">
+				<Size>
+					<AbsDimension x="890" y="370"/>
+				</Size>
+				<Anchors>
+					<Anchor point="top" relativePoint="top" relativeTo="$parentBkg1">
+						<Offset>
+							<AbsDimension x="0" y="80"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Frames>
+					<Frame name="$parentPlane" hidden="true">
+						<Size>
+							<AbsDimension x="890" y="800"/>
+						</Size>
+					</Frame>		
+					<RichText name="$parentContent" lineInterval="5" multiLine="false" fonttype="BlackFont21" autoextend="false" input_transparent="true">
+						<Size>
+							<AbsDimension x="870" y="3000" />
+						</Size>
+						<Anchors>
+							<Anchor point="topleft" relativeTo="$parentPlane" relativePoint="topleft">
+								<Offset>
+									<AbsDimension x="10" y="0" />
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</RichText>				
+				</Frames>
+			</SlidingFrame>
+
+			<Button name="$parentOkBtn" hidden="true">
+				<Size>
+					<AbsDimension x="169" y="55" />
+				</Size>
+				<Anchors>
+					<Anchor point="bottom" relativeTo="$parentBkg1" relativePoint="bottom">
+						<Offset>
+							<AbsDimension x="0" y="-20"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentText" fonttype="BlackFont28" justifyH="center" lineInterval="2" fontStyle="border" text="$157">
+							<Color r="254" g="249" b="224"/>
+							<Size>
+								<AbsDimension x="150" y="29"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_anniu_huang.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_anniu_huang.png" >
+					<Size>
+						<AbsDimension x="136" y="44"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+			</Button>
+		</Frames>
+		<Scripts>
+			<OnLoad>MyModsEditorHelpFrame_OnLoad();</OnLoad>
+			<OnShow>MyModsEditorHelpFrame_OnShow();</OnShow>
+			<OnHide>MyModsEditorHelpFrame_OnHide();</OnHide>
+		</Scripts>
+	</Frame>
+	
+	<Button name="OriginalGridTemplate" virtual="true">
+		<Size>
+			<AbsDimension x="81" y="81"/>
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/mobile/texture/uitex.xml" uvname="juese_gezi05"/>
+				<Texture name="$parentChecked" inherits="BkgTemplate53" hidden="true"/>
+				<Texture name="$parentIcon" file="items/apple.png" alphamode="alphablend">
+					<Size>
+						<AbsDimension x="65" y="65"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativeTo="$parent" relativePoint="center">
+							<Offset>
+								<AbsDimension x="0" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Frames>
+
+		</Frames>
+		<Scripts>
+			<OnClick>OriginalGridTemplate_OnClick();</OnClick>
+		</Scripts>
+	</Button>
+	
+	<!--选择原有的东东-->
+	<Frame name="ChooseOriginalFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="3000" input_transparent="false">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0" />
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentMask" file="ui/white.png" color="80000000" stretchedge="true"/>
+				<Texture name="$parentBkg" inherits="BkgTemplate1">
+					<Size>
+						<AbsDimension x="967" y="552"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentBkg2" inherits="BkgTemplate2" >
+					<Size>
+						<AbsDimension x="960" y="405"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="0" y="62"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentBkg3" inherits="BkgTemplate3" >
+					<Size>
+						<AbsDimension x="774" y="384"/>
+					</Size>
+					<Anchors>
+						<Anchor point="right" relativePoint="right" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="-14" y="-10"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentTitleBkg" inherits="BkgTemplate80" >
+					<Size>
+						<AbsDimension x="450" y="60"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="3" y="3"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentTitle" fonttype="BlackFont40" fontStyle="border" shadowcolor="ff4e2b09" text="$3960">
+					<Color r="255" g="245" b="245"/>
+					<Size>
+						<AbsDimension x="400" y="40"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentTitleBkg">
+							<Offset>
+								<AbsDimension x="15" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Button name="$parentCloseBtn">
+				<Size>
+					<AbsDimension x="53" y="53"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentBkg" relativePoint="topright">
+						<Offset>
+							<AbsDimension x="-17" y="10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" >
+					<Size>
+						<AbsDimension x="41" y="41"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>ChooseOriginalFrameClose_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="$parentOkBtn" inherits="BtnTemplate7" >
+				<Anchors>
+					<Anchor point="bottomright" relativeTo="$parentBkg" relativePoint="bottomright">
+						<Offset>
+							<AbsDimension x="-20" y="-10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentName" fonttype="BlackFont30" justifyH="center" fontStyle="border" text="$3010">
+							<Color r="254" g="249" b="224"/>
+							<Size>
+								<AbsDimension x="160" y="31"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnClick>ChooseOriginalFrameOkBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<Frame name="$parentTabs" hidden="false">
+				<Size>
+					<AbsDimension x="145" y="376"/>
+				</Size>
+				<Anchors>
+					<Anchor point="right" relativePoint="left" relativeTo="$parentBkg3">
+						<Offset>
+							<AbsDimension x="-15" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentBkg" inherits="BkgTemplate79" />
+					</Layer>
+				</Layers>
+				<Frames>
+					<Button name="$parentUpBtn">
+						<Size>
+							<AbsDimension x="64" y="42"/>					
+						</Size>
+						<Anchors>
+							<Anchor point="top" relativePoint="top" relativeTo="$parent">
+								<Offset>
+									<AbsDimension x="5" y="-15"/>
+								</Offset>
+							</Anchor>
+						</Anchors>	
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="cjk_anniu10.png"/>
+						<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="cjk_anniu09.png" >
+							<Size>
+								<AbsDimension x="64" y="42"/>					
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</PushedTexture>
+						<Scripts>
+							<OnClick>ChooseOriginalFrameUpBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+					<Button name="$parentDownBtn">
+						<Size>
+							<AbsDimension x="64" y="42"/>					
+						</Size>
+						<Anchors>
+							<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+								<Offset>
+									<AbsDimension x="5" y="20"/>
+								</Offset>
+							</Anchor>
+						</Anchors>	
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="cjk_anniu10.png" UVType="mirroev"/>
+						<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="cjk_anniu09.png" UVType="mirroev">
+							<Size>
+								<AbsDimension x="64" y="42"/>					
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</PushedTexture>
+						<Scripts>
+							<OnClick>ChooseOriginalFrameDownBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>				
+					<Button name="$parent1" inherits="EditorTabTemplate" id="1">
+						<Anchors>
+							<Anchor point="top" relativeTo="$parent" relativePoint="top">
+								<Offset>
+									<AbsDimension x="0" y="39"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</Button>
+					<Button name="$parent2" inherits="EditorTabTemplate" id="2">
+						<Anchors>
+							<Anchor point="top" relativeTo="$parent1" relativePoint="top">
+								<Offset>
+									<AbsDimension x="0" y="72"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</Button>
+					<Button name="$parent3" inherits="EditorTabTemplate" id="3">
+						<Anchors>
+							<Anchor point="top" relativeTo="$parent2" relativePoint="top">
+								<Offset>
+									<AbsDimension x="0" y="72"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</Button>
+					<Button name="$parent4" inherits="EditorTabTemplate" id="4">
+						<Anchors>
+							<Anchor point="top" relativeTo="$parent3" relativePoint="top">
+								<Offset>
+									<AbsDimension x="0" y="72"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</Button>
+					<Button name="$parent5" inherits="EditorTabTemplate" id="5">
+						<Anchors>
+						  <Anchor point="top" relativeTo="$parent4" relativePoint="top">
+							<Offset>
+							  <AbsDimension x="0" y="72"/>
+							</Offset>
+						  </Anchor>
+						</Anchors>
+					</Button>
+					<Button name="$parent6" inherits="EditorTabTemplate" id="6">
+						<Anchors>
+						  <Anchor point="top" relativeTo="$parent5" relativePoint="top">
+							<Offset>
+							  <AbsDimension x="0" y="72"/>
+							</Offset>
+						  </Anchor>
+						</Anchors>
+					</Button>
+					<Button name="$parent7" inherits="EditorTabTemplate" id="7">
+						<Anchors>
+						  <Anchor point="top" relativeTo="$parent6" relativePoint="top">
+							<Offset>
+							  <AbsDimension x="0" y="72"/>
+							</Offset>
+						  </Anchor>
+						</Anchors>
+					</Button>
+					<Button name="$parent8" inherits="EditorTabTemplate" id="8">
+						<Anchors>
+						  <Anchor point="top" relativeTo="$parent7" relativePoint="top">
+							<Offset>
+							  <AbsDimension x="0" y="72"/>
+							</Offset>
+						  </Anchor>
+						</Anchors>
+					</Button>
+				</Frames>
+			</Frame>
+			
+			<SlidingFrame name="OriginalGridBox" slidingY="true" slideplane="$parentPlane">
+				<Size>
+					<AbsDimension x="755" y="333"/>
+				</Size>
+				<Anchors>
+					<Anchor point="top" relativePoint="top" relativeTo="$parentBkg3">
+						<Offset>
+							<AbsDimension x="0" y="26"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Frames>
+					<Frame name="$parentPlane" hidden="true">
+						<Size>
+							<AbsDimension x="755" y="800"/>
+						</Size>
+					</Frame>
+          <Button name="OriginalGrid1" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid2" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid3" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid4" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid5" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid6" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid7" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid8" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid9" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid10" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid11" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid12" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid13" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid14" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid15" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid16" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid17" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid18" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid19" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid20" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid21" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid22" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid23" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid24" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid25" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid26" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid27" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid28" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid29" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid30" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid31" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid32" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid33" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid34" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid35" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid36" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid37" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid38" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid39" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid40" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid41" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid42" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid43" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid44" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid45" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid46" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid47" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid48" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid49" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid50" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid51" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid52" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid53" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid54" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid55" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid56" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid57" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid58" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid59" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid60" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid61" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid62" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid63" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid64" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid65" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid66" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid67" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid68" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid69" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid70" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid71" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid72" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid73" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid74" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid75" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid76" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid77" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid78" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid79" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid80" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid81" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid82" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid83" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid84" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid85" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid86" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid87" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid88" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid89" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid90" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid91" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid92" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid93" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid94" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid95" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid96" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid97" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid98" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid99" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid100" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid101" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid102" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid103" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid104" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid105" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid106" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid107" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid108" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid109" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid110" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid111" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid112" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid113" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid114" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid115" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid116" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid117" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid118" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid119" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid120" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid121" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid122" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid123" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid124" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid125" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid126" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid127" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid128" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid129" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid130" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid131" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid132" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid133" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid134" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid135" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid136" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid137" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid138" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid139" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid140" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid141" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid142" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid143" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid144" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid145" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid146" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid147" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid148" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid149" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid150" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid151" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid152" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid153" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid154" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid155" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid156" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid157" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid158" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid159" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid160" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid161" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid162" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid163" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid164" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid165" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid166" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid167" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid168" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid169" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid170" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid171" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid172" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid173" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid174" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid175" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid176" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid177" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid178" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid179" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid180" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid181" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid182" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid183" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid184" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid185" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid186" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid187" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid188" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid189" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid190" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid191" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid192" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid193" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid194" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid195" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid196" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid197" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid198" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid199" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid200" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid201" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid202" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid203" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid204" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid205" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid206" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid207" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid208" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid209" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid210" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid211" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid212" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid213" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid214" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid215" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid216" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid217" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid218" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid219" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid220" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid221" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid222" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid223" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid224" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid225" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid226" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid227" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid228" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid229" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid230" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid231" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid232" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid233" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid234" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid235" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid236" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid237" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid238" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid239" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid240" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid241" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid242" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid243" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid244" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid245" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid246" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid247" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid248" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid249" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid250" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid251" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid252" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid253" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid254" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid255" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid256" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid257" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid258" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid259" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid260" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid261" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid262" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid263" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid264" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid265" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid266" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid267" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid268" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid269" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid270" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid271" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid272" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid273" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid274" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid275" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid276" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid277" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid278" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid279" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid280" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid281" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid282" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid283" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid284" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid285" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid286" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid287" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid288" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid289" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid290" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid291" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid292" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid293" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid294" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid295" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid296" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid297" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid298" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid299" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid300" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid301" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid302" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid303" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid304" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid305" inherits="OriginalGridTemplate"/>
+          <Button name="OriginalGrid306" inherits="OriginalGridTemplate"/>
+				</Frames>
+			</SlidingFrame>
+		</Frames>
+		<Scripts>
+			<OnLoad>ChooseOriginalFrame_OnLoad();</OnLoad>
+			<OnShow>ChooseOriginalFrame_OnShow();</OnShow>
+			<OnHide>ChooseOriginalFrame_OnHide();</OnHide>
+		</Scripts>
+	</Frame>
+</Ui>

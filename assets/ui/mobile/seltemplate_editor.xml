@@ -1,0 +1,472 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<Ui>
+	<Script file="ui/mobile/seltemplate_editor.lua" />
+	<Button name="EdtiorTPLBtnTemplate" virtual="true" abs_x="77" abs_y="79" hidden="false">
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/mobile/texture/uitex.xml" uvname="juese_gezi05"/>
+				<Texture name="$parentChecked" inherits="BkgTemplate53" hidden="true"/>
+				<Texture name="$parentIcon" abs_x="65" abs_y="65" alphamode="alphablend">
+					<Anchors>
+						<Anchor point="center" relativeTo="$parent" relativePoint="center">
+							<Offset>
+								<AbsDimension x="0" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick>EdtiorTPLBtnTemplate_OnClick();</OnClick>
+		</Scripts>
+	</Button>
+	<Frame name="SelTemplateEditorFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="3000" input_transparent="false">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0" />
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentMask" file="ui/white.png" color="80000000" stretchedge="true"/>
+				<Texture name="$parentBkg" inherits="BkgTemplate1" abs_x="967" abs_y="552">
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentChenDi1" inherits="BkgTemplate2" abs_x="961" abs_y="406">
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="0" y="62" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentChenDi2" inherits="BkgTemplate3" abs_x="935" abs_y="384">
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentChenDi1">
+							<Offset>
+								<AbsDimension x="0" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban01.png" abs_x="355" abs_y="60">
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="2" y="5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentTitle" fonttype="BlackFont46" lineInterval="2" fontStyle="border" text="$3640" shadowcolor="ff6A3A0C" abs_x="290" abs_y="46">
+					<Color r="255" g="253" b="233"/>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentTitleBkg">
+							<Offset>
+								<AbsDimension x="30" y="-3"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Button name="$parentCloseBtn" abs_x="53" abs_y="53">
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentBkg" relativePoint="topright">
+						<Offset>
+							<AbsDimension x="-17" y="11"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" abs_x="42" abs_y="42">
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>SelTemplateEditorFrameCloseBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<SlidingFrame name="SelTemplateBox" slidingY="true" slideplane="$parentPlane" abs_x="895" abs_y="360">
+				<Anchors>
+					<Anchor point="top" relativePoint="top" relativeTo="$parentChenDi2">
+						<Offset>
+							<AbsDimension x="0" y="12"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Frames>
+					<Frame name="$parentPlane" hidden="true">
+						<Size>
+							<AbsDimension x="895" y="900"/>
+						</Size>
+					</Frame>
+					<Button name="EditorSelfTPLBtn" abs_x="77" abs_y="79">
+						<Anchors>
+							<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentPlane">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<FontString name="$parentName" fonttype="BlackFont" justifyH="center" text="$3644" abs_x="67" abs_y="38" autowrap="true">
+									<Color r="255" g="253" b="233"/>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="gwbj_btn03.png" />
+						<PushedTexture name="$parentPushedBG"file="ui/mobile/texture/uitex4.xml" uvname="gwbj_btn03.png" abs_x="74" abs_y="76">
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</PushedTexture>
+						<Scripts>
+							<OnClick>EditorSelfTPLBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+					<Button name="EditorSelfTPL1" inherits="EdtiorTPLBtnTemplate"/>
+					<Button name="EditorSelfTPL2" inherits="EdtiorTPLBtnTemplate"/>
+					<Button name="EditorSelfTPL3" inherits="EdtiorTPLBtnTemplate"/>
+					<Button name="EditorSelfTPL4" inherits="EdtiorTPLBtnTemplate"/>
+					<Button name="EditorSelfTPL5" inherits="EdtiorTPLBtnTemplate"/>
+					<Button name="EditorSelfTPL6" inherits="EdtiorTPLBtnTemplate"/>
+					<Button name="EditorSelfTPL7" inherits="EdtiorTPLBtnTemplate"/>
+					<Button name="EditorSelfTPL8" inherits="EdtiorTPLBtnTemplate"/>
+					<Button name="EditorSelfTPL9" inherits="EdtiorTPLBtnTemplate"/>
+					<Button name="EditorSelfTPL10" inherits="EdtiorTPLBtnTemplate"/>
+					<Button name="EditorSelfTPL11" inherits="EdtiorTPLBtnTemplate"/>
+					<Button name="EditorSelfTPL12" inherits="EdtiorTPLBtnTemplate"/>
+					<Button name="EditorSelfTPL13" inherits="EdtiorTPLBtnTemplate"/>
+					<Button name="EditorSelfTPL14" inherits="EdtiorTPLBtnTemplate"/>
+					<Button name="EditorSelfTPL15" inherits="EdtiorTPLBtnTemplate"/>
+					<Button name="EditorSelfTPL16" inherits="EdtiorTPLBtnTemplate"/>
+					<Button name="EditorSelfTPL17" inherits="EdtiorTPLBtnTemplate"/>
+					<Button name="EditorSelfTPL18" inherits="EdtiorTPLBtnTemplate"/>
+					<Button name="EditorSelfTPL19" inherits="EdtiorTPLBtnTemplate"/>
+					<Button name="EditorSelfTPL20" inherits="EdtiorTPLBtnTemplate"/>
+					<Button name="EditorSelfTPL21" inherits="EdtiorTPLBtnTemplate"/>
+					<Button name="EditorSelfTPL22" inherits="EdtiorTPLBtnTemplate"/>
+					<Button name="EditorSelfTPL23" inherits="EdtiorTPLBtnTemplate"/>
+					<Button name="EditorSelfTPL24" inherits="EdtiorTPLBtnTemplate"/>
+					<Button name="EditorSelfTPL25" inherits="EdtiorTPLBtnTemplate"/>
+					<Button name="EditorSelfTPL26" inherits="EdtiorTPLBtnTemplate"/>
+					<Button name="EditorSelfTPL27" inherits="EdtiorTPLBtnTemplate"/>
+					<Button name="EditorSelfTPL28" inherits="EdtiorTPLBtnTemplate"/>
+					<Button name="EditorSelfTPL29" inherits="EdtiorTPLBtnTemplate"/>
+					<Button name="EditorSelfTPL30" inherits="EdtiorTPLBtnTemplate"/>
+          <Button name="EditorSelfTPL31" inherits="EdtiorTPLBtnTemplate"/>
+          <Button name="EditorSelfTPL32" inherits="EdtiorTPLBtnTemplate"/>
+          <Button name="EditorSelfTPL33" inherits="EdtiorTPLBtnTemplate"/>
+          <Button name="EditorSelfTPL34" inherits="EdtiorTPLBtnTemplate"/>
+          <Button name="EditorSelfTPL35" inherits="EdtiorTPLBtnTemplate"/>
+          <Button name="EditorSelfTPL36" inherits="EdtiorTPLBtnTemplate"/>
+          <Button name="EditorSelfTPL37" inherits="EdtiorTPLBtnTemplate"/>
+          <Button name="EditorSelfTPL38" inherits="EdtiorTPLBtnTemplate"/>
+          <Button name="EditorSelfTPL39" inherits="EdtiorTPLBtnTemplate"/>
+          <Button name="EditorSelfTPL40" inherits="EdtiorTPLBtnTemplate"/>
+					<Button name="EditorSelNewBtn" abs_x="77" abs_y="79" hidden="true">
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="gwbj_btn04.png" />
+						<PushedTexture name="$parentPushedBG"file="ui/mobile/texture/uitex4.xml" uvname="gwbj_btn04.png" abs_x="74" abs_y="76">
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</PushedTexture>
+						<Scripts>
+							<OnClick>EditorSelNewBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+				</Frames>
+			</SlidingFrame>
+			<Button name="$parentOkBtn" inherits="BtnTemplate7" >
+				<Anchors>
+					<Anchor point="bottomright" relativeTo="$parentBkg" relativePoint="bottomright">
+						<Offset>
+							<AbsDimension x="-20" y="-10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentName" fonttype="BlackFont30" justifyH="center" fontStyle="border" text="$3010">
+							<Color r="254" g="249" b="224"/>
+							<Size>
+								<AbsDimension x="160" y="31"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnClick>SelTemplateEditorFrameOkBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+		</Frames>
+		<Scripts>
+			<OnLoad>SelTemplateEditorFrame_OnLoad();</OnLoad>
+			<OnLoad>SelTemplateEditorFrame_OnShow();</OnLoad>
+		</Scripts>
+	</Frame>
+
+  <Button name="EdtiorItemTPLBtnTemplate" virtual="true" abs_x="104" abs_y="107" hidden="false">
+    <Layers>
+      <Layer level="BACKGROUND">
+        <Texture name="$parentBkg" file="ui/mobile/texture/uitex2.xml" uvname="djcj_diban01.png" />
+        <Texture name="$parentChecked" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_xuanzhong.png" hidden="true">
+          <Size>
+            <AbsDimension x="106" y="104"/>
+          </Size>
+          <Anchors>
+            <Anchor point="center" relativePoint="center" relativeTo="$parent">
+              <Offset>
+                <AbsDimension x="0" y="0"/>
+              </Offset>
+            </Anchor>
+          </Anchors>
+        </Texture>
+        <Texture name="$parentIcon" file="ui/mobile/texture/uitex2.xml" uvname="djcj_diban01.png">
+          <Size>
+            <AbsDimension x="76" y="76"/>
+          </Size>
+          <Anchors>
+            <Anchor point="center" relativePoint="center" relativeTo="$parent">
+              <Offset>
+                <AbsDimension x="0" y="0"/>
+              </Offset>
+            </Anchor>
+          </Anchors>
+        </Texture>
+      </Layer>
+    </Layers>
+    <Scripts>
+      <OnClick>EdtiorItemTPLBtnTemplate_OnClick();</OnClick>
+    </Scripts>
+  </Button>
+  
+  <Frame name="SelItemTemplateEdit" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="3001">
+    <Size>
+      <RelDimension x="1.0" y="1.0"/>
+    </Size>
+    <Anchors>
+      <Anchor point="center" relativePoint="center" relativeTo="$parent">
+        <Offset>
+          <AbsDimension x="0" y="0" />
+        </Offset>
+      </Anchor>
+    </Anchors>
+    <Layers>
+      <Layer level="BACKGROUND">
+        <Texture name="$parentMask" file="ui/white.png" color="80000000" stretchedge="true"/>
+        <Texture name="$parentBkg" inherits="BkgTemplate72" >
+          <Size>
+            <AbsDimension x="967" y="552"/>
+          </Size>
+          <Anchors>
+            <Anchor point="center" relativePoint="center" relativeTo="$parent">
+              <Offset>
+                <AbsDimension x="0" y="0"/>
+              </Offset>
+            </Anchor>
+          </Anchors>
+        </Texture>
+        <Texture name="$parentTitleBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban01.png">
+          <Size>
+            <AbsDimension x="600" y="60"/>
+          </Size>
+          <Anchors>
+            <Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+              <Offset>
+                <AbsDimension x="3" y="5"/>
+              </Offset>
+            </Anchor>
+          </Anchors>
+        </Texture>
+        <FontString name="$parentTitle" fonttype="BlackFont46" text="$4590" >
+          <Color r="255" g="253" b="233"/>
+          <Size>
+            <AbsDimension x="500" y="46"/>
+          </Size>
+          <Anchors>
+            <Anchor point="left" relativePoint="left" relativeTo="$parentTitleBkg">
+              <Offset>
+                <AbsDimension x="10" y="0"/>
+              </Offset>
+            </Anchor>
+          </Anchors>
+        </FontString>
+        <FontString name="$parentPrompt" fonttype="BlackFont26" lineInterval="2" justifyH="center" text="$4591" shadowcolor="ff6A3A0C" abs_x="500" abs_y="26">
+          <Color r="109" g="62" b="20"/>
+          <Anchors>
+            <Anchor point="center" relativePoint="center" relativeTo="$parentBkg">
+              <Offset>
+                <AbsDimension x="0" y="-160"/>
+              </Offset>
+            </Anchor>
+          </Anchors>
+        </FontString>
+      </Layer>
+    </Layers>
+    <Frames>
+      <Button name="$parentCloseBtn">
+        <Size>
+          <AbsDimension x="53" y="53"/>
+        </Size>
+        <Anchors>
+          <Anchor point="topright" relativeTo="$parentBkg" relativePoint="topright">
+            <Offset>
+              <AbsDimension x="-17" y="10"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+        <PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" >
+          <Size>
+            <AbsDimension x="41" y="41"/>
+          </Size>
+          <Anchors>
+            <Anchor point="center" relativePoint="center" relativeTo="$parent">
+              <Offset>
+                <AbsDimension x="0" y="0"/>
+              </Offset>
+            </Anchor>
+          </Anchors>
+        </PushedTexture>
+        <Scripts>
+          <OnClick>SelItemTemplateEditorFrameCloseBtn_OnClick();</OnClick>
+        </Scripts>
+      </Button>
+
+      <Button name="EdtiorItemTPLBtn1" inherits="EdtiorItemTPLBtnTemplate">
+        <Anchors>
+          <Anchor point="right" relativePoint="center" relativeTo="$parentBkg">
+            <Offset>
+              <AbsDimension x="-230" y="-60"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+      </Button>
+      <Button name="EdtiorItemTPLBtn2" inherits="EdtiorItemTPLBtnTemplate">
+        <Anchors>
+          <Anchor point="right" relativePoint="center" relativeTo="$parentBkg">
+            <Offset>
+              <AbsDimension x="-90" y="-60"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+      </Button>
+      <Button name="EdtiorItemTPLBtn3" inherits="EdtiorItemTPLBtnTemplate">
+        <Anchors>
+          <Anchor point="right" relativePoint="center" relativeTo="$parentBkg">
+            <Offset>
+              <AbsDimension x="50" y="-60"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+      </Button>
+      <Button name="EdtiorItemTPLBtn4" inherits="EdtiorItemTPLBtnTemplate">
+        <Anchors>
+          <Anchor point="right" relativePoint="center" relativeTo="$parentBkg">
+            <Offset>
+              <AbsDimension x="190" y="-60"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+      </Button>
+      <Button name="EdtiorItemTPLBtn5" inherits="EdtiorItemTPLBtnTemplate">
+        <Anchors>
+          <Anchor point="right" relativePoint="center" relativeTo="$parentBkg">
+            <Offset>
+              <AbsDimension x="330" y="-60"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+      </Button>
+      <Button name="EdtiorItemTPLBtn6" inherits="EdtiorItemTPLBtnTemplate">
+        <Anchors>
+          <Anchor point="right" relativePoint="center" relativeTo="$parentBkg">
+            <Offset>
+              <AbsDimension x="-230" y="80"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+      </Button>
+      
+      <Button name="$parentOkBtn" inherits="BtnTemplate7" >
+        <Anchors>
+          <Anchor point="bottomright" relativeTo="$parentBkg" relativePoint="bottomright">
+            <Offset>
+              <AbsDimension x="-20" y="-10"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Layers>
+          <Layer level="overlay">
+            <FontString name="$parentName" fonttype="BlackFont30" justifyH="center" fontStyle="border" text="$3010">
+              <Color r="254" g="249" b="224"/>
+              <Size>
+                <AbsDimension x="160" y="31"/>
+              </Size>
+              <Anchors>
+                <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                  <Offset>
+                    <AbsDimension x="0" y="0"/>
+                  </Offset>
+                </Anchor>
+              </Anchors>
+            </FontString>
+          </Layer>
+        </Layers>
+        <Scripts>
+          <OnClick>SelItemTemplateEditorFrameOkBtn_OnClick();</OnClick>
+        </Scripts>
+      </Button>
+    </Frames>
+    <Scripts>
+      <OnLoad>SelItemTemplateEditorFrame_OnLoad();</OnLoad>
+      <OnShow>SelItemTemplateEditorFrame_OnShow();</OnShow>
+      <OnHide>SelItemTemplateEditorFrame_OnHide();</OnHide>
+    </Scripts>
+  </Frame>
+
+</Ui>

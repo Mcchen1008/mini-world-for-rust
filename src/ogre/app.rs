@@ -1,0 +1,456 @@
+//! `Ogre::Application` — the engine host: owns the [`Engine`] and the
+//! [`ScriptVm`], boots the original script stack in its documented order and
+//! runs the frame loop:
+//!
+//! 1. `assets/luascript/script.toc` (packages, `init.lua` defines `__init__`
+//!    and the other engine entry points),
+//! 2. `__init__(sec, msec)`,
+//! 3. `assets/ui/mobile/game_start.toc` (Lua helpers, fonts, templates and
+//!    the first frame XMLs; their `OnLoad` handlers run right after each file),
+//! 4. `ClientMgr:gotoGame("MainMenuStage")`.
+//!
+//! Every native binding that wants Lua runs queues a *pending call*; [`App`]
+//! drains that queue whenever the engine is not borrowed, which is the one
+//! rule that keeps the `Rc<RefCell<Engine>>` scheme sound.
+
+use std::cell::RefCell;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
+
+use crate::game::event::GameEvent;
+use crate::game::ui;
+use crate::ogre::engine::Engine;
+use crate::ogre::input::{InputEvent, KeyCode};
+use crate::ogre::script_vm::{EngineCell, PendingCall, PendingValue, ScriptVm};
+
+/// Script entry points of the original client.
+pub const SCRIPT_TOC: &str = "luascript/script.toc";
+pub const UI_TOC: &str = "ui/mobile/game_start.toc";
+
+/// The host application.
+pub struct App {
+    pub engine: EngineCell,
+    pub vm: Rc<RefCell<ScriptVm>>,
+    pub headless: bool,
+    pub quiet: bool,
+    pub frames: u64,
+    pub max_frames: Option<u64>,
+    pub quit: bool,
+    pub quit_on_esc: bool,
+    pub boot_errors: Vec<String>,
+    pub toc_entries: usize,
+    pub ui_files: Vec<String>,
+    pub screenshot_requests: Vec<PathBuf>,
+    pub last_png: Option<Vec<u8>>,
+    assets: PathBuf,
+    data: PathBuf,
+}
+
+/// Progress tracing to stderr when `MW_TRACE` is set in the environment.
+pub fn trace(msg: &str) {
+    if std::env::var_os("MW_TRACE").is_some() {
+        eprintln!("[mw] {msg}");
+    }
+}
+
+impl App {
+    pub fn new(assets: &Path, data: &Path, headless: bool, quiet: bool) -> Result<App, String> {
+        trace("engine: create");
+        let engine: EngineCell = Rc::new(RefCell::new(Engine::new(assets, data, headless, quiet)));
+        trace("engine: ready");
+        let vm = ScriptVm::new().map_err(|e| format!("lua init: {}", e))?;
+        trace("lua: vm ready");
+        let queue = vm.queue_handle();
+        engine.borrow_mut().pending = queue;
+        let vm = Rc::new(RefCell::new(vm));
+        trace("lua: bindings");
+        let mut app = App {
+            engine: engine.clone(),
+            vm,
+            headless,
+            quiet,
+            frames: 0,
+            max_frames: None,
+            quit: false,
+            quit_on_esc: false,
+            boot_errors: Vec::new(),
+            toc_entries: 0,
+            ui_files: Vec::new(),
+            screenshot_requests: Vec::new(),
+            last_png: None,
+            assets: assets.to_path_buf(),
+            data: data.to_path_buf(),
+        };
+        app.install_bindings()?;
+        trace("lua: bindings installed");
+        Ok(app)
+    }
+
+    /// Install the tolua++ catalog and the engine-routed stdlib.
+    fn install_bindings(&mut self) -> Result<(), String> {
+        let mut vm = self.vm.borrow_mut();
+        crate::lua_bindings::install(&mut vm, self.engine.clone()).map_err(|e| format!("bindings: {}", e))?;
+        vm.install_host_stdlib(&["luascript", "ui/mobile", "."]).map_err(|e| format!("stdlib: {}", e))?;
+        let assets = self.assets.to_string_lossy().into_owned();
+        let data = self.data.to_string_lossy().into_owned();
+        // `gPackages` caches loaded packages (the native loader of the original
+        // engine created it before any script ran)
+        vm.exec("gPackages = gPackages or {}", "packages").ok();
+        // the original host exposed the (empty) command-line `arg` table
+        vm.exec("arg = arg or {}", "args").ok();
+        vm.exec(&format!("__mw_paths = {{ assets = '{}', data = '{}' }}", assets.replace('\\', "/"), data.replace('\\', "/")), "paths").ok();
+        Ok(())
+    }
+
+    /// Boot the script stack (see the module docs). Returns the number of
+    /// `.toc` entries executed; errors are collected, never fatal.
+    pub fn boot(&mut self) -> Result<usize, String> {
+        let info = {
+            let e = self.engine.borrow();
+            (e.root.config.width, e.root.config.height)
+        };
+        self.engine.borrow_mut().ui.set_screen(info.0, info.1);
+        trace(&format!("boot: {SCRIPT_TOC}"));
+        let n = self.load_toc(SCRIPT_TOC, false)?;
+        self.toc_entries += n;
+        trace("boot: __init__");
+        {
+            let (sec, msec) = self.engine.borrow().time;
+            let mut vm = self.vm.borrow_mut();
+            if let Err(e) = vm.call_init(sec, msec) {
+                vm.record_error(format!("__init__: {}", e));
+            }
+        }
+        self.drain();
+        trace(&format!("boot: {UI_TOC}"));
+        let n = self.load_toc(UI_TOC, true)?;
+        self.toc_entries += n;
+        trace("boot: tocs done");
+        self.drain();
+        {
+            let mut e = self.engine.borrow_mut();
+            if e.game.stage == crate::game::game::Stage::None {
+                let now = e.time_secs;
+                e.game.goto_stage("MainMenuStage", now);
+            }
+            // The original loading stage reported itself through
+            // `GE_LOAD_PROGRESS`; the login screen starts its post-boot checks
+            // (hot-update state, `isLoadFinish`) on the "loading started"
+            // event, i.e. a negative progress. The native loader is not part
+            // of this port, so the host posts that event once here.
+            if let Some(id) = crate::game::event::event_id("GE_LOAD_PROGRESS") {
+                use crate::game::event::EventValue;
+                let body = vec![("loadprogress".to_string(), EventValue::Table(vec![("progress".to_string(), EventValue::Int(-1))]))];
+                e.post_event(id, body);
+            }
+        }
+        self.drain();
+        Ok(self.toc_entries)
+    }
+
+    /// Execute a `.toc` list. `ui` = `.xml` entries create frames. The
+    /// chunks read through the engine's file system themselves, so it stays
+    /// installed while Lua runs.
+    fn load_toc(&mut self, toc: &str, ui: bool) -> Result<usize, String> {
+        let text = self.engine.borrow_mut().fs.read_text(toc);
+        let Some(text) = text else { return Err(format!("toc not found: {}", toc)) };
+        let mut count = 0;
+        for raw in text.lines() {
+            // entries are asset-root relative, `#` starts a comment
+            let line = raw.trim().trim_start_matches('\u{feff}');
+            if line.is_empty() || line.starts_with('#') {
+                continue;
+            }
+            let path = line.to_string();
+            trace(&format!("toc: {}", path));
+            match crate::util::text::extension(&path).to_ascii_lowercase().as_str() {
+                "lua" => {
+                    let res = self.load_lua(&path);
+                    match res {
+                        Ok(_) => count += 1,
+                        Err(e) => self.boot_errors.push(format!("{}: {}", path, e)),
+                    }
+                }
+                "xml" if ui => match self.load_ui_xml(&path) {
+                    Ok(()) => count += 1,
+                    Err(e) => self.boot_errors.push(e),
+                },
+                other => self.boot_errors.push(format!("{}: unsupported entry type '{}'", path, other)),
+            }
+            self.drain();
+        }
+        Ok(count)
+    }
+
+    /// Run one Lua file of the assets (`load_toc` entry or `<Script file>`).
+    fn load_lua(&self, path: &str) -> mlua::Result<bool> {
+        let mut vm = self.vm.borrow_mut();
+        vm.load_package(|p| self.engine.borrow_mut().fs.read_bytes(p), path)
+    }
+
+    /// Create the frames of a UI XML and run its scripts / `OnLoad` handlers.
+    fn load_ui_xml(&mut self, path: &str) -> Result<(), String> {
+        let load = {
+            let mut e = self.engine.borrow_mut();
+            let mut fs = std::mem::take(&mut e.fs);
+            let r = e.ui.load_xml(&mut fs, path);
+            e.fs = fs;
+            r
+        }?;
+        self.ui_files.push(path.to_string());
+        // `<Script file>` first so the handlers' functions exist
+        for script in &load.scripts {
+            if let Err(e) = self.load_lua(script) {
+                self.boot_errors.push(format!("{}: {}", script, e));
+            }
+        }
+        let calls = self.engine.borrow().ui.load_calls(&load.frames);
+        let mut vm = self.vm.borrow_mut();
+        ui::run_calls(&mut vm, calls);
+        drop(vm);
+        self.drain();
+        Ok(())
+    }
+
+    /// Run every queued Lua call (events, globals, UI notifications) until
+    /// the queue is empty. Never called while the engine is borrowed.
+    pub fn drain(&mut self) {
+        for _ in 0..500 {
+            let events: Vec<GameEvent> = self.engine.borrow_mut().events.drain_all();
+            let mut calls = Vec::new();
+            if !events.is_empty() {
+                calls = {
+                    let e = self.engine.borrow();
+                    events.iter().flat_map(|ev| e.ui.event_calls(ev)).collect()
+                };
+            }
+            if !calls.is_empty() {
+                let mut vm = self.vm.borrow_mut();
+                ui::run_calls(&mut vm, calls);
+            }
+            let pending: Vec<PendingCall> = {
+                let e = self.engine.borrow();
+                let q = e.pending.clone();
+                let mut guard = q.lock();
+                std::mem::take(&mut *guard)
+            };
+            if pending.is_empty() {
+                break;
+            }
+            let mut again: Vec<PendingCall> = Vec::new();
+            let mut ui_calls: Vec<ui::UiCall> = Vec::new();
+            for c in pending {
+                match c.name.as_str() {
+                    "__ui_showhide__" => {
+                        let id = c.args.first().and_then(|a| match a {
+                            PendingValue::Int(i) => Some(*i as u32),
+                            _ => None,
+                        });
+                        if let Some(id) = id {
+                            ui_calls.extend(self.engine.borrow().ui.show_hide_calls(id));
+                        }
+                    }
+                    "__slider__" => {
+                        let (id, v) = (c.args.first(), c.args.get(1));
+                        if let (Some(PendingValue::Int(id)), Some(PendingValue::Num(v))) = (id, v) {
+                            let id = *id as u32;
+                            if let Some(code) = self.engine.borrow().ui.frame(id).and_then(|f| f.handler("OnValueChanged").map(str::to_string)) {
+                                ui_calls.push(ui::UiCall { frame: id, handler: "OnValueChanged".into(), code, args: vec![ui::UiArg::Num(*v)] });
+                            }
+                        }
+                    }
+                    other => again.push(PendingCall { name: other.to_string(), args: c.args }),
+                }
+            }
+            if !ui_calls.is_empty() {
+                let mut vm = self.vm.borrow_mut();
+                ui::run_calls(&mut vm, ui_calls);
+            }
+            {
+                let e = self.engine.borrow();
+                let q = e.pending.clone();
+                q.lock().extend(again);
+            }
+            let mut vm = self.vm.borrow_mut();
+            vm.run_pending();
+            drop(vm);
+        }
+    }
+
+    /// One frame: timer, simulation, `__tick__`, input, Lua drains, rendering.
+    pub fn on_frame(&mut self, dt: f64) {
+        if self.quit {
+            return;
+        }
+        trace(&format!("frame {} begin", self.frames + 1));
+        let prof = std::env::var_os("MW_PROFILE").is_some();
+        let mut t0 = std::time::Instant::now();
+        let lap = |what: &str, t0: &mut std::time::Instant, prof: bool| {
+            if prof {
+                let us = t0.elapsed().as_micros();
+                eprintln!("[mw]   {:<10} {} us", what, us);
+            }
+            *t0 = std::time::Instant::now();
+        };
+        self.engine.borrow_mut().root.frame_begin();
+        self.engine.borrow_mut().tick(dt);
+        lap("tick", &mut t0, prof);
+        {
+            let (sec, msec) = self.engine.borrow().time;
+            let mut vm = self.vm.borrow_mut();
+            vm.call_tick(sec, msec);
+        }
+        lap("__tick__", &mut t0, prof);
+        self.drain();
+        lap("drain1", &mut t0, prof);
+        self.handle_input();
+        let ui_calls = {
+            let mut e = self.engine.borrow_mut();
+            e.ui.update_calls(dt as f32)
+        };
+        {
+            let mut vm = self.vm.borrow_mut();
+            ui::run_calls(&mut vm, ui_calls);
+        }
+        lap("ui_update", &mut t0, prof);
+        self.drain();
+        lap("drain2", &mut t0, prof);
+        self.frames += 1;
+        self.engine.borrow_mut().render();
+        lap("render", &mut t0, prof);
+        let requests = std::mem::take(&mut self.screenshot_requests);
+        for path in requests {
+            let save = if path.is_absolute() { path } else { self.engine.borrow().fs.data_dir().join(&path) };
+            let _ = std::fs::create_dir_all(save.parent().unwrap_or(&save));
+            if let Some(bytes) = self.png() {
+                let _ = std::fs::write(&save, bytes);
+            }
+        }
+        if let Some(max) = self.max_frames {
+            if self.frames >= max {
+                self.quit = true;
+            }
+        }
+    }
+
+    /// Run a Lua snippet on the live script stack (`--lua`); the returned
+    /// values are formatted as text.
+    pub fn eval_lua(&mut self, code: &str) -> Result<Vec<String>, String> {
+        let values = {
+            let mut vm = self.vm.borrow_mut();
+            vm.exec(code, "=(--lua)").map_err(|e| match e {
+                mlua::Error::RuntimeError(m) => m,
+                other => other.to_string(),
+            })?
+        };
+        self.drain();
+        Ok(values.iter().map(crate::ogre::script_vm::lua_tostring).collect())
+    }
+
+    /// PNG of the current frame (kept for the headless host / screenshots).
+    pub fn png(&mut self) -> Option<Vec<u8>> {
+        let png = self.engine.borrow().png();
+        self.last_png = png.clone();
+        png
+    }
+
+    /// Turn host input into UI handler calls.
+    fn handle_input(&mut self) {
+        let events: Vec<InputEvent> = self.engine.borrow_mut().input.take_events();
+        for ev in events {
+            match ev {
+                InputEvent::TouchPressed { x, y, .. } => self.click(x, y),
+                InputEvent::Char(c) => self.typed(&c.to_string()),
+                InputEvent::InsertText(text) => self.typed(&text),
+                InputEvent::DeleteBackward => self.ui_calls(|ui| ui.backspace_calls()),
+                InputEvent::KeyPressed { key, .. } => match key {
+                    KeyCode::Backspace => self.ui_calls(|ui| ui.backspace_calls()),
+                    KeyCode::Enter | KeyCode::DPadCenter => self.ui_calls(|ui| ui.enter_calls()),
+                    KeyCode::Escape if self.quit_on_esc => self.quit = true,
+                    KeyCode::Function(12) => self.screenshot_requests.push(PathBuf::from("data/screenshot.png")),
+                    _ => {}
+                },
+                InputEvent::BackPressed => {
+                    self.engine.borrow_mut().post_event(39, vec![]);
+                }
+                _ => {}
+            }
+        }
+    }
+
+    fn ui_calls(&mut self, f: impl FnOnce(&mut ui::FrameManager) -> Vec<ui::UiCall>) {
+        let calls = {
+            let mut e = self.engine.borrow_mut();
+            f(&mut e.ui)
+        };
+        let mut vm = self.vm.borrow_mut();
+        ui::run_calls(&mut vm, calls);
+    }
+
+    /// Mouse / touch at window pixel coordinates.
+    pub fn click(&mut self, x: f32, y: f32) {
+        let calls = {
+            let mut e = self.engine.borrow_mut();
+            let (sx, sy) = (e.ui.screen_scale_x().max(1e-6), e.ui.screen_scale_y().max(1e-6));
+            e.input.on_touch_pressed(0, x, y);
+            let (_, calls) = e.ui.click_calls((x / sx).round() as i32, (y / sy).round() as i32);
+            calls
+        };
+        self.drain();
+        let mut vm = self.vm.borrow_mut();
+        ui::run_calls(&mut vm, calls);
+    }
+
+    fn typed(&mut self, text: &str) {
+        self.ui_calls(|ui| ui.typed_calls(text));
+    }
+
+    /// Does the focused edit box want the soft keyboard / IME?
+    pub fn ime_wanted(&self) -> bool {
+        self.engine.borrow().input.ime_wanted()
+    }
+
+    pub fn screen_size(&self) -> (u32, u32) {
+        self.engine.borrow().screen_size()
+    }
+
+    pub fn request_screenshot(&mut self, path: impl Into<PathBuf>) {
+        self.screenshot_requests.push(path.into());
+    }
+
+    /// Resize the render target (window resize / `--size`).
+    pub fn set_screen(&mut self, w: u32, h: u32) {
+        self.engine.borrow_mut().reset_render(w, h);
+    }
+
+    /// One-line status for the window title.
+    pub fn summary_short(&self) -> String {
+        let e = self.engine.borrow();
+        format!("{} fps · {} · frame {}", e.root.timer.fps() as u32, e.game.type_name(), self.frames)
+    }
+
+    pub fn summary(&self) -> String {
+        let e = self.engine.borrow();
+        let vm = self.vm.borrow();
+        format!(
+            "frames={} stage={} lua={} ui_frames={} ui_visible={} {} {}",
+            self.frames,
+            e.game.type_name(),
+            vm.stats_line(),
+            e.ui.frame_count(),
+            e.ui.stats.visible,
+            e.stats_line(),
+            format!("boot_errors={}", self.boot_errors.len())
+        )
+    }
+
+    pub fn shutdown(&mut self) {
+        self.drain();
+        let mut vm = self.vm.borrow_mut();
+        let _ = vm.call_named("Exit", vec![]);
+        drop(vm);
+        self.drain();
+        self.engine.borrow_mut().term();
+    }
+}
+

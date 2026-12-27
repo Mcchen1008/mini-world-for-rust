@@ -1,0 +1,3507 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<Ui>
+	<Script file="ui/mobile/account.lua" />
+	<Button name="DropdownBox" virtual="true" hidden="true" >
+		<Size>
+			<AbsDimension x="198" y="45"/>
+		</Size>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<FontString name="$parentNickname"  fonttype="BlackFont20" lineInterval="2" fontStyle="border" text="$328" shadowcolor="ff6A3A0C">
+					<Color r="168" g="133" b="78"/>
+					<Size>
+						<AbsDimension x="80" y="20"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topright" relativePoint="top" relativeTo="$parent" >
+							<Offset>
+								<AbsDimension x="-20" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+
+				<FontString name="$parentTitle1"  fonttype="BlackFont20" lineInterval="2" fontStyle="border" text="" shadowcolor="ff6A3A0C">
+					<Color r="218" g="178" b="115"/>
+					<Size>
+						<AbsDimension x="200" y="20"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentNickname" >
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+
+				<FontString name="$parentMiniNum"  fonttype="BlackFont20" lineInterval="2" fontStyle="border" text="$359" shadowcolor="ff6A3A0C">
+					<Color r="168" g="133" b="78"/>
+					<Size>
+						<AbsDimension x="80" y="20"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="bottom" relativeTo="$parentNickname" >
+							<Offset>
+								<AbsDimension x="0" y="7"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+
+				<FontString name="$parentTitle2"  fonttype="BlackFont20" lineInterval="2" fontStyle="border" text="$359" shadowcolor="ff6A3A0C">
+					<Color r="218" g="178" b="115"/>
+					<Size>
+						<AbsDimension x="200" y="20"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentMiniNum" >
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+
+				<Texture name="$parentChenDi" inherits="FenGeXianTemplate01">
+					<Size>
+						<AbsDimension x="209" y="2"/>
+					</Size>
+                    <Anchors>
+                        <Anchor point="bottom" relativePoint="bottom" relativeTo="$parent" >
+                        	<Offset>
+								<AbsDimension x="0" y="8"/>
+							</Offset>
+						</Anchor>
+                    </Anchors>
+                </Texture>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick>DropdownBox_OnClick();</OnClick>
+		</Scripts>
+	</Button>
+
+	
+	<!--最外层frame-->
+	<Frame name="AccountLoginFrame" parent="UIClient" frameStrata="HIGH" hidden="true" framelevel="1200">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/white.png" color="cd000000" stretchedge="true"/>
+				<Texture name="$parentChenDi" inherits="BkgTemplate18">
+					<Size>
+						<AbsDimension x="719" y="415"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentcontentBkg" inherits="BkgTemplate3" >
+					<Size>
+						<AbsDimension x="695" y="266"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentChenDi">
+							<Offset>
+								<AbsDimension x="0" y="140"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+
+				<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban01.png">
+					<Size>
+						<AbsDimension x="355" y="60"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentChenDi">
+							<Offset>
+								<AbsDimension x="2" y="5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+
+
+				<FontString name="$parentTitle" justifyH="center" fonttype="BlackFont46" lineInterval="2" fontStyle="border" text="$3422" shadowcolor="ff6A3A0C">
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="300" y="46"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentTitleBkg">
+							<Offset>
+								<AbsDimension x="10" y="-3"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+
+				<FontString name="$parentMinihaoTitle" justifyH="center" fonttype="BlackFont28" lineInterval="2" fontStyle="border" text="$3070" shadowcolor="fffef9d1">
+					<Color r="104" g="93" b="71"/>
+					<Size>
+						<AbsDimension x="115" y="34"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentTitle">
+							<Offset>
+								<AbsDimension x="120" y="80"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+
+				<Texture name="$parentMinihaoBkg" inherits="TextBkgTemplate">
+					<Size>
+						<AbsDimension x="200" y="49"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentMinihaoTitle">
+							<Offset>
+								<AbsDimension x="10" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+
+				<!--当前迷你号-->
+				<FontString name="$parentMini" justifyH="center" fonttype="BlackFont26" lineInterval="2" text="1234567">
+					<Color r="0" g="125" b="10"/>
+					<Size>
+						<AbsDimension x="200" y="49"/>
+					</Size>
+					<Anchors>
+
+						<Anchor point="center" relativePoint="center" relativeTo="$parentMinihaoBkg">
+							<Offset>
+								<AbsDimension x="0" y="10"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<!--关闭面板按钮-->
+			<Button name="$parentCloseBtn">
+				<Size>
+					<AbsDimension x="53" y="53"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentChenDi" relativePoint="topright">
+						<Offset>
+								<AbsDimension x="-17" y="10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" >
+					<Size>
+						<AbsDimension x="48" y="48"/>
+					</Size>
+					<Anchors>
+						<Anchor point="right" relativePoint="right" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>AccountLoginFrameCloseBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+
+			<!--设置密码按钮-->
+			<Button name="$parentActivateBtn">
+				<Size>
+					<AbsDimension x="135" y="42" />
+				</Size>
+				<Anchors>
+					<Anchor point="left" relativeTo="$parentMinihaoBkg" relativePoint="right">
+						<Offset>
+							<AbsDimension x="20" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentText" fonttype="BlackFont24" justifyH="center" lineInterval="2" fontStyle="border" text="$3071">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="105" y="34"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="5"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<Texture name="$parentLookIcon" file="ui/mobile/ui1.png" x="631" y="131" w="39" h="39" hidden="true">
+							<Size>
+								<AbsDimension x="39" y="39"/>
+							</Size>
+							<Anchors>
+								<Anchor point="right" relativePoint="right" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="-1" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="dtxx_button_quxiao.png"/>
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="dtxx_button_quxiao.png">
+					<Size>
+						<AbsDimension x="130" y="39"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>AccountLoginFrameActivateBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+
+			<!--主要内容面板-->
+			<Frame name="$parentLogin" input_transparent="true">
+				<Size>
+					<AbsDimension x="695" y="256"/>
+				</Size>
+				<Anchors>
+					<Anchor point="top" relativePoint="top" relativeTo="$parentChenDi">
+						<Offset>
+							<AbsDimension x="0" y="111"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Frames>
+					<!--切换迷你号按钮-->
+					<Button name="$parentSwitchMinihaoBtn">
+						<Size>
+							<AbsDimension x="300" y="40" />
+						</Size>
+						<Anchors>
+							<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+								<Offset>
+									<AbsDimension x="40" y="40"/>
+								</Offset>	
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<FontString name="$parentName" fonttype="BlackFont26" justifyH="center" lineInterval="2" text="$3072" shadowcolor="fffef9d1">
+									<Color r="255" g="253" b="233"/>
+									<Size>
+										<AbsDimension x="230" y="34"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="5"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex3.xml" uvname="jmjm_btn01.png" />
+						<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex3.xml" uvname="jmjm_btn02.png" >
+							<Size>
+								<AbsDimension x="300" y="40"/>
+							</Size>
+							<Anchors>
+								<Anchor point="right" relativePoint="right" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</PushedTexture>
+						<Scripts>
+							<OnClick> AccountFrameSwitchAcountBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+
+					<!--安全设置按钮-->
+					<Button name="AccountSecuritySettingsBtn">
+						<Size>
+							<AbsDimension x="300" y="40" />
+						</Size>
+						<Anchors>
+							<Anchor point="left" relativePoint="right" relativeTo="$parentSwitchMinihaoBtn">
+								<Offset>
+									<AbsDimension x="20" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<FontString name="$parentName" fonttype="BlackFont26" justifyH="center" lineInterval="2" text="$3423" >
+									<Color r="255" g="253" b="233"/>
+									<Size>
+										<AbsDimension x="230" y="34"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="5"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex3.xml" uvname="jmjm_btn01.png" />
+						<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex3.xml" uvname="jmjm_btn02.png" >
+							<Size>
+								<AbsDimension x="300" y="40"/>
+							</Size>
+							<Anchors>
+								<Anchor point="right" relativePoint="right" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</PushedTexture>
+						<Scripts>
+							<OnClick>AccountSecuritySettingsBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+<!-- -----------------------------------切换迷你号面板 begin-----------------------------------  -->
+					<Frame name="$parentContent" hidden="true">
+						<Size>
+							<AbsDimension x="599" y="218"/>
+						</Size>
+						<Anchors>
+							<Anchor point="top" relativePoint="top" relativeTo="$parent">
+								<Offset>
+									<AbsDimension x="0" y="95"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<Texture name="$parentDropDownBkg" file="ui/mobile/texture/uitex4.xml" uvname="sz_bd_xiala.png" hidden="true" DrawType="ninesquare">
+									<Size>
+										<AbsDimension x="240" y="241"/>
+									</Size>
+									<Anchors>
+										<Anchor point="top" relativePoint="top" relativeTo="$parentMiniEditBkg">
+											<Offset>
+												<AbsDimension x="0" y="4"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+									<NineSquare>
+										<Topleft		offsetX="0"  offsetY="0"	w="20"	h="20" />
+										<Top			offsetX="30" offsetY="0"	w="20"  h="20"/>
+										<Topright		offsetX="40"  offsetY="0"	w="20"	h="20"/>
+										<Left			offsetX="0"  offsetY="30"	w="20"	h="20"/>
+										<Center			offsetX="30"  offsetY="30"	w="20"	h="20"/>
+										<Right			offsetX="40"  offsetY="30"	w="20"	h="20"/>
+										<Bottomleft		offsetX="0"  offsetY="40"	w="20"	h="20"/>
+										<Bottom			offsetX="30"  offsetY="40"	w="20"	h="20"/>
+										<Bottomright	offsetX="40"  offsetY="40"	w="20"	h="20"/>
+										<OffSet x="20" y="20" />
+									</NineSquare>
+								</Texture>
+
+								<FontString name="$parentTitle" fonttype="BlackFont26" justifyH="right" lineInterval="2" text="$3070">
+									<Color r="104" g="93" b="71"/>
+									<Size>
+										<AbsDimension x="295" y="31"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topright" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="175" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+
+								<Texture name="$parentMiniEditBkg" inherits="EditBkgTemplate4">
+									<Size>
+										<AbsDimension x="243" y="49"/>
+									</Size>
+									<Anchors>
+										<Anchor point="left" relativePoint="right" relativeTo="$parentTitle">
+											<Offset>
+												<AbsDimension x="10" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+								<FontString name="$parentPasswordTitle" fonttype="BlackFont26" justifyH="right" lineInterval="2"  text="$3073" >
+									<Color r="104" g="93" b="71"/>
+									<Size>
+										<AbsDimension x="295" y="31"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topright" relativePoint="topright" relativeTo="$parentTitle">
+											<Offset>
+												<AbsDimension x="0" y="48"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+
+								<Texture name="$parentPasswordEditBkg" inherits="EditBkgTemplate4">
+									<Size>
+										<AbsDimension x="243" y="49"/>
+									</Size>
+									<Anchors>
+										<Anchor point="left" relativePoint="right" relativeTo="$parentPasswordTitle">
+											<Offset>
+												<AbsDimension x="10" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+							</Layer>
+						</Layers>
+						<Frames>
+							<Button name="$parentDropDown"> <!-- 下拉按钮 -->
+								<Size>
+									<AbsDimension x="45" y="45"/>
+								</Size>
+								<Anchors>
+									<Anchor point="right" relativePoint="right" relativeTo="$parentMiniEditBkg">
+										<Offset>
+											<AbsDimension x="-2" y="0"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Layers>
+									<Layer level="overlay">
+										<Texture name="$parentRedTag" file="ui/mobile/texture/uitex.xml" uvname="czjm_hongdian" hidden="true">
+											<Size>
+												<AbsDimension x="25" y="25"/>
+											</Size>
+											<Anchors>
+												<Anchor point="center" relativePoint="center" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="20" y="-20"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</Texture>
+									</Layer>
+								</Layers>
+								<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="cjsj_jiantou"  >
+									<Size>
+										<AbsDimension x="20" y="10"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</NormalTexture>		
+								<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="cjsj_jiantou" >
+									<Size>
+										<AbsDimension x="15" y="10"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</PushedTexture>
+								<Scripts>
+									<OnClick>DropDown_OnClick();</OnClick>
+								</Scripts>
+							</Button>
+
+							<!-- #滑动背景 -->
+							<SlidingFrame name="$parentDropDownBox" slidingY="true" slideplane="$parentPlane" abs_x="210" abs_y="180" >
+								<Anchors>
+									<Anchor point="top" relativePoint="top" relativeTo="$parentDropDownBkg">
+										<Offset>
+											<AbsDimension x="0" y="50"/>
+										</Offset>						
+									</Anchor>
+								</Anchors>
+								
+								<Frames>
+									<Frame name="$parentPlane" hidden="true" abs_x="200" abs_y="800">
+									</Frame>
+									<Button name="$parentDropDownBox1" inherits="DropdownBox" />		
+									<Button name="$parentDropDownBox2"  inherits="DropdownBox" />
+									<Button name="$parentDropDownBox3"  inherits="DropdownBox" />
+									<Button name="$parentDropDownBox4"  inherits="DropdownBox" />
+									<Button name="$parentDropDownBox5"  inherits="DropdownBox" />
+									<Button name="$parentDropDownBox6"  inherits="DropdownBox" />
+									<Button name="$parentDropDownBox7"  inherits="DropdownBox" />
+									<Button name="$parentDropDownBox8"  inherits="DropdownBox" />
+									<Button name="$parentDropDownBox9"  inherits="DropdownBox" />
+									<Button name="$parentDropDownBox10" inherits="DropdownBox" />
+								</Frames>
+							</SlidingFrame>
+
+							<EditBox name="$parentMiniEdit" letters="10" multiLine="false" editMethod="2" editimetype="1">
+								<Size>
+									<AbsDimension x="180" y="29" />
+								</Size>
+								<Anchors>
+									<Anchor point="center" relativeTo="$parentMiniEditBkg" relativePoint="center">
+										<Offset>
+											<AbsDimension x="-23" y="0" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<FontString name="$parentFont" fonttype="BlackFont28"  justifyH="left">
+									<Color r="255" g="255" b="255"/>
+								</FontString>
+								<Scripts>
+									<OnEnterPressed platform="pc">AccountLoginFrameMiniEdit_OnEnterPressed();</OnEnterPressed>
+									<OnTabPressed platform="pc">AccountLoginFrameMiniEdit_OnTabPressed();</OnTabPressed>
+								</Scripts>
+							</EditBox>
+							<EditBox name="$parentMiniOrEmailEdit" letters="60" multiLine="false" editMethod="527" hidden="true">
+								<Size>
+									<AbsDimension x="180" y="27" />
+								</Size>
+								<Anchors>
+									<Anchor point="center" relativeTo="$parentMiniEditBkg" relativePoint="center">
+										<Offset>
+											<AbsDimension x="-11" y="0" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<FontString name="$parentFont" fonttype="BlackFont26"  justifyH="left">
+									<Color r="255" g="255" b="255"/>
+								</FontString>
+								<Scripts>
+									<OnEnterPressed platform="pc">AccountLoginFrameMiniEdit_OnEnterPressed();</OnEnterPressed>
+									<OnTabPressed platform="pc">AccountLoginFrameMiniEdit_OnTabPressed();</OnTabPressed>
+								</Scripts>
+							</EditBox>
+							<EditBox name="$parentPasswordEdit" letters="6" multiLine="false" editMethod="3">
+								<Size>
+									<AbsDimension x="200" y="29" />
+								</Size>
+								<Anchors>
+									<Anchor point="center" relativeTo="$parentPasswordEditBkg" relativePoint="center">
+										<Offset>
+											<AbsDimension x="0" y="0" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<FontString name="$parentFont" fonttype="BlackFont26"  justifyH="left">
+									<Color r="255" g="255" b="255"/>
+								</FontString>
+								<Scripts>
+									<OnEnterPressed platform="pc">AccountLoginFramePasswordEdit_OnEnterPressed()</OnEnterPressed>
+									<OnTabPressed platform="pc">AccountLoginFramePasswordEdit_OnTabPressed();</OnTabPressed>
+								</Scripts>
+							</EditBox>
+							<Button name="$parentResetPW" inherits="BtnTemplate10">
+								<Anchors>
+									<Anchor point="left" relativeTo="$parentPasswordEditBkg" relativePoint="right">
+										<Offset>
+											<AbsDimension x="10" y="0"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Layers>
+									<Layer level="overlay">
+										<FontString name="$parentText" fonttype="BlackFont24" justifyH="center" fontStyle="border" text="$3569">
+											<Color r="255" g="255" b="255"/>
+											<Size>
+												<AbsDimension x="150" y="25"/>
+											</Size>
+											<Anchors>
+												<Anchor point="center" relativePoint="center" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="0" y="0"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>
+									</Layer>
+								</Layers>
+								<Scripts>
+									<OnClick>AccountLoginFrameResetPW_OnClick();</OnClick>
+								</Scripts>
+							</Button>
+							<!-- luoshun 邮箱找回密码功能 -->
+							<Button name="$parentEmailResetPW" inherits="BtnTemplate10">
+								<Anchors>
+									<Anchor point="left" relativeTo="$parentMiniEditBkg" relativePoint="right">
+										<Offset>
+											<AbsDimension x="10" y="0"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Layers>
+									<Layer level="overlay">
+										<FontString name="$parentText" fonttype="BlackFont24" justifyH="center" fontStyle="border" text="$6083">
+											<Color r="255" g="255" b="255"/>
+											<Size>
+												<AbsDimension x="150" y="25"/>
+											</Size>
+											<Anchors>
+												<Anchor point="center" relativePoint="center" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="0" y="0"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>
+									</Layer>
+								</Layers>
+								<Scripts>
+									<OnClick>AccountLoginFrameEmailResetPW_OnClick();</OnClick>
+								</Scripts>
+							</Button>
+							<!--LLTODO:切换4399账号-->
+							<Button name="$parentChTo4399" inherits="BtnTemplate12" hidden="true">
+								<Anchors>
+									<Anchor point="left" relativeTo="$parentMiniEditBkg" relativePoint="right">
+										<Offset>
+											<AbsDimension x="10" y="0"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Layers>
+									<Layer level="overlay">
+										<FontString name="$parentText" fonttype="BlackFont18" justifyH="center" fontStyle="border" text="$3750">
+											<Color r="255" g="255" b="255"/>
+											<Size>
+												<AbsDimension x="110" y="20"/>
+											</Size>
+											<Anchors>
+												<Anchor point="center" relativePoint="center" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="0" y="0"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>
+									</Layer>
+								</Layers>
+								<Scripts>
+									<OnClick>AccountLoginFrameChTo4399_OnClick();</OnClick>
+								</Scripts>
+							</Button>
+							<!--登录按钮-->
+							<Button name="AccountLoginFrameLoginBtn">
+								<Size>
+									<AbsDimension x="203" y="86" />
+								</Size>
+								<Anchors>
+									<Anchor point="bottom" relativeTo="$parent" relativePoint="bottom">
+										<Offset>
+											<AbsDimension x="20" y="-38"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Layers>
+									<Layer level="overlay">
+										<FontString name="$parentText" fonttype="BlackFont34" justifyH="center" lineInterval="2" fontStyle="border" text="$3074">
+											<Color r="255" g="255" b="255"/>
+											<Size>
+												<AbsDimension x="80" y="34"/>
+											</Size>
+											<Anchors>
+												<Anchor point="center" relativePoint="center" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="0" y="0"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>
+									</Layer>
+								</Layers>
+								<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="universal_btn01"/>
+								<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="universal_btn01">
+									<Size>
+										<AbsDimension x="195" y="82"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</PushedTexture>
+								<Scripts>
+									<OnClick>AccountLoginFrameLoginBtn_OnClick();</OnClick>
+								</Scripts>
+							</Button>
+							<!-- 海外FaceBook登录 -->
+							<Button name="AccountLoginFrameFaceBookLoginBtn">
+								<Size>
+									<AbsDimension x="172" y="52" />
+								</Size>
+								<Anchors>
+									<Anchor point="center" relativeTo="AccountLoginFrameLoginBtn" relativePoint="center">
+										<Offset>
+											<AbsDimension x="-250" y="11"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Layers>
+									<Layer level="overlay">
+										<FontString name="$parentText" fonttype="BlackFont24" justifyH="center" lineInterval="2" text="$6566">
+											<Color r="255" g="252" b="227"/>
+											<Size>
+												<AbsDimension x="240" y="27"/>
+											</Size>
+											<Anchors>
+												<Anchor point="center" relativePoint="center" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="0" y="0"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>
+									</Layer>
+								</Layers>
+								<Layers>
+									<Layer level="overlay">
+										<Texture name="$parentIcon" file="ui/mobile/texture/uitex3.xml" uvname="jmjm_icon01">
+											<Size>
+												<AbsDimension x="14" y="30" />
+											</Size>
+											<Anchors>
+												<Anchor point="center" relativeTo="$parent" relativePoint="center">
+													<Offset>
+														<AbsDimension x="-60" y="0"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</Texture>
+									</Layer>
+								</Layers>
+								<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex3.xml" uvname="jmjm_btn03"/>
+								<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex3.xml" uvname="jmjm_btn03">
+									<Size>
+										<AbsDimension x="172" y="25"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</PushedTexture>
+								<Scripts>
+									<OnClick>AccountLoginFrameFaceBookLoginBtn_OnClick();</OnClick>
+								</Scripts>
+							</Button>
+
+						</Frames>
+					</Frame>
+
+
+
+
+<!-- ---------------------------------------------登录面板 end------------------------------ -->
+
+<!-- -----------------------------------安全设置面板 begin----------------------------------- -->
+					<Frame name="SecuritySettingContent" hidden="true">
+						<Size>
+							<AbsDimension x="599" y="218"/>
+						</Size>
+						<Anchors>
+							<Anchor point="top" relativePoint="top" relativeTo="$parent">
+								<Offset>
+									<AbsDimension x="0" y="95"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<FontString name="$parentMobileNoTitle" fonttype="BlackFont26" justifyH="right" lineInterval="2" text="$3424">
+									<Color r="104" g="93" b="71"/>
+									<Size>
+										<AbsDimension x="240" y="31"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topright" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="190" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+
+								<Texture name="$parentMobileNoBkg" inherits="TextBkgTemplate">
+									<Size>
+										<AbsDimension x="243" y="49"/>
+									</Size>
+									<Anchors>
+										<Anchor point="left" relativePoint="right" relativeTo="$parentMobileNoTitle">
+											<Offset>
+												<AbsDimension x="10" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+
+								<FontString name="$parentEmailTitle" fonttype="BlackFont26" justifyH="right" lineInterval="2" text="$3425">
+									<Color r="104" g="93" b="71"/>
+									<Size>
+										<AbsDimension x="240" y="31"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topright" relativePoint="topright" relativeTo="$parentMobileNoTitle">
+											<Offset>
+												<AbsDimension x="0" y="48"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+
+								<Texture name="$parentEmailBkg" inherits="TextBkgTemplate">
+									<Size>
+										<AbsDimension x="243" y="49"/>
+									</Size>
+									<Anchors>
+										<Anchor point="left" relativePoint="right" relativeTo="$parentEmailTitle">
+											<Offset>
+												<AbsDimension x="10" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+
+								<FontString name="$parentFaceBookTitle" fonttype="BlackFont26" justifyH="right" lineInterval="2" text="$6554">
+									<Color r="104" g="93" b="71"/>
+									<Size>
+										<AbsDimension x="240" y="31"/>
+									</Size>
+									<Anchors>
+										<Anchor point="topright" relativePoint="topright" relativeTo="$parentEmailTitle">
+											<Offset>
+												<AbsDimension x="0" y="48"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+
+								<Texture name="$parentFaceBookBkg" inherits="TextBkgTemplate">
+									<Size>
+										<AbsDimension x="243" y="49"/>
+									</Size>
+									<Anchors>
+										<Anchor point="left" relativePoint="right" relativeTo="$parentFaceBookTitle">
+											<Offset>
+												<AbsDimension x="10" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+
+								<!--气泡-->
+								<Texture name="$parentTipRewardBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="universal_qipao.png" UVType="mirroeu">
+									<Size>
+										<AbsDimension x="341" y="110"/>
+									</Size>
+									<Anchors>
+										<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="-20"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+
+								<!--大叔头像-->
+								<Texture name="$parentIcon" file="ui/roleicons/36.png">
+									<Size>
+										<AbsDimension x="100" y="100" />
+									</Size>
+									<Anchors>
+										<Anchor point="right" relativeTo="$parentTipRewardBkg" relativePoint="left">
+											<Offset>
+												<AbsDimension x="-5" y="0" />
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+
+								<FontString name="$parentBindedMobile" fonttype="BlackFont22" justifyH="center" lineInterval="2" text="123456">
+									<Color r="0" g="125" b="10"/>
+									<Size>
+										<AbsDimension x="210" y="31"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parentMobileNoBkg">
+											<Offset>
+												<AbsDimension x="0" y="3"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+
+								<Texture name="$parentBindedMobileIcon" file="ui/mobile/texture/uitex3.xml" uvname="jmjm_zhuangtai01">
+									<Size>
+										<AbsDimension x="45" y="45" />
+									</Size>
+									<Anchors>
+										<Anchor point="left" relativeTo="$parentMobileNoBkg" relativePoint="right">
+											<Offset>
+												<AbsDimension x="20" y="0" />
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+
+								<FontString name="$parentBindedEmail" fonttype="BlackFont22" justifyH="center" lineInterval="2" text="dasd@qq.com">
+									<Color r="0" g="125" b="10"/>
+									<Size>
+										<AbsDimension x="210" y="49"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parentEmailBkg">
+											<Offset>
+												<AbsDimension x="0" y="12"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+
+								<Texture name="$parentBindedEmailIcon" file="ui/mobile/texture/uitex3.xml" uvname="jmjm_zhuangtai01">
+									<Size>
+										<AbsDimension x="45" y="45" />
+									</Size>
+									<Anchors>
+										<Anchor point="left" relativeTo="$parentEmailBkg" relativePoint="right">
+											<Offset>
+												<AbsDimension x="20" y="0" />
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+
+								<FontString name="$parentBindedFaceBook" fonttype="BlackFont22" justifyH="center" lineInterval="2" text="xxx">
+									<Color r="0" g="125" b="10"/>
+									<Size>
+										<AbsDimension x="210" y="49"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parentFaceBookBkg">
+											<Offset>
+												<AbsDimension x="0" y="12"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+
+								<Texture name="$parentBindedFaceBookIcon" file="ui/mobile/texture/uitex3.xml" uvname="jmjm_zhuangtai01">
+									<Size>
+										<AbsDimension x="45" y="45" />
+									</Size>
+									<Anchors>
+										<Anchor point="left" relativeTo="$parentFaceBookBkg" relativePoint="right">
+											<Offset>
+												<AbsDimension x="20" y="0" />
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+
+								<FontString name="$parentRewardTip" fonttype="BlackFont20" justifyH="right" lineInterval="2" text="$3426" autowrap="true">
+									<Color r="138" g="91" b="36"/>
+									<Size>
+										<AbsDimension x="210" y="70"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parentTipRewardBkg">
+											<Offset>
+												<AbsDimension x="10" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Frames>
+							<Button name="$parentBindingMobileBtn">
+								<Size>
+									<AbsDimension x="135" y="42" />
+								</Size>
+								<Anchors>
+									<Anchor point="left" relativeTo="$parentMobileNoBkg" relativePoint="right">
+										<Offset>
+											<AbsDimension x="20" y="0"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Layers>
+									<Layer level="overlay">
+										<FontString name="$parentText" fonttype="BlackFont24" justifyH="center" lineInterval="2" fontStyle="border" text="$3415">
+											<Color r="255" g="255" b="255"/>
+											<Size>
+												<AbsDimension x="105" y="34"/>
+											</Size>
+											<Anchors>
+												<Anchor point="center" relativePoint="center" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="0" y="5"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>
+										<Texture name="$parentLookIcon" file="ui/mobile/ui1.png" x="631" y="131" w="39" h="39" hidden="true">
+											<Size>
+												<AbsDimension x="39" y="39"/>
+											</Size>
+											<Anchors>
+												<Anchor point="right" relativePoint="right" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="-1" y="0"/>
+													</Offset>
+												</Anchor>
+											</Anchors>	
+										</Texture>
+									</Layer>
+								</Layers>
+								<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="dtxx_button_quxiao.png"/>
+								<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="dtxx_button_quxiao.png">
+									<Size>
+										<AbsDimension x="130" y="39"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</PushedTexture>
+								<Scripts>
+									<OnClick>AccountFrameBindingMobileAcountBtn_OnClick();</OnClick>
+								</Scripts>
+							</Button>
+
+							<Button name="$parentBindingEmailBtn">
+								<Size>
+									<AbsDimension x="135" y="42" />
+								</Size>
+								<Anchors>
+									<Anchor point="left" relativeTo="$parentEmailBkg" relativePoint="right">
+										<Offset>
+											<AbsDimension x="20" y="0"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Layers>
+									<Layer level="overlay">
+										<FontString name="$parentText" fonttype="BlackFont24" justifyH="center" lineInterval="2" fontStyle="border" text="$3415">
+											<Color r="255" g="255" b="255"/>
+											<Size>
+												<AbsDimension x="105" y="34"/>
+											</Size>
+											<Anchors>
+												<Anchor point="center" relativePoint="center" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="0" y="5"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>
+										<Texture name="$parentLookIcon" file="ui/mobile/ui1.png" x="631" y="131" w="39" h="39" hidden="true">
+											<Size>
+												<AbsDimension x="39" y="39"/>
+											</Size>
+											<Anchors>
+												<Anchor point="right" relativePoint="right" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="-1" y="0"/>
+													</Offset>
+												</Anchor>
+											</Anchors>	
+										</Texture>
+									</Layer>
+								</Layers>
+								<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="dtxx_button_quxiao.png"/>
+								<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="dtxx_button_quxiao.png">
+									<Size>
+										<AbsDimension x="130" y="39"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</PushedTexture>
+								<Scripts>
+									<OnClick>AccountFrameBindingEmailAcountBtn_OnClick();</OnClick>
+								</Scripts>
+							</Button>
+
+							<Button name="$parentBindingFaceBookBtn">
+								<Size>
+									<AbsDimension x="135" y="42" />
+								</Size>
+								<Anchors>
+									<Anchor point="left" relativeTo="$parentFaceBookBkg" relativePoint="right">
+										<Offset>
+											<AbsDimension x="20" y="0"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Layers>
+									<Layer level="overlay">
+										<FontString name="$parentText" fonttype="BlackFont24" justifyH="center" lineInterval="2" fontStyle="border" text="$3415">
+											<Color r="255" g="255" b="255"/>
+											<Size>
+												<AbsDimension x="105" y="34"/>
+											</Size>
+											<Anchors>
+												<Anchor point="center" relativePoint="center" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="0" y="5"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>
+										<Texture name="$parentLookIcon" file="ui/mobile/ui1.png" x="631" y="131" w="39" h="39" hidden="true">
+											<Size>
+												<AbsDimension x="39" y="39"/>
+											</Size>
+											<Anchors>
+												<Anchor point="right" relativePoint="right" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="-1" y="0"/>
+													</Offset>
+												</Anchor>
+											</Anchors>	
+										</Texture>
+									</Layer>
+								</Layers>
+								<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="dtxx_button_quxiao.png"/>
+								<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="dtxx_button_quxiao.png">
+									<Size>
+										<AbsDimension x="130" y="39"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</PushedTexture>
+								<Scripts>
+									<OnClick>AccountFrameBindingFaceBookAcountBtn_OnClick();</OnClick>
+								</Scripts>
+							</Button>
+						</Frames>
+					</Frame>
+<!-- ----------------------------------安全设置面板 end----------------------------------- -->
+
+				</Frames>
+			</Frame>
+		</Frames>		
+		<Scripts>
+			<OnLoad>AccountLoginFrame_OnLoad();</OnLoad>
+			<OnEvent>AccountLoginFrame_OnEvent();</OnEvent>
+			<OnShow>AccountLoginFrame_OnShow();</OnShow>
+			<OnHide>AccountLoginFrame_OnHide();</OnHide>
+		</Scripts>
+	</Frame>
+	<Frame name="AccountLoginTipsFrame" parent="UIClient" frameStrata="HIGH" hidden="true" framelevel="2000">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/white.png" color="00000000" stretchedge="true"/>
+				<Texture name="$parentChenDi" inherits="BkgTemplateGrzx1">
+					<Size>
+						<AbsDimension x="420" y="240"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="30"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Button name="$parentContinueBtn">
+				<Size>
+					<AbsDimension x="135" y="42"/>
+				</Size>
+				<Anchors>
+					<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentChenDi">
+						<Offset>
+							<AbsDimension x="-88" y="-10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentText" fonttype="BlackFont24" justifyH="center" lineInterval="2" fontStyle="border" text="$430">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="105" y="34"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="5"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="dljm_btn01.png"/>
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="dljm_btn01.png">
+					<Size>
+						<AbsDimension x="130" y="39"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>AccountLoginTipsFrameContinueBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="$parentCancelBtn">
+				<Size>
+					<AbsDimension x="135" y="42"/>
+				</Size>
+				<Anchors>
+					<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentChenDi">
+						<Offset>
+							<AbsDimension x="88" y="-10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentText" fonttype="BlackFont24" justifyH="center" lineInterval="2" fontStyle="border" text="$3018">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="105" y="34"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="5"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="dljm_btn01.png"/>
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="dljm_btn01.png">
+					<Size>
+						<AbsDimension x="130" y="39"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>AccountLoginTipsFrameCancelBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+		</Frames>
+		
+	</Frame>
+	
+	
+	<!--手机验证面板-->
+	<Frame name="PhoneValidateFrame" parent="UIClient" frameStrata="HIGH" hidden="true" framelevel="1200">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/white.png" color="cd000000" stretchedge="true"/>
+				<Texture name="$parentChenDi" inherits="BkgTemplate18">
+					<Size>
+						<AbsDimension x="724" y="460"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="30" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentChenDi2" inherits="BkgTemplate3">
+					<Size>
+						<AbsDimension x="697" y="310"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentChenDi">
+							<Offset>
+								<AbsDimension x="0" y="135"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban01.png">
+					<Size>
+						<AbsDimension x="355" y="60"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentChenDi">
+							<Offset>
+								<AbsDimension x="2" y="5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentTitle" justifyH="center" fonttype="BlackFont46" fontStyle="border" text="$3562">
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="300" y="46"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentTitleBkg">
+							<Offset>
+								<AbsDimension x="-10" y="-3"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentDesc" fonttype="BlackFont24" text="$3566" autowrap="true">
+					<Color r="113" g="97" b="70"/>
+					<Size>
+						<AbsDimension x="575" y="55"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentChenDi">
+							<Offset>
+								<AbsDimension x="50" y="70"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentPhoneTitle" justifyH="right" fonttype="BlackFont28"  text="$3563">
+					<Color r="104" g="93" b="71"/>
+					<Size>
+						<AbsDimension x="115" y="29"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topright" relativePoint="topleft" relativeTo="$parentChenDi2">
+							<Offset>
+								<AbsDimension x="200" y="55"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentPhoneEditBkg" inherits="EditBkgTemplate4">
+					<Size>
+						<AbsDimension x="243" y="49"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentPhoneTitle">
+							<Offset>
+								<AbsDimension x="7" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentPhone" fonttype="BlackFont28"  text="13147887745">
+					<Color r="104" g="93" b="71"/>
+					<Size>
+						<AbsDimension x="170" y="28"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentPhoneEditBkg">
+							<Offset>
+								<AbsDimension x="14" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentVCTitle" justifyH="right" fonttype="BlackFont28"  text="$3564">
+					<Color r="104" g="93" b="71"/>
+					<Size>
+						<AbsDimension x="160" y="29"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topright" relativePoint="topright" relativeTo="$parentPhoneTitle">
+							<Offset>
+								<AbsDimension x="0" y="52"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentVCEditBkg" inherits="EditBkgTemplate4">
+					<Size>
+						<AbsDimension x="243" y="49"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentVCTitle">
+							<Offset>
+								<AbsDimension x="7" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Button name="$parentCloseBtn">
+				<Size>
+					<AbsDimension x="53" y="53"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentChenDi" relativePoint="topright">
+						<Offset>
+								<AbsDimension x="-17" y="10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" >
+					<Size>
+						<AbsDimension x="48" y="48"/>
+					</Size>
+					<Anchors>
+						<Anchor point="right" relativePoint="right" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>PhoneValidateFrameCloseBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<EditBox name="$parentPhoneEdit" letters="11" multiLine="false" editMethod="2" >
+				<Size>
+					<AbsDimension x="200" y="29" />
+				</Size>
+				<Anchors>
+					<Anchor point="center" relativeTo="$parentPhoneEditBkg" relativePoint="center">
+						<Offset>
+							<AbsDimension x="0" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<FontString name="$parentFont" fonttype="BlackFont28"  justifyH="left">
+					<Color r="255" g="255" b="255"/>
+				</FontString>
+				<Scripts>
+					<OnEnterPressed platform="pc">PhoneValidateFramePhoneEdit_OnEnterPressed();</OnEnterPressed>
+					<OnTabPressed platform="pc">PhoneValidateFramePhoneEdit_OnTabPressed();</OnTabPressed>
+				</Scripts>
+			</EditBox>
+			<EditBox name="$parentVCEdit" letters="6" multiLine="false" editMethod="3" >
+				<Size>
+					<AbsDimension x="200" y="29" />
+				</Size>
+				<Anchors>
+					<Anchor point="center" relativeTo="$parentVCEditBkg" relativePoint="center">
+						<Offset>
+							<AbsDimension x="0" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<FontString name="$parentFont" fonttype="BlackFont28"  justifyH="left">
+					<Color r="255" g="255" b="255"/>
+				</FontString>
+				<Scripts>
+					<OnEnterPressed platform="pc">PhoneValidateFrameVCEdit_OnEnterPressed();</OnEnterPressed>
+					<OnTabPressed platform="pc">PhoneValidateFrameVCEdit_OnTabPressed();</OnTabPressed>
+				</Scripts>
+			</EditBox>
+			<Button name="$parentRequestVCBtn">
+				<Size>
+					<AbsDimension x="140" y="42" />
+				</Size>
+				<Anchors>
+					<Anchor point="left" relativeTo="$parentPhoneEditBkg" relativePoint="right">
+						<Offset>
+							<AbsDimension x="20" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentText" fonttype="BlackFont20" justifyH="center" lineInterval="2" fontStyle="border" text="$3430">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="125" y="34"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="5"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="dtxx_button_xiazai.png"/>
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="dtxx_button_xiazai.png">
+					<Size>
+						<AbsDimension x="135" y="39"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>PhoneValidateFrameRequestVCBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="$parentOkBtn">
+				<Size>
+					<AbsDimension x="203" y="86" />
+				</Size>
+				<Anchors>
+					<Anchor point="bottom" relativeTo="$parentChenDi" relativePoint="bottom">
+						<Offset>
+							<AbsDimension x="0" y="-50"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentText" fonttype="BlackFont34" justifyH="center" fontStyle="border" text="$3565">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="160" y="34"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="5"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="universal_btn01"/>
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="universal_btn01">
+					<Size>
+						<AbsDimension x="195" y="82"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>PhoneValidateFrameOkBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+		</Frames>
+		<Scripts>
+			<OnShow>PhoneValidateFrame_OnShow();</OnShow>
+		</Scripts>
+	</Frame>
+	<!-- luoshun 邮箱找回密码面板 -->
+	<Frame name="EmailValidateFrame" parent="UIClient" frameStrata="HIGH" hidden="true" framelevel="1200">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/white.png" color="cd000000" stretchedge="true"/>
+				<Texture name="$parentChenDi" inherits="BkgTemplate18">
+					<Size>
+						<AbsDimension x="724" y="460"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="30" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentChenDi2" inherits="BkgTemplate3">
+					<Size>
+						<AbsDimension x="697" y="310"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentChenDi">
+							<Offset>
+								<AbsDimension x="0" y="135"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban01.png">
+					<Size>
+						<AbsDimension x="355" y="60"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentChenDi">
+							<Offset>
+								<AbsDimension x="2" y="5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentTitle" justifyH="center" fonttype="BlackFont46" fontStyle="border" text="$6084">
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="300" y="46"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentTitleBkg">
+							<Offset>
+								<AbsDimension x="-10" y="-3"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentDesc" fonttype="BlackFont24" text="$6085" autowrap="true">
+					<Color r="113" g="97" b="70"/>
+					<Size>
+						<AbsDimension x="575" y="55"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentChenDi">
+							<Offset>
+								<AbsDimension x="50" y="70"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentEmailTitle" justifyH="right" fonttype="BlackFont28"  text="$6086">
+					<Color r="104" g="93" b="71"/>
+					<Size>
+						<AbsDimension x="115" y="29"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topright" relativePoint="topleft" relativeTo="$parentChenDi2">
+							<Offset>
+								<AbsDimension x="200" y="55"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentEmailEditBkg" inherits="EditBkgTemplate4">
+					<Size>
+						<AbsDimension x="243" y="49"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentEmailTitle">
+							<Offset>
+								<AbsDimension x="7" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentEmail" fonttype="BlackFont28"  text="13147887745">
+					<Color r="104" g="93" b="71"/>
+					<Size>
+						<AbsDimension x="170" y="28"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentEmailEditBkg">
+							<Offset>
+								<AbsDimension x="14" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentVCTitle" justifyH="right" fonttype="BlackFont28"  text="$3564">
+					<Color r="104" g="93" b="71"/>
+					<Size>
+						<AbsDimension x="160" y="29"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topright" relativePoint="topright" relativeTo="$parentEmailTitle">
+							<Offset>
+								<AbsDimension x="0" y="52"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentVCEditBkg" inherits="EditBkgTemplate4">
+					<Size>
+						<AbsDimension x="243" y="49"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentVCTitle">
+							<Offset>
+								<AbsDimension x="7" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Button name="$parentCloseBtn">
+				<Size>
+					<AbsDimension x="53" y="53"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentChenDi" relativePoint="topright">
+						<Offset>
+								<AbsDimension x="-17" y="10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" >
+					<Size>
+						<AbsDimension x="48" y="48"/>
+					</Size>
+					<Anchors>
+						<Anchor point="right" relativePoint="right" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>EmailValidateFrameCloseBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<EditBox name="$parentEmailEdit" letters="60" multiLine="false" editMethod="527" >
+				<Size>
+					<AbsDimension x="200" y="21" />
+				</Size>
+				<Anchors>
+					<Anchor point="center" relativeTo="$parentEmailEditBkg" relativePoint="center">
+						<Offset>
+							<AbsDimension x="0" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<FontString name="$parentFont" fonttype="BlackFont20"  justifyH="left">
+					<Color r="255" g="255" b="255"/>
+				</FontString>
+				<Scripts>
+					<OnEnterPressed platform="pc">EmailValidateFrameEmailEdit_OnEnterPressed();</OnEnterPressed>
+					<OnTabPressed platform="pc">EmailValidateFrameEmailEdit_OnTabPressed();</OnTabPressed>
+				</Scripts>
+			</EditBox>
+			<EditBox name="$parentVCEdit" letters="6" multiLine="false" editMethod="3" >
+				<Size>
+					<AbsDimension x="200" y="29" />
+				</Size>
+				<Anchors>
+					<Anchor point="center" relativeTo="$parentVCEditBkg" relativePoint="center">
+						<Offset>
+							<AbsDimension x="0" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<FontString name="$parentFont" fonttype="BlackFont28"  justifyH="left">
+					<Color r="255" g="255" b="255"/>
+				</FontString>
+				<Scripts>
+					<OnEnterPressed platform="pc">EmailValidateFrameVCEdit_OnEnterPressed();</OnEnterPressed>
+					<OnTabPressed platform="pc">EmailValidateFrameVCEdit_OnTabPressed();</OnTabPressed>
+				</Scripts>
+			</EditBox>
+			<Button name="$parentRequestVCBtn">
+				<Size>
+					<AbsDimension x="140" y="42" />
+				</Size>
+				<Anchors>
+					<Anchor point="left" relativeTo="$parentEmailEditBkg" relativePoint="right">
+						<Offset>
+							<AbsDimension x="20" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentText" fonttype="BlackFont20" justifyH="center" lineInterval="2" fontStyle="border" text="$3430">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="125" y="34"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="5"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="dtxx_button_xiazai.png"/>
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="dtxx_button_xiazai.png">
+					<Size>
+						<AbsDimension x="135" y="39"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>EmailValidateFrameRequestVCBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="$parentOkBtn">
+				<Size>
+					<AbsDimension x="203" y="86" />
+				</Size>
+				<Anchors>
+					<Anchor point="bottom" relativeTo="$parentChenDi" relativePoint="bottom">
+						<Offset>
+							<AbsDimension x="0" y="-50"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentText" fonttype="BlackFont34" justifyH="center" fontStyle="border" text="$3565">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="160" y="34"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="5"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="universal_btn01"/>
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="universal_btn01">
+					<Size>
+						<AbsDimension x="195" y="82"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>EmailValidateFrameOkBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+		</Frames>
+		<Scripts>
+			<OnShow>EmailValidateFrame_OnShow();</OnShow>
+		</Scripts>
+	</Frame>
+	<!--绑定手机/Emial面板-->
+	<Frame name="BindingPhoneEmailFrame" parent="UIClient" frameStrata="HIGH" hidden="true" framelevel="1200">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/white.png" color="cd000000" stretchedge="true"/>
+				<Texture name="$parentChenDi" inherits="BkgTemplate18">
+					<Size>
+						<AbsDimension x="719" y="360"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="30" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+
+				<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban01.png">
+					<Size>
+						<AbsDimension x="355" y="60"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentChenDi">
+							<Offset>
+								<AbsDimension x="2" y="5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+
+				<FontString name="$parentTitle" fonttype="BlackFont46" lineInterval="2" fontStyle="border" text="$3424" shadowcolor="ff6A3A0C">
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="500" y="46"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentTitleBkg">
+							<Offset>
+								<AbsDimension x="53" y="6"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+
+				<Texture name="$parentcontentBkg" inherits="BkgTemplate3" >
+					<Size>
+						<AbsDimension x="695" y="275"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentChenDi">
+							<Offset>
+								<AbsDimension x="0" y="73"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentPhoneOrEmailTips" lineInterval="5" fonttype="BlackFont21"  text="$3571" autowrap="true">
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="662" y="120"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentcontentBkg">
+							<Offset>
+								<AbsDimension x="25" y="290"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<!--输入手机号或者Email-->
+				<FontString name="$parentPhoneOrEmailTitle" justifyH="right" fonttype="BlackFont28" lineInterval="2"  text="$3413">
+					<Color r="104" g="93" b="71"/>
+					<Size>
+						<AbsDimension x="232" y="29"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topright" relativePoint="topleft" relativeTo="$parentcontentBkg">
+							<Offset>
+								<AbsDimension x="220" y="27"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentPhoneOrEmailEditBkg" inherits="EditBkgTemplate4">
+					<Size>
+						<AbsDimension x="243" y="49"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentPhoneOrEmailTitle">
+							<Offset>
+								<AbsDimension x="7" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+
+				<!--输入验证码-->
+				<FontString name="$parentVCTitle" justifyH="right" fonttype="BlackFont28" lineInterval="2"  text="$3418">
+					<Color r="104" g="93" b="71"/>
+					<Size>
+						<AbsDimension x="232" y="29"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topright" relativePoint="topright" relativeTo="$parentPhoneOrEmailTitle">
+							<Offset>
+								<AbsDimension x="0" y="52"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentVCEditBkg" inherits="EditBkgTemplate4">
+					<Size>
+						<AbsDimension x="243" y="49"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentVCTitle">
+							<Offset>
+								<AbsDimension x="7" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<!--验证码错误-->
+				<FontString name="$parentTips2" fonttype="BlackFont21" lineInterval="2" text="$3102" hidden="true">
+					<Color r="255" g="0" b="0"/>
+					<Size>
+						<AbsDimension x="150" y="22"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentRepeatPWEditBkg">
+							<Offset>
+								<AbsDimension x="5" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+
+			<!--关闭面板按钮-->
+			<Button name="$parentCloseBtn">
+				<Size>
+					<AbsDimension x="53" y="53"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentChenDi" relativePoint="topright">
+						<Offset>
+								<AbsDimension x="-17" y="10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" >
+					<Size>
+						<AbsDimension x="48" y="48"/>
+					</Size>
+					<Anchors>
+						<Anchor point="right" relativePoint="right" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>BindingPhoneEmailFrameCloseBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+
+			<EditBox name="$parentPhoneEdit" letters="11" multiLine="false" editMethod="2" >
+				<Size>
+					<AbsDimension x="200" y="29" />
+				</Size>
+				<Anchors>
+					<Anchor point="center" relativeTo="$parentPhoneOrEmailEditBkg" relativePoint="center">
+						<Offset>
+							<AbsDimension x="0" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<FontString name="$parentFont" fonttype="BlackFont28"  justifyH="left">
+					<Color r="255" g="255" b="255"/>
+				</FontString>
+				<Scripts>
+					<OnEnterPressed platform="pc">BindingPhoneEmailFramePhoneEdit_OnEnterPressed();</OnEnterPressed>
+					<OnTabPressed platform="pc">BindingPhoneEmailFramePhoneEdit_OnTabPressed();</OnTabPressed>
+				</Scripts>
+			</EditBox>
+
+			<EditBox name="$parentEmailEdit" letters="60" multiLine="false" editMethod="527">
+				<Size>
+					<AbsDimension x="200" y="21" />
+				</Size>
+				<Anchors>
+					<Anchor point="center" relativeTo="$parentPhoneOrEmailEditBkg" relativePoint="center">
+						<Offset>
+							<AbsDimension x="0" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<FontString name="$parentFont" fonttype="BlackFont20"  justifyH="left">
+					<Color r="255" g="255" b="255"/>
+				</FontString>
+				<Scripts>
+					<OnEnterPressed platform="pc">BindingPhoneEmailFrameEmailEdit_OnEnterPressed();</OnEnterPressed>
+					<OnTabPressed platform="pc">BindingPhoneEmailFrameEmailEdit_OnTabPressed();</OnTabPressed>
+				</Scripts>
+			</EditBox>
+
+
+			<!--获取验证码按钮-->
+			<Button name="$parentRequestVCBtn">
+				<Size>
+					<AbsDimension x="140" y="42" />
+				</Size>
+				<Anchors>
+					<Anchor point="left" relativeTo="$parentPhoneOrEmailEditBkg" relativePoint="right">
+						<Offset>
+							<AbsDimension x="20" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentText" fonttype="BlackFont20" justifyH="center" lineInterval="2" fontStyle="border" text="$3417">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="125" y="34"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="5"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="dtxx_button_quxiao.png"/>
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="dtxx_button_quxiao.png">
+					<Size>
+						<AbsDimension x="135" y="39"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>BindingFrameRequestVCBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+
+
+			<EditBox name="$parentVCEdit" letters="6" multiLine="false" editMethod="3" >
+				<Size>
+					<AbsDimension x="200" y="29" />
+				</Size>
+				<Anchors>
+					<Anchor point="center" relativeTo="$parentVCEditBkg" relativePoint="center">
+						<Offset>
+							<AbsDimension x="0" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<FontString name="$parentFont" fonttype="BlackFont28"  justifyH="left">
+					<Color r="255" g="255" b="255"/>
+				</FontString>
+				<Scripts>
+					<OnEnterPressed platform="pc">BindingPhoneEmailFrameVCEdit_OnEnterPressed();</OnEnterPressed>
+					<OnTabPressed platform="pc">BindingPhoneEmailFrameVCEdit_OnTabPressed();</OnTabPressed>
+				</Scripts>
+			</EditBox>
+
+			<Button name="$parentBindingBtn">
+				<Size>
+					<AbsDimension x="203" y="86" />
+				</Size>
+				<Anchors>
+					<Anchor point="top" relativeTo="$parentChenDi" relativePoint="top">
+						<Offset>
+							<AbsDimension x="0" y="222"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentText" fonttype="BlackFont28" justifyH="center" lineInterval="2" fontStyle="border" text="$3415">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="182" y="34"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="5"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+					<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="universal_btn01"/>
+					<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="universal_btn01">
+						<Size>
+							<AbsDimension x="195" y="82"/>
+						</Size>
+						<Anchors>
+							<Anchor point="center" relativePoint="center" relativeTo="$parent">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</PushedTexture>
+				<Scripts>
+					<OnClick>BindingPhoneEmailFrameBindingBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="$parentFaceBookBindingBtn">
+				<Size>
+					<AbsDimension x="172" y="52" />
+				</Size>
+				<Anchors>
+					<Anchor point="center" relativeTo="$parentBindingBtn" relativePoint="center">
+						<Offset>
+							<AbsDimension x="-250" y="11"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentText" fonttype="BlackFont24" justifyH="center" lineInterval="2" text="$6566">
+							<Color r="255" g="252" b="227"/>
+							<Size>
+								<AbsDimension x="240" y="27"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<Texture name="$parentIcon" file="ui/mobile/texture/uitex3.xml" uvname="jmjm_icon01">
+							<Size>
+								<AbsDimension x="14" y="30" />
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativeTo="$parent" relativePoint="center">
+									<Offset>
+										<AbsDimension x="-60" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex3.xml" uvname="jmjm_btn03"/>
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex3.xml" uvname="jmjm_btn03">
+					<Size>
+						<AbsDimension x="172" y="25"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>BindingPhoneEmailFrameFaceBookBindingBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<RichText name="$parentTips" lineInterval="6" multiLine="false" fonttype="BlackFont24" >
+				<Size>
+					<AbsDimension x="662" y="160"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentcontentBkg">
+						<Offset>
+							<AbsDimension x="20" y="15"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</RichText>
+		</Frames>		
+		<Scripts>
+			<OnEvent>BindingPhoneEmailFrame_OnEvent();</OnEvent>
+			<OnShow>BindingPhoneEmailFrame_OnShow();</OnShow>
+			<OnHide>BindingPhoneEmailFrame_OnHide();</OnHide>
+			<OnUpdate>BindingPhoneEmailFrame_OnUpdate();</OnUpdate>
+		</Scripts>
+	</Frame>
+	<!--绑定手机/Emial面板-->
+
+	<!-- 绑定FaceBook/Google面板 -->
+	<Frame name="BindingFaceBookGoogleFrame" parent="UIClient" frameStrata="HIGH" hidden="true" framelevel="1200">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/white.png" color="cd000000" stretchedge="true"/>
+				<Texture name="$parentChenDi" inherits="BkgTemplate18">
+					<Size>
+						<AbsDimension x="719" y="360"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="30" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+
+				<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban01.png">
+					<Size>
+						<AbsDimension x="355" y="60"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentChenDi">
+							<Offset>
+								<AbsDimension x="2" y="5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+
+				<FontString name="$parentTitle" fonttype="BlackFont30" lineInterval="2" fontStyle="border" text="$3424" shadowcolor="ff6A3A0C">
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="500" y="46"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentTitleBkg">
+							<Offset>
+								<AbsDimension x="53" y="15"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+
+				<Texture name="$parentcontentBkg" inherits="BkgTemplate3" >
+					<Size>
+						<AbsDimension x="695" y="275"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentChenDi">
+							<Offset>
+								<AbsDimension x="0" y="73"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentFaceBookGoogleTips" lineInterval="5" fonttype="BlackFont21"  text="$3571" autowrap="true">
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="662" y="120"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentcontentBkg">
+							<Offset>
+								<AbsDimension x="25" y="290"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<!--输入FaceBook或Google账号-->
+				<FontString name="$parentFaceBookOrGoogleTitle" justifyH="right" fonttype="BlackFont28" lineInterval="2"  text="$3413">
+					<Color r="104" g="93" b="71"/>
+					<Size>
+						<AbsDimension x="232" y="29"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topright" relativePoint="topleft" relativeTo="$parentcontentBkg">
+							<Offset>
+								<AbsDimension x="220" y="27"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentFaceBookOrGoogleEditBkg" inherits="EditBkgTemplate4">
+					<Size>
+						<AbsDimension x="243" y="49"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentFaceBookOrGoogleTitle">
+							<Offset>
+								<AbsDimension x="7" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentFaceBookOrGoogleId" justifyH="left" fonttype="BlackFont22" lineInterval="2"  text="">
+					<Color r="255" g="255" b="255"/>
+					<Size>
+						<AbsDimension x="270" y="23"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativeTo="$parentFaceBookOrGoogleEditBkg" relativePoint="left">
+							<Offset>
+								<AbsDimension x="12" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+
+				<!--迷你号-->
+				<FontString name="$parentUinTitle" justifyH="right" fonttype="BlackFont28" lineInterval="2"  text="$3418">
+					<Color r="104" g="93" b="71"/>
+					<Size>
+						<AbsDimension x="232" y="29"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topright" relativePoint="topright" relativeTo="$parentFaceBookOrGoogleTitle">
+							<Offset>
+								<AbsDimension x="0" y="52"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentUinEditBkg" inherits="EditBkgTemplate4">
+					<Size>
+						<AbsDimension x="243" y="49"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentUinTitle">
+							<Offset>
+								<AbsDimension x="7" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentUin" justifyH="left" fonttype="BlackFont28" lineInterval="2"  text="">
+					<Color r="255" g="255" b="255"/>
+					<Size>
+						<AbsDimension x="270" y="28"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativeTo="$parentUinEditBkg" relativePoint="left">
+							<Offset>
+								<AbsDimension x="12" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<!--验证码错误-->
+				<FontString name="$parentTips2" fonttype="BlackFont21" lineInterval="2" text="$3102" hidden="true">
+					<Color r="255" g="0" b="0"/>
+					<Size>
+						<AbsDimension x="150" y="22"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentRepeatPWEditBkg">
+							<Offset>
+								<AbsDimension x="5" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+
+			<!--关闭面板按钮-->
+			<Button name="$parentCloseBtn">
+				<Size>
+					<AbsDimension x="53" y="53"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentChenDi" relativePoint="topright">
+						<Offset>
+								<AbsDimension x="-17" y="10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" >
+					<Size>
+						<AbsDimension x="48" y="48"/>
+					</Size>
+					<Anchors>
+						<Anchor point="right" relativePoint="right" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>BindingFaceBookGoogleFrameCloseBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+
+
+			<!--切换按钮-->
+			<Button name="$parentSwitchBtn" hidden="ture">
+				<Size>
+					<AbsDimension x="140" y="42" />
+				</Size>
+				<Anchors>
+					<Anchor point="left" relativeTo="$parentFaceBookOrGoogleEditBkg" relativePoint="right">
+						<Offset>
+							<AbsDimension x="20" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentText" fonttype="BlackFont20" justifyH="center" lineInterval="2" fontStyle="border" text="$6557">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="125" y="34"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="5"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="dtxx_button_quxiao.png"/>
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="dtxx_button_quxiao.png">
+					<Size>
+						<AbsDimension x="135" y="39"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>BindingFrameSwitchBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+
+			<Button name="$parentBindingBtn">
+				<Size>
+					<AbsDimension x="203" y="86" />
+				</Size>
+				<Anchors>
+					<Anchor point="top" relativeTo="$parentChenDi" relativePoint="top">
+						<Offset>
+							<AbsDimension x="0" y="222"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentText" fonttype="BlackFont28" justifyH="center" lineInterval="2" fontStyle="border" text="$3415">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="182" y="34"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="5"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+					<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="universal_btn01"/>
+					<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="universal_btn01">
+						<Size>
+							<AbsDimension x="195" y="82"/>
+						</Size>
+						<Anchors>
+							<Anchor point="center" relativePoint="center" relativeTo="$parent">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</PushedTexture>
+				<Scripts>
+					<OnClick>BindingFaceBookGoogleFrameBindingBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<RichText name="$parentTips" lineInterval="6" multiLine="false" fonttype="BlackFont24" >
+				<Size>
+					<AbsDimension x="662" y="160"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentcontentBkg">
+						<Offset>
+							<AbsDimension x="20" y="15"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</RichText>
+		</Frames>		
+		<Scripts>
+			<OnEvent>BindingFaceBookGoogleFrame_OnEvent();</OnEvent>
+			<!-- <OnShow>BindingFaceBookGoogleFrame_OnShow();</OnShow> -->
+			<OnHide>BindingFaceBookGoogleFrame_OnHide();</OnHide>
+			<!-- <OnUpdate>BindingFaceBookGoogleFrame_OnUpdate();</OnUpdate> -->
+		</Scripts>
+	</Frame>
+	<!-- 绑定FaceBook/Google面板 -->
+
+	<!--设置密码面板-->
+	<Frame name="ActivateAccountFrame" parent="UIClient" frameStrata="HIGH" hidden="true" framelevel="1200">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/white.png" color="8c000000" stretchedge="true"/>
+				<Texture name="$parentChenDi" inherits="BkgTemplate18">
+					<Size>
+						<AbsDimension x="719" y="515"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="30" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+
+				<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban01.png">
+					<Size>
+						<AbsDimension x="355" y="60"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentChenDi">
+							<Offset>
+								<AbsDimension x="2" y="5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+
+				<FontString name="$parentTitle" justifyH="center" fonttype="BlackFont46" lineInterval="2" fontStyle="border" text="$3071" shadowcolor="ff6A3A0C">
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="300" y="46"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentTitleBkg">
+							<Offset>
+								<AbsDimension x="10" y="-3"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+
+				<Texture name="$parentcontentBkg" inherits="BkgTemplate3" >
+					<Size>
+						<AbsDimension x="695" y="275"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentChenDi">
+							<Offset>
+								<AbsDimension x="0" y="73"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+
+				<!--迷你号-->
+				<FontString name="$parentMiniTitle" justifyH="right" fonttype="BlackFont28" lineInterval="2"  text="$3070">
+					<Color r="104" g="93" b="71"/>
+					<Size>
+						<AbsDimension x="180" y="29"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentcontentBkg">
+							<Offset>
+								<AbsDimension x="58" y="25"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+
+				<FontString name="$parentMini" fonttype="BlackFont28" justifyH="center" lineInterval="2" text="1234567">
+					<Color r="14" g="148" b="0"/>
+					<Size>
+						<AbsDimension x="243" y="49"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentMiniTitle">
+							<Offset>
+								<AbsDimension x="7" y="10"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				
+				<!--输入密码-->
+				<FontString name="$parentPasswordTitle" justifyH="right" fonttype="BlackFont28" lineInterval="2"  text="$3075">
+					<Color r="104" g="93" b="71"/>
+					<Size>
+						<AbsDimension x="250" y="29"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topright" relativePoint="topright" relativeTo="$parentMiniTitle">
+							<Offset>
+								<AbsDimension x="0" y="52"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentPasswordEditBkg" inherits="EditBkgTemplate4">
+					<Size>
+						<AbsDimension x="243" y="49"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentPasswordTitle">
+							<Offset>
+								<AbsDimension x="7" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<!--请记住密码-->
+				<FontString name="$parentTips1" fonttype="BlackFont22" lineInterval="2"  text="$3101">
+					<Color r="255" g="65" b="21"/>
+					<Size>
+						<AbsDimension x="180" y="22"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentPasswordEditBkg">
+							<Offset>
+								<AbsDimension x="5" y="2"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<!--重复密码-->
+				<FontString name="$parentRepeatPWTitle" justifyH="right" fonttype="BlackFont28" lineInterval="2"  text="$3076">
+					<Color r="104" g="93" b="71"/>
+					<Size>
+						<AbsDimension x="250" y="29"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topright" relativePoint="topright" relativeTo="$parentPasswordTitle">
+							<Offset>
+								<AbsDimension x="0" y="52"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentRepeatPWEditBkg" inherits="EditBkgTemplate4">
+					<Size>
+						<AbsDimension x="243" y="49"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentRepeatPWTitle">
+							<Offset>
+								<AbsDimension x="7" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<!--密码不匹配-->
+				<FontString name="$parentTips2" fonttype="BlackFont21" lineInterval="2" text="$3102" hidden="true">
+					<Color r="255" g="0" b="0"/>
+					<Size>
+						<AbsDimension x="150" y="22"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentRepeatPWEditBkg">
+							<Offset>
+								<AbsDimension x="5" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+
+			<!--关闭面板按钮-->
+			<Button name="$parentCloseBtn">
+				<Size>
+					<AbsDimension x="53" y="53"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentChenDi" relativePoint="topright">
+						<Offset>
+								<AbsDimension x="-17" y="10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" >
+					<Size>
+						<AbsDimension x="48" y="48"/>
+					</Size>
+					<Anchors>
+						<Anchor point="right" relativePoint="right" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>ActivateAccountFrameCloseBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+
+			<EditBox name="$parentPasswordEdit" letters="8" multiLine="false" editMethod="3" >
+				<Size>
+					<AbsDimension x="200" y="29" />
+				</Size>
+				<Anchors>
+					<Anchor point="center" relativeTo="$parentPasswordEditBkg" relativePoint="center">
+						<Offset>
+							<AbsDimension x="0" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<FontString name="$parentFont" fonttype="BlackFont28"  justifyH="center">
+					<Color r="255" g="255" b="255"/>
+				</FontString>
+				<Scripts>
+					<OnFocusLost>ActivateAccountFramePasswordEdit_OnFocusLost();</OnFocusLost>
+					<OnEnterPressed platform="pc">ActivateAccountFramePasswordEdit_OnEnterPressed()</OnEnterPressed>
+					<OnTabPressed platform="pc">ActivateAccountFramePasswordEdit_OnTabPressed()</OnTabPressed>
+				</Scripts>
+			</EditBox>
+			<EditBox name="$parentRepeatPWEdit" letters="8" multiLine="false" editMethod="3" hidden="true">
+				<Size>
+					<AbsDimension x="200" y="29" />
+				</Size>
+				<Anchors>
+					<Anchor point="center" relativeTo="$parentRepeatPWEditBkg" relativePoint="center">
+						<Offset>
+							<AbsDimension x="0" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<FontString name="$parentFont" fonttype="BlackFont28"  justifyH="center">
+					<Color r="255" g="255" b="255"/>
+				</FontString>
+				<Scripts>
+					<OnFocusLost>ActivateAccountFrameRepeatPWEdit_OnFocusLost();</OnFocusLost>
+					<OnEnterPressed platform="pc">ActivateAccountFrameRepeatPWEdit_OnEnterPressed()</OnEnterPressed>
+					<OnTabPressed platform="pc">ActivateAccountFrameRepeatPWEdit_OnTabPressed()</OnTabPressed>
+					<OnFinishChar platform="pc">ActivateAccountFrameRepeatPWEdit_OnFinishChar()</OnFinishChar>
+				</Scripts>
+			</EditBox>
+			<Button name="ActivateAccountFrameActivateBtn">
+				<Size>
+					<AbsDimension x="203" y="86" />
+				</Size>
+				<Anchors>
+					<Anchor point="bottom" relativeTo="$parentcontentBkg" relativePoint="bottom">
+						<Offset>
+							<AbsDimension x="0" y="-18"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentText" fonttype="BlackFont28" justifyH="center" lineInterval="2" fontStyle="border" text="$3071">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="160" y="34"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="5"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+					<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="universal_btn01"/>
+					<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="universal_btn01">
+						<Size>
+							<AbsDimension x="195" y="82"/>
+						</Size>
+						<Anchors>
+							<Anchor point="center" relativePoint="center" relativeTo="$parent">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</PushedTexture>
+				<Scripts>
+					<OnClick>ActivateAccountFrameActivateBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<RichText name="$parentTips" lineInterval="6" multiLine="false" fonttype="BlackFont24" >
+				<Size>
+					<AbsDimension x="576" y="160"/>
+				</Size>
+				<Anchors>
+					<Anchor point="top" relativePoint="bottom" relativeTo="$parentcontentBkg">
+						<Offset>
+							<AbsDimension x="28" y="20"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</RichText>
+		</Frames>		
+		<Scripts>
+			<OnLoad>ActivateAccountFrame_OnLoad();</OnLoad>
+			<OnEvent>ActivateAccountFrame_OnEvent();</OnEvent>
+			<OnShow>ActivateAccountFrame_OnShow();</OnShow>
+			<OnHide>ActivateAccountFrame_OnHide();</OnHide>
+		</Scripts>
+	</Frame>
+	<!--活跃度提示-->
+	<Frame name="ActiveTipsFrame" parent="UIClient" frameStrata="HIGH" hidden="true" framelevel="2000">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentChendi" inherits="TipsBkgTemplate">
+					<Size>
+						<AbsDimension x="440" y="294"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="230" y="70"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Frames>
+			<RichText name="$parentTips" lineInterval="10" multiLine="false" fonttype="BlackFont24" fontStyle="border" input_transparent="true">
+				<Size>
+					<AbsDimension x="424" y="274"/>
+				</Size>
+				<Anchors>
+					<Anchor point="center" relativePoint="center" relativeTo="$parentChendi">
+						<Offset>
+							<AbsDimension x="0" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</RichText>
+		</Frames>
+		<Scripts>
+			<OnShow>ActiveTipsFrame_OnShow();</OnShow>
+			<OnClick>ActiveTipsFrame_Onclick();</OnClick>
+		</Scripts>
+	</Frame>
+	
+	<!--4399Login-->
+	<Frame name="Login4399Frame" parent="UIClient" frameStrata="HIGH" hidden="true" framelevel="1">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/white.png" color="cd000000" stretchedge="true"/>
+				<Texture name="$parentChenDi" inherits="BkgTemplate18">
+					<Size>
+						<AbsDimension x="670" y="350"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentContentBkg" inherits="BkgTemplate3" >
+					<Size>
+						<AbsDimension x="630" y="250"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentChenDi">
+							<Offset>
+								<AbsDimension x="0" y="80"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban01.png">
+					<Size>
+						<AbsDimension x="355" y="60"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentChenDi">
+							<Offset>
+								<AbsDimension x="2" y="5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentTitle" justifyH="center" fonttype="BlackFont46" lineInterval="2" fontStyle="border" text="$3741" shadowcolor="ff6A3A0C">
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="300" y="46"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentTitleBkg">
+							<Offset>
+								<AbsDimension x="10" y="-3"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Button name="$parentCloseBtn">
+				<Size>
+					<AbsDimension x="53" y="53"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentChenDi" relativePoint="topright">
+						<Offset>
+								<AbsDimension x="-17" y="10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" >
+					<Size>
+						<AbsDimension x="48" y="48"/>
+					</Size>
+					<Anchors>
+						<Anchor point="right" relativePoint="right" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>Login4399FrameCloseBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<RichText name="$parentDesc" lineInterval="5" multiLine="false" fonttype="BlackFont24"  autoextend="true" input_transparent="true">
+				<Size>
+					<AbsDimension x="560" y="230"/>
+				</Size>
+				<Anchors>
+					<Anchor point="top" relativePoint="top" relativeTo="$parentContentBkg">
+						<Offset>
+							<AbsDimension x="0" y="20"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</RichText>
+			<Button name="$parentBindingBtn">
+				<Size>
+					<AbsDimension x="203" y="86" />
+				</Size>
+				<Anchors>
+					<Anchor point="bottom" relativeTo="$parentContentBkg" relativePoint="bottom">
+						<Offset>
+							<AbsDimension x="-140" y="-5"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentText" fonttype="BlackFont28" justifyH="center" lineInterval="2" fontStyle="border" text="$3415">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="160" y="34"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="5"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="universal_btn01"/>
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="universal_btn01">
+					<Size>
+						<AbsDimension x="195" y="82"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>Login4399FrameBindingBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="$parentSwitchBtn" hidden="true">
+				<Size>
+					<AbsDimension x="203" y="86" />
+				</Size>
+				<Anchors>
+					<Anchor point="bottom" relativeTo="$parentContentBkg" relativePoint="bottom">
+						<Offset>
+							<AbsDimension x="140" y="-5"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentText" fonttype="BlackFont24" justifyH="center" fontStyle="border" text="$3750">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="190" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="2"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="universal_btn01"/>
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="universal_btn01">
+					<Size>
+						<AbsDimension x="195" y="82"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>Login4399FrameSwitchBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+		</Frames>
+		<Scripts>
+			<OnLoad>Login4399Frame_OnLoad();</OnLoad>
+			<OnEvent>Login4399Frame_OnEvent();</OnEvent>
+			<OnShow>Login4399Frame_OnShow();</OnShow>
+		</Scripts>
+	</Frame>
+
+	<!--验证4399账号面板-->
+	<Frame name="Check4399AccountFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="1">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/white.png" color="80000000" stretchedge="true"/>
+				<Texture name="$parentChenDi" inherits="BkgTemplate18">
+					<Size>
+						<AbsDimension x="724" y="457"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+
+
+				<!--标题栏背景框-->
+				<Texture name="$parentTitleBarBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="hdfl_diban01">
+					<Size>
+						<AbsDimension x="354" y="64"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentChenDi">
+							<Offset>
+								<AbsDimension x="5" y="3"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+
+				<!--标题栏文字-->
+				<FontString name="$parentTitleText" fonttype="BlackFont40" lineInterval="2" text="$5230">
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="300" y="40"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentChenDi">
+							<Offset>
+								<AbsDimension x="34" y="15"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+
+				
+				<!--标题栏下方文字-->
+				<!--
+				<FontString name="$parentInfoText" fonttype="BlackFont26" lineInterval="2" text="4399MMMMMMMMMMMMMMMM">
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="700" y="40"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentTitleText">
+							<Offset>
+								<AbsDimension x="0" y="30"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				-->
+
+				<!--下面的背景-->
+				<Texture name="$parentBottomBkg" inherits="BkgTemplate3" >
+					<Size>
+						<AbsDimension x="697" y="260"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentChenDi">
+							<Offset>
+								<AbsDimension x="0" y="-20"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+
+				<!--输入框背景-->
+				<Texture name="$parentEditBkg" inherits="EditBkgTemplate4">
+					<Size>
+						<AbsDimension x="243" y="49"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentBottomBkg">
+							<Offset>
+								<AbsDimension x="0" y="40"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+
+				<!--输入框左侧描述文字-->
+				<FontString name="$parentEditInfoText" fonttype="BlackFont26" lineInterval="2" text="$5232">
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="120" y="28"/>
+					</Size>
+					<Anchors>
+						<Anchor point="right" relativePoint="left" relativeTo="$parentEditBkg">
+							<Offset>
+								<AbsDimension x="-5" y="2"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+
+
+			</Layer>
+		</Layers>
+
+		
+
+		<Frames>
+			<!--标题栏下面描述文字-->
+			<RichText name="$parentInfoText" lineInterval="2" multiLine="false" fonttype="BlackFont24" autoextend="true">
+				<Size>
+					<AbsDimension x="650" y="51"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentTitleText">
+						<Offset>
+							<AbsDimension x="10" y="40" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</RichText>
+
+			<!-- 关闭按钮 -->
+			<Button name="$parentCloseBtn">
+				<Size>
+					<AbsDimension x="53" y="53"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativePoint="topright" relativeTo="$parentChenDi">
+						<Offset>
+							<AbsDimension x="-16" y="8"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01" >
+					<Size>
+						<AbsDimension x="42" y="42"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+
+				<Scripts>
+					<OnClick>Check4399AccountFrameCloseBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+
+			<!--输入框-->
+			<EditBox name="$parentEdit" letters="12" multiLine="false" editMethod="2" editimetype="1">
+				<Size>
+					<AbsDimension x="200" y="29" />
+				</Size>
+				<Anchors>
+					<Anchor point="center" relativeTo="$parentEditBkg" relativePoint="center">
+						<Offset>
+							<AbsDimension x="0" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<FontString name="$parentFont" fonttype="BlackFont28"  justifyH="left">
+					<Color r="255" g="255" b="255"/>
+				</FontString>
+			</EditBox>
+
+			<!--验证按钮-->
+			<Button name="$parentCheckBtn" inherits="BtnTemplate4">
+				<Anchors>
+					<Anchor point="top" relativeTo="$parentEdit" relativePoint="bottom">
+						<Offset>
+							<AbsDimension x="0" y="50"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentText" fonttype="BlackFont28" justifyH="center" lineInterval="2" fontStyle="border" text="$5233">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="160" y="34"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="5"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+
+				<Scripts>
+					<OnClick>Check4399AccountFrameCheckBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+		</Frames>
+
+		<Scripts>
+			<OnShow>Check4399AccountFrame_OnShow();</OnShow>
+		</Scripts>
+	</Frame>
+</Ui>

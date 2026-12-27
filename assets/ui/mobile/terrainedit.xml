@@ -1,0 +1,2470 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<Ui>
+	<Script file="ui/mobile/terrainedit.lua"/>
+    <Script file="luascript/TerrainBlockConfig.lua"/>
+
+    ##:1. 单滑动条模板
+    <Frame name="TerrainEditSignalSliderTemplate" abs_x="720" abs_y="52" virtual="true">
+        <Layers>
+            <Layer level="BACKGROUND">
+                <FontString name="$parentName" fonttype="BlackFont26" text="$3648" abs_x="180" abs_y="26" hidden="true">
+                    <Color r="98" g="65" b="48"/>
+                    <Anchors>
+                        <Anchor point="left" relativePoint="left" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="0" y="0"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </FontString>
+                <FontString name="$parentVal" fonttype="BlackFont22" justifyH="center" text="999" abs_x="110" abs_y="22">
+                    <Color r="98" g="65" b="48"/>
+                    <Anchors>
+                        <Anchor point="left" relativePoint="right" relativeTo="$parentRightBtn">
+                            <Offset>
+                                <AbsDimension x="10" y="0"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </FontString>
+                <FontString name="$parentDesc" fonttype="BlackFont26" justifyH="center" text="$3852" abs_x="140" abs_y="26">
+                    <Color r="98" g="65" b="48"/>
+                    <Anchors>
+                        <Anchor point="left" relativePoint="left" relativeTo="$parentVal">
+                            <Offset>
+                                <AbsDimension x="35" y="0"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+        <Frames>
+            <Button name="$parentLeftBtn" abs_x="31" abs_y="42">
+                <Anchors>
+                    <Anchor point="left" relativePoint="right" relativeTo="$parentName">
+                        <Offset>
+                            <AbsDimension x="0" y="0"/>
+                        </Offset>
+                    </Anchor>
+                </Anchors>
+                <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="cjk_jiantou01.png"/>
+                <PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="cjk_jiantou01.png" abs_x="28" abs_y="42">
+                    <Anchors>
+                        <Anchor point="right" relativePoint="right" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="0" y="0"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </PushedTexture>
+                <Scripts>
+                    <OnClick>TerrainEditSignalSliderTemplateLeftBtn_OnClick(1);</OnClick>
+                </Scripts>
+            </Button>
+            <Slider name="$parentBar" orientation="HORIZONTAL" minValue="0" maxValue="100" valueStep="1" defaultValue="0" abs_x="318" abs_y="52">
+                <Anchors>
+                    <Anchor point="left" relativeTo="$parentLeftBtn" relativePoint="right">
+                        <Offset>
+                            <AbsDimension x="10" y="0"/>
+                        </Offset>
+                    </Anchor>
+                </Anchors>
+                <Layers>
+                    <Layer level="BACKGROUND">
+                        <Texture name="$parentBkg" file="ui/mobile/texture/uitex3.xml" uvname="szjm_diban04" abs_x="318" abs_y="26">
+                            <Anchors>
+                                <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                                    <Offset>
+                                        <AbsDimension x="0" y="0"/>
+                                    </Offset>
+                                </Anchor>
+                            </Anchors>
+                        </Texture>
+                        <Texture name="$parentPro" file="ui/mobile/texture/uitex3.xml" uvname="szjm_diban05" abs_x="310" abs_y="26">
+                            <Anchors>
+                                <Anchor point="left" relativePoint="left" relativeTo="$parentBkg">
+                                    <Offset>
+                                        <AbsDimension x="0" y="0"/>
+                                    </Offset>
+                                </Anchor>
+                            </Anchors>
+                        </Texture>
+                    </Layer>
+                </Layers>
+                <ThumbTexture name="$parentThumbTexture" file="ui/mobile/texture/uitex3.xml" uvname="szjm_btn_huadong" abs_x="47" abs_y="52">
+                </ThumbTexture>
+                <Scripts>
+                    <OnValueChanged>TerrainEditSignalSliderTemplateBar_OnValueChanged()</OnValueChanged>
+                </Scripts>
+            </Slider>
+            <Button name="$parentRightBtn" abs_x="31" abs_y="42">
+                <Anchors>
+                    <Anchor point="left" relativePoint="right" relativeTo="$parentBar">
+                        <Offset>
+                            <AbsDimension x="10" y="0"/>
+                        </Offset>
+                    </Anchor>
+                </Anchors>
+                <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="cjk_jiantou01.png" UVType="mirroeu"/>
+                <PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="cjk_jiantou01.png" UVType="mirroeu" abs_x="28" abs_y="42">
+                    <Anchors>
+                        <Anchor point="left" relativePoint="left" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="0" y="0"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </PushedTexture>
+                <Scripts>
+                    <OnClick>TerrainEditSignalSliderTemplateLeftBtn_OnClick(2);</OnClick>
+                </Scripts>
+            </Button>
+        </Frames>
+    </Frame>
+
+    ##:1. 左侧导航按钮模板
+    <Button name="TerrainEditLeftBtnTemplate" virtual="true" abs_x="131" abs_y="94">
+        <Layers>
+            <Layer level="overlay">
+                <Texture name="$parentChecked" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_biaoqian01.png" hidden="true" samplermode="2"/>
+                <FontString name="$parentName" fonttype="BlackFont26" justifyH="center" text="$140" abs_x="120" abs_y="26">
+                    <Color r="236" g="204" b="142"/>
+                    <Anchors>
+                        <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="0" y="0"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+        <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_biaoqian02.png" />
+        <PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_biaoqian02.png" abs_x="125" abs_y="94">
+            <Anchors>
+                <Anchor point="right" relativePoint="right" relativeTo="$parent">
+                    <Offset>
+                        <AbsDimension x="4" y="0"/>
+                    </Offset>
+                </Anchor>
+            </Anchors>
+        </PushedTexture>
+        <Scripts>
+            <OnClick>TerrainEditLeftBtnTemplate_OnClick();</OnClick>
+        </Scripts>
+    </Button>
+
+    ##选择按钮模板
+    <Button name="TerrainEditSelBtnTemplate" rel_x="1.0" rel_y="1.0" virtual="true">
+        <Layers>
+            <Layer level="overlay">
+                <Texture name="$parentIcon" alphamode="alphablend">
+                    <Anchors>
+                        <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="0" y="0"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                    <Size>
+                        <RelDimension x="0.9" y="0.9" />
+                    </Size>
+                </Texture>
+                <FontString name="$parentName" fonttype="BlackFont" justifyH="center" text="$9110" abs_x="80" abs_y="16">
+                    <Color r="98" g="65" b="48"/>
+                    <Anchors>
+                        <Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="0" y="2"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+        <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex.xml" uvname="juese_gezi03"/>
+        <PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex.xml" uvname="juese_gezi03">
+            <Size>
+                <RelDimension x="0.9" y="0.9" />
+            </Size>
+            <Anchors>
+                <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                </Anchor>
+            </Anchors>
+        </PushedTexture>
+        <Frames>
+            <Button name="$parentDel" abs_x="31" abs_y="32" hidden="true">
+                <Anchors>
+                    <Anchor point="center" relativePoint="topright" relativeTo="$parent">
+                        <Offset>
+                            <AbsDimension x="-9" y="8"/>
+                        </Offset>
+                    </Anchor>
+                </Anchors>
+                <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="bjjm_anniu02"/>
+                <PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="bjjm_anniu02" abs_x="28" abs_y="29">
+                    <Anchors>
+                        <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="0" y="0"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </PushedTexture>
+                <Scripts>
+                    <OnClick>TerrainEditSelBtnTemplateDelBtn_OnClick();</OnClick>
+                </Scripts>
+            </Button>
+        </Frames>
+        <Scripts>
+            <OnClick>TerrainEditSelBtnTemplate_OnClick();</OnClick>
+        </Scripts>
+    </Button>
+
+
+
+    ##主地貌按钮模板
+    <Button name="TerrainEditMainBtnTemplate" virtual="true" abs_x="141" abs_y="97">
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture name="$parentBkg" file="ui/mobile/texture/uitex4.xml" uvname="zdydx_diban01"/>
+                <Texture name="$parentIcon" file="ui/mobile/texture/uitex4.xml" uvname="zdydx_tu01"/>
+                <Texture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="zdydx_diban01" color="50000000" />
+                <Texture name="$parentChecked" file="ui/mobile/texture/uitex4.xml" uvname="zdydx_xuanzhong01" hidden="true"/>
+                <Texture name="$parentNameBkg" file="ui/mobile/texture/uitex4.xml" uvname="zdydx_zhezhao" abs_x="141" abs_y="49">
+                    <Anchors>
+                        <Anchor point="bottom" relativePoint="bottom" relativeTo="$parent" />
+                    </Anchors>
+                </Texture>
+                <FontString name="$parentName" fonttype="BlackFont26" justifyH="center" text="$140" abs_x="90" abs_y="26">
+                    <Color r="236" g="204" b="142"/>
+                    <Anchors>
+                        <Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="0" y="-5"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+        <Scripts>
+            <OnClick>TerrainEditMainBtnTemplate_OnClick();</OnClick>
+        </Scripts>
+    </Button>
+
+    ##子地貌按钮模板
+    <Button name="TerrainEditChildTerrBtnTemplate" virtual="true" abs_x="111" abs_y="60">
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="zdydx_btn02" abs_x="92" abs_y="58"/>
+                <Texture name="$parentChecked" file="ui/mobile/texture/uitex4.xml" uvname="zdydx_btn01" hidden="true" />
+                <FontString name="$parentName" fonttype="BlackFont20" justifyH="center" text="$140" abs_x="90" abs_y="20">
+                    <Color r="236" g="204" b="142"/>
+                    <Anchors>
+                        <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="-10" y="0"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+        <Scripts>
+            <OnClick>TerrainEditChildTerrBtnTemplate_OnClick();</OnClick>
+        </Scripts>
+    </Button>
+
+    ##数值调节按钮模板
+    <Frame name="TerrainEditNumSetBtnTemplate" virtual="true" abs_x="380" abs_y="60" >
+        <Layers>
+            <Layer level="BACKGROUND">
+                <FontString name="$parentTitle" fonttype="BlackFont20" justifyH="left" text="$9107" abs_x="120" abs_y="20">
+                    <Color r="98" g="65" b="48"/>
+                    <Anchors>
+                        <Anchor point="left" relativePoint="left" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="0" y="0"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </FontString>
+                <Texture name="$parentNumBkg" file="ui/mobile/texture/uitex4.xml" uvname="zdydx_diban06" abs_x="90" abs_y="33">
+                    <Anchors>
+                        <Anchor point="center" relativePoint="center" relativeTo="$parent" >
+                            <Offset>
+                                <AbsDimension x="40" y="0"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </Texture>
+                <FontString name="$parentNum" fonttype="BlackFont20" justifyH="center" text="80" abs_x="100" abs_y="20">
+                    <Color r="250" g="249" b="209"/>
+                    <Anchors>
+                        <Anchor point="center" relativePoint="center" relativeTo="$parentNumBkg" />
+                    </Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+        <Frames>
+            <Button name="$parentLeftBtn" abs_x="31" abs_y="42">
+                <Anchors>
+                    <Anchor point="right" relativePoint="left" relativeTo="$parentNumBkg">
+                        <Offset>
+                            <AbsDimension x="-15" y="3"/>
+                        </Offset>
+                    </Anchor>
+                </Anchors>
+                <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="cjk_jiantou01.png" />
+                <PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="cjk_jiantou01.png" abs_x="27" abs_y="38">
+                    <Anchors>
+                        <Anchor point="right" relativePoint="right" relativeTo="$parent" />
+                    </Anchors>
+                </PushedTexture>
+                <Scripts>
+                    <OnClick>TerrainEditNumSetBtnTemplateLeftBtn_OnClick(1);</OnClick>
+                </Scripts>
+            </Button>
+            <Button name="$parentRightBtn" abs_x="31" abs_y="42">
+                <Anchors>
+                    <Anchor point="left" relativePoint="right" relativeTo="$parentNumBkg">
+                        <Offset>
+                            <AbsDimension x="15" y="3"/>
+                        </Offset>
+                    </Anchor>
+                </Anchors>
+                <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="cjk_jiantou01.png" UVType="mirroeu"/>
+                <PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="cjk_jiantou01.png" UVType="mirroeu" abs_x="27" abs_y="38">
+                    <Anchors>
+                        <Anchor point="left" relativePoint="left" relativeTo="$parent" />
+                    </Anchors>
+                </PushedTexture>
+                <Scripts>
+                    <OnClick>TerrainEditNumSetBtnTemplateLeftBtn_OnClick(2);</OnClick>
+                </Scripts>
+            </Button>
+        </Frames>
+    </Frame>
+
+    ##地表生成, 类别按钮
+    <Button name="TerrainSurfaceClassBtnTemplate" virtual="true" abs_x="155" abs_y="73">
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="zdydx_btn04" />
+                <Texture name="$parentChecked" file="ui/mobile/texture/uitex4.xml" uvname="zdydx_btn03" hidden="true"/>
+                <FontString name="$parentName" fonttype="BlackFont26" justifyH="center" text="$9117" abs_x="150" abs_y="26">
+                    <Color r="104" g="94" b="88"/>
+                    <Anchors>
+                        <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="0" y="0"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+        <Scripts>
+            <OnClick>TerrainSurfaceClassBtnTemplate_OnClick();</OnClick>
+        </Scripts>
+    </Button>
+
+    ##地表生成, 地貌按钮模板
+    <Button name="TerrainEditTerrainBtnTemplate" virtual="true" abs_x="111" abs_y="60">
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="zdydx_btn02" abs_x="92" abs_y="58" >
+                    <Anchors>
+                        <Anchor point="right" relativePoint="right" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="0" y="0"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </Texture>
+                <Texture name="$parentChecked" file="ui/mobile/texture/uitex4.xml" uvname="zdydx_btn01" UVType="mirroeu" hidden="true" />
+                <FontString name="$parentName" fonttype="BlackFont20" justifyH="center" text="$140" abs_x="90" abs_y="20">
+                    <Color r="236" g="204" b="142"/>
+                    <Anchors>
+                        <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="10" y="0"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+        <Scripts>
+            <OnClick>TerrainEditTerrainBtnTemplate_OnClick();</OnClick>
+        </Scripts>
+    </Button>
+
+    ##植被选择条目
+    <Button name="TerrainPlantItemTemplate" virtual="true" abs_x="980" abs_y="113">
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture name="$parentBkg" inherits="DXBJBkgTemplate02" />
+            </Layer>
+        </Layers>
+        <Frames>
+            <Frame name="$parentSlider" inherits="TerrainEditSignalSliderTemplate" >
+                <Anchors>
+                    <Anchor point="left" relativePoint="left" relativeTo="$parent">
+                        <Offset>
+                            <AbsDimension x="20" y="0"/>
+                        </Offset>
+                    </Anchor>
+                </Anchors>
+            </Frame>
+            <Button name="$parentSelBtn" inherits="TerrainEditSelBtnTemplate" abs_x="76" abs_y="76">
+                <Anchors>
+                    <Anchor point="left" relativePoint="left" relativeTo="$parent">
+                        <Offset>
+                            <AbsDimension x="20" y="-5"/>
+                        </Offset>
+                    </Anchor>
+                </Anchors>
+            </Button>
+            <Button name="$parentDelBtn" inherits="DXBJBtnTemplate01" >
+                <Layers>
+                    <Layer level="overlay">
+                        <FontString name="$parentName" fonttype="BlackFont24" fontStyle="border" justifyH="center" text="$3017" abs_x="90" abs_y="24">
+                            <Color r="255" g="249" b="226"/>
+                            <Anchors>
+                                <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                                    <Offset>
+                                        <AbsDimension x="0" y="0"/>
+                                    </Offset>
+                                </Anchor>
+                            </Anchors>
+                        </FontString>
+                    </Layer>
+                </Layers>
+                <Anchors>
+                    <Anchor point="right" relativePoint="right" relativeTo="$parent">
+                        <Offset>
+                            <AbsDimension x="-20" y="0"/>
+                        </Offset>
+                    </Anchor>
+                </Anchors>
+                <Scripts>
+                    <OnClick>TerrainPlantItemTemplateDelBtn_OnClick();</OnClick>
+                </Scripts>
+            </Button>
+        </Frames>
+    </Button>
+
+    ##生物选择按钮
+    <Button name="TerrainEditMonsterBtnTemplate" virtual="true" abs_x="88" abs_y="109">
+        <Anchors>
+            <Anchor point="left" relativePoint="left" relativeTo="$parent">
+                <Offset>
+                    <AbsDimension x="0" y="0"/>
+                </Offset>
+            </Anchor>
+        </Anchors>
+        <Layers>
+            <Layer level="overlay">
+                <Texture name="$parentBkg" file="ui/mobile/texture/uitex4.xml" uvname="zdydx_diban03.png" />
+                <Texture name="$parentIcon" file="ui/roleicons/3101.png" abs_x="78" abs_y="78">
+                    <Anchors>
+                        <Anchor point="top" relativePoint="top" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="-4" y="3"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </Texture>
+                <Texture name="$parentChecked" file="ui/mobile/texture/uitex4.xml" uvname="zdydx_xuanzhong02.png" abs_x="85" abs_y="105">
+                    <Anchors>
+                        <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="-2" y="-2"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </Texture>
+                <FontString name="$parentName" fonttype="BlackFont" justifyH="center" text="骷髅射手" abs_x="80" abs_y="16">
+                    <Color r="116" g="73" b="11"/>
+                    <Anchors>
+                        <Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="-3" y="-10"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+        <Scripts>
+            <OnClick>TerrainEditMonsterBtnTemplate_OnClick();</OnClick>
+        </Scripts>
+    </Button>
+
+    ##矿石条目
+    <Button name="TerrainEditMineralItemTemplate" virtual="true" abs_x="1100" abs_y="113">
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture name="$parentBkg" inherits="DXBJBkgTemplate02" />
+            </Layer>
+        </Layers>
+        <Frames>
+            <Button name="$parentSelBtn" inherits="TerrainEditSelBtnTemplate" abs_x="76" abs_y="76">
+                <Anchors>
+                    <Anchor point="left" relativePoint="left" relativeTo="$parent">
+                        <Offset>
+                            <AbsDimension x="20" y="-5"/>
+                        </Offset>
+                    </Anchor>
+                </Anchors>
+            </Button>
+
+            <Frame name="$parentHeight" abs_x="720" abs_y="52">
+                <Anchors>
+                    <Anchor point="left" relativePoint="left" relativeTo="$parent">
+                        <Offset>
+                            <AbsDimension x="100" y="0"/>
+                        </Offset>
+                    </Anchor>
+                </Anchors>
+                <Layers>
+                    <Layer level="BACKGROUND">
+                        <Texture name="$parentBarBkg" inherits="DXBJ_SliderBkgTemplate" abs_x="320" abs_y="26">
+                            <Anchors>
+                                <Anchor point="left" relativeTo="$parent" relativePoint="left">
+                                    <Offset>
+                                        <AbsDimension x="225" y="0" />
+                                    </Offset>
+                                </Anchor>
+                            </Anchors>  
+                        </Texture>
+                        <Texture name="$parentBarPro2" inherits="DXBJ_SliderProTemplate" abs_x="330" abs_y="26">
+                            <Anchors>
+                                <Anchor point="left" relativePoint="left" relativeTo="$parentBarBkg">
+                                    <Offset>
+                                        <AbsDimension x="16" y="0"/>
+                                    </Offset>
+                                </Anchor>
+                            </Anchors>  
+                        </Texture>
+                        <Texture name="$parentBarPro1" inherits="DXBJ_SliderBkgTemplate" abs_x="330" abs_y="26">
+                            <Anchors>
+                                <Anchor point="left" relativePoint="left" relativeTo="$parentBarBkg">
+                                    <Offset>
+                                        <AbsDimension x="0" y="0"/>
+                                    </Offset>
+                                </Anchor>
+                            </Anchors>  
+                        </Texture>
+                        ##最小值
+                        <FontString name="$parentName1" fonttype="BlackFont26" text="$10506" justifyH="right" abs_x="180" abs_y="26" >
+                            <Color r="98" g="65" b="48"/>
+                            <Anchors>
+                                <Anchor point="right" relativePoint="left" relativeTo="$parentBarBkg">
+                                    <Offset>
+                                        <AbsDimension x="-50" y="0"/>
+                                    </Offset>
+                                </Anchor>
+                            </Anchors>
+                        </FontString>
+                        ##最大值
+                        <FontString name="$parentName2" fonttype="BlackFont26" text="$10507" justifyH="left" abs_x="180" abs_y="26" >
+                            <Color r="98" g="65" b="48"/>
+                            <Anchors>
+                                <Anchor point="left" relativePoint="right" relativeTo="$parentBarBkg">
+                                    <Offset>
+                                        <AbsDimension x="50" y="0"/>
+                                    </Offset>
+                                </Anchor>
+                            </Anchors>
+                        </FontString>
+                        <FontString name="$parentVal1" fonttype="BlackFont" justifyH="center" text="50格" abs_x="60" abs_y="16">
+                            <Color r="161" g="120" b="65"/>
+                            <Anchors>
+                                <Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentBarBkg">
+                                    <Offset>
+                                        <AbsDimension x="50" y="15"/>
+                                    </Offset>
+                                </Anchor>
+                            </Anchors>
+                        </FontString>
+                        <FontString name="$parentVal2" fonttype="BlackFont" justifyH="center" text="50格" abs_x="60" abs_y="16">
+                            <Color r="161" g="120" b="65"/>
+                            <Anchors>
+                                <Anchor point="topright" relativePoint="bottomright" relativeTo="$parentBarBkg">
+                                    <Offset>
+                                        <AbsDimension x="-50" y="15"/>
+                                    </Offset>
+                                </Anchor>
+                            </Anchors>
+                        </FontString>
+                    </Layer>
+                </Layers>
+                <Frames>
+                    <Button name="$parentLeftBtn" abs_x="31" abs_y="42">
+                        <Anchors>
+                            <Anchor point="right" relativePoint="left" relativeTo="$parentBarBkg">
+                                <Offset>
+                                    <AbsDimension x="-15" y="0"/>
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                        <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="cjk_jiantou01.png"/>
+                        <PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="cjk_jiantou01.png" abs_x="28" abs_y="42">
+                            <Anchors>
+                                <Anchor point="right" relativePoint="right" relativeTo="$parent">
+                                    <Offset>
+                                        <AbsDimension x="0" y="0"/>
+                                    </Offset>
+                                </Anchor>
+                            </Anchors>
+                        </PushedTexture>
+                        <Scripts>
+                            <OnClick>TerrainEditMineralItemBarLeftBtn_OnClick(1);</OnClick>
+                        </Scripts>
+                    </Button>
+
+                     <DoubleSlider name="$parentBar" minValue="0" maxValue="127" abs_x="300" abs_y="52">
+                        <Anchors>
+                            <Anchor point="center" relativeTo="$parentBarBkg" relativePoint="center">
+                                <Offset>
+                                    <AbsDimension x="-5" y="0" />
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                        <ThumbTexture1 name="$parentThumbTexture1" file="ui/mobile/texture/uitex3.xml" uvname="szjm_btn_huadong" abs_x="47" abs_y="52" />
+                        <ThumbTexture2 name="$parentThumbTexture2" file="ui/mobile/texture/uitex3.xml" uvname="szjm_btn_huadong" abs_x="47" abs_y="52" />
+                        <Scripts>
+                            <OnValueChanged>TerrainEditMineralItemBar_OnValueChanged()</OnValueChanged>
+                        </Scripts>
+                    </DoubleSlider> 
+
+                    <Button name="$parentRightBtn" abs_x="31" abs_y="42">
+                        <Anchors>
+                            <Anchor point="left" relativePoint="right" relativeTo="$parentBarBkg">
+                                <Offset>
+                                    <AbsDimension x="15" y="0"/>
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                        <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="cjk_jiantou01.png" UVType="mirroeu"/>
+                        <PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="cjk_jiantou01.png" UVType="mirroeu" abs_x="28" abs_y="42">
+                            <Anchors>
+                                <Anchor point="left" relativePoint="left" relativeTo="$parent">
+                                    <Offset>
+                                        <AbsDimension x="0" y="0"/>
+                                    </Offset>
+                                </Anchor>
+                            </Anchors>
+                        </PushedTexture>
+                        <Scripts>
+                            <OnClick>TerrainEditMineralItemBarLeftBtn_OnClick(2);</OnClick>
+                        </Scripts>
+                    </Button>
+                </Frames>
+            </Frame>
+
+            <Button name="$parentSet" inherits="DXBJBtnTemplate01" >
+                <Layers>
+                    <Layer level="overlay">
+                        <FontString name="$parentName" fonttype="BlackFont24" fontStyle="border" justifyH="center" text="$463" abs_x="120" abs_y="24">
+                            <Color r="255" g="249" b="226"/>
+                            <Anchors>
+                                <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                                    <Offset>
+                                        <AbsDimension x="0" y="0"/>
+                                    </Offset>
+                                </Anchor>
+                            </Anchors>
+                        </FontString>
+                    </Layer>
+                </Layers>
+                <Anchors>
+                    <Anchor point="right" relativePoint="right" relativeTo="$parent">
+                        <Offset>
+                            <AbsDimension x="-45" y="0"/>
+                        </Offset>
+                    </Anchor>
+                </Anchors>
+                <Scripts>
+                    <OnClick>TerrainEditMineralItemTemplateSetBtn_OnClick();</OnClick>
+                </Scripts>
+            </Button>
+        </Frames>
+    </Button>
+
+	##地形编辑主窗口
+	<Frame name="TerrainEditFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="10" abs_x="1280" abs_y="720">
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0" />
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+                <Texture name="$parentBkg" file="ui/white.png" color="80000000" stretchedge="true"/>
+			</Layer>
+		</Layers>
+		<Frames>
+            ##2. 右侧背景
+            <Frame name="$parentChenDi" abs_x="1159" abs_y="725" >
+                <Anchors>
+                    <Anchor point="topright" relativeTo="$parent" relativePoint="topright" >
+                        <Offset>
+                            <AbsDimension x="-8" y="-7"/>
+                        </Offset>
+                    </Anchor>
+                </Anchors>
+                <Layers>
+                    <Layer level="overlay">
+                        <Texture name="$parentBkg" inherits="BkgTemplate72" abs_x="1169" abs_y="728" />
+                    </Layer>
+                </Layers>
+            </Frame>
+
+			##3. 顶部:标题栏
+			<Frame name="$parentTop" abs_x="1159" abs_y="60">
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentChenDi" relativePoint="topright">
+                        <Offset>
+                            <AbsDimension x="0" y="3"/>
+                        </Offset>
+                    </Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban01.png" abs_x="355" abs_y="60">
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="3" y="3"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+						<FontString name="$parentTitle" fonttype="BlackFont46" fontStyle="border" shadowcolor="ff4e2b09" text="$9097" abs_x="265" abs_y="58">
+							<Color r="255" g="245" b="245"/>
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="50" y="10"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Frames>
+					<Button name="$parentCloseBtn" abs_x="53" abs_y="53">
+						<Anchors>
+							<Anchor point="topright" relativeTo="$parent" relativePoint="topright">
+								<Offset>
+										<AbsDimension x="-17" y="10"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+						<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" abs_x="48" abs_y="48">
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+								</Anchor>
+							</Anchors>
+						</PushedTexture>
+						<Scripts>
+							<OnClick>TerrainEditFrameTopCloseBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+				</Frames>
+			</Frame>
+
+            ##4. 左侧导航栏
+            <Frame name="$parentLeftFrame" abs_x="131" abs_y="460">
+                <Anchors>
+                    <Anchor point="topright" relativeTo="$parentTop" relativePoint="bottomleft">
+                        <Offset>
+                            <AbsDimension x="15" y="20" />
+                        </Offset>
+                    </Anchor>
+                </Anchors>
+                <Frames>
+                    <Button name="$parentBtn1" inherits="TerrainEditLeftBtnTemplate" id="1" />
+                    <Button name="$parentBtn2" inherits="TerrainEditLeftBtnTemplate" id="2" />
+                    <Button name="$parentBtn3" inherits="TerrainEditLeftBtnTemplate" id="3" />
+                    <Button name="$parentBtn4" inherits="TerrainEditLeftBtnTemplate" id="4" />
+                </Frames>
+            </Frame>
+
+			##5. body主体
+			<Frame name="$parentBody" abs_x="1169" abs_y="570" >
+				<Anchors>
+					<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentChenDi">
+						<Offset>
+							<AbsDimension x="0" y="65" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Frames>
+					##子页面1: 地貌生成
+					<Frame name="$parentPage1" rel_x="1.0" rel_y="1.0" hidden="true">
+						<Frames>
+                            ##中间：地貌展示
+							<Frame name="$parentCenteFrame" abs_x="721" abs_y="442" >
+                                <Anchors>
+                                    <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                                        <Offset>
+                                            <AbsDimension x="15" y="8" />
+                                        </Offset>
+                                    </Anchor>
+                                </Anchors>
+                                <Layers>
+                                    <Layer level="BACKGROUND">
+                                        <Texture name="$parentBkg" file="ui/mobile/texture/bigtex_comm/zdydx_beijign01.png" />
+										<TerrainPrewView name="$parentTerrainPrewView">
+											<Size>
+												<AbsDimension x="721" y="442"/>
+											</Size>
+											<Anchors>
+												<Anchor point="topleft" relativeTo="$parentBkg" relativePoint="topleft">
+													<Offset>
+														<AbsDimension x="0" y="0" />
+													</Offset>
+												</Anchor> 
+											</Anchors>
+										</TerrainPrewView>									 										
+                                        <FontString name="$parentTerrName" fonttype="BlackFont34" justifyH="left" text="草原地貌" abs_x="500" abs_y="34">
+                                            <Color r="255" g="253" b="233"/>
+                                            <Anchors>
+                                                <Anchor point="bottomleft" relativePoint="bottomleft" relativeTo="$parent">
+                                                    <Offset>
+                                                        <AbsDimension x="20" y="-50"/>
+                                                    </Offset>
+                                                </Anchor>
+                                            </Anchors>
+                                        </FontString>
+                                        <FontString name="$parentHeightTitle" fonttype="BlackFont20" justifyH="left" text="$10505" abs_x="500" abs_y="20">
+                                            <Color r="247" g="227" b="166"/>
+                                            <Anchors>
+                                                <Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentTerrName">
+                                                    <Offset>
+                                                        <AbsDimension x="0" y="8"/>
+                                                    </Offset>
+                                                </Anchor>
+                                            </Anchors>
+                                        </FontString>
+                                    </Layer>
+                                </Layers>								
+                            </Frame>
+
+                            ##右边: 设置
+                            <Frame name="$parentRightFrame" abs_x="411" abs_y="442" >
+                                <Anchors>
+                                    <Anchor point="topleft" relativePoint="topright" relativeTo="$parentCenteFrame">
+                                        <Offset>
+                                            <AbsDimension x="8" y="0" />
+                                        </Offset>
+                                    </Anchor>
+                                </Anchors>
+                                <Layers>
+                                    <Layer level="BACKGROUND">
+                                        <Texture name="$parentBkg" inherits="BkgTemplate3" />
+                                    </Layer>
+                                </Layers>
+                                <Frames>
+                                    ##高度
+                                    <Frame name="$parentHeight" abs_x="380" abs_y="130">
+                                        <Anchors>
+                                            <Anchor point="top" relativePoint="top" relativeTo="$parent">
+                                                <Offset>
+                                                    <AbsDimension x="0" y="0" />
+                                                </Offset>
+                                            </Anchor>
+                                        </Anchors>
+                                        <Layers>
+                                            <Layer level="BACKGROUND">
+                                                <FontString name="$parentHeightTitle" fonttype="BlackFont21" justifyH="left" text="$9102" abs_x="120" abs_y="21">
+                                                    <Color r="98" g="65" b="48"/>
+                                                    <Anchors>
+                                                        <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                                                            <Offset>
+                                                                <AbsDimension x="0" y="25"/>
+                                                            </Offset>
+                                                        </Anchor>
+                                                    </Anchors>
+                                                </FontString>
+                                                <FontString name="$parentRandHeightTitle" fonttype="BlackFont21" justifyH="left" text="$9103" abs_x="120" abs_y="21">
+                                                    <Color r="98" g="65" b="48"/>
+                                                    <Anchors>
+                                                        <Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentHeightTitle">
+                                                            <Offset>
+                                                                <AbsDimension x="0" y="38"/>
+                                                            </Offset>
+                                                        </Anchor>
+                                                    </Anchors>
+                                                </FontString>
+                                                <FontString name="$parentMinHeightTitle" fonttype="BlackFont19" justifyH="left" text="$9104" abs_x="230" abs_y="19">
+                                                    <Color r="98" g="65" b="48"/>
+                                                    <Anchors>
+                                                        <Anchor point="left" relativePoint="right" relativeTo="$parentRandHeightTitle">
+                                                            <Offset>
+                                                                <AbsDimension x="15" y="-12"/>
+                                                            </Offset>
+                                                        </Anchor>
+                                                    </Anchors>
+                                                </FontString>
+                                                <FontString name="$parentMaxHeightTitle" fonttype="BlackFont19" justifyH="left" text="$9105" abs_x="230" abs_y="19">
+                                                    <Color r="98" g="65" b="48"/>
+                                                    <Anchors>
+                                                        <Anchor point="left" relativePoint="right" relativeTo="$parentRandHeightTitle">
+                                                            <Offset>
+                                                                <AbsDimension x="15" y="12"/>
+                                                            </Offset>
+                                                        </Anchor>
+                                                    </Anchors>
+                                                </FontString>
+												<Texture name="$parentHeightBarBkg" file="ui/mobile/texture/uitex3.xml" uvname="szjm_diban04" abs_x="232" abs_y="26">
+													<Anchors>
+														<Anchor point="left" relativeTo="$parentHeightTitle" relativePoint="right">
+															<Offset>
+																<AbsDimension x="0" y="0" />
+															</Offset>
+														</Anchor>
+													</Anchors>	
+												</Texture>
+												<Texture name="$parentHeightBarBkg2" file="ui/mobile/texture/uitex3.xml" uvname="szjm_diban05" abs_x="232" abs_y="26">
+													<Anchors>
+														<Anchor point="left" relativePoint="left" relativeTo="$parentHeightBarBkg">
+															<Offset>
+																<AbsDimension x="0" y="0"/>
+															</Offset>
+														</Anchor>
+													</Anchors>	
+												</Texture>
+                                                <Texture name="$parentHeightBarBkg1" file="ui/mobile/texture/uitex3.xml" uvname="szjm_diban04" abs_x="232" abs_y="26">
+                                                    <Anchors>
+                                                        <Anchor point="left" relativePoint="left" relativeTo="$parentHeightBarBkg">
+                                                            <Offset>
+                                                                <AbsDimension x="0" y="0"/>
+                                                            </Offset>
+                                                        </Anchor>
+                                                    </Anchors>  
+                                                </Texture>
+                                            </Layer>
+                                        </Layers>
+                                        <Frames>										    
+											<DoubleSlider name="$parentHeightBar" minValue="32" maxValue="144" abs_x="232" abs_y="52">
+												<Anchors>
+														<Anchor point="left" relativeTo="$parentHeightBarBkg" relativePoint="left">
+															<Offset>
+																<AbsDimension x="0" y="0" />
+															</Offset>
+														</Anchor>
+												</Anchors>
+												<ThumbTexture1 name="$parentThumbTexture1" file="ui/mobile/texture/uitex3.xml" uvname="szjm_btn_huadong" abs_x="47" abs_y="52" />
+												<ThumbTexture2 name="$parentThumbTexture2" file="ui/mobile/texture/uitex3.xml" uvname="szjm_btn_huadong" abs_x="47" abs_y="52" />
+												<Scripts>
+													<OnValueChanged>TerrainSet_HeightBar_OnValueChanged();</OnValueChanged>
+                                                    <OnMouseUp>TerrainSet_HeightBar_OnMouseUp();</OnMouseUp>
+												</Scripts>
+											</DoubleSlider>
+                                        
+                                            <Frame name="$parentFGX" inherits="TerrainEditFrame_FengexianTemplate"/>
+                                        </Frames>
+                                    </Frame>
+
+                                    ##地表方块选择
+                                    <Frame name="$parentSurfaceBlock" abs_x="380" abs_y="96" >
+                                        <Anchors>
+                                            <Anchor point="top" relativePoint="bottom" relativeTo="$parentHeight">
+                                                <Offset>
+                                                    <AbsDimension x="0" y="0" />
+                                                </Offset>
+                                            </Anchor>
+                                        </Anchors>
+                                        <Layers>
+                                            <Layer level="BACKGROUND">
+                                                <FontString name="$parentName" fonttype="BlackFont20" justifyH="left" text="$9106" abs_x="150" abs_y="20">
+                                                    <Color r="98" g="65" b="48"/>
+                                                    <Anchors>
+                                                        <Anchor point="left" relativePoint="left" relativeTo="$parent">
+                                                            <Offset>
+                                                                <AbsDimension x="0" y="0"/>
+                                                            </Offset>
+                                                        </Anchor>
+                                                    </Anchors>
+                                                </FontString>
+                                            </Layer>
+                                        </Layers>
+                                        <Frames>
+                                            <Button name="$parentBtn" inherits="TerrainEditSelBtnTemplate" abs_x="60" abs_y="60">
+                                                <Anchors>
+                                                    <Anchor point="left" relativePoint="left" relativeTo="$parent">
+                                                        <Offset>
+                                                            <AbsDimension x="140" y="-5"/>
+                                                        </Offset>
+                                                    </Anchor>
+                                                </Anchors>
+                                            </Button>
+                                            <Frame name="$parentFGX" inherits="TerrainEditFrame_FengexianTemplate" />
+                                        </Frames>
+                                    </Frame>
+
+                                    ##填充层方块选择
+                                    <Frame name="$parentFillBlock" abs_x="380" abs_y="96" >
+                                        <Anchors>
+                                            <Anchor point="top" relativePoint="bottom" relativeTo="$parentSurfaceBlock">
+                                                <Offset>
+                                                    <AbsDimension x="0" y="0" />
+                                                </Offset>
+                                            </Anchor>
+                                        </Anchors>
+                                        <Layers>
+                                            <Layer level="BACKGROUND">
+                                                <FontString name="$parentName" fonttype="BlackFont20" justifyH="left" text="$9107" abs_x="150" abs_y="20">
+                                                    <Color r="98" g="65" b="48"/>
+                                                    <Anchors>
+                                                        <Anchor point="left" relativePoint="left" relativeTo="$parent">
+                                                            <Offset>
+                                                                <AbsDimension x="0" y="0"/>
+                                                            </Offset>
+                                                        </Anchor>
+                                                    </Anchors>
+                                                </FontString>
+                                            </Layer>
+                                        </Layers>
+                                        <Frames>
+                                            <Button name="$parentBtn" inherits="TerrainEditSelBtnTemplate" abs_x="60" abs_y="60">
+                                                <Anchors>
+                                                    <Anchor point="left" relativePoint="left" relativeTo="$parent">
+                                                        <Offset>
+                                                            <AbsDimension x="140" y="-5"/>
+                                                        </Offset>
+                                                    </Anchor>
+                                                </Anchors>
+                                            </Button>
+                                        </Frames>
+                                    </Frame>
+
+                                    ##填充层厚度
+                                    <Frame name="$parentFillHeight" inherits="TerrainEditNumSetBtnTemplate" >
+                                        <Anchors>
+                                            <Anchor point="top" relativePoint="bottom" relativeTo="$parentFillBlock">
+                                                <Offset>
+                                                    <AbsDimension x="0" y="0" />
+                                                </Offset>
+                                            </Anchor>
+                                        </Anchors>
+                                        <Frames>
+                                            <Frame name="$parentFGX" inherits="TerrainEditFrame_FengexianTemplate" />
+                                        </Frames>
+                                    </Frame>
+
+                                    ##地形生成概率
+                                    <Frame name="$parentProbability" inherits="TerrainEditNumSetBtnTemplate" >
+                                        <Anchors>
+                                            <Anchor point="top" relativePoint="bottom" relativeTo="$parentFillHeight">
+                                                <Offset>
+                                                    <AbsDimension x="0" y="0" />
+                                                </Offset>
+                                            </Anchor>
+                                        </Anchors>
+                                    </Frame>
+
+                                </Frames>
+                            </Frame>
+
+                            ##底部: 主地形选择
+                            <Frame name="$parentBottomFrame" abs_x="1140" abs_y="100" >
+                                <Anchors>
+                                    <Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentCenteFrame">
+                                        <Offset>
+                                            <AbsDimension x="0" y="10" />
+                                        </Offset>
+                                    </Anchor>
+                                </Anchors>
+                                <Frames>
+                                    <SlidingFrame name="TerrainFrameMainTerrainBox" slidingX="true" slideplane="$parentPlane" abs_x="1140" abs_y="100">
+                                        <Anchors>
+                                            <Anchor point="center" relativeTo="$parent" relativePoint="center" />
+                                        </Anchors>
+                                        <Frames>
+                                            <Frame name="$parentPlane" hidden="true" abs_x="1200" abs_y="100" />
+                                            <Button name="$parentBtn1" inherits="TerrainEditMainBtnTemplate" id="1" />
+                                            <Button name="$parentBtn2" inherits="TerrainEditMainBtnTemplate" id="2" />
+                                            <Button name="$parentBtn3" inherits="TerrainEditMainBtnTemplate" id="3" />
+                                            <Button name="$parentBtn4" inherits="TerrainEditMainBtnTemplate" id="4" />
+                                            <Button name="$parentBtn5" inherits="TerrainEditMainBtnTemplate" id="5" />
+                                            <Button name="$parentBtn6" inherits="TerrainEditMainBtnTemplate" id="6" />
+                                            <Button name="$parentBtn7" inherits="TerrainEditMainBtnTemplate" id="7" />
+                                            <Button name="$parentBtn8" inherits="TerrainEditMainBtnTemplate" id="8" />
+                                            <Button name="$parentBtn9" inherits="TerrainEditMainBtnTemplate" id="9"  />
+                                        </Frames>
+                                    </SlidingFrame>
+                                </Frames>
+                            </Frame>
+
+                            ##子地形选择
+                            <Frame name="$parentChildTerrFrame" abs_x="115" abs_y="390" >
+                                <Anchors>
+                                    <Anchor point="topright" relativePoint="topright" relativeTo="$parentCenteFrame">
+                                        <Offset>
+                                            <AbsDimension x="15" y="25" />
+                                        </Offset>
+                                    </Anchor>
+                                </Anchors>
+                                <Frames>
+                                    <SlidingFrame name="TerrainFrameChildTerrainBox" slidingY="true" slideplane="$parentPlane" abs_x="115" abs_y="390" >
+                                        <Anchors>
+                                            <Anchor point="center" relativeTo="$parent" relativePoint="center" />
+                                        </Anchors>
+                                        <Frames>
+                                            <Frame name="$parentPlane" hidden="true" abs_x="115" abs_y="390" />
+                                            <Button name="$parentBtn1" inherits="TerrainEditChildTerrBtnTemplate" id="1" />
+                                            <Button name="$parentBtn2" inherits="TerrainEditChildTerrBtnTemplate" id="2" />
+                                            <Button name="$parentBtn3" inherits="TerrainEditChildTerrBtnTemplate" id="3" />
+                                            <Button name="$parentBtn4" inherits="TerrainEditChildTerrBtnTemplate" id="4" />
+                                            <Button name="$parentBtn5" inherits="TerrainEditChildTerrBtnTemplate" id="5" />
+                                            <Button name="$parentBtn6" inherits="TerrainEditChildTerrBtnTemplate" id="6" />
+                                            <Button name="$parentBtn7" inherits="TerrainEditChildTerrBtnTemplate" id="7" />
+                                            <Button name="$parentBtn8" inherits="TerrainEditChildTerrBtnTemplate" id="8" />
+                                            <Button name="$parentBtn9" inherits="TerrainEditChildTerrBtnTemplate" id="9" />
+                                        </Frames>
+                                    </SlidingFrame>
+                                </Frames>
+                            </Frame>
+
+						</Frames>
+						<Scripts>
+							<OnShow>TerrainEditBodyPage1_OnShow();</OnShow>
+							<OnHide>TerrainEditBodyPage1_OnHide();</OnHide>
+						</Scripts>
+					</Frame>
+
+					##子页面2
+					<Frame name="$parentPage2" rel_x="1.0" rel_y="1.0" hidden="true">
+                        <Frames>
+                            <Frame name="$parentCenter"  abs_x="1022" abs_y="561">
+                                <Anchors>
+                                    <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                                        <Offset>
+                                            <AbsDimension x="12" y="5"/>
+                                        </Offset>
+                                    </Anchor>
+                                </Anchors>
+                                <Layers>
+                                    <Layer level="BACKGROUND">
+                                        <Texture name="$parentBkg" inherits="BkgTemplate3" />
+                                        <FontString name="$parentPlantTitle" fonttype="BlackFont30" justifyH="left" text="$9120" abs_x="400" abs_y="30">
+                                            <Color r="98" g="65" b="48"/>
+                                            <Anchors>
+                                                <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                                                    <Offset>
+                                                        <AbsDimension x="20" y="20"/>
+                                                    </Offset>
+                                                </Anchor>
+                                            </Anchors>
+                                        </FontString>
+                                        <FontString name="$parentDensityTitle" fonttype="BlackFont30" justifyH="center" text="$9121" abs_x="400" abs_y="30">
+                                            <Color r="98" g="65" b="48"/>
+                                            <Anchors>
+                                                <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                                                    <Offset>
+                                                        <AbsDimension x="530" y="20"/>
+                                                    </Offset>
+                                                </Anchor>
+                                            </Anchors>
+                                        </FontString>
+                                    </Layer>
+                                </Layers>
+                                <Frames>
+                                    ##条目列表
+                                    <SlidingFrame name="TerrainFrameSurfaceItemBox" slidingY="true" abs_x="990" abs_y="366" slideplane="$parentPlane" >
+                                        <Anchors>
+                                            <Anchor point="top" relativeTo="$parent" relativePoint="top" >
+                                                <Offset>
+                                                    <AbsDimension x="5" y="60"/>
+                                                </Offset>
+                                            </Anchor>
+                                        </Anchors>
+                                        <Frames>
+                                            <Frame name="$parentPlane" hidden="true" abs_x="990" abs_y="366" />
+                                            <Button name="$parent1" inherits="TerrainPlantItemTemplate" id="1" />
+                                            <Button name="$parent2" inherits="TerrainPlantItemTemplate" id="2" />
+                                            <Button name="$parent3" inherits="TerrainPlantItemTemplate" id="3" />
+                                            <Button name="$parent4" inherits="TerrainPlantItemTemplate" id="4" />
+                                            <Button name="$parent5" inherits="TerrainPlantItemTemplate" id="5" />
+                                            <Button name="$parent6" inherits="TerrainPlantItemTemplate" id="6" />
+                                            <Button name="$parent7" inherits="TerrainPlantItemTemplate" id="7" />
+                                            <Button name="$parent8" inherits="TerrainPlantItemTemplate" id="8" />
+                                            <Button name="$parent9" inherits="TerrainPlantItemTemplate" id="9" />
+                                            <Button name="$parent10" inherits="TerrainPlantItemTemplate" id="10" />
+                                            <Button name="$parent11" inherits="TerrainPlantItemTemplate" id="11" />
+                                            <Button name="$parent12" inherits="TerrainPlantItemTemplate" id="12" />
+                                            <Button name="$parent13" inherits="TerrainPlantItemTemplate" id="13" />
+                                            <Button name="$parent14" inherits="TerrainPlantItemTemplate" id="14" />
+                                            <Button name="$parent15" inherits="TerrainPlantItemTemplate" id="15" />
+                                            <Button name="$parent16" inherits="TerrainPlantItemTemplate" id="16" />
+                                            <Button name="$parent17" inherits="TerrainPlantItemTemplate" id="17" />
+                                            <Button name="$parent18" inherits="TerrainPlantItemTemplate" id="18" />
+                                            <Button name="$parent19" inherits="TerrainPlantItemTemplate" id="19" />
+                                            <Button name="$parent20" inherits="TerrainPlantItemTemplate" id="20" />
+                                            <Button name="$parent21" inherits="TerrainPlantItemTemplate" id="21" />
+                                            <Button name="$parent22" inherits="TerrainPlantItemTemplate" id="22" />
+                                            <Button name="$parent23" inherits="TerrainPlantItemTemplate" id="23" />
+                                            <Button name="$parent24" inherits="TerrainPlantItemTemplate" id="24" />
+                                            <Button name="$parent25" inherits="TerrainPlantItemTemplate" id="25" />
+                                            <Button name="$parent26" inherits="TerrainPlantItemTemplate" id="26" />
+                                            <Button name="$parent27" inherits="TerrainPlantItemTemplate" id="27" />
+                                            <Button name="$parent28" inherits="TerrainPlantItemTemplate" id="28" />
+                                            <Button name="$parent29" inherits="TerrainPlantItemTemplate" id="29" />
+                                            <Button name="$parent30" inherits="TerrainPlantItemTemplate" id="30" />
+                                            <Button name="$parent31" inherits="TerrainPlantItemTemplate" id="31" />
+                                            <Button name="$parent32" inherits="TerrainPlantItemTemplate" id="32" />
+                                            <Button name="$parent33" inherits="TerrainPlantItemTemplate" id="33" />
+                                            <Button name="$parent34" inherits="TerrainPlantItemTemplate" id="34" />
+                                            <Button name="$parent35" inherits="TerrainPlantItemTemplate" id="35" />
+                                            <Button name="$parent36" inherits="TerrainPlantItemTemplate" id="36" />
+                                            <Button name="$parent37" inherits="TerrainPlantItemTemplate" id="37" />
+                                            <Button name="$parent38" inherits="TerrainPlantItemTemplate" id="38" />
+                                            <Button name="$parent39" inherits="TerrainPlantItemTemplate" id="39" />
+                                            <Button name="$parent40" inherits="TerrainPlantItemTemplate" id="40" />
+                                            <Button name="$parent41" inherits="TerrainPlantItemTemplate" id="41" />
+                                            <Button name="$parent42" inherits="TerrainPlantItemTemplate" id="42" />
+                                            <Button name="$parent43" inherits="TerrainPlantItemTemplate" id="43" />
+                                            <Button name="$parent44" inherits="TerrainPlantItemTemplate" id="44" />
+                                            <Button name="$parent45" inherits="TerrainPlantItemTemplate" id="45" />
+                                            <Button name="$parent46" inherits="TerrainPlantItemTemplate" id="46" />
+                                            <Button name="$parent47" inherits="TerrainPlantItemTemplate" id="47" />
+                                            <Button name="$parent48" inherits="TerrainPlantItemTemplate" id="48" />
+                                            <Button name="$parent49" inherits="TerrainPlantItemTemplate" id="49" />
+                                            <Button name="$parent50" inherits="TerrainPlantItemTemplate" id="50" />
+
+                                            ##增加特性
+                                            <Button name="$parentAddNewBtn" abs_x="990" abs_y="113">
+                                                <Layers>
+                                                    <Layer level="BACKGROUND">
+                                                        <Texture name="$parentBkg" inherits="DXBJBkgTemplate02" />
+                                                        <Texture name="$parentIcon" file="ui/mobile/texture/uitex3.xml" uvname="wdcc_icon_tianjia.png" abs_x="55" abs_y="55">
+                                                            <Anchors>
+                                                                <Anchor point="left" relativePoint="left" relativeTo="$parent">
+                                                                    <Offset>
+                                                                        <AbsDimension x="36" y="0"/>
+                                                                    </Offset>
+                                                                </Anchor>
+                                                            </Anchors>
+                                                        </Texture>
+                                                        <FontString name="$parentName" fonttype="BlackFont26" justifyH="center" text="$6324" abs_x="400" abs_y="26">
+                                                            <Color r="98" g="65" b="48"/>
+                                                            <Anchors>
+                                                                <Anchor point="left" relativePoint="left" relativeTo="$parent">
+                                                                    <Offset>
+                                                                        <AbsDimension x="200" y="0"/>
+                                                                    </Offset>
+                                                                </Anchor>
+                                                            </Anchors>
+                                                        </FontString>
+                                                    </Layer>
+                                                </Layers>
+                                                <Scripts>
+                                                    <OnClick>TerrainFrameSurfaceItemBoxAddNewBtn_OnClick();</OnClick>
+                                                </Scripts>
+                                            </Button>
+                                        </Frames>
+                                    </SlidingFrame>
+                                    <Frame name="$parentBottomFGX" inherits="TerrainEditFrame_FengexianTemplate" abs_x="990" abs_y="2">
+                                        <Anchors>
+                                            <Anchor point="top" relativePoint="bottom" relativeTo="TerrainFrameSurfaceItemBox" >
+                                                <Offset>
+                                                    <AbsDimension x="0" y="30"/>
+                                                </Offset>
+                                            </Anchor>
+                                        </Anchors>
+                                    </Frame>
+                                    ##类别
+                                    <Frame name="$parentClassBtn" abs_x="900" abs_y="80" >
+                                        <Anchors>
+                                            <Anchor point="bottomleft" relativePoint="bottomleft" relativeTo="$parent" >
+                                                <Offset>
+                                                    <AbsDimension x="45" y="-10"/>
+                                                </Offset>
+                                            </Anchor>
+                                        </Anchors>
+                                        <Frames>
+                                            <Button name="$parent1" id="1" inherits="TerrainSurfaceClassBtnTemplate" />
+                                            <Button name="$parent2" id="2" inherits="TerrainSurfaceClassBtnTemplate"  />
+                                            <Button name="$parent3" id="3" inherits="TerrainSurfaceClassBtnTemplate"  />
+                                        </Frames>
+                                    </Frame>
+                                </Frames>
+                            </Frame>
+                            <Frame name="$parentRight"  abs_x="108" abs_y="556">
+                                <Anchors>
+                                    <Anchor point="topleft" relativePoint="topright" relativeTo="$parentCenter">
+                                        <Offset>
+                                            <AbsDimension x="10" y="3"/>
+                                        </Offset>
+                                    </Anchor>
+                                </Anchors>
+                                <Layers>
+                                    <Layer level="BACKGROUND">
+                                        <Texture name="$parentBkg" inherits="DXBJBkgTemplate01" />
+                                    </Layer>
+                                </Layers>
+                                <Frames>
+                                    ##地形
+                                    <SlidingFrame name="TerrainFrameSurfaceTerrainBox" slidingY="true" slideplane="$parentPlane" abs_x="115" abs_y="530">
+                                        <Anchors>
+                                            <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                                                <Offset>
+                                                    <AbsDimension x="-11" y="0"/>
+                                                </Offset>
+                                            </Anchor>
+                                        </Anchors>
+                                        <Frames>
+                                            <Frame name="$parentPlane" hidden="true" abs_x="115" abs_y="530" />
+                                            <Button name="$parent1" id="1" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent2" id="2" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent3" id="3" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent4" id="4" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent5" id="5" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent6" id="6" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent7" id="7" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent8" id="8" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent9" id="9" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent10" id="10" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent11" id="11" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent12" id="12" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent13" id="13" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent14" id="14" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent15" id="15" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent16" id="16" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent17" id="17" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent18" id="18" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent19" id="19" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent20" id="20" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent21" id="21" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent22" id="22" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent23" id="23" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent24" id="24" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent25" id="25" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent26" id="26" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent27" id="27" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent28" id="28" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent29" id="29" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent30" id="30" inherits="TerrainEditTerrainBtnTemplate" />
+                                        </Frames>
+                                    </SlidingFrame>
+                                </Frames>
+                            </Frame>
+                        </Frames>
+                        <Scripts>
+                            <OnShow>TerrainEditFrameChildPage2_OnShow();</OnShow>
+                        </Scripts>
+					</Frame>
+
+                    ##子页面3
+                    <Frame name="$parentPage3" rel_x="1.0" rel_y="1.0" hidden="true">
+                        <Frames>
+                            <Frame name="$parentCenter"  abs_x="1022" abs_y="561">
+                                <Anchors>
+                                    <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                                        <Offset>
+                                            <AbsDimension x="12" y="5"/>
+                                        </Offset>
+                                    </Anchor>
+                                </Anchors>
+                                <Layers>
+                                    <Layer level="BACKGROUND">
+                                        <Texture name="$parentBkg" inherits="BkgTemplate3" />
+                                    </Layer>
+                                </Layers>
+                                <Frames>
+                                    ##预览
+                                    <Frame name="$parentPreView" abs_x="994" abs_y="325">
+                                        <Anchors>
+                                            <Anchor point="top" relativePoint="top" relativeTo="$parent">
+                                                <Offset>
+                                                    <AbsDimension x="0" y="12"/>
+                                                </Offset>
+                                            </Anchor>
+                                        </Anchors>
+                                        <Layers>
+                                            <Layer level="BACKGROUND">
+                                                <Texture name="$parentBkg" file="ui/mobile/texture/bigtex_comm/zdydx_beijign02.png" />
+												<!--Texture name="$parentBkg" file="ui/mobile/texture/uitex.xml" uvname="zdydx_beijign02" /-->
+												<TerrainMonsterPreview name="$parentTerrainMonsterPreview">												
+													<Size>
+														<AbsDimension x="994" y="325"/>
+													</Size>
+													<Anchors>
+														<Anchor point="topleft" relativeTo="$parentBkg" relativePoint="topleft">
+															<Offset>
+																<AbsDimension x="0" y="0" />
+															</Offset>
+														</Anchor> 
+													</Anchors>										    	
+												</TerrainMonsterPreview>
+                                                <FontString name="$parentTitle" fonttype="BlackFont34" justifyH="left" text="$9130" abs_x="400" abs_y="34">
+                                                    <Color r="255" g="253" b="233"/>
+                                                    <Anchors>
+                                                        <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                                                            <Offset>
+                                                                <AbsDimension x="10" y="12"/>
+                                                            </Offset>
+                                                        </Anchor>
+                                                    </Anchors>
+                                                </FontString>
+                                                <FontString name="$parentMaxNum" fonttype="BlackFont20" justifyH="left" text="$9131" abs_x="400" abs_y="20" hidden="true">
+                                                    <Color r="247" g="227" b="166"/>
+                                                    <Anchors>
+                                                        <Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentTitle">
+                                                            <Offset>
+                                                                <AbsDimension x="0" y="10"/>
+                                                            </Offset>
+                                                        </Anchor>
+                                                    </Anchors>
+                                                </FontString>
+                                                ##测试用
+                                                <FontString name="$parentCurNum" fonttype="BlackFont20" justifyH="left" text="野人数量为: 0" abs_x="400" abs_y="20" hidden="true">
+                                                    <Color r="247" g="227" b="166"/>
+                                                    <Anchors>
+                                                        <Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentMaxNum">
+                                                            <Offset>
+                                                                <AbsDimension x="0" y="10"/>
+                                                            </Offset>
+                                                        </Anchor>
+                                                    </Anchors>
+                                                </FontString>
+                                            </Layer>
+                                        </Layers>									
+                                    </Frame>
+									
+
+                                    ##生物调节
+                                    <Frame name="$parentMonsterSet"  abs_x="993" abs_y="121">
+                                        <Anchors>
+                                            <Anchor point="bottomleft" relativePoint="bottomleft" relativeTo="$parent">
+                                                <Offset>
+                                                    <AbsDimension x="15" y="-95"/>
+                                                </Offset>
+                                            </Anchor>
+                                        </Anchors>
+                                        <Layers>
+                                            <Layer level="BACKGROUND">
+                                                <Texture name="$parentBkg" inherits="DXBJBkgTemplate01" />
+                                            </Layer>
+                                        </Layers>
+                                        <Frames>
+                                            ##数量调节
+                                            <Frame name="$parentNum"  abs_x="993" abs_y="121">
+                                                <Anchors>
+                                                    <Anchor point="left" relativePoint="left" relativeTo="$parent">
+                                                        <Offset>
+                                                            <AbsDimension x="0" y="0"/>
+                                                        </Offset>
+                                                    </Anchor>
+                                                </Anchors>
+                                                <Layers>
+                                                    <Layer level="BACKGROUND">
+                                                        <Texture name="$parentBkg" file="ui/mobile/texture/uitex4.xml" uvname="zdydx_diban05.png" abs_x="198" abs_y="121" />
+                                                    </Layer>
+                                                </Layers>
+                                                <Frames>
+                                                    <Button name="$parentAddBtn" abs_x="41" abs_y="44" >
+                                                        <Anchors>
+                                                            <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                                                                <Offset>
+                                                                    <AbsDimension x="30" y="53"/>
+                                                                </Offset>
+                                                            </Anchor>
+                                                        </Anchors>
+                                                        <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="zdydx_btn05.png"/>
+                                                        <PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="zdydx_btn05.png" abs_x="36" abs_y="38">
+                                                            <Anchors>
+                                                                <Anchor point="center" relativePoint="center" relativeTo="$parent" />
+                                                            </Anchors>
+                                                        </PushedTexture>
+                                                        <Scripts>
+                                                            <OnClick>TerrainEdit_MonsterSetNumAddBtn(1);</OnClick>
+                                                        </Scripts>
+                                                    </Button>
+                                                    <Button name="$parentSubBtn" abs_x="41" abs_y="44" >
+                                                        <Anchors>
+                                                            <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                                                                <Offset>
+                                                                    <AbsDimension x="126" y="53"/>
+                                                                </Offset>
+                                                            </Anchor>
+                                                        </Anchors>
+                                                        <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="zdydx_btn06.png"/>
+                                                        <PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="zdydx_btn06.png" abs_x="36" abs_y="38">
+                                                            <Anchors>
+                                                                <Anchor point="center" relativePoint="center" relativeTo="$parent" />
+                                                            </Anchors>
+                                                        </PushedTexture>
+                                                        <Scripts>
+                                                            <OnClick>TerrainEdit_MonsterSetNumAddBtn(2);</OnClick>
+                                                        </Scripts>
+                                                    </Button>
+                                                </Frames>
+                                            </Frame>
+
+                                            ##生物选择
+                                            <SlidingFrame name="TerrainFrameMonsterSelectBox" slidingX="true" slideplane="$parentPlane" abs_x="773" abs_y="121">
+                                                <Anchors>
+                                                    <Anchor point="right" relativePoint="right" relativeTo="$parent">
+                                                        <Offset>
+                                                            <AbsDimension x="-15" y="3"/>
+                                                        </Offset>
+                                                    </Anchor>
+                                                </Anchors>
+                                                <Frames>
+                                                    <Frame name="$parentPlane" hidden="true" abs_x="773" abs_y="121" />
+                                                    <Button name="$parentBtn1" id="1" inherits="TerrainEditMonsterBtnTemplate" />
+                                                    <Button name="$parentBtn2" id="2" inherits="TerrainEditMonsterBtnTemplate" />
+                                                    <Button name="$parentBtn3" id="3" inherits="TerrainEditMonsterBtnTemplate" />
+                                                    <Button name="$parentBtn4" id="4" inherits="TerrainEditMonsterBtnTemplate" />
+                                                    <Button name="$parentBtn5" id="5" inherits="TerrainEditMonsterBtnTemplate" />
+                                                    <Button name="$parentBtn6" id="6" inherits="TerrainEditMonsterBtnTemplate" />
+                                                    <Button name="$parentBtn7" id="7" inherits="TerrainEditMonsterBtnTemplate" />
+                                                    <Button name="$parentBtn8" id="8" inherits="TerrainEditMonsterBtnTemplate" />
+                                                    <Button name="$parentBtn9" id="9" inherits="TerrainEditMonsterBtnTemplate" />
+                                                    <Button name="$parentBtn10" id="10" inherits="TerrainEditMonsterBtnTemplate" />
+                                                    <Button name="$parentBtn11" id="11" inherits="TerrainEditMonsterBtnTemplate" />
+                                                    <Button name="$parentBtn12" id="12" inherits="TerrainEditMonsterBtnTemplate" />
+                                                    <Button name="$parentBtn13" id="13" inherits="TerrainEditMonsterBtnTemplate" />
+                                                    <Button name="$parentBtn14" id="14" inherits="TerrainEditMonsterBtnTemplate" />
+                                                    <Button name="$parentBtn15" id="15" inherits="TerrainEditMonsterBtnTemplate" />
+                                                    <Button name="$parentBtn16" id="16" inherits="TerrainEditMonsterBtnTemplate" />
+                                                    <Button name="$parentBtn17" id="17" inherits="TerrainEditMonsterBtnTemplate" />
+                                                    <Button name="$parentBtn18" id="18" inherits="TerrainEditMonsterBtnTemplate" />
+                                                    <Button name="$parentBtn19" id="19" inherits="TerrainEditMonsterBtnTemplate" />
+                                                    <Button name="$parentBtn20" id="20" inherits="TerrainEditMonsterBtnTemplate" />
+                                                </Frames>
+                                            </SlidingFrame>
+                                        </Frames>
+                                    </Frame>
+
+                                    ##类别
+                                    <Frame name="$parentClassBtn" abs_x="900" abs_y="80" >
+                                        <Anchors>
+                                            <Anchor point="bottomleft" relativePoint="bottomleft" relativeTo="$parent" >
+                                                <Offset>
+                                                    <AbsDimension x="45" y="-10"/>
+                                                </Offset>
+                                            </Anchor>
+                                        </Anchors>
+                                        <Frames>
+                                            <Button name="$parent1" id="1" inherits="TerrainSurfaceClassBtnTemplate" />
+                                            <Button name="$parent2" id="2" inherits="TerrainSurfaceClassBtnTemplate" />
+                                            <Button name="$parent3" id="3" inherits="TerrainSurfaceClassBtnTemplate" />
+                                            <Button name="$parent4" id="4" inherits="TerrainSurfaceClassBtnTemplate" />
+                                        </Frames>
+                                    </Frame>
+                                </Frames>
+                            </Frame>
+                            <Frame name="$parentRight"  abs_x="108" abs_y="556">
+                                <Anchors>
+                                    <Anchor point="topleft" relativePoint="topright" relativeTo="$parentCenter">
+                                        <Offset>
+                                            <AbsDimension x="10" y="3"/>
+                                        </Offset>
+                                    </Anchor>
+                                </Anchors>
+                                <Layers>
+                                    <Layer level="BACKGROUND">
+                                        <Texture name="$parentBkg" inherits="DXBJBkgTemplate01" />
+                                    </Layer>
+                                </Layers>
+                                <Frames>
+                                    ##地形
+                                    <SlidingFrame name="TerrainFrameMonsterTerrainBox" slidingY="true" slideplane="$parentPlane" abs_x="115" abs_y="530">
+                                        <Anchors>
+                                            <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                                                <Offset>
+                                                    <AbsDimension x="-11" y="0"/>
+                                                </Offset>
+                                            </Anchor>
+                                        </Anchors>
+                                        <Frames>
+                                            <Frame name="$parentPlane" hidden="true" abs_x="115" abs_y="530" />
+                                            <Button name="$parent1" id="1" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent2" id="2" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent3" id="3" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent4" id="4" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent5" id="5" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent6" id="6" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent7" id="7" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent8" id="8" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent9" id="9" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent10" id="10" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent11" id="11" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent12" id="12" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent13" id="13" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent14" id="14" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent15" id="15" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent16" id="16" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent17" id="17" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent18" id="18" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent19" id="19" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent20" id="20" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent21" id="21" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent22" id="22" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent23" id="23" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent24" id="24" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent25" id="25" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent26" id="26" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent27" id="27" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent28" id="28" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent29" id="29" inherits="TerrainEditTerrainBtnTemplate" />
+                                            <Button name="$parent30" id="30" inherits="TerrainEditTerrainBtnTemplate" />
+                                        </Frames>
+                                    </SlidingFrame>
+                                </Frames>
+                            </Frame>
+                        </Frames>
+                        <Scripts>
+                            <OnShow>TerrainEditFrameChildPage3_OnShow();</OnShow>							
+							<OnHide>TerrainEditFrameChildPage3_OnHide();</OnHide>
+                        </Scripts>
+                    </Frame>
+
+                    ##子页面4
+                    <Frame name="$parentPage4" rel_x="1.0" rel_y="1.0" hidden="true">
+                        <Frames>
+                            <Frame name="$parentBody"  abs_x="1142" abs_y="560">
+                                <Anchors>
+                                    <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                                        <Offset>
+                                            <AbsDimension x="0" y="0"/>
+                                        </Offset>
+                                    </Anchor>
+                                </Anchors>
+                                <Layers>
+                                    <Layer level="BACKGROUND">
+                                        <Texture name="$parentBkg" inherits="BkgTemplate3" />
+                                        <FontString name="$parentTitle1" fonttype="BlackFont30" justifyH="left" text="$9133" abs_x="300" abs_y="30">
+                                            <Color r="98" g="65" b="48"/>
+                                            <Anchors>
+                                                <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                                                    <Offset>
+                                                        <AbsDimension x="45" y="20"/>
+                                                    </Offset>
+                                                </Anchor>
+                                            </Anchors>
+                                        </FontString>
+                                        <FontString name="$parentTitle2" fonttype="BlackFont30" justifyH="center" text="$9134" abs_x="500" abs_y="30">
+                                            <Color r="98" g="65" b="48"/>
+                                            <Anchors>
+                                                <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                                                    <Offset>
+                                                        <AbsDimension x="260" y="20"/>
+                                                    </Offset>
+                                                </Anchor>
+                                            </Anchors>
+                                        </FontString>
+                                        <FontString name="$parentTitle3" fonttype="BlackFont30" justifyH="center" text="$463" abs_x="280" abs_y="30">
+                                            <Color r="98" g="65" b="48"/>
+                                            <Anchors>
+                                                <Anchor point="topright" relativePoint="topright" relativeTo="$parent">
+                                                    <Offset>
+                                                        <AbsDimension x="10" y="20"/>
+                                                    </Offset>
+                                                </Anchor>
+                                            </Anchors>
+                                        </FontString>
+                                    </Layer>
+                                </Layers>
+                                <Frames>
+                                    ##矿石条目
+                                    <SlidingFrame name="TerrainFrameMineralBox" slidingY="true" slideplane="$parentPlane" abs_x="1100" abs_y="485">
+                                        <Anchors>
+                                            <Anchor point="top" relativeTo="$parent" relativePoint="top" >
+                                                <Offset>
+                                                    <AbsDimension x="0" y="60"/>
+                                                </Offset>
+                                            </Anchor>
+                                        </Anchors>
+                                        <Frames>
+                                            <Frame name="$parentPlane" hidden="true" abs_x="1100" abs_y="485" />
+                                            <Button name="$parentItem1" id="1" inherits="TerrainEditMineralItemTemplate" />
+                                            <Button name="$parentItem2" id="2" inherits="TerrainEditMineralItemTemplate" />
+                                            <Button name="$parentItem3" id="3" inherits="TerrainEditMineralItemTemplate" />
+                                            <Button name="$parentItem4" id="4" inherits="TerrainEditMineralItemTemplate" />
+                                            <Button name="$parentItem5" id="5" inherits="TerrainEditMineralItemTemplate" />
+                                            <Button name="$parentItem6" id="6" inherits="TerrainEditMineralItemTemplate" />
+                                            <Button name="$parentItem7" id="7" inherits="TerrainEditMineralItemTemplate" />
+                                            <Button name="$parentItem8" id="8" inherits="TerrainEditMineralItemTemplate" />
+                                            <Button name="$parentItem9" id="9" inherits="TerrainEditMineralItemTemplate" />
+                                            <Button name="$parentItem10" id="10" inherits="TerrainEditMineralItemTemplate" />
+                                            <Button name="$parentItem11" id="11" inherits="TerrainEditMineralItemTemplate" />
+                                            <Button name="$parentItem12" id="12" inherits="TerrainEditMineralItemTemplate" />
+                                            <Button name="$parentItem13" id="13" inherits="TerrainEditMineralItemTemplate" />
+                                            <Button name="$parentItem14" id="14" inherits="TerrainEditMineralItemTemplate" />
+                                            <Button name="$parentItem15" id="15" inherits="TerrainEditMineralItemTemplate" />
+                                            <Button name="$parentItem16" id="16" inherits="TerrainEditMineralItemTemplate" />
+                                            <Button name="$parentItem17" id="17" inherits="TerrainEditMineralItemTemplate" />
+                                            <Button name="$parentItem18" id="18" inherits="TerrainEditMineralItemTemplate" />
+                                            <Button name="$parentItem19" id="19" inherits="TerrainEditMineralItemTemplate" />
+                                            <Button name="$parentItem20" id="20" inherits="TerrainEditMineralItemTemplate" />
+
+                                            ##增加矿物
+                                            <Button name="$parentAddNewBtn" abs_x="1100" abs_y="113">
+                                                <Layers>
+                                                    <Layer level="BACKGROUND">
+                                                        <Texture name="$parentBkg" inherits="DXBJBkgTemplate02" />
+                                                        <Texture name="$parentIcon" file="ui/mobile/texture/uitex3.xml" uvname="wdcc_icon_tianjia.png" abs_x="55" abs_y="55">
+                                                            <Anchors>
+                                                                <Anchor point="left" relativePoint="left" relativeTo="$parent">
+                                                                    <Offset>
+                                                                        <AbsDimension x="36" y="0"/>
+                                                                    </Offset>
+                                                                </Anchor>
+                                                            </Anchors>
+                                                        </Texture>
+                                                        <FontString name="$parentName" fonttype="BlackFont26" justifyH="center" text="$9135" abs_x="400" abs_y="26">
+                                                            <Color r="98" g="65" b="48"/>
+                                                            <Anchors>
+                                                                <Anchor point="left" relativePoint="left" relativeTo="$parent">
+                                                                    <Offset>
+                                                                        <AbsDimension x="200" y="0"/>
+                                                                    </Offset>
+                                                                </Anchor>
+                                                            </Anchors>
+                                                        </FontString>
+                                                    </Layer>
+                                                </Layers>
+                                                <Scripts>
+                                                    <OnClick>TerrainFrameMineralBoxAddNewBtn_OnClick();</OnClick>
+                                                </Scripts>
+                                            </Button>
+                                        </Frames>
+                                    </SlidingFrame>
+                                </Frames>
+                            </Frame>
+                        </Frames>
+                        <Scripts>
+                            <OnShow>TerrainEditFrameChildPage4_OnShow();</OnShow>
+                        </Scripts>
+                    </Frame>
+				</Frames>
+			</Frame>
+
+            ##4. 底部
+            <Frame name="$parentBottom" abs_x="1160" abs_y="75" >
+                <Anchors>
+                    <Anchor point="bottomright" relativePoint="bottomright" relativeTo="$parent">
+                        <Offset>
+                            <AbsDimension x="0" y="-10"/>
+                        </Offset>
+                    </Anchor>
+                </Anchors>
+                <Frames>
+                    ##恢复默认设置
+                    <Button name="$parentResetBtn" inherits="BtnTemplate6" >
+                        <Anchors>
+                            <Anchor point="left" relativePoint="left" relativeTo="$parent">
+                                <Offset>
+                                    <AbsDimension x="20" y="0"/>
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                        <Layers>
+                            <Layer level="overlay">
+                                <FontString name="$parentName" justifyH="center" fonttype="BlackFont30" fontStyle="border" text="$676" abs_x="190" abs_y="30">
+                                    <Color r="255" g="253" b="233"/>
+                                    <Anchors>
+                                        <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                                            <Offset>
+                                                <AbsDimension x="0" y="-1"/>
+                                            </Offset>
+                                        </Anchor>
+                                    </Anchors>
+                                </FontString>
+                            </Layer>
+                        </Layers>
+                        <Scripts>
+                            <OnClick>TerrainEditFrameBottomResetBtn_OnClick();</OnClick>
+                        </Scripts>
+                  </Button>
+
+                    ##保存
+                    <Button name="$parentSaveBtn" inherits="BtnTemplate7" >
+                        <Anchors>
+                            <Anchor point="right" relativePoint="right" relativeTo="$parent">
+                                <Offset>
+                                    <AbsDimension x="-20" y="0"/>
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                        <Layers>
+                            <Layer level="overlay">
+                                <FontString name="$parentName" justifyH="center" fonttype="BlackFont30" fontStyle="border" text="$3934" abs_x="190" abs_y="30">
+                                    <Color r="255" g="253" b="233"/>
+                                    <Anchors>
+                                        <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                                            <Offset>
+                                                <AbsDimension x="0" y="-1"/>
+                                            </Offset>
+                                        </Anchor>
+                                    </Anchors>
+                                </FontString>
+                            </Layer>
+                        </Layers>
+                        <Scripts>
+                            <OnClick>TerrainEditFrameBottomSaveBtn_OnClick();</OnClick>
+                        </Scripts>
+                  </Button>
+                </Frames>
+            </Frame>
+		</Frames>
+		<Scripts>
+			<OnShow>TerrainEditFrame_OnShow();</OnShow>
+			<OnHide>TerrainEditFrame_OnHide();</OnHide>
+            <OnLoad>TerrainEditFrame_OnLoad();</OnLoad>
+		</Scripts>
+	</Frame>
+
+    ##格子模板
+    <Button name="DXBJOriginalGridTemplate" virtual="true">
+        <Size>
+            <AbsDimension x="81" y="81"/>
+        </Size>
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture name="$parentBkg" file="ui/mobile/texture/uitex.xml" uvname="juese_gezi05"/>
+                <Texture name="$parentChecked" inherits="BkgTemplate53" hidden="true"/>
+                <Texture name="$parentIcon" file="items/apple.png" alphamode="alphablend">
+                    <Size>
+                        <AbsDimension x="65" y="65"/>
+                    </Size>
+                    <Anchors>
+                        <Anchor point="center" relativeTo="$parent" relativePoint="center">
+                            <Offset>
+                                <AbsDimension x="0" y="0" />
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </Texture>
+            </Layer>
+        </Layers>
+        <Frames>
+
+        </Frames>
+        <Scripts>
+            <OnClick>DXBJOriginalGridTemplate_OnClick();</OnClick>
+        </Scripts>
+    </Button>
+
+    ##标签模板
+    <Button name="DXBJEditorTabTemplate" virtual="true">
+        <Size>
+            <AbsDimension x="128" y="62"/>
+        </Size>
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture name="$parentNormal" inherits="BkgTemplate77"/>
+                <Texture name="$parentChecked" inherits="BkgTemplate78"/>
+                <FontString name="$parentName" fonttype="BlackFont28" justifyH="center" fontStyle="normal" text="$3929">
+                    <Color r="99" g="72" b="42"/>
+                    <Size>
+                        <AbsDimension x="110" y="35"/>
+                    </Size>
+                    <Anchors>
+                        <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="0" y="0"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+        <Scripts>
+            <OnClick>DXBJEditorTabTemplate_OnClick();</OnClick>
+        </Scripts>
+    </Button>
+
+    ##格子选择器
+    <Frame name="DXBJChooseOriginalFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="3000" input_transparent="false">
+        <Size>
+            <RelDimension x="1.0" y="1.0"/>
+        </Size>
+        <Anchors>
+            <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                <Offset>
+                    <AbsDimension x="0" y="0" />
+                </Offset>
+            </Anchor>
+        </Anchors>
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture name="$parentMask" file="ui/white.png" color="80000000" stretchedge="true"/>
+                <Texture name="$parentBkg" inherits="BkgTemplate1">
+                    <Size>
+                        <AbsDimension x="967" y="552"/>
+                    </Size>
+                    <Anchors>
+                        <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="0" y="0"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>  
+                </Texture>
+                <Texture name="$parentBkg2" inherits="BkgTemplate2" >
+                    <Size>
+                        <AbsDimension x="960" y="405"/>
+                    </Size>
+                    <Anchors>
+                        <Anchor point="top" relativePoint="top" relativeTo="$parentBkg">
+                            <Offset>
+                                <AbsDimension x="0" y="62"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>  
+                </Texture>
+                <Texture name="$parentBkg3" inherits="BkgTemplate3" >
+                    <Size>
+                        <AbsDimension x="774" y="384"/>
+                    </Size>
+                    <Anchors>
+                        <Anchor point="right" relativePoint="right" relativeTo="$parentBkg">
+                            <Offset>
+                                <AbsDimension x="-14" y="-10"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>  
+                </Texture>
+                <Texture name="$parentTitleBkg" inherits="BkgTemplate80" >
+                    <Size>
+                        <AbsDimension x="450" y="60"/>
+                    </Size>
+                    <Anchors>
+                        <Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+                            <Offset>
+                                <AbsDimension x="3" y="3"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>  
+                </Texture>
+                <FontString name="$parentTitle" fonttype="BlackFont40" fontStyle="border" shadowcolor="ff4e2b09" text="$3960">
+                    <Color r="255" g="245" b="245"/>
+                    <Size>
+                        <AbsDimension x="400" y="40"/>
+                    </Size>
+                    <Anchors>
+                        <Anchor point="left" relativePoint="left" relativeTo="$parentTitleBkg">
+                            <Offset>
+                                <AbsDimension x="15" y="0"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+        <Frames>
+            <Button name="$parentCloseBtn">
+                <Size>
+                    <AbsDimension x="53" y="53"/>
+                </Size>
+                <Anchors>
+                    <Anchor point="topright" relativeTo="$parentBkg" relativePoint="topright">
+                        <Offset>
+                            <AbsDimension x="-17" y="10"/>
+                        </Offset>
+                    </Anchor>
+                </Anchors>
+                <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+                <PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" >
+                    <Size>
+                        <AbsDimension x="41" y="41"/>
+                    </Size>
+                    <Anchors>
+                        <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                            <Offset>
+                                <AbsDimension x="0" y="0"/>
+                            </Offset>
+                        </Anchor>
+                    </Anchors>
+                </PushedTexture>
+                <Scripts>
+                    <OnClick>DXCJChooseOriginalFrameClose_OnClick();</OnClick>
+                </Scripts>
+            </Button>
+            <Button name="$parentOkBtn" inherits="BtnTemplate7" >
+                <Anchors>
+                    <Anchor point="bottomright" relativeTo="$parentBkg" relativePoint="bottomright">
+                        <Offset>
+                            <AbsDimension x="-20" y="-10"/>
+                        </Offset>
+                    </Anchor>
+                </Anchors>
+                <Layers>
+                    <Layer level="overlay">
+                        <FontString name="$parentName" fonttype="BlackFont30" justifyH="center" fontStyle="border" text="$3010">
+                            <Color r="254" g="249" b="224"/>
+                            <Size>
+                                <AbsDimension x="160" y="31"/>
+                            </Size>
+                            <Anchors>
+                                <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                                    <Offset>
+                                        <AbsDimension x="0" y="0"/>
+                                    </Offset>
+                                </Anchor>
+                            </Anchors>
+                        </FontString>
+                    </Layer>
+                </Layers>
+                <Scripts>
+                    <OnClick>DXCJChooseOriginalFrameOkBtn_OnClick();</OnClick>
+                </Scripts>
+            </Button>
+            <Frame name="$parentTabs" hidden="false">
+                <Size>
+                    <AbsDimension x="145" y="376"/>
+                </Size>
+                <Anchors>
+                    <Anchor point="right" relativePoint="left" relativeTo="$parentBkg3">
+                        <Offset>
+                            <AbsDimension x="-15" y="0"/>
+                        </Offset>
+                    </Anchor>
+                </Anchors>
+                <Layers>
+                    <Layer level="BACKGROUND">
+                        <Texture name="$parentBkg" inherits="BkgTemplate79" />
+                    </Layer>
+                </Layers>
+                <Frames>
+                    <Button name="$parent1" inherits="DXBJEditorTabTemplate" id="1">
+                        <Anchors>
+                            <Anchor point="top" relativeTo="$parent" relativePoint="top">
+                                <Offset>
+                                    <AbsDimension x="0" y="39"/>
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                    </Button>
+                    <Button name="$parent2" inherits="DXBJEditorTabTemplate" id="2">
+                        <Anchors>
+                            <Anchor point="top" relativeTo="$parent1" relativePoint="top">
+                                <Offset>
+                                    <AbsDimension x="0" y="72"/>
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                    </Button>
+                    <Button name="$parent3" inherits="DXBJEditorTabTemplate" id="3">
+                        <Anchors>
+                            <Anchor point="top" relativeTo="$parent2" relativePoint="top">
+                                <Offset>
+                                    <AbsDimension x="0" y="72"/>
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                    </Button>
+                    <Button name="$parent4" inherits="DXBJEditorTabTemplate" id="4">
+                        <Anchors>
+                            <Anchor point="top" relativeTo="$parent3" relativePoint="top">
+                                <Offset>
+                                    <AbsDimension x="0" y="72"/>
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                    </Button>
+                </Frames>
+            </Frame>
+            
+            <SlidingFrame name="DXBJOriginalGridBox" slidingY="true" slideplane="$parentPlane">
+                <Size>
+                    <AbsDimension x="755" y="333"/>
+                </Size>
+                <Anchors>
+                    <Anchor point="top" relativePoint="top" relativeTo="$parentBkg3">
+                        <Offset>
+                            <AbsDimension x="0" y="26"/>
+                        </Offset>
+                    </Anchor>
+                </Anchors>
+                <Frames>
+                    <Frame name="$parentPlane" hidden="true">
+                        <Size>
+                            <AbsDimension x="755" y="800"/>
+                        </Size>
+                    </Frame>
+                    <Button name="$parent1" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent2" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent3" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent4" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent5" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent6" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent7" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent8" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent9" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent10" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent11" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent12" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent13" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent14" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent15" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent16" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent17" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent18" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent19" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent20" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent21" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent22" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent23" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent24" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent25" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent26" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent27" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent28" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent29" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent30" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent31" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent32" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent33" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent34" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent35" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent36" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent37" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent38" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent39" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent40" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent41" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent42" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent43" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent44" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent45" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent46" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent47" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent48" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent49" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent50" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent51" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent52" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent53" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent54" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent55" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent56" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent57" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent58" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent59" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent60" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent61" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent62" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent63" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent64" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent65" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent66" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent67" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent68" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent69" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent70" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent71" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent72" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent73" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent74" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent75" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent76" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent77" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent78" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent79" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent80" inherits="DXBJOriginalGridTemplate"/>
+                    <Button name="$parent81" inherits="DXBJOriginalGridTemplate"/>
+                </Frames>
+            </SlidingFrame>
+        </Frames>
+        <Scripts>
+            <OnLoad>DXBJChooseOriginalFrame_OnLoad();</OnLoad>
+            <OnShow>DXBJChooseOriginalFrame_OnShow();</OnShow>
+            <OnHide>DXBJChooseOriginalFrame_OnHide();</OnHide>
+        </Scripts>
+    </Frame>
+
+    ##矿物高级属性
+    <Frame name="MineralSeniorSetFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="100" rel_x="1.0" rel_y="1.0">
+        <Layers>
+            <Layer level="background">
+                <Texture name="$parentBkg" file="ui/white.png" stretchedge="true" color="80000000" />
+            </Layer>
+        </Layers>
+        <Frames>
+            <Frame name="$parentBody" abs_x="967" abs_y="632">
+                <Anchors>
+                    <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                    </Anchor>
+                </Anchors>  
+                <Layers>
+                    <Layer level="background">
+                        <Texture name="$parentBkg" inherits="BkgTemplate72" />
+                        <Texture name="$parentTitleBkg" inherits="BkgTemplate80" abs_x="360" abs_y="60">
+                            <Anchors>
+                                <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                                    <Offset>
+                                        <AbsDimension x="3" y="3"/>
+                                    </Offset>
+                                </Anchor>
+                            </Anchors>  
+                        </Texture>
+                        <FontString name="$parentTitle" fonttype="BlackFont46" fontStyle="border" shadowcolor="ff4e2b09" text="$9146" abs_x="290" abs_y="58">
+                            <Color r="255" g="245" b="245"/>
+                            <Anchors>
+                                <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                                    <Offset>
+                                        <AbsDimension x="30" y="10"/>
+                                    </Offset>
+                                </Anchor>
+                            </Anchors>
+                        </FontString>
+                    </Layer>
+                </Layers>
+                <Frames>
+                    ##1. 关闭按钮
+                    <Button name="$parentCloseBtn" abs_x="53" abs_y="53">
+                        <Anchors>
+                            <Anchor point="topright" relativeTo="$parent" relativePoint="topright">
+                                <Offset>
+                                        <AbsDimension x="-17" y="10"/>
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                        <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+                        <PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" abs_x="48" abs_y="48">
+                            <Anchors>
+                                <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                                </Anchor>
+                            </Anchors>
+                        </PushedTexture>
+                        <Scripts>
+                            <OnClick>MineralSeniorSetFrameCloseBtn_OnClick();</OnClick>
+                        </Scripts>
+                    </Button>
+
+                    ##1. 删除
+                    <Button name="$parentDelBtn" inherits="BtnTemplate9">
+                        <Anchors>
+                            <Anchor point="bottomleft" relativeTo="$parent" relativePoint="bottomleft">
+                                <Offset>
+                                    <AbsDimension x="20" y="-20"/>
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                        <Layers>
+                            <Layer level="overlay">
+                                <FontString name="$parentName" fonttype="BlackFont30" justifyH="center" text="$3017" abs_x="160" abs_y="30">
+                                    <Color r="255" g="253" b="233"/>
+                                    <Anchors>
+                                        <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                                            <Offset>
+                                                <AbsDimension x="0" y="3"/>
+                                            </Offset>
+                                        </Anchor>
+                                    </Anchors>
+                                </FontString>
+                            </Layer>
+                        </Layers>
+                        <Scripts>
+                            <OnClick>MineralSeniorSetFrameBodyDelBtn_OnClick();</OnClick>
+                        </Scripts>
+                    </Button>
+
+                    ##2. 确认
+                    <Button name="$parentOkBtn" inherits="BtnTemplate3">
+                        <Anchors>
+                            <Anchor point="bottomright" relativeTo="$parent" relativePoint="bottomright">
+                                <Offset>
+                                    <AbsDimension x="-20" y="-20"/>
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                        <Layers>
+                            <Layer level="overlay">
+                                <FontString name="$parentName" fonttype="BlackFont30" justifyH="center" text="$381" abs_x="160" abs_y="30">
+                                    <Color r="255" g="253" b="233"/>
+                                    <Anchors>
+                                        <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                                            <Offset>
+                                                <AbsDimension x="0" y="3"/>
+                                            </Offset>
+                                        </Anchor>
+                                    </Anchors>
+                                </FontString>
+                            </Layer>
+                        </Layers>
+                        <Scripts>
+                            <OnClick>MineralSeniorSetFrameBodyOkBtn_OnClick();</OnClick>
+                        </Scripts>
+                    </Button>
+
+                    ##1. 替换方块
+                    <Frame name="$parentReplaceBlock" abs_x="370" abs_y="100">
+                        <Anchors>
+                            <Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+                                <Offset>
+                                        <AbsDimension x="110" y="80"/>
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                        <Layers>
+                            <Layer level="background">
+                                <FontString name="$parentTitle" fonttype="BlackFont26" justifyH="left" shadowcolor="ff4e2b09" text="$9136" abs_x="265" abs_y="26">
+                                    <Color r="98" g="65" b="48"/>
+                                    <Anchors>
+                                        <Anchor point="left" relativePoint="left" relativeTo="$parent">
+                                            <Offset>
+                                                <AbsDimension x="0" y="0"/>
+                                            </Offset>
+                                        </Anchor>
+                                    </Anchors>
+                                </FontString>
+                            </Layer>
+                        </Layers>
+                        <Frames>
+                            <Button name="$parentSelBtn" inherits="TerrainEditSelBtnTemplate" abs_x="98" abs_y="98">
+                                <Anchors>
+                                    <Anchor point="left" relativeTo="$parentTitle" relativePoint="right">
+                                        <Offset>
+                                            <AbsDimension x="0" y="0"/>
+                                        </Offset>
+                                    </Anchor>
+                                </Anchors>
+                            </Button>
+                        </Frames>
+                    </Frame>
+
+                    ##2. 出行方式(暂时无用)
+                    <Frame name="$parentGoWay" abs_x="575" abs_y="50" >
+                        <Anchors>
+                            <Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentReplaceBlock">
+                                <Offset>
+                                    <AbsDimension x="0" y="20"/>
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                        <Layers>
+                            <Layer level="BACKGROUND">
+                                <FontString name="$parentTitle" fonttype="BlackFont26" justifyH="left" shadowcolor="ff4e2b09" text="$9137" abs_x="265" abs_y="26">
+                                    <Color r="98" g="65" b="48"/>
+                                    <Anchors>
+                                        <Anchor point="left" relativePoint="left" relativeTo="$parent">
+                                        </Anchor>
+                                    </Anchors>
+                                </FontString>
+                                <FontString name="$parentDes" fonttype="BlackFont26" justifyH="left" shadowcolor="ff4e2b09" text="$9138" abs_x="265" abs_y="26">
+                                    <Color r="98" g="65" b="48"/>
+                                    <Anchors>
+                                        <Anchor point="left" relativePoint="right" relativeTo="$parentSwitch">
+                                            <Offset>
+                                                <AbsDimension x="10" y="0"/>
+                                            </Offset>
+                                        </Anchor>
+                                    </Anchors>
+                                </FontString>
+                            </Layer>
+                        </Layers>
+                        <Frames>
+                            <Button name="$parentSwitch" abs_x="111" abs_y="50">
+                                <Anchors>
+                                    <Anchor point="left" relativeTo="$parentTitle" relativePoint="right">
+                                        <Offset>
+                                            <AbsDimension x="0" y="0"/>
+                                        </Offset>
+                                    </Anchor>
+                                </Anchors>
+                                <Layers>
+                                    <Layer level="BACKGROUND">
+                                        <Texture name="$parentBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="szjm_huadongdiban01"/>
+                                        <Texture name="$parentPoint" file="ui/mobile/texture/uitcomm1.xml" uvname="szjm_huadongbtn01">
+                                            <Size>
+                                                <AbsDimension x="57" y="39"/>
+                                            </Size>
+                                            <Anchors>
+                                                <Anchor point="left" relativePoint="left" relativeTo="$parent">
+                                                    <Offset>
+                                                        <AbsDimension x="4" y="-3"/>
+                                                    </Offset>
+                                                </Anchor>
+                                            </Anchors>
+                                        </Texture>
+                                    </Layer>
+                                </Layers>
+                                <Scripts>
+                                    <OnClick>MineralSeniorSetFrameGoWaySwitchBtn_OnClick();</OnClick>
+                                </Scripts>
+                            </Button>
+                        </Frames>
+                    </Frame>
+
+                    ##3. 部分方式(暂时无用)
+                    <Frame name="$parentPart" abs_x="575" abs_y="50" >
+                        <Anchors>
+                            <Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentGoWay">
+                                <Offset>
+                                    <AbsDimension x="0" y="20"/>
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                        <Layers>
+                            <Layer level="BACKGROUND">
+                                <FontString name="$parentTitle" fonttype="BlackFont26" justifyH="left" shadowcolor="ff4e2b09" text="$9142" abs_x="265" abs_y="26">
+                                    <Color r="98" g="65" b="48"/>
+                                    <Anchors>
+                                        <Anchor point="left" relativePoint="left" relativeTo="$parent">
+                                        </Anchor>
+                                    </Anchors>
+                                </FontString>
+                            </Layer>
+                        </Layers>
+                        <Frames>
+                        </Frames>
+                    </Frame>
+
+                    ##4. 出现概率(暂时无用)
+                    <Frame name="$parentProbability" inherits="TerrainEditSignalSliderTemplate" id="1" >
+                        <Anchors>
+                            <Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentPart">
+                                <Offset>
+                                    <AbsDimension x="0" y="20"/>
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                    </Frame>
+
+                    ##5. 矿脉矿石数量
+                    <Frame name="$parentMaxNum" inherits="TerrainEditSignalSliderTemplate" id="1">
+                        <Anchors>
+                            <Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentReplaceBlock">
+                                <Offset>
+                                    <AbsDimension x="0" y="15"/>
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                    </Frame>
+
+                    ##6. 矿脉生成密度
+                    <Frame name="$parentVeinNum" inherits="TerrainEditSignalSliderTemplate" id="2">
+                        <Anchors>
+                            <Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentMaxNum">
+                                <Offset>
+                                    <AbsDimension x="0" y="15"/>
+                                </Offset>
+                            </Anchor>
+                        </Anchors>
+                    </Frame>
+                </Frames>
+            </Frame>
+        </Frames>
+        <Scripts>
+            <OnShow>MineralSeniorSetFrame_OnShow();</OnShow>
+            <OnHide>MineralSeniorSetFrame_OnHide();</OnHide>
+        </Scripts>
+    </Frame>
+</Ui>

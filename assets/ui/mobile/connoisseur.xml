@@ -1,0 +1,906 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<Ui>
+	<Script file="ui/mobile/connoisseur.lua" />
+	<Script file="ui/mobile/questions.lua" />
+	<Frame name="ConnoisseurHelpFrame" parent="UIClient" frameStrata="HIGH" framelevel="3500" hidden="true">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="-20" />
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/white.png" stretchedge="true" color="40000000">
+					<Size>
+						<RelDimension x="1.0" y="1.0"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentBkg1" inherits="BkgTemplate1" abs_x="961" abs_y="548">
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentChenDi" inherits="BkgTemplate21" abs_x="953" abs_y="485">
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentBkg1">
+							<Offset>
+								<AbsDimension x="0" y="-1"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="hdfl_diban01.png" abs_x="354" abs_y="60">
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg1">
+							<Offset>
+								<AbsDimension x="5" y="3"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentTitleIcon" file="ui/mobile/texture/uitex4.xml" uvname="dljm_icon02.png" abs_x="50" abs_y="73">
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentTitleBkg">
+							<Offset>
+								<AbsDimension x="25" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentTitle" fonttype="BlackFont46" fontStyle="border" shadowcolor="ff8f2200" text="$1266" abs_x="260" abs_y="46">
+					<Color r="255" g="253" b="233"/>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentTitleBkg">
+							<Offset>
+								<AbsDimension x="80" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Button name="$parentCloseBtn" abs_x="53" abs_y="53">
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentBkg1" relativePoint="topright">
+						<Offset>
+							<AbsDimension x="-17" y="10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" abs_x="41" abs_y="41">
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>ConnoisseurHelpFrameClose_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<SlidingFrame name="ConnoisseurHelpBox" slidingY="true" slideplane="$parentPlane" abs_x="890" abs_y="370">
+				<Anchors>
+					<Anchor point="top" relativePoint="top" relativeTo="$parentBkg1">
+						<Offset>
+							<AbsDimension x="0" y="80"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Frames>
+					<Frame name="$parentPlane" hidden="true" abs_x="890" abs_y="400" />		
+					<RichText name="$parentContent" lineInterval="5" multiLine="false" fonttype="BlackFont24" autoextend="false" input_transparent="true">
+						<Size>
+							<AbsDimension x="870" y="3000" />
+						</Size>
+						<Anchors>
+							<Anchor point="topleft" relativeTo="$parentPlane" relativePoint="topleft">
+								<Offset>
+									<AbsDimension x="10" y="0" />
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</RichText>				
+				</Frames>
+			</SlidingFrame>
+			<Button name="$parentOkBtn" hidden="false" abs_x="169" abs_y="55">
+				<Anchors>
+					<Anchor point="bottom" relativeTo="$parentBkg1" relativePoint="bottom">
+						<Offset>
+							<AbsDimension x="0" y="-20"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentText" fonttype="BlackFont28" justifyH="center" fontStyle="border" text="$4078" abs_x="150" abs_y="29">
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_anniu_huang.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_anniu_huang.png" abs_x="136" abs_y="44">
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>ConnoisseurHelpFrameClose_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+		</Frames>
+		<Scripts>
+			<OnLoad>ConnoisseurHelpFrame_OnLoad();</OnLoad>
+			<OnShow>MiniWorksHelpFrame_OnShow();</OnShow>
+		</Scripts>
+	</Frame>
+	<Frame name="AnswerTemplate" virtual="true" abs_x="706" abs_y="60">
+		<Layers>
+			<Layer level="background">
+				<Texture name="$parentHightLight" file="ui/mobile/texture/uitex2.xml" uvname="fjxx_xuanzhong" hidden="true"/>
+				<Texture name="$parentTickBkg" file="ui/mobile/texture/uitex3.xml" uvname="cjsj_diban05" abs_x="45" abs_y="45">
+					<Anchors>
+				      	<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+					        <Offset>
+					          	<AbsDimension x="14" y="11"/>
+					        </Offset>
+				     	</Anchor>
+				    </Anchors>			
+				</Texture>
+				<Texture name="$parentTick" file="ui/mobile/texture/uitex3.xml" uvname="cjsj_gou" hidden="true" abs_x="46" abs_y="38">
+					<Size>
+						<AbsDimension x="46" y="38"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentTickBkg">
+							<Offset>
+								<AbsDimension x="7" y="-4"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+			</Layer>
+		</Layers>
+		<Frames>
+			<RichText name="$parentContent" lineInterval="5" multiLine="true" fonttype="BlackFont24" autoextend="true" input_transparent="true">
+				<Size>
+					<AbsDimension x="630" y="130" />
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativePoint="topright" relativeTo="$parentTickBkg">
+						<Offset>
+							<AbsDimension x="12" y="8"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</RichText>
+		</Frames>
+		<Scripts>
+			<Onclick>AnswerTemplate_OnClick();</Onclick>
+		</Scripts>
+	</Frame>
+
+	<Frame name="QuestionnaireFrame" parent="UIClient" frameStrata="HIGH" hidden="true" framelevel="2400">
+	    <Size>
+	      <RelDimension x="1.0" y="1.0"/>
+	    </Size>
+	    <Anchors>
+	      	<Anchor point="center" relativePoint="center" relativeTo="$parent">
+		        <Offset>
+		          	<AbsDimension x="0" y="0"/>
+		        </Offset>
+	     	</Anchor>
+	    </Anchors>
+
+	    <Layers>
+	      	<Layer level="BACKGROUND">
+	        	<Texture name="$parentMask" file="ui/white.png" color="40000000" stretchedge="true"/>
+		        <Texture name="$parentBkg1" file="ui/mobile/texture/bigtex_comm/czjm_xinzhi.png" abs_x="939" abs_y="598">
+		          	<Anchors>
+		            	<Anchor point="center" relativePoint="center" relativeTo="$parent">
+		              		<Offset>
+		                		<AbsDimension x="0" y="0"/>
+		              		</Offset>
+		            	</Anchor>
+		          	</Anchors>
+		        </Texture>
+		        <FontString name="$parentPage" fonttype="BlackFont24" justifyH="center" text="1/22">
+					<Color r="107" g="66" b="32"/>
+					<Size>
+						<AbsDimension x="300" y="24"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentBkg1">
+							<Offset>
+								<AbsDimension x="0" y="-55"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+	      	</Layer>
+	    </Layers>
+    	<Frames>
+	     	<Button name="$parentCloseBtn" abs_x="49" abs_y="54">
+		        <Anchors>
+		          	<Anchor point="topright" relativePoint="topright" relativeTo="$parentBkg1">
+		            	<Offset>
+		             		<AbsDimension x="-85" y="45"/>
+		            	</Offset>
+		          	</Anchor>
+		        </Anchors>
+	        	<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="jyzw_button_cha.png" />
+	        	<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="jyzw_button_cha.png" abs_x="46" abs_y="51">
+	          		<Anchors>
+	            		<Anchor point="center" relativePoint="center" relativeTo="$parent">
+	              			<Offset>
+	                			<AbsDimension x="0" y="0"/>
+	              			</Offset>
+	            		</Anchor>
+	          		</Anchors>
+	        	</PushedTexture>
+	        	<Scripts>
+	          		<OnClick>QuestionnaireFrameCloseBtn_OnClick();</OnClick>
+	        	</Scripts>
+	      	</Button>
+	      	<Frame name="$parentContent" abs_x="666" abs_y="385">
+	      		<Anchors>
+		          	<Anchor point="top" relativePoint="top" relativeTo="$parentBkg1">
+		            	<Offset>
+		             		<AbsDimension x="0" y="100"/>
+		            	</Offset>
+		          	</Anchor>
+		        </Anchors>
+		        <Layers>
+		        	<Layer level="background">
+		        		<FontString name="$parentTitle" fonttype="BlackFont30" text="$171" autowrap="true">
+							<Color r="107" g="66" b="32"/>
+							<Size>
+								<AbsDimension x="665" y="60"/>
+							</Size>
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+		        	</Layer>
+		        </Layers>
+		        <Frames>
+		        	<Frame name="$parentAnswer1" inherits="AnswerTemplate" id="1"/>
+		        	<Frame name="$parentAnswer2" inherits="AnswerTemplate" id="2"/>
+		        	<Frame name="$parentAnswer3" inherits="AnswerTemplate" id="3"/>
+
+		        </Frames>
+	      	</Frame>
+	      	<Button name="$parentPreQBtn" inherits="BtnTemplate5" >
+	      		<Anchors>
+            		<Anchor point="bottomright" relativePoint="bottom" relativeTo="$parentBkg1">
+              			<Offset>
+                			<AbsDimension x="-165" y="-40"/>
+              			</Offset>
+            		</Anchor>
+          		</Anchors>
+          		<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentName" justifyH="center" fonttype="BlackFont24" text="$1268" fontStyle="border">
+							<Color r="254" g="250" b="228"/>
+							<Size>
+								<AbsDimension x="135" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+          		<Scripts>
+          			<Onclick>QuestionnaireFramePreQBtn_OnClick();</Onclick>
+          		</Scripts>
+	      	</Button>
+	      	<Button name="$parentNextQBtn" inherits="BtnTemplate5" >
+	      		<Anchors>
+            		<Anchor point="bottomleft" relativePoint="bottom" relativeTo="$parentBkg1">
+              			<Offset>
+                			<AbsDimension x="165" y="-40"/>
+              			</Offset>
+            		</Anchor>
+          		</Anchors>
+          		<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentName" justifyH="center" fonttype="BlackFont24" text="$1269" fontStyle="border">
+							<Color r="254" g="250" b="228"/>
+							<Size>
+								<AbsDimension x="135" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+          		<Scripts>
+          			<Onclick>QuestionnaireFrameNextQBtn_OnClick();</Onclick>
+          		</Scripts>
+	      	</Button>
+	      	<Button name="$parentOkBtn" inherits="BtnTemplate3" hidden="true">
+	      		<Anchors>
+            		<Anchor point="bottomleft" relativePoint="bottom" relativeTo="$parentBkg1">
+              			<Offset>
+                			<AbsDimension x="165" y="-40"/>
+              			</Offset>
+            		</Anchor>
+          		</Anchors>
+          		<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentName" justifyH="center" fonttype="BlackFont24" text="$661" fontStyle="border">
+							<Color r="254" g="250" b="228"/>
+							<Size>
+								<AbsDimension x="135" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+          		<Scripts>
+          			<Onclick>QuestionnaireFrameOkBtn_OnClick();</Onclick>
+          		</Scripts>
+	      	</Button>
+	    </Frames>
+		
+	    <Scripts>
+	    	<OnLoad>QuestionnaireFrame_OnLoad();</OnLoad>
+	    </Scripts>
+	</Frame>
+
+	<Frame name="ConnoisseurTestFailFrame" parent="UIClient" frameStrata="HIGH" hidden="true" framelevel="3400">
+	    <Size>
+	      <RelDimension x="1.0" y="1.0"/>
+	    </Size>
+	    <Anchors>
+	      	<Anchor point="center" relativePoint="center" relativeTo="$parent">
+		        <Offset>
+		          	<AbsDimension x="0" y="0"/>
+		        </Offset>
+	     	</Anchor>
+	    </Anchors>
+
+	    <Layers>
+	      	<Layer level="BACKGROUND">
+	        	<Texture name="$parentMask" file="ui/white.png" color="40000000" stretchedge="true"/>
+		        <Texture name="$parentBkg1" inherits="BkgTemplate8" abs_x="616" abs_y="432">
+		          	<Anchors>
+		            	<Anchor point="center" relativePoint="center" relativeTo="$parent">
+		              		<Offset>
+		                		<AbsDimension x="0" y="0"/>
+		              		</Offset>
+		            	</Anchor>
+		          	</Anchors>
+		        </Texture>
+		        <Texture name="$parentBkg2" inherits="BkgTemplate3" abs_x="590" abs_y="337">
+		          	<Anchors>
+		            	<Anchor point="top" relativePoint="top" relativeTo="$parentBkg1">
+		              		<Offset>
+		                		<AbsDimension x="0" y="13"/>
+		              		</Offset>
+		            	</Anchor>
+		          	</Anchors>
+		        </Texture>
+		        <FontString name="$parentDesc1" fonttype="BlackFont34" justifyH="center" text="$1275">
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="450" y="30"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentBkg2">
+							<Offset>
+								<AbsDimension x="0" y="133"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentDesc2" fonttype="BlackFont24" justifyH="center" text="$1276">
+					<Color r="161" g="83" b="27"/>
+					<Size>
+						<AbsDimension x="450" y="80"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentBkg2">
+							<Offset>
+								<AbsDimension x="0" y="200"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+	      	</Layer>
+	    </Layers>
+    	<Frames>
+    		<Button name="$parentGiveUpBtn" inherits="BtnTemplate9">
+		        <Anchors>
+		          	<Anchor point="bottomright" relativePoint="bottom" relativeTo="$parentBkg1">
+		            	<Offset>
+		             		<AbsDimension x="-45" y="-17"/>
+		            	</Offset>
+		          	</Anchor>
+		        </Anchors>
+		        <Layers>
+		        	<Layer level="overlay">
+		        		<FontString name="$parentName" justifyH="center" fonttype="BlackFont24" text="$1277" fontStyle="border">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="135" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+		        	</Layer>
+		        </Layers>
+	        	<Scripts>
+	          		<OnClick>ConnoisseurTestFailFrameGiveUpBtn_OnClick();</OnClick>
+	        	</Scripts>
+	      	</Button>
+	     	<Button name="$parentModifyBtn" inherits="BtnTemplate5">
+		        <Anchors>
+		          	<Anchor point="bottomleft" relativePoint="bottom" relativeTo="$parentBkg1">
+		            	<Offset>
+		             		<AbsDimension x="45" y="-17"/>
+		            	</Offset>
+		          	</Anchor>
+		        </Anchors>
+		        <Layers>
+		        	<Layer level="overlay">
+		        		<FontString name="$parentName" justifyH="center" fonttype="BlackFont24" text="$1278" fontStyle="border">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="135" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+		        	</Layer>
+		        </Layers>
+	        	<Scripts>
+	          		<OnClick>ConnoisseurTestFailFrameModifyBtn_OnClick();</OnClick>
+	        	</Scripts>
+	      	</Button>
+	    </Frames>
+	</Frame>
+	<Frame name="ConnoisseurTestPassFrame" parent="UIClient" frameStrata="HIGH" hidden="true" framelevel="3400">
+	    <Size>
+	      <RelDimension x="1.0" y="1.0"/>
+	    </Size>
+	    <Anchors>
+	      	<Anchor point="center" relativePoint="center" relativeTo="$parent">
+		        <Offset>
+		          	<AbsDimension x="0" y="0"/>
+		        </Offset>
+	     	</Anchor>
+	    </Anchors>
+
+	    <Layers>
+	      	<Layer level="BACKGROUND">
+	        	<Texture name="$parentMask" file="ui/white.png" color="40000000" stretchedge="true"/>
+		        <Texture name="$parentBkg1" inherits="BkgTemplate8" abs_x="616" abs_y="432">
+		          	<Anchors>
+		            	<Anchor point="center" relativePoint="center" relativeTo="$parent">
+		              		<Offset>
+		                		<AbsDimension x="0" y="0"/>
+		              		</Offset>
+		            	</Anchor>
+		          	</Anchors>
+		        </Texture>
+		        <Texture name="$parentBkg2" inherits="BkgTemplate3" abs_x="590" abs_y="337">
+		          	<Anchors>
+		            	<Anchor point="top" relativePoint="top" relativeTo="$parentBkg1">
+		              		<Offset>
+		                		<AbsDimension x="0" y="13"/>
+		              		</Offset>
+		            	</Anchor>
+		          	</Anchors>
+		        </Texture>
+		        <FontString name="$parentDesc1" fonttype="BlackFont30" justifyH="center" text="$1272">
+					<Color r="180" g="110" b="62"/>
+					<Size>
+						<AbsDimension x="450" y="30"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentBkg2">
+							<Offset>
+								<AbsDimension x="0" y="25"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitex.xml" uvname="cwjsj_caidai.png" abs_x="375" abs_y="76">
+		          	<Anchors>
+		            	<Anchor point="top" relativePoint="top" relativeTo="$parentBkg2">
+		              		<Offset>
+		                		<AbsDimension x="0" y="73"/>
+		              		</Offset>
+		            	</Anchor>
+		          	</Anchors>
+		        </Texture>
+		        <FontString name="$parentTitle" fonttype="BlackFont34" justifyH="center" text="$1273">
+					<Color r="254" g="249" b="209"/>
+					<Size>
+						<AbsDimension x="260" y="35"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentTitleBkg">
+							<Offset>
+								<AbsDimension x="0" y="9"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentDesc2" fonttype="BlackFont21" justifyH="center" text="$1274" autowrap="true">
+					<Color r="137" g="91" b="59"/>
+					<Size>
+						<AbsDimension x="450" y="70"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentBkg2">
+							<Offset>
+								<AbsDimension x="0" y="180"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+	      	</Layer>
+	    </Layers>
+    	<Frames>
+    		<RichText name="$parentIns" fonttype="BlackFont21" autoextend="true" input_transparent="true">
+				<Size>
+					<AbsDimension x="300" y="22" />
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativePoint="top" relativeTo="$parentBkg2">
+						<Offset>
+							<AbsDimension x="-50" y="258"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Scripts>
+					<OnClick>ConnoisseurTestPassFrameHelpBtn_OnClick();</OnClick>
+				</Scripts>
+			</RichText>
+			<Button name="$parentHelpBtn" abs_x="23" abs_y="25">
+		        <Anchors>
+		          	<Anchor point="left" relativePoint="left" relativeTo="$parentIns">
+		            	<Offset>
+		             		<AbsDimension x="110" y="-2"/>
+		            	</Offset>
+		          	</Anchor>
+		        </Anchors>
+		        <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="cjsj_wenhao.png" />
+	        	<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="cjsj_wenhao.png" abs_x="20" abs_y="22">
+	          		<Anchors>
+	            		<Anchor point="center" relativePoint="center" relativeTo="$parent">
+	              			<Offset>
+	                			<AbsDimension x="0" y="0"/>
+	              			</Offset>
+	            		</Anchor>
+	          		</Anchors>
+	        	</PushedTexture>
+	        	<Scripts>
+	          		<OnClick>ConnoisseurTestPassFrameHelpBtn_OnClick();</OnClick>
+	        	</Scripts>
+	      	</Button>
+	     	<Button name="$parentOkBtn" inherits="BtnTemplate5">
+		        <Anchors>
+		          	<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentBkg1">
+		            	<Offset>
+		             		<AbsDimension x="0" y="-17"/>
+		            	</Offset>
+		          	</Anchor>
+		        </Anchors>
+		        <Layers>
+		        	<Layer level="overlay">
+		        		<FontString name="$parentName" justifyH="center" fonttype="BlackFont30" text="$180" fontStyle="border">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="135" y="31"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+		        	</Layer>
+		        </Layers>
+	        	<Scripts>
+	          		<OnClick>ConnoisseurTestPassFrameOkBtn_OnClick();</OnClick>
+	        	</Scripts>
+	      	</Button>
+	    </Frames>
+		
+	    <Scripts>
+	    	<OnLoad>ConnoisseurTestPassFrame_OnLoad();</OnLoad>
+	    </Scripts>
+	</Frame>
+
+	<Frame name="ConnoisseurInfoFrame" parent="UIClient" frameStrata="HIGH" hidden="true" framelevel="3400">
+	    <Size>
+	      <RelDimension x="1.0" y="1.0"/>
+	    </Size>
+	    <Anchors>
+	      	<Anchor point="center" relativePoint="center" relativeTo="$parent">
+		        <Offset>
+		          	<AbsDimension x="0" y="0"/>
+		        </Offset>
+	     	</Anchor>
+	    </Anchors>
+
+	    <Layers>
+	      	<Layer level="BACKGROUND">
+	        	<Texture name="$parentMask" file="ui/white.png" color="40000000" stretchedge="true"/>
+		        <Texture name="$parentBkg1" inherits="BkgTemplate8" abs_x="616" abs_y="432">
+		          	<Anchors>
+		            	<Anchor point="center" relativePoint="center" relativeTo="$parent">
+		              		<Offset>
+		                		<AbsDimension x="0" y="0"/>
+		              		</Offset>
+		            	</Anchor>
+		          	</Anchors>
+		        </Texture>
+		        <Texture name="$parentBkg2" inherits="BkgTemplate3" abs_x="590" abs_y="337">
+		          	<Anchors>
+		            	<Anchor point="top" relativePoint="top" relativeTo="$parentBkg1">
+		              		<Offset>
+		                		<AbsDimension x="0" y="13"/>
+		              		</Offset>
+		            	</Anchor>
+		          	</Anchors>
+		        </Texture>
+				<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitex.xml" uvname="cwjsj_caidai.png" abs_x="375" abs_y="76">
+		          	<Anchors>
+		            	<Anchor point="top" relativePoint="top" relativeTo="$parentBkg2">
+		              		<Offset>
+		                		<AbsDimension x="0" y="50"/>
+		              		</Offset>
+		            	</Anchor>
+		          	</Anchors>
+		        </Texture>
+		        <FontString name="$parentTitle" fonttype="BlackFont34" justifyH="center" text="$1273">
+					<Color r="254" g="249" b="209"/>
+					<Size>
+						<AbsDimension x="260" y="35"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentTitleBkg">
+							<Offset>
+								<AbsDimension x="0" y="9"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentGrowthTitle" fonttype="BlackFont24" justifyH="right" text="$1281">
+					<Color r="137" g="91" b="59"/>
+					<Size>
+						<AbsDimension x="250" y="24"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topright" relativePoint="topleft" relativeTo="$parentBkg2">
+							<Offset>
+								<AbsDimension x="275" y="155"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentGrowthBkg" file="ui/mobile/texture/uitex4.xml" uvname="grzx_diban02.png" abs_x="75" abs_y="25">
+		          	<Anchors>
+		            	<Anchor point="left" relativePoint="right" relativeTo="$parentGrowthTitle">
+		              		<Offset>
+		                		<AbsDimension x="5" y="0"/>
+		              		</Offset>
+		            	</Anchor>
+		          	</Anchors>
+		        </Texture>
+				<FontString name="$parentGrowthVal" fonttype="BlackFont24" justifyH="center" text="30">
+					<Color r="254" g="249" b="209"/>
+					<Size>
+						<AbsDimension x="70" y="24"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentGrowthBkg">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentGrowthUnit" fonttype="BlackFont24" text="$437">
+					<Color r="137" g="91" b="59"/>
+					<Size>
+						<AbsDimension x="250" y="24"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentGrowthBkg">
+							<Offset>
+								<AbsDimension x="7" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentPrestigeTitle" fonttype="BlackFont24" justifyH="right" text="$1282">
+					<Color r="137" g="91" b="59"/>
+					<Size>
+						<AbsDimension x="250" y="24"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentGrowthTitle">
+							<Offset>
+								<AbsDimension x="0" y="46"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentPrestigeBkg" file="ui/mobile/texture/uitex4.xml" uvname="grzx_diban02.png" abs_x="75" abs_y="25">
+		          	<Anchors>
+		            	<Anchor point="left" relativePoint="right" relativeTo="$parentPrestigeTitle">
+		              		<Offset>
+		                		<AbsDimension x="5" y="0"/>
+		              		</Offset>
+		            	</Anchor>
+		          	</Anchors>
+		        </Texture>
+				<FontString name="$parentPrestigeVal" fonttype="BlackFont24" justifyH="center" text="30">
+					<Color r="254" g="249" b="209"/>
+					<Size>
+						<AbsDimension x="70" y="24"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentPrestigeBkg">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentPrestigeUnit" fonttype="BlackFont24" text="$437">
+					<Color r="137" g="91" b="59"/>
+					<Size>
+						<AbsDimension x="250" y="24"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentPrestigeBkg">
+							<Offset>
+								<AbsDimension x="7" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+	      	</Layer>
+	    </Layers>
+    	<Frames>
+    		<RichText name="$parentIns" fonttype="BlackFont21" autoextend="true" input_transparent="true">
+				<Size>
+					<AbsDimension x="300" y="22" />
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativePoint="top" relativeTo="$parentBkg2">
+						<Offset>
+							<AbsDimension x="-50" y="258"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Scripts>
+					<OnClick>ConnoisseurTestPassFrameHelpBtn_OnClick();</OnClick>
+				</Scripts>
+			</RichText>
+			<Button name="$parentHelpBtn" abs_x="23" abs_y="25">
+		        <Anchors>
+		          	<Anchor point="left" relativePoint="left" relativeTo="$parentIns">
+		            	<Offset>
+		             		<AbsDimension x="110" y="-2"/>
+		            	</Offset>
+		          	</Anchor>
+		        </Anchors>
+		        <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="cjsj_wenhao.png" />
+	        	<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="cjsj_wenhao.png" abs_x="20" abs_y="22">
+	          		<Anchors>
+	            		<Anchor point="center" relativePoint="center" relativeTo="$parent">
+	              			<Offset>
+	                			<AbsDimension x="0" y="0"/>
+	              			</Offset>
+	            		</Anchor>
+	          		</Anchors>
+	        	</PushedTexture>
+	        	<Scripts>
+	          		<OnClick>ConnoisseurTestPassFrameHelpBtn_OnClick();</OnClick>
+	        	</Scripts>
+	      	</Button>
+	     	<Button name="$parentOkBtn" inherits="BtnTemplate5">
+		        <Anchors>
+		          	<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentBkg1">
+		            	<Offset>
+		             		<AbsDimension x="0" y="-17"/>
+		            	</Offset>
+		          	</Anchor>
+		        </Anchors>
+		        <Layers>
+		        	<Layer level="overlay">
+		        		<FontString name="$parentName" justifyH="center" fonttype="BlackFont30" text="$180" fontStyle="border">
+							<Color r="255" g="255" b="255"/>
+							<Size>
+								<AbsDimension x="135" y="31"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+		        	</Layer>
+		        </Layers>
+	        	<Scripts>
+	          		<OnClick>ConnoisseurInfoFrameOkBtn_OnClick();</OnClick>
+	        	</Scripts>
+	      	</Button>
+	    </Frames>
+		
+	    <Scripts>
+	    	<OnLoad>ConnoisseurInfoFrame_OnLoad();</OnLoad>
+	    	<OnShow>ConnoisseurInfoFrame_OnShow();</OnShow>
+	    </Scripts>
+	</Frame>
+</Ui>

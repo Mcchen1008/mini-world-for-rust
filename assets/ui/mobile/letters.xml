@@ -1,0 +1,429 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<Ui>
+	<Script file="ui/mobile/letters.lua" />
+  
+  <Frame name="SepratingLineTemplate" virtual="true">
+    <Size>
+      <AbsDimension x="900" y="1"/>
+    </Size>
+    <Layers>
+      <Layer level="BACKGROUND">
+        <Texture name="$parentTex" file="ui/mobile/texture/uitex.xml" uvname="" />
+      </Layer>
+    </Layers>
+  </Frame>
+  
+  <Frame name="LettersFrame" parent="UIClient" frameStrata="HIGH" hidden="true" framelevel="2400">
+    <Size>
+      <RelDimension x="1.0" y="1.0"/>
+    </Size>
+    <Anchors>
+      <Anchor point="center" relativePoint="center" relativeTo="$parent">
+        <Offset>
+          <AbsDimension x="0" y="0"/>
+        </Offset>
+      </Anchor>
+    </Anchors>
+    <Layers>
+      <Layer level="BACKGROUND">
+        <Texture name="$parentMask" file="ui/white.png" color="40000000" stretchedge="true"/>
+        <Texture name="$parentBkg1" file="ui/mobile/texture/bigtex_comm/czjm_xinzhi.png">
+          <Size>
+            <AbsDimension x="1130" y="630"/>
+          </Size>
+          <Anchors>
+            <Anchor point="center" relativePoint="center" relativeTo="$parent">
+              <Offset>
+                <AbsDimension x="0" y="0"/>
+              </Offset>
+            </Anchor>
+          </Anchors>
+        </Texture>
+      </Layer>
+    </Layers>
+    <Frames>
+      <Button name="$parentCloseBtn">
+        <Size>
+          <AbsDimension x="53" y="53"/>
+        </Size>
+        <Anchors>
+          <Anchor point="topright" relativePoint="topright" relativeTo="$parentBkg1">
+            <Offset>
+              <AbsDimension x="-100" y="50"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+        <PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi02.png">
+          <Size>
+            <AbsDimension x="32" y="32"/>
+          </Size>
+          <Anchors>
+            <Anchor point="center" relativePoint="center" relativeTo="$parent">
+              <Offset>
+                <AbsDimension x="0" y="0"/>
+              </Offset>
+            </Anchor>
+          </Anchors>
+        </PushedTexture>
+        <Scripts>
+          <OnClick>LettersFrameSaveBtn_OnClick(false);</OnClick>
+        </Scripts>
+      </Button>
+      <Button name="$parentClearBtn" inherits="BtnTemplate1" framelevel="2401">
+        <Anchors>
+          <Anchor point="bottomright" relativePoint="bottomleft" relativeTo="$parentSaveBtn">
+            <Offset>
+              <AbsDimension x="-10" y="0"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Layers>
+          <Layer level="overlay">
+            <FontString name="$parentFont" fonttype="BlackFont30" justifyH="center" fontStyle="border" shadowcolor="ff23440b" text="$4731">
+              <Color r="255" g="253" b="233"/>
+              <Size>
+                <AbsDimension x="150" y="30"/>
+              </Size>
+              <Anchors>
+                <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                  <Offset>
+                    <AbsDimension x="0" y="0"/>
+                  </Offset>
+                </Anchor>
+              </Anchors>
+            </FontString>
+          </Layer>
+        </Layers>
+        <Scripts>
+          <OnClick>LettersFrameClearBtn_OnClick();</OnClick>
+        </Scripts>
+      </Button>
+      <Button name="$parentSaveBtn" inherits="BtnTemplate1" framelevel="2401">
+        <Anchors>
+          <Anchor point="center" relativePoint="center" relativeTo="$parentBkg1">
+            <Offset>
+              <AbsDimension x="0" y="240"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <Layers>
+          <Layer level="overlay">
+            <FontString name="$parentFont" fonttype="BlackFont30" justifyH="center" fontStyle="border" shadowcolor="ff23440b" text="$3934">
+              <Color r="255" g="253" b="233"/>
+              <Size>
+                <AbsDimension x="150" y="30"/>
+              </Size>
+              <Anchors>
+                <Anchor point="center" relativePoint="center" relativeTo="$parent">
+                  <Offset>
+                    <AbsDimension x="0" y="0"/>
+                  </Offset>
+                </Anchor>
+              </Anchors>
+            </FontString>
+          </Layer>
+        </Layers>
+        <Scripts>
+          <OnClick>LettersFrameSaveBtn_OnClick(true);</OnClick>
+        </Scripts>
+      </Button>
+      <Button name="$parentTranslateBtn" framelevel="2401" hidden="true">
+        <Size>
+          <AbsDimension x="40" y="40"/>
+        </Size>
+        <Anchors>
+          <Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg1">
+            <Offset>
+              <AbsDimension x="148" y="67"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+        <NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex2.xml" uvname="hy_trans"/>
+        <PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex2.xml" uvname="hy_trans">
+            <Size>
+                <AbsDimension x="38" y="38"/>
+            </Size>
+            <Anchors>
+                <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                    <Offset>
+                        <AbsDimension x="0" y="0"/>
+                    </Offset>
+                </Anchor>
+            </Anchors>
+        </PushedTexture>
+        <Scripts>
+            <OnClick>LettersTranslateBtn_OnClick();</OnClick>
+        </Scripts>
+      </Button>
+      
+      <Frame name="$parentMain">
+        <Size>
+          <AbsDimension x="840" y="370"/>
+        </Size>
+        <Anchors>
+          <Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg1">
+            <Offset>
+              <AbsDimension x="148" y="130"/>
+            </Offset>
+          </Anchor>
+        </Anchors>
+
+        <Frames>
+          <Frame name="LettersTitle2" hidden="true">
+            <Size>
+              <AbsDimension x="700" y="50"/>
+            </Size>
+            <Anchors>
+              <Anchor point="bottom" relativePoint="top" relativeTo="$parent">
+                <Offset>
+                  <AbsDimension x="-10" y="-14"/>
+                </Offset>
+              </Anchor>
+            </Anchors>
+            <Layers>
+              <Layer level="BACKGROUND">
+                <FontString name="LettersTitle2Text" fonttype="BlackFont30" justifyW="center" justifyH="center" hidden="false">
+                  <Color r="132" g="96" b="72" />
+                  <Size>
+                    <AbsDimension x="800" y="50"/>
+                  </Size>
+                  <Anchors>
+                    <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                      <Offset>
+                        <AbsDimension x="0" y="0"/>
+                      </Offset>
+                    </Anchor>
+                  </Anchors>
+                </FontString>
+              </Layer>
+            </Layers>
+          </Frame>
+ 
+          <EditBox name="LettersTitle" letters="120" multiLine="false" editMethod="527" hidden="false" justifyW="center" justifyH="center">
+            <Size>
+              <AbsDimension x="700" y="50"/>
+            </Size>
+            <Anchors>
+              <Anchor point="bottom" relativePoint="top" relativeTo="$parent">
+                <Offset>
+                  <AbsDimension x="-10" y="-14"/>
+                </Offset>
+              </Anchor>
+            </Anchors>
+            <FontString name="$parentFont" fonttype="BlackFont30" justifyW="center" justifyH="center">
+              <Color r="132" g="96" b="72" />
+            </FontString>
+            <FontString name="$parentDefault" justifyW="center" justifyH="center" default="true" fonttype="BlackFont30" text="$6075" textcolor="ffac967b"/>
+            <Scripts>
+              <OnFocusLost>LettersTitle_OnFocusLost();</OnFocusLost>
+              <OnFocusGained>LettersTitle_OnFocusGained();</OnFocusGained>
+              <OnTabPressed platform="pc">LettersTitle_OnTabPressed();</OnTabPressed>
+            </Scripts>
+          </EditBox>
+          <RichText name="LettersAuthor" lineInterval="5" multiLine="false" fonttype="BlackFont18" autoextend="false" justifyW="right" input_transparent="true" hidden="false">
+            <Size>
+              <AbsDimension x="300" y="30"/>
+            </Size>
+            <Anchors>
+              <Anchor point="topleft" relativePoint="topright" relativeTo="LettersFrameSaveBtn">
+                <Offset>
+                  <AbsDimension x="200" y="15"/>
+                </Offset>
+              </Anchor>
+            </Anchors>
+          </RichText>
+
+
+          <SlidingFrame name="LettersSlidingFrame2" slidingY="true" justifyW="center" slideplane="LettersContext2" hidden="false">
+            <Size>
+              <AbsDimension x="840" y="378"/>
+            </Size>
+            <Anchors>
+              <Anchor point="topleft" relativePoint="topleft" relativeTo="LettersFrameMain">
+                <Offset>
+                  <AbsDimension x="0" y="0"/>
+                </Offset>
+              </Anchor>
+            </Anchors>
+            <Frames>
+              <MultiEditBox name="LettersContext2" slidername="LettersSlidingFrame2" letters="2500" multiLine="false" editMethod="527" justifyW="center" input_transparent="true">
+                <Anchors>
+                  <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                    <Offset>
+                      <AbsDimension x="0" y="0"/>
+                    </Offset>
+                  </Anchor>
+                </Anchors>
+                <Size>
+                  <AbsDimension x="840" y="1200"/>
+                </Size>
+                <textcolor r="132" g="96" b="72"/>
+                <FontString name="$parentFont" fonttype="BlackFont18" >
+                  <Color r="132" g="96" b="72"/>
+                </FontString>
+                <FontString name="$parentDefault" justifyH="center" default="true" fonttype="BlackFont18" text="$6076" textcolor="ffac967b"/>
+              </MultiEditBox>
+              <Frame name="SepratingLine51" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine52" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine53" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine54" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine55" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine56" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine57" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine58" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine59" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine60" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine61" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine62" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine63" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine64" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine65" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine66" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine67" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine68" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine69" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine70" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine71" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine72" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine73" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine74" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine75" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine76" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine77" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine78" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine79" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine80" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine81" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine82" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine83" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine84" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine85" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine86" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine87" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine88" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine89" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine90" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine91" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine92" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine93" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine94" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine95" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine96" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine97" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine98" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine99" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine100" inherits="SepratingLineTemplate" />
+            </Frames>
+          </SlidingFrame>
+          
+          <SlidingFrame name="LettersSlidingFrame" slidingY="true" justifyW="center" slideplane="LettersContext" hidden="false">
+            <Size>
+              <AbsDimension x="840" y="378"/>
+            </Size>
+            <Anchors>
+              <Anchor point="topleft" relativePoint="topleft" relativeTo="LettersFrameMain">
+                <Offset>
+                  <AbsDimension x="0" y="0"/>
+                </Offset>
+              </Anchor>
+            </Anchors>
+            <Frames>
+              <MultiEditBox name="LettersContext" slidername="LettersSlidingFrame" letters="2500" multiLine="false" editMethod="527" justifyW="center">
+                <Anchors>
+                  <Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+                    <Offset>
+                      <AbsDimension x="0" y="0"/>
+                    </Offset>
+                  </Anchor>
+                </Anchors>
+                <Size>
+                  <AbsDimension x="840" y="1200"/>
+                </Size>
+                <textcolor r="132" g="96" b="72"/>
+                <FontString name="$parentFont" fonttype="BlackFont18" >
+                  <Color r="132" g="96" b="72"/>
+                </FontString>
+                <FontString name="$parentDefault" justifyH="center" default="true" fonttype="BlackFont18" text="$6076" textcolor="ffac967b"/>
+                <Scripts>
+                  <OnFocusLost>LettersContext_OnFocusLost();</OnFocusLost>
+                  <OnFocusGained>LettersContext_OnFocusGained();</OnFocusGained>
+                  <OnTabPressed platform="pc">LettersContext_OnTabPressed();</OnTabPressed>
+                </Scripts>
+              </MultiEditBox>
+              <RichText name="LettersContextTip" lineInterval="4" multiLine="false" fonttype="BlackFont18" input_transparent="true" hidden="true">
+                <Size>
+                  <AbsDimension x="480" y="140"/>
+                </Size>
+                <Anchors>
+                  <Anchor point="topleft" relativePoint="topleft" relativeTo="LettersContext">
+                    <Offset>
+                      <AbsDimension x="0" y="4"/>
+                    </Offset>
+                  </Anchor>
+                </Anchors>
+              </RichText>
+              <Frame name="SepratingLine1" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine2" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine3" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine4" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine5" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine6" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine7" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine8" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine9" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine10" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine11" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine12" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine13" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine14" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine15" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine16" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine17" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine18" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine19" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine20" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine21" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine22" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine23" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine24" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine25" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine26" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine27" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine28" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine29" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine30" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine31" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine32" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine33" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine34" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine35" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine36" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine37" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine38" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine39" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine40" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine41" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine42" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine43" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine44" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine45" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine46" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine47" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine48" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine49" inherits="SepratingLineTemplate" />
+              <Frame name="SepratingLine50" inherits="SepratingLineTemplate" />
+           </Frames>
+          </SlidingFrame>
+      </Frames>
+      </Frame>
+    </Frames>
+    <Scripts>
+      <OnLoad>LettersFrame_OnLoad();</OnLoad>
+      <OnShow>LettersFrame_OnShow();</OnShow>
+      <OnHide>LettersFrame_OnHide();</OnHide>
+      <OnEvent>LettersFrame_OnEvent();</OnEvent>
+      <OnUpdate>LettersFrame_OnUpdate();</OnUpdate>
+    </Scripts>
+	</Frame>
+</Ui>

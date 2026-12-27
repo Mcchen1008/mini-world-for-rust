@@ -1,0 +1,457 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<Ui>
+	<Script file="ui/mobile/repair.lua" />
+	<Frame name="RepairFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="10">
+		<Size>
+			<AbsDimension x="992" y="577"/>
+		</Size>
+		<Anchors>
+			<Anchor point="bottom" relativePoint="top" relativeTo="PlayShortcut">
+				<Offset>
+					<AbsDimension x="0" y="-15" />
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" inherits="BkgTemplate18"/>
+				<Texture name="$parentTitleBkg"file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban01.png">
+					<Size>
+						<AbsDimension x="355" y="60"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="2" y="5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentTitle" fonttype="BlackFont46" fontStyle="border" text="$3502" shadowcolor="ff6A3A0C">
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="300" y="46"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentTitleBkg">
+							<Offset>
+								<AbsDimension x="90" y="-3"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentVLine" inherits="LineTemplate1">
+					<Size>
+						<AbsDimension x="69" y="508"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="531" y="62"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentTips1" justifyH="center" fonttype="BlackFont30" text="$3046">
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="245" y="30"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="topleft" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="285" y="78"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentTopBkg" inherits="BkgTemplate3">
+					<Size>
+						<AbsDimension x="527" y="185"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="bottom" relativeTo="$parentTips1">
+							<Offset>
+								<AbsDimension x="0" y="12"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentTips2" justifyH="center" fonttype="BlackFont30" text="$3030">
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="125" y="30"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentTips1">
+							<Offset>
+								<AbsDimension x="0" y="250"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentBottomBkg" inherits="BkgTemplate3">
+					<Size>
+						<AbsDimension x="527" y="185"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="bottom" relativeTo="$parentTips2">
+							<Offset>
+								<AbsDimension x="0" y="12"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>							
+				<Texture name="$parentArrow" file="ui/mobile/texture/uitex3.xml" uvname="tzjm_jiantou03">
+					<Size>
+						<AbsDimension x="77" y="53"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="750" y="190"/>
+							</Offset>
+						</Anchor>
+					</Anchors>		
+				</Texture>
+				<Texture name="$parentAdd" file="ui/mobile/texture/uitex3.xml" uvname="tzjm_jiahao">
+					<Size>
+						<AbsDimension x="83" y="83"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="656" y="303"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentDurTitle" fonttype="BlackFont24" text="$557" hidden="true">
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="80" y="25"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="650" y="107"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentDuration" fonttype="BlackFont24" text="">
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="125" y="25"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentDurTitle">
+							<Offset>
+								<AbsDimension x="0" y="5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentDurTitle1" fonttype="BlackFont24" text="$557" hidden="true">
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="80" y="25"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topright" relativeTo="$parentDurTitle">
+							<Offset>
+								<AbsDimension x="110" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentDuration1" fonttype="BlackFont24" text="">
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="125" y="25"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentDurTitle1">
+							<Offset>
+								<AbsDimension x="0" y="5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Button name="$parentCloseBtn">
+				<Size>
+					<AbsDimension x="53" y="53"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentBkg" relativePoint="topright">
+						<Offset>
+							<AbsDimension x="-17" y="11"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" >
+					<Size>
+						<AbsDimension x="42" y="42"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>RepairFrameCloseBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			# id待定
+			<Button name="$parentRepairItem1" inherits="PackGridBtnTemplate" id="15001">
+				<Size>
+					<AbsDimension x="89" y="89"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+						<Offset>
+							<AbsDimension x="652" y="172" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<Texture name="$parentBrokenLine" file="ui/mobile/texture/uitex3.xml" uvname="fmt_jiantou">
+							<Size>
+								<AbsDimension x="69" y="45"/>
+							</Size>
+							<Anchors>
+								<Anchor point="right" relativePoint="left" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="-12" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>		
+						</Texture>
+					</Layer>
+				</Layers>
+			</Button>
+			<Button name="$parentRepairItem2" inherits="PackGridBtnTemplate" id="15002">
+				<Size>
+					<AbsDimension x="89" y="89"/>
+				</Size>
+				<Anchors>
+					<Anchor point="top" relativePoint="bottom" relativeTo="$parentRepairItem1">
+						<Offset>
+							<AbsDimension x="0" y="165" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<Texture name="$parentBrokenLine" file="ui/mobile/texture/uitex3.xml" uvname="fmt_jiantou">
+							<Size>
+								<AbsDimension x="69" y="45"/>
+							</Size>
+							<Anchors>
+								<Anchor point="right" relativePoint="left" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="-12" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+					</Layer>
+				</Layers>
+			</Button>
+				
+			<Button name="$parentRepairItem3" inherits="PackGridBtnTemplate" id="15003">
+				<Size>
+					<AbsDimension x="89" y="89"/>
+				</Size>
+				<Anchors>
+					<Anchor point="left" relativePoint="right" relativeTo="$parentRepairItem1">
+						<Offset>
+							<AbsDimension x="93" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</Button>
+			<SlidingFrame name="WaitRepairBox" slidingY="true" slideplane="$parentPlane">
+				<Size>
+					<AbsDimension x="503" y="166"/>
+				</Size>
+				<Anchors>
+				<Anchor point="top" relativePoint="top" relativeTo="$parentTopBkg">
+						<Offset>
+							<AbsDimension x="0" y="10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Frames>
+					<Frame name="$parentPlane" hidden="true">
+						<Size>
+							<AbsDimension x="503" y="414"/>
+						</Size>
+					</Frame>
+					<Button name="$parentItem1" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem2" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem3" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem4" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem5" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem6" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem7" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem8" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem9" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem10" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem11" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem12" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem13" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem14" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem15" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem16" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem17" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem18" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem19" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem20" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem21" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem22" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem23" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem24" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem25" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem26" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem27" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem28" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem29" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem30" inherits="PackGridBtnTemplate"/>
+				</Frames>
+			</SlidingFrame>
+		
+			<SlidingFrame name="RepairStuffBox" slidingY="true" slideplane="$parentPlane">
+				<Size>
+					<AbsDimension x="503" y="166"/>
+				</Size>
+				<Anchors>
+				<Anchor point="top" relativePoint="top" relativeTo="$parentBottomBkg">
+						<Offset>
+							<AbsDimension x="0" y="10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Frames>
+					<Frame name="$parentPlane" hidden="true">
+						<Size>
+							<AbsDimension x="503" y="414"/>
+						</Size>
+					</Frame>
+					<Button name="$parentItem1" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem2" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem3" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem4" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem5" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem6" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem7" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem8" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem9" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem10" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem11" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem12" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem13" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem14" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem15" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem16" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem17" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem18" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem19" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem20" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem21" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem22" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem23" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem24" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem25" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem26" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem27" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem28" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem29" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem30" inherits="PackGridBtnTemplate"/>
+				</Frames>
+			</SlidingFrame>
+			<Button name="$parentRepairBtn" inherits="BtnTemplate4">
+				<Anchors>
+					<Anchor point="bottomright" relativeTo="$parent" relativePoint="bottomright">
+						<Offset>
+							<AbsDimension x="-34" y="-66"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentName" fonttype="BlackFont26" justifyH="center" text="$3085">
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="65" y="26"/>
+							</Size>
+							<Anchors>
+								<Anchor point="top" relativePoint="top" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="15"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<FontString name="$parentName1" fonttype="BlackFont26" justifyH="center" text="$548">
+							<Color r="255" g="253" b="233"/>
+							<Size>
+								<AbsDimension x="65" y="26"/>
+							</Size>
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="46" y="45"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<Texture name="$parentStar" file="ui/mobile/texture/uitex3.xml" uvname="srdh_xingxing">
+							<Size>
+								<AbsDimension x="25" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="left" relativePoint="left" relativeTo="$parentName1">
+									<Offset>
+										<AbsDimension x="60" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+						<FontString name="$parentStarNum" fonttype="BlackFont28" lineInterval="2" text="500" fontStyle="border">
+							<Color r="26" g="254" b="31"/>
+							<Size>
+								<AbsDimension x="140" y="25"/>
+							</Size>
+							<Anchors>
+								<Anchor point="left" relativePoint="right" relativeTo="$parentStar">
+									<Offset>
+										<AbsDimension x="2" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnClick>RepairFrameRepairBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+		</Frames>
+		<Scripts>
+			<OnLoad>RepairFrame_OnLoad();</OnLoad>
+			<OnShow>RepairFrame_OnShow();</OnShow>
+			<OnHide>RepairFrame_OnHide();</OnHide>
+			<OnEvent>RepairFrame_OnEvent();</OnEvent>
+		</Scripts>
+	</Frame>
+</Ui>

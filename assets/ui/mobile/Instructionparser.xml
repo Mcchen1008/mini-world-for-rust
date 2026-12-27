@@ -1,0 +1,761 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<Ui>
+	<Script file="ui/mobile/Instructionparser.lua" />
+	
+
+	<Frame name="InstructionParserFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="10" abs_x="992" abs_y="577">
+		<Size>
+			<AbsDimension x="695" y="680"/>
+		</Size>
+		<Anchors>
+			<Anchor point="bottom" relativePoint="top" relativeTo="PlayShortcut">
+				<Offset>
+					<AbsDimension x="0" y="70" />
+				</Offset>
+			</Anchor>
+		</Anchors>
+			<Layers>
+				<Layer level="BACKGROUND">
+					<Texture name="$parentBkg" inherits="BkgTemplate18"/>
+					<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban01.png">
+						<Size>
+							<AbsDimension x="355" y="60"/>
+						</Size>
+						<Anchors>
+							<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+								<Offset>
+									<AbsDimension x="2" y="5"/>
+								</Offset>
+							</Anchor>
+						</Anchors>	
+					</Texture>
+					<FontString name="$parentTitle" fonttype="BlackFont46" fontStyle="border" text="$1094" shadowcolor="ff6A3A0C">
+						<Color r="255" g="253" b="233"/>
+						<Size>
+							<AbsDimension x="300" y="46"/>
+						</Size>
+						<Anchors>
+							<Anchor point="left" relativePoint="left" relativeTo="$parentTitleBkg">
+								<Offset>
+									<AbsDimension x="25" y="-3"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</FontString>
+					<FontString name="$parentTips1" justifyH="center" fonttype="BlackFont34" text="$1095">
+						<Color r="98" g="65" b="48"/>
+						<Size>
+							<AbsDimension x="500" y="30"/>
+						</Size>
+						<Anchors>
+							<Anchor point="top" relativePoint="topleft" relativeTo="$parentBkg">
+								<Offset>
+									<AbsDimension x="343" y="84"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</FontString>
+					<Texture name="$parentTopBkg" inherits="BkgTemplate3">
+						<Size>
+							<AbsDimension x="652" y="336"/>
+						</Size>
+						<Anchors>
+							<Anchor point="top" relativePoint="bottom" relativeTo="$parentTips1">
+								<Offset>
+									<AbsDimension x="0" y="12"/>
+								</Offset>
+							</Anchor>
+						</Anchors>	
+					</Texture>
+					<Texture name="$parentArrow" file="ui/mobile/texture/uitex2.xml" uvname="cjpf_jiantou" abs_x="49" abs_y="35">
+	                    <Anchors>
+	                        <Anchor point="top" relativePoint="bottom" relativeTo="$parentTopBkg">
+	                            <Offset>
+	                                <AbsDimension x="0" y="-6"/>
+	                            </Offset>
+	                        </Anchor>
+	                    </Anchors>
+	                </Texture>
+					<FontString name="$parentTips2" justifyH="center" fonttype="BlackFont24" text="$1096">
+						<Color r="98" g="65" b="48"/>
+						<Size>
+							<AbsDimension x="600" y="30"/>
+						</Size>
+						<Anchors>
+							<Anchor point="top" relativePoint="top" relativeTo="$parentTips1">
+								<Offset>
+									<AbsDimension x="0" y="431"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</FontString>
+					<Texture name="$parentGreenArrow1" file="ui/mobile/texture/uitex3.xml" uvname="tzjm_jiantou01" abs_x="77" abs_y="53">
+						<Anchors>
+							<Anchor point="left" relativePoint="right" relativeTo="$parentInstructionItem1">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>	
+					</Texture>
+					<Texture name="$parentArrow1" file="ui/mobile/texture/uitex3.xml" uvname="tzjm_jiantou02" abs_x="77" abs_y="53">
+						<Anchors>
+							<Anchor point="left" relativePoint="right" relativeTo="$parentInstructionItem1">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>	
+					</Texture>
+					<Texture name="$parentGreenArrow2" file="ui/mobile/texture/uitex3.xml" uvname="tzjm_jiantou01" abs_x="77" abs_y="53">
+						<Anchors>
+							<Anchor point="left" relativePoint="right" relativeTo="$parentInstructionItem2">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>	
+					</Texture>
+					<Texture name="$parentArrow2" file="ui/mobile/texture/uitex3.xml" uvname="tzjm_jiantou02" abs_x="77" abs_y="53">
+						<Anchors>
+							<Anchor point="left" relativePoint="right" relativeTo="$parentInstructionItem2">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>	
+					</Texture>
+					<Texture name="$parentGreenArrow3" file="ui/mobile/texture/uitex3.xml" uvname="tzjm_jiantou01" abs_x="77" abs_y="53">
+						<Anchors>
+							<Anchor point="left" relativePoint="right" relativeTo="$parentInstructionItem3">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>	
+					</Texture>
+					<Texture name="$parentArrow3" file="ui/mobile/texture/uitex3.xml" uvname="tzjm_jiantou02" abs_x="77" abs_y="53">
+						<Anchors>
+							<Anchor point="left" relativePoint="right" relativeTo="$parentInstructionItem3">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>	
+					</Texture>
+				</Layer>
+			</Layers>
+
+
+			<Frames>
+
+				<Button name="$parentCloseBtn" >
+					<Size>
+						<AbsDimension x="53" y="53"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topright" relativeTo="$parentBkg" relativePoint="topright">
+							<Offset>
+								<AbsDimension x="-17" y="11"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+					<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+					<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" >
+						<Size>
+							<AbsDimension x="42" y="42"/>
+						</Size>
+						<Anchors>
+							<Anchor point="center" relativePoint="center" relativeTo="$parent">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</PushedTexture>
+					<Scripts>
+						<OnClick>InstructionParserFrameCloseBtn_OnClick();</OnClick>
+					</Scripts>
+				</Button>
+				<Button name="$parentInstructionItem1" inherits="PackGridBtnTemplate" id="24004">
+					<Size>
+						<AbsDimension x="89" y="89"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topright" relativePoint="bottom" relativeTo="$parentTips2">
+							<Offset>
+								<AbsDimension x="-210" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+					<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令_" > <!--隐藏名字-->
+						<Color r="139" g="98" b="67" />
+						<Size>
+							<AbsDimension x="89" y="40" />
+						</Size>
+						<Anchors>
+							<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+								<Offset>
+									<AbsDimension x="0" y="10" />
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</FontString>
+				</Button>
+
+				<Button name="$parentInstructionItem2" inherits="PackGridBtnTemplate" id="9091">
+					<Size>
+						<AbsDimension x="89" y="89"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentInstructionItem1">
+							<Offset>
+								<AbsDimension x="173" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+					<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令_" > <!--隐藏名字-->
+						<Color r="139" g="98" b="67" />
+						<Size>
+							<AbsDimension x="89" y="40" />
+						</Size>
+						<Anchors>
+							<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+								<Offset>
+									<AbsDimension x="0" y="10" />
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</FontString>
+				</Button>
+
+				<Button name="$parentInstructionItem3" inherits="PackGridBtnTemplate" id="9092">
+					<Size>
+						<AbsDimension x="89" y="89"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentInstructionItem2">
+							<Offset>
+								<AbsDimension x="173" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+					<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令_" > <!--隐藏名字-->
+						<Color r="139" g="98" b="67" />
+						<Size>
+							<AbsDimension x="89" y="40" />
+						</Size>
+						<Anchors>
+							<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+								<Offset>
+									<AbsDimension x="0" y="10" />
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</FontString>
+				</Button>
+
+
+				<Button name="$parentInstructionItem4" inherits="PackGridBtnTemplate" id="9093">
+					<Size>
+						<AbsDimension x="89" y="89"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentInstructionItem3">
+							<Offset>
+								<AbsDimension x="173" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+					<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令_" > <!--隐藏名字-->
+						<Color r="139" g="98" b="67" />
+						<Size>
+							<AbsDimension x="89" y="40" />
+						</Size>
+						<Anchors>
+							<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+								<Offset>
+									<AbsDimension x="0" y="10" />
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</FontString>
+				</Button>
+				<SlidingFrame name="InstructionStuffBox" slidingY="true" slideplane="$parentPlane">
+					<Size>
+						<AbsDimension x="652" y="300"/>
+					</Size>
+					<Anchors>
+					<Anchor point="top" relativePoint="top" relativeTo="$parentTopBkg">
+							<Offset>
+								<AbsDimension x="16" y="13"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+					<Frames>
+						<Frame name="$parentPlane" >
+							<Size>
+								<AbsDimension x="650" y="650"/>
+							</Size>
+						</Frame>
+						<Button name="$parentItem1" inherits="PackGridBtnTemplate"   >
+							<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令_" > <!--隐藏名字-->
+								<Color r="139" g="98" b="67" />
+								<Size>
+									<AbsDimension x="89" y="40" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="4" y="10" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Button>
+						<Button name="$parentItem2" inherits="PackGridBtnTemplate"  >
+							<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令__" > <!--隐藏名字-->
+								<Color r="139" g="98" b="67" />
+								<Size>
+									<AbsDimension x="89" y="40" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="10" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Button>
+						<Button name="$parentItem3" inherits="PackGridBtnTemplate"  >
+							<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令__" > <!--隐藏名字-->
+								<Color r="139" g="98" b="67" />
+								<Size>
+									<AbsDimension x="89" y="40" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="10" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Button>
+						<Button name="$parentItem4" inherits="PackGridBtnTemplate"  >
+							<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令__" > <!--隐藏名字-->
+								<Color r="139" g="98" b="67" />
+								<Size>
+									<AbsDimension x="89" y="40" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="10" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Button>
+						<Button name="$parentItem5" inherits="PackGridBtnTemplate"  >
+							<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令__" > <!--隐藏名字-->
+								<Color r="139" g="98" b="67" />
+								<Size>
+									<AbsDimension x="89" y="40" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="10" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Button>
+						<Button name="$parentItem6" inherits="PackGridBtnTemplate"  >
+							<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令__" > <!--隐藏名字-->
+								<Color r="139" g="98" b="67" />
+								<Size>
+									<AbsDimension x="89" y="40" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="10" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Button>
+						<Button name="$parentItem7" inherits="PackGridBtnTemplate"  >
+							<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令__" > <!--隐藏名字-->
+								<Color r="139" g="98" b="67" />
+								<Size>
+									<AbsDimension x="89" y="40" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="4" y="10" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Button>
+						<Button name="$parentItem8" inherits="PackGridBtnTemplate"  >
+							<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令__" > <!--隐藏名字-->
+								<Color r="139" g="98" b="67" />
+								<Size>
+									<AbsDimension x="89" y="40" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="10" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Button>
+						<Button name="$parentItem9" inherits="PackGridBtnTemplate">
+							<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令__" > <!--隐藏名字-->
+								<Color r="139" g="98" b="67" />
+								<Size>
+									<AbsDimension x="89" y="40" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="10" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Button>
+						<Button name="$parentItem10" inherits="PackGridBtnTemplate">
+							<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令__" > <!--隐藏名字-->
+								<Color r="139" g="98" b="67" />
+								<Size>
+									<AbsDimension x="89" y="40" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="10" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Button>
+						<Button name="$parentItem11" inherits="PackGridBtnTemplate">
+							<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令__" > <!--隐藏名字-->
+								<Color r="139" g="98" b="67" />
+								<Size>
+									<AbsDimension x="89" y="40" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="10" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Button>
+						<Button name="$parentItem12" inherits="PackGridBtnTemplate">
+							<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令__" > <!--隐藏名字-->
+								<Color r="139" g="98" b="67" />
+								<Size>
+									<AbsDimension x="89" y="40" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="10" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Button>
+						<Button name="$parentItem13" inherits="PackGridBtnTemplate">
+							<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令__" > <!--隐藏名字-->
+								<Color r="139" g="98" b="67" />
+								<Size>
+									<AbsDimension x="89" y="40" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="4" y="10" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Button>
+						<Button name="$parentItem14" inherits="PackGridBtnTemplate">
+							<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令__" > <!--隐藏名字-->
+								<Color r="139" g="98" b="67" />
+								<Size>
+									<AbsDimension x="89" y="40" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="10" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Button>
+						<Button name="$parentItem15" inherits="PackGridBtnTemplate">
+							<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令__" > <!--隐藏名字-->
+								<Color r="139" g="98" b="67" />
+								<Size>
+									<AbsDimension x="89" y="40" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="10" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Button>
+						<Button name="$parentItem16" inherits="PackGridBtnTemplate">
+							<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令__" > <!--隐藏名字-->
+								<Color r="139" g="98" b="67" />
+								<Size>
+									<AbsDimension x="89" y="40" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="10" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Button>
+						<Button name="$parentItem17" inherits="PackGridBtnTemplate">
+							<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令__" > <!--隐藏名字-->
+								<Color r="139" g="98" b="67" />
+								<Size>
+									<AbsDimension x="89" y="40" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="10" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Button>
+						<Button name="$parentItem18" inherits="PackGridBtnTemplate">
+							<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令__" > <!--隐藏名字-->
+								<Color r="139" g="98" b="67" />
+								<Size>
+									<AbsDimension x="89" y="40" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="10" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Button>
+						<Button name="$parentItem19" inherits="PackGridBtnTemplate">
+							<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令__" > <!--隐藏名字-->
+								<Color r="139" g="98" b="67" />
+								<Size>
+									<AbsDimension x="89" y="40" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="4" y="10" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Button>
+						<Button name="$parentItem20" inherits="PackGridBtnTemplate">
+							<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令__" > <!--隐藏名字-->
+								<Color r="139" g="98" b="67" />
+								<Size>
+									<AbsDimension x="89" y="40" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="10" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Button>
+						<Button name="$parentItem21" inherits="PackGridBtnTemplate">
+							<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令__" > <!--隐藏名字-->
+								<Color r="139" g="98" b="67" />
+								<Size>
+									<AbsDimension x="89" y="40" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="10" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Button>
+						<Button name="$parentItem22" inherits="PackGridBtnTemplate">
+							<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令__" > <!--隐藏名字-->
+								<Color r="139" g="98" b="67" />
+								<Size>
+									<AbsDimension x="89" y="40" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="10" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Button>
+						<Button name="$parentItem23" inherits="PackGridBtnTemplate">
+							<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令__" > <!--隐藏名字-->
+								<Color r="139" g="98" b="67" />
+								<Size>
+									<AbsDimension x="89" y="40" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="10" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Button>
+						<Button name="$parentItem24" inherits="PackGridBtnTemplate">
+							<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令__" > <!--隐藏名字-->
+								<Color r="139" g="98" b="67" />
+								<Size>
+									<AbsDimension x="89" y="40" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="10" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Button>
+						<Button name="$parentItem25" inherits="PackGridBtnTemplate">
+							<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令__" > <!--隐藏名字-->
+								<Color r="139" g="98" b="67" />
+								<Size>
+									<AbsDimension x="89" y="40" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="4" y="10" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Button>
+						<Button name="$parentItem26" inherits="PackGridBtnTemplate">
+							<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令__" > <!--隐藏名字-->
+								<Color r="139" g="98" b="67" />
+								<Size>
+									<AbsDimension x="89" y="40" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="10" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Button>
+						<Button name="$parentItem27" inherits="PackGridBtnTemplate">
+							<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令__" > <!--隐藏名字-->
+								<Color r="139" g="98" b="67" />
+								<Size>
+									<AbsDimension x="89" y="40" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="10" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Button>
+						<Button name="$parentItem28" inherits="PackGridBtnTemplate">
+							<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令__" > <!--隐藏名字-->
+								<Color r="139" g="98" b="67" />
+								<Size>
+									<AbsDimension x="89" y="40" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="10" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Button>
+						<Button name="$parentItem29" inherits="PackGridBtnTemplate">
+							<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令__" > <!--隐藏名字-->
+								<Color r="139" g="98" b="67" />
+								<Size>
+									<AbsDimension x="89" y="40" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="10" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Button>
+						<Button name="$parentItem30" inherits="PackGridBtnTemplate">
+							<FontString name="$parentName" justifyH="center" lineInterval="1" fonttype="BlackFont18" text="放入指令__" > <!--隐藏名字-->
+								<Color r="139" g="98" b="67" />
+								<Size>
+									<AbsDimension x="89" y="40" />
+								</Size>
+								<Anchors>
+									<Anchor point="top" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="0" y="10" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</FontString>
+						</Button>
+					</Frames>
+				</SlidingFrame>
+			</Frames>	
+			<Scripts>
+				<OnLoad>InstructionParserFrame_OnLoad();</OnLoad>
+				<OnShow>InstructionParserFrame_OnShow();</OnShow>
+				<OnHide>InstructionParserFrame_OnHide();</OnHide>
+				<OnUpdate>InstructionParserFrame_OnUpdate();</OnUpdate>
+			</Scripts>
+	</Frame>
+</Ui>

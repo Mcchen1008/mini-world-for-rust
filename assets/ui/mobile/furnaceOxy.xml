@@ -1,0 +1,479 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<Ui>
+	<Script file="ui/mobile/furnaceOxy.lua" />
+
+
+	<Frame name="FurnaceOxyFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="10" abs_x="992" abs_y="577">
+		<Anchors>
+			<Anchor point="bottom" relativePoint="top" relativeTo="PlayShortcut">
+				<Offset>
+					<AbsDimension x="0" y="-15" />
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" inherits="BkgTemplate18"/>
+				<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban01.png" abs_x="355" abs_y="60">
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="2" y="5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentTitle" fonttype="BlackFont46" fontStyle="border" text="$20202" shadowcolor="ff6A3A0C" abs_x="300" abs_y="46">
+					<Color r="255" g="253" b="233"/>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentTitleBkg">
+							<Offset>
+								<AbsDimension x="25" y="-3"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentVLine" inherits="LineTemplate1" abs_x="69" abs_y="508">
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="531" y="62"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentTips1" justifyH="center" fonttype="BlackFont30" text="$3030" abs_x="500" abs_y="30">
+					<Color r="98" g="65" b="48"/>
+					<Anchors>
+						<Anchor point="top" relativePoint="topleft" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="286" y="78"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentTopBkg" inherits="BkgTemplate3" abs_x="527" abs_y="185">
+					<Anchors>
+						<Anchor point="top" relativePoint="bottom" relativeTo="$parentTips1">
+							<Offset>
+								<AbsDimension x="0" y="12"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentTips2" justifyH="center" fonttype="BlackFont30" text="$3031" abs_x="500" abs_y="30">
+					<Color r="98" g="65" b="48"/>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentTips1">
+							<Offset>
+								<AbsDimension x="0" y="250"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentBottomBkg" inherits="BkgTemplate3" abs_x="527" abs_y="185">
+					<Anchors>
+						<Anchor point="top" relativePoint="bottom" relativeTo="$parentTips2">
+							<Offset>
+								<AbsDimension x="0" y="12"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentFireBkg" file="ui/mobile/texture/uitex3.xml" uvname="rljm_huo01" abs_x="105" abs_y="122">
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="639" y="280"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentArrow" file="ui/mobile/texture/uitex3.xml" uvname="tzjm_jiantou02" abs_x="77" abs_y="53">
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="741" y="190"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentTips3" fonttype="BlackFont24" text="$490" hidden="true" abs_x="250" abs_y="24">
+					<Color r="98" g="65" b="48"/>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="650" y="140"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentTips4" fonttype="BlackFont24" text="$20203" justifyH="center" abs_x="400" abs_y="24">
+					<Color r="98" g="65" b="48"/>
+					<Anchors>
+						<Anchor point="topright" relativePoint="topright" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-5" y="90"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentTips5" fonttype="BlackFont18" text="$20204" justifyH="center" hidden="false" abs_x="400" abs_y="18">
+					<Color r="98" g="65" b="48"/>
+					<Anchors>
+						<Anchor point="top" relativePoint="bottom" relativeTo="$parentTips4">
+							<Offset>
+								<AbsDimension x="0" y="10"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentName" fonttype="BlackFont21" justifyH="right" text="" abs_x="120" abs_y="24">
+					<Color r="98" g="65" b="48"/>
+					<Anchors>
+						<Anchor point="right" relativePoint="right" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-220" y="-10"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<RichText name="$parentItemDesc" lineInterval="2" multiLine="false" fonttype="BlackFont21" autoextend="true" abs_x="210" abs_y="150" hidden="true">
+				<Anchors>
+					<Anchor point="topleft" relativeTo="$parentName" relativePoint="topright">
+						<Offset>
+							<AbsDimension x="5" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</RichText>
+			<Button name="$parentCloseBtn" abs_x="53" abs_y="53">
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentBkg" relativePoint="topright">
+						<Offset>
+							<AbsDimension x="-17" y="11"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" >
+					<Size>
+						<AbsDimension x="42" y="42"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>FurnaceOxyFrameCloseBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<ProgressBar name="$parentFuelProgressBar" barname="$parentFuelProgressTex" orientation="VERTICAL" abs_x="105" abs_y="122">
+				<Anchors>
+					<Anchor point="center" relativeTo="$parentFireBkg" relativePoint="center">
+						<Offset>
+							<AbsDimension x="0" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="ARTWORK">
+						<Texture name="$parentFuelProgressTex" file="ui/mobile/texture/uitex3.xml" uvname="rljm_huo02">
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+					</Layer>
+				</Layers>
+			</ProgressBar>
+			<ProgressBar name="$parentArrowProgressBar" barname="$parentArrowProgressTex" orientation="HORIZONTAL" abs_x="77" abs_y="53">
+				<Anchors>
+					<Anchor point="center" relativeTo="$parentArrow" relativePoint="center">
+						<Offset>
+							<AbsDimension x="0" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="ARTWORK">
+						<Texture name="$parentArrowProgressTex" file="ui/mobile/texture/uitex3.xml" uvname="tzjm_jiantou03">
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+					</Layer>
+				</Layers>
+			</ProgressBar>
+			<Button name="$parentFurnaceItem1" inherits="PackGridBtnTemplate" id="24001" abs_x="89" abs_y="89">
+				<Anchors>
+					<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+						<Offset>
+							<AbsDimension x="652" y="172" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<Texture name="$parentBrokenLine" file="ui/mobile/texture/uitex3.xml" uvname="fmt_jiantou" abs_x="69" abs_y="45">
+							<Anchors>
+								<Anchor point="right" relativePoint="left" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="-12" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+					</Layer>
+				</Layers>
+			</Button>
+			<Button name="$parentFurnaceItem2" inherits="PackGridBtnTemplate" id="24002" abs_x="89" abs_y="89">
+				<Anchors>
+					<Anchor point="top" relativePoint="bottom" relativeTo="$parentFurnaceItem1">
+						<Offset>
+							<AbsDimension x="0" y="167" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<Texture name="$parentBrokenLine" file="ui/mobile/texture/uitex3.xml" uvname="fmt_jiantou">
+							<Size>
+								<AbsDimension x="69" y="45"/>
+							</Size>
+							<Anchors>
+								<Anchor point="right" relativePoint="left" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="-12" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+					</Layer>
+				</Layers>
+			</Button>
+			<Button name="$parentFurnaceItem3" inherits="PackGridBtnTemplate" id="24003" abs_x="89" abs_y="89" hidden="true">
+				<Anchors>
+					<Anchor point="left" relativePoint="left" relativeTo="$parentFurnaceItem1">
+						<Offset>
+							<AbsDimension x="173" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</Button>
+			##氧气刻度
+			<Frame name="OxygenDegreeFrame" abs_x="110" abs_y="370">
+				<Anchors>
+					<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentFurnaceItem1">
+						<Offset>
+							<AbsDimension x="190" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						##进度底板
+						<Texture name="$parentProgressDiban" file="ui/mobile/texture/uitex3.xml" uvname="xq_bd_yqtl.png" DrawType="height" abs_x="60" abs_y="330">
+							<Height>
+								<top			offsetX="0"  offsetY="0" w="60"	h="20"/>
+								<Center			offsetX="0" offsetY="20" w="60"	h="20"	/>
+								<Bottom			offsetX="0" offsetY="40" w="60"  h="20" />
+							</Height>
+							<Anchors>
+								<Anchor point="top" relativePoint="top" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						##氧气值
+						<FontString name="$parentValueTxt" fonttype="BlackFont20" justifyH="center" text="0" abs_x="100" abs_y="20">
+							<Color r="21" g="168" b="21"/>
+							<Anchors>
+								<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="-10"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						##text:氧气罩
+						<FontString name="testOxyCover" fonttype="BlackFont20" justifyH="center" text="氧气罩不存在" abs_x="200" abs_y="20">
+							<Color r="21" g="168" b="21"/>
+							<Anchors>
+								<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="10"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Frames>
+					<ProgressBar name="$parentProgressBar" barname="$parentProgressTex" orientation="VERTICAL" abs_x="54" abs_y="324">
+						<Anchors>
+							<Anchor point="center" relativeTo="$parentProgressDiban" relativePoint="center">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="ARTWORK">
+								<Texture name="$parentProgressTex" file="ui/mobile/texture/uitex3.xml" uvname="xq_yqtl_jdt.png" DrawType="height" abs_x="54" abs_y="324">
+									<Height>
+										<top			offsetX="0"  offsetY="0" w="54"	h="20"/>
+										<Center			offsetX="0" offsetY="20" w="54"	h="20"	/>
+										<Bottom			offsetX="0" offsetY="40" w="54"  h="20" />
+									</Height>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+
+								##长刻度
+								<Texture name="$parentL1" file="ui/mobile/texture/uitex3.xml" uvname="xq_yqtl_kedu_l.png" abs_x="13" abs_y="2" />
+								<Texture name="$parentL2" file="ui/mobile/texture/uitex3.xml" uvname="xq_yqtl_kedu_l.png" abs_x="13" abs_y="2" />
+								<Texture name="$parentL3" file="ui/mobile/texture/uitex3.xml" uvname="xq_yqtl_kedu_l.png" abs_x="13" abs_y="2" />
+								<Texture name="$parentL4" file="ui/mobile/texture/uitex3.xml" uvname="xq_yqtl_kedu_l.png" abs_x="13" abs_y="2" />
+								##短刻度
+								<Texture name="$parentS1" file="ui/mobile/texture/uitex3.xml" uvname="xq_yqtl_kedu_s.png" abs_x="7" abs_y="2" />
+								<Texture name="$parentS2" file="ui/mobile/texture/uitex3.xml" uvname="xq_yqtl_kedu_s.png" abs_x="7" abs_y="2" />
+								<Texture name="$parentS3" file="ui/mobile/texture/uitex3.xml" uvname="xq_yqtl_kedu_s.png" abs_x="7" abs_y="2" />
+								<Texture name="$parentS4" file="ui/mobile/texture/uitex3.xml" uvname="xq_yqtl_kedu_s.png" abs_x="7" abs_y="2" />
+								<Texture name="$parentS5" file="ui/mobile/texture/uitex3.xml" uvname="xq_yqtl_kedu_s.png" abs_x="7" abs_y="2" />
+								<Texture name="$parentS6" file="ui/mobile/texture/uitex3.xml" uvname="xq_yqtl_kedu_s.png" abs_x="7" abs_y="2" />
+								<Texture name="$parentS7" file="ui/mobile/texture/uitex3.xml" uvname="xq_yqtl_kedu_s.png" abs_x="7" abs_y="2" />
+								<Texture name="$parentS8" file="ui/mobile/texture/uitex3.xml" uvname="xq_yqtl_kedu_s.png" abs_x="7" abs_y="2" />
+								<Texture name="$parentS9" file="ui/mobile/texture/uitex3.xml" uvname="xq_yqtl_kedu_s.png" abs_x="7" abs_y="2" />
+								<Texture name="$parentS10" file="ui/mobile/texture/uitex3.xml" uvname="xq_yqtl_kedu_s.png" abs_x="7" abs_y="2" />
+								<Texture name="$parentS11" file="ui/mobile/texture/uitex3.xml" uvname="xq_yqtl_kedu_s.png" abs_x="7" abs_y="2" />
+								<Texture name="$parentS12" file="ui/mobile/texture/uitex3.xml" uvname="xq_yqtl_kedu_s.png" abs_x="7" abs_y="2" />
+								<Texture name="$parentS13" file="ui/mobile/texture/uitex3.xml" uvname="xq_yqtl_kedu_s.png" abs_x="7" abs_y="2" />
+								<Texture name="$parentS14" file="ui/mobile/texture/uitex3.xml" uvname="xq_yqtl_kedu_s.png" abs_x="7" abs_y="2" />
+								<Texture name="$parentS15" file="ui/mobile/texture/uitex3.xml" uvname="xq_yqtl_kedu_s.png" abs_x="7" abs_y="2" />
+								<Texture name="$parentS16" file="ui/mobile/texture/uitex3.xml" uvname="xq_yqtl_kedu_s.png" abs_x="7" abs_y="2" />
+								<Texture name="$parentS17" file="ui/mobile/texture/uitex3.xml" uvname="xq_yqtl_kedu_s.png" abs_x="7" abs_y="2" />
+								<Texture name="$parentS18" file="ui/mobile/texture/uitex3.xml" uvname="xq_yqtl_kedu_s.png" abs_x="7" abs_y="2" />
+								<Texture name="$parentS19" file="ui/mobile/texture/uitex3.xml" uvname="xq_yqtl_kedu_s.png" abs_x="7" abs_y="2" />
+								<Texture name="$parentS20" file="ui/mobile/texture/uitex3.xml" uvname="xq_yqtl_kedu_s.png" abs_x="7" abs_y="2" />
+							</Layer>
+						</Layers>
+					</ProgressBar>
+				</Frames>
+			</Frame>
+			<SlidingFrame name="FurnaceOxyStuffBox" slidingY="true" slideplane="$parentPlane" abs_x="503" abs_y="166">
+				<Anchors>
+				<Anchor point="top" relativePoint="top" relativeTo="$parentTopBkg">
+						<Offset>
+							<AbsDimension x="0" y="10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Frames>
+					<Frame name="$parentPlane" hidden="true" abs_x="503" abs_y="414">
+					</Frame>
+					<Button name="$parentItem1" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem2" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem3" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem4" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem5" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem6" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem7" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem8" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem9" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem10" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem11" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem12" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem13" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem14" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem15" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem16" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem17" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem18" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem19" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem20" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem21" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem22" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem23" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem24" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem25" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem26" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem27" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem28" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem29" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem30" inherits="PackGridBtnTemplate"/>
+				</Frames>
+			</SlidingFrame>
+			<SlidingFrame name="FurnaceOxyFuelBox" slidingY="true" slideplane="$parentPlane" abs_x="503" abs_y="166">
+				<Anchors>
+				<Anchor point="top" relativePoint="top" relativeTo="$parentBottomBkg">
+						<Offset>
+							<AbsDimension x="0" y="10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Frames>
+					<Frame name="$parentPlane" hidden="true" abs_x="503" abs_y="414">
+					</Frame>
+					<Button name="$parentItem1" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem2" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem3" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem4" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem5" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem6" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem7" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem8" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem9" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem10" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem11" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem12" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem13" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem14" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem15" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem16" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem17" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem18" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem19" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem20" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem21" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem22" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem23" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem24" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem25" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem26" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem27" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem28" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem29" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem30" inherits="PackGridBtnTemplate"/>
+				</Frames>
+			</SlidingFrame>
+		</Frames>		
+		<Scripts>
+			<OnLoad>FurnaceOxyFrame_OnLoad();</OnLoad>
+			<OnShow>FurnaceOxyFrame_OnShow();</OnShow>
+			<OnHide>FurnaceOxyFrame_OnHide();</OnHide>
+			<OnEvent>FurnaceOxyFrame_OnEvent();</OnEvent>
+		</Scripts>
+	</Frame>
+</Ui>

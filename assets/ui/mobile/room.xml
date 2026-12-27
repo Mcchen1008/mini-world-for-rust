@@ -1,0 +1,3108 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<Ui>
+	<Script file="ui/mobile/room.lua"/>		
+
+	##权限设置按钮
+	<Button name="RoomLimitBtnTempate" virtual="true" abs_x="185" abs_y="59">
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_btn08" />
+				<Texture name="$parentChecked" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_btn07" hidden="true" />
+				<FontString name="$parentName" fonttype="BlackFont18" fontStyle="normal" justifyH="center" abs_x="180" abs_y="19">
+					<Color r="254" g="249" b="209"/>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="8"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentDesc" fonttype="BlackFont18" fontStyle="normal" justifyH="center" abs_x="180" abs_y="19" text="（可以破坏/放置方块）">
+					<Color r="254" g="249" b="209"/>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="30"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick>RoomLimitBtnTempate_OnClick();</OnClick>
+		</Scripts>
+	</Button>
+
+	##房间人数选择按钮
+	<Button name="RoomNumBtnTempate" virtual="true" abs_x="42" abs_y="26">
+		<FontString name="$parentName" fonttype="BlackFont20" fontStyle="normal" justifyH="center" abs_x="42" abs_y="20">
+			<Color r="254" g="249" b="209"/>
+			<Anchors>
+				<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				</Anchor>
+			</Anchors>
+		</FontString>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_btn06" />
+				<Texture name="$parentChecked" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_btn05" hidden="true" />
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick>RoomNumBtn_OnClick();</OnClick>
+		</Scripts>
+	</Button>
+
+	##输入密码面板
+	<Frame name="LinkRoomPassWordFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="2000">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>		
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0" />
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="background">
+				<Texture name="$parentShade" file="ui/white.png" color="80000000" stretchedge="true"/>
+				<Texture name="$parentBkg" inherits="BkgTemplate6">
+					<Size>
+						<AbsDimension x="822" y="341"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentIcon" file="ui/mobile/ui3.png" x="344" y="412" w="513" h="81" hidden="true">
+					<Size>
+						<AbsDimension x="578" y="91"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="0" y="-60"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentTextTile" fonttype="BlackFont30" justifyH="center" text="$581">
+					<Color r="247" g="227" b="166"/>
+					<Size>
+						<AbsDimension x="200" y="30"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="0" y="18"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentLine" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_fengexian.png" >
+					<Size>
+						<AbsDimension x="450" y="3"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="0" y="62"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentText" fonttype="BlackFont30" lineInterval="2" fontStyle="border" text="$582" hidden="true">##
+					<Color r="255" g="255" b="255"/>
+					<Size>
+						<AbsDimension x="280" y="31"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="55" y="94"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentUinEditBkg" inherits="BkgTemplate69">
+					<Size>
+						<AbsDimension x="444" y="54"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="0" y="116"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Button name="$parentCloseBtn">
+				<Size>
+					<AbsDimension x="48" y="48"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentBkg" relativePoint="topright">
+						<Offset>
+							<AbsDimension x="-14" y="14"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex3.xml" uvname="wdcc_icon_guanbi.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex3.xml" uvname="wdcc_icon_guanbi.png" >
+					<Size>
+						<AbsDimension x="38" y="38"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>LinkRoomPassWordCloseBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<EditBox name="$parentPasswordEdit" letters="4" multiLine="false" editMethod="3">
+				<Size>
+					<AbsDimension x="420" y="31" />
+				</Size>
+				<Anchors>
+					<Anchor point="center" relativeTo="$parentUinEditBkg" relativePoint="center">
+						<Offset>
+							<AbsDimension x="0" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<FontString name="$parentFont" fonttype="BlackFont30"  justifyH="center">
+					<Color r="255" g="255" b="255"/>
+				</FontString>
+				<FontString name="$parentDefault" default="true" fonttype="BlackFont28" text="$582" textcolor="ff918369" />
+				<Scripts>
+					<OnEnterPressed platform="pc">LinkRoomPassWordFramePasswordEdit_OnEnterPressed();</OnEnterPressed>
+				</Scripts>
+			</EditBox>
+			<Button name="$parentEnterBtn" inherits="BtnTemplate4">
+				<Anchors>
+					<Anchor point="bottom" relativeTo="$parentBkg" relativePoint="bottom">
+						<Offset>
+							<AbsDimension x="0" y="-21"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="ARTWORK">
+						<FontString name="$parentText" fonttype="BlackFont34" justifyH="center" text="$520">
+							<Color r="254" g="249" b="224"/>
+							<Size>
+								<AbsDimension x="150" y="34"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnClick>LinkRoomPassWordEnterBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+		</Frames>
+		<Scripts>
+			<OnShow>LinkRoomPassWord_OnShow();</OnShow>
+			<OnHide>LinkRoomPassWord_OnHide();</OnHide>
+		</Scripts>
+	</Frame>
+
+	<!-- LLDO:新版联机大厅: 304 。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。。-->
+	##网络模式切换按钮模板
+	<Button name="RoomFrameNetModeBtnTemplate" abs_x="114" abs_y="40" virtual="true">
+		<Layers>
+			<Layer level="overlay">
+				<Texture name="$parentBkg" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_btn02.png" />
+				<FontString name="$parentName" fonttype="BlackFont20" fontStyle="border" text="网络联机" justifyH="center" abs_x="110" abs_y="20">
+					<Color r="255" g="253" b="233"/>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick>RoomFrameNetModeBtn_OnClick();</OnClick>
+		</Scripts>
+	</Button>
+
+	##:导航按钮模板
+	<Button name="RoomFrameLeftBtnTemplate" virtual="true" abs_x="128" abs_y="62">
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentNormal" inherits="BkgTemplate77"/>
+				<Texture name="$parentChecked" inherits="BkgTemplate78"/>
+				<Texture name="$parentIcon" file="ui/mobile/texture/uitex4.xml" uvname="mngf_icon03" abs_x="28" abs_y="28">
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="8" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentName" fonttype="BlackFont22" justifyH="center" text="$140" abs_x="90" abs_y="22">
+					<Color r="236" g="204" b="142"/>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentIcon">
+							<Offset>
+								<AbsDimension x="21" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick>RoomFrameLeftBtn_OnClick();</OnClick>
+		</Scripts>
+	</Button>
+
+	##: 创建房间, 模式选择按钮
+	<Button name="CreatRoomModeBtnTemplate" virtual="true" abs_x="140" abs_y="49">
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_btn03" DrawType="center">
+					<Center>
+						<Left			offsetX="0" 	offsetY="0"	w="69"	h="49" />
+						<Center			offsetX="69"	offsetY="0"	w="69"	h="49" />
+						<Right			offsetX="138"	offsetY="0"	w="69"	h="49" />
+					</Center>
+				</Texture>
+				<Texture name="$parentChecked" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_btn04" DrawType="center">
+					<Center>
+						<Left			offsetX="0" 	offsetY="0"	w="69"	h="49" />
+						<Center			offsetX="69"	offsetY="0"	w="69"	h="49" />
+						<Right			offsetX="138"	offsetY="0"	w="69"	h="49" />
+					</Center>
+				</Texture>
+
+				<Texture name="$parentIcon" file="ui/mobile/texture/uitex4.xml" uvname="mngf_icon03" abs_x="24" abs_y="24">
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="12" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentName" fonttype="BlackFont24" justifyH="center" text="$140" abs_x="110" abs_y="24">
+					<Color r="236" g="204" b="142"/>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentIcon">
+							<Offset>
+								<AbsDimension x="20" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick>CreatRoomModeBtnTemplate_OnClick();</OnClick>
+		</Scripts>
+	</Button>
+
+	##:左侧底板
+	<Texture name="RoomFrameDiban01" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="mngfg_diban01.png" DrawType="ninesquare">
+		<Size>
+			<RelDimension x="1.0" y="1.0"/>
+		</Size>
+		<Anchors>
+			<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<NineSquare>
+			<Topleft		offsetX="0"  offsetY="0"	w="50"	h="50"/>
+			<Top			offsetX="50" offsetY="0"	w="50"  h="50"/>
+			<Topright		offsetX="100" offsetY="0"	w="50"	h="50"/>
+			<Left			offsetX="0"  offsetY="50"	w="50"	h="50"/>
+			<Center			offsetX="50" offsetY="50"	w="50"	h="50"/>
+			<Right			offsetX="100" offsetY="50"	w="50"	h="50"/>
+			<Bottomleft		offsetX="0"  offsetY="100"	w="50"	h="50"/>
+			<Bottom			offsetX="50" offsetY="100"	w="50"	h="50"/>
+			<Bottomright	offsetX="100" offsetY="100"	w="50"	h="50"/>
+			<OffSet x="50" y="50" />
+		</NineSquare>
+	</Texture>
+
+	##侧边栏地板
+	<Texture name="RoomFrameTemplate02" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_cebianlan.png" DrawType="height" >
+		<Height>
+			<top			offsetX="0"  offsetY="0" w="30"	h="20"/>
+			<Center			offsetX="0" offsetY="20" w="30"	h="20"	/>
+			<Bottom			offsetX="0" offsetY="40" w="30"  h="20" />
+		</Height>
+	</Texture>
+
+	##地图组标题
+	<Texture name="RoomFrameTemplate03" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_diban03.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0" 	offsetY="0"	w="20"	h="44" />
+			<Center			offsetX="20"	offsetY="0"	w="20"	h="44" />
+			<Right			offsetX="40"	offsetY="0"	w="20"	h="44" />
+		</Center>
+	</Texture>
+
+	##分割线
+	<Texture name="RoomFrameFenGeXianTemplate" virtual="true" file="ui/mobile/texture/uitex4.xml" uvname="grzx_fengexian.png" DrawType="center" >
+		<Center>
+			<Left			offsetX="0"  offsetY="0" w="4"	h="2"/>
+			<Center			offsetX="4" offsetY="0" w="4"	h="2"/>
+			<Right			offsetX="8" offsetY="0" w="4"	h="2"/>
+		</Center>
+	</Texture>
+
+	##房间条目模板
+	<Button name="NewRoomRoomTemplate" virtual="true" click_threshold="10" hidden="true" abs_x="524" abs_y="121">
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" inherits="WorksArchiveBkgTemplateNew01"/>
+				##截图
+				<Texture name="$parentPic" file="ui/snap_empty.png" abs_x="228" abs_y="119">
+					<Anchors>
+						<Anchor point="left" relativeTo="$parent" relativePoint="left">
+							<Offset>
+								<AbsDimension x="0" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentMask" file="ui/mobile/texture/uitex4.xml" uvname="grzx_diban_zhz" abs_x="230" abs_y="121" samplermode="2">
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentPic" />
+					</Anchors>
+				</Texture>
+				##版本号
+				<Texture name="$parentVersionBkg" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_mengban02" abs_x="105" abs_y="24">
+					<Anchors>
+						<Anchor point="bottomleft" relativeTo="$parentPic" relativePoint="bottomleft">
+							<Offset>
+								<AbsDimension x="5" y="-2" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture> 				
+				<FontString name="$parentVersion" justifyH="left" fonttype="BlackFont" lineInterval="1" text="版本：0.1.5" abs_x="100" abs_y="16">
+					<Color r="213" g="212" b="205"/>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentVersionBkg">
+							<Offset>
+								<AbsDimension x="5" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				##密码
+				<Texture name="$parentPassWord" file="ui/mobile/texture/uitex4.xml" uvname="lzy_04" hidden="true">
+					<Size>
+						<AbsDimension x="31" y="36"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topright" relativeTo="$parentPic" relativePoint="topright">
+							<Offset>
+								<AbsDimension x="-8" y="5" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				##房间名
+				<FontString name="$parentRoomName" fonttype="BlackFont22" lineInterval="1" text="一二三四五六七的房间" abs_x="320" abs_y="22">
+					<Color r="98" g="65" b="48"/>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topright" relativeTo="$parentPic">
+							<Offset>
+								<AbsDimension x="5" y="10"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				##游戏状态
+				<FontString name="$parentGameStage" fonttype="BlackFont18" justifyH="center" lineInterval="1" text="准备中" hidden="true" abs_x="80" abs_y="18">
+					<Color r="152" g="108" b="85"/>
+					<Anchors>
+						<Anchor point="topright" relativePoint="topright" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-10" y="10"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				##uin
+				<Texture name="$parentUinIcon" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_fl_icon022" abs_x="20" abs_y="19">
+					<Anchors>
+						<Anchor point="topleft" relativeTo="$parentRoomName" relativePoint="bottomleft">
+							<Offset>
+								<AbsDimension x="0" y="8" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentUin" fonttype="BlackFont18" lineInterval="1" text="952728" abs_x="150" abs_y="18">
+					<Color r="152" g="108" b="85"/>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentUinIcon">
+							<Offset>
+								<AbsDimension x="8" y="2"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				##类型
+				<Texture name="$parentTagIcon" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_fl_icon06.png" abs_x="19" abs_y="20">
+					<Anchors>
+						<Anchor point="topleft" relativeTo="$parentUinIcon" relativePoint="bottomleft">
+							<Offset>
+								<AbsDimension x="0" y="8" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>			
+				<FontString name="$parentTag" fonttype="BlackFont18" lineInterval="1" text="生存"  abs_x="100" abs_y="18">
+					<Color r="152" g="108" b="85"/>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentTagIcon">
+							<Offset>
+								<AbsDimension x="8" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				##网络
+				<Texture name="$parentNetBkg" inherits="BkgTemplate71" color="00000000" abs_x="250" abs_y="29">
+					<Anchors>
+						<Anchor point="topleft" relativeTo="$parentTagIcon" relativePoint="bottomleft">
+							<Offset>
+								<AbsDimension x="0" y="6" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentNetIcon" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_xinhao01" abs_x="18" abs_y="14">
+					<Anchors>
+						<Anchor point="left" relativeTo="$parentNetBkg" relativePoint="left">
+							<Offset>
+								<AbsDimension x="3" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentNetDelay" fonttype="BlackFont18" lineInterval="1" text="良好" abs_x="50" abs_y="18">
+					<Color r="1" g="194" b="16"/>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentNetIcon">
+							<Offset>
+								<AbsDimension x="5" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentNetName" justifyH="left" fonttype="BlackFont18" lineInterval="1" text="（广东电信）" abs_x="120" abs_y="18">
+					<Color r="1" g="194" b="16"/>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentNetDelay">
+							<Offset>
+								<AbsDimension x="80" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				##平台标识
+				<Texture name="$parentPlatformIcon" file="ui/mobile/texture/uitex4.xml" uvname="drlj_shouji" hidden="false" abs_x="21" abs_y="22">
+					<Anchors>
+						<Anchor point="left" relativeTo="$parentNetIcon" relativePoint="left">
+							<Offset>
+								<AbsDimension x="90" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentPCHint" fonttype="BlackFont18" lineInterval="1" text="$6090" hidden="true" abs_x="150" abs_y="18">
+					<Color r="152" g="108" b="85"/>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentPlatformIcon">
+							<Offset>
+								<AbsDimension x="25" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				##上次进入的房间
+				<FontString name="$parentForeEnter" fonttype="BlackFont21" justifyH="right" lineInterval="2" fontStyle="border" text="$164" hidden="true">
+					<Color r="255" g="255" b="255"/>
+					<Size>
+						<AbsDimension x="250" y="22"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottomright" relativePoint="bottomright" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="-10" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				##人数
+				<Texture name="$parentNumIcon" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_fjs.png" abs_x="57" abs_y="65" hidden="true">
+					<Anchors>
+						<Anchor point="right" relativeTo="$parent" relativePoint="right">
+							<Offset>
+								<AbsDimension x="-115" y="5" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentNum" fonttype="BlackFont" justifyH="center" lineInterval="2" text="5/40" abs_x="70" abs_y="16">
+					<Color r="152" g="108" b="85"/>
+					<Anchors>
+						<Anchor point="top" relativePoint="bottom" relativeTo="$parentEnterBtn">
+							<Offset>
+								<AbsDimension x="0" y="3"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>	
+			</Layer>
+		</Layers>
+		<Frames>
+			##收藏
+			<Button name="$parentCollect" abs_x="30" abs_y="29">
+				<Anchors>
+					<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+						<Offset>
+							<AbsDimension x="5" y="5" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentIcon" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_aixin02"/>
+					</Layer>
+				</Layers>
+				##收藏功能放到弹出框里
+				<!-- <Scripts>
+					<OnClick>RoomBtnCollect_OnClick();</OnClick>
+				</Scripts> -->
+			</Button>
+			##加入
+			<Button name="$parentEnterBtn" abs_x="68" abs_y="54">
+				<Anchors>
+					<Anchor point="right" relativeTo="$parent" relativePoint="right">
+						<Offset>
+							<AbsDimension x="-15" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentName" fonttype="BlackFont20" justifyH="center" lineInterval="2" text="$4887" abs_x="100" abs_y="20" hidden="true">
+							<Color r="11" g="105" b="11"/>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_btn11.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_btn11.png" abs_x="64" abs_y="50">
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>RoomFrameEnterRoomBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+		</Frames>
+		<Scripts>
+			<OnClick>RoomFrameBtn_OnClick();</OnClick>
+		</Scripts>
+	</Button>
+
+	##地图条目模板
+	<Button name="NewRoomMapTemplate" virtual="true" click_threshold="10" hidden="false" abs_x="246" abs_y="88">
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" inherits="TexTemplate_sxjm_diban03"/>
+				##截图
+				<Texture name="$parentPic" file="ui/snap_empty.png" />
+				<Texture name="$parentMask" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_zhezhao01.png" DrawType="ninesquare" abs_x="248" abs_y="90">
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentPic">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+					<NineSquare>
+						<Topleft		offsetX="0"  offsetY="0"	w="62"	h="21"/>
+						<Top			offsetX="62" offsetY="0"	w="62" h="21"/>
+						<Topright		offsetX="124" offsetY="0"	w="62"	h="21"/>
+						<Left			offsetX="0"  offsetY="21"	w="62"	h="21"/>
+						<Center			offsetX="62" offsetY="21"	w="62"	h="21"/>
+						<Right			offsetX="124" offsetY="21"	w="62"	h="21"/>
+						<Bottomleft		offsetX="0"  offsetY="42"	w="62"	h="21"/>
+						<Bottom			offsetX="62" offsetY="42"	w="62"	h="21"/>
+						<Bottomright	offsetX="124" offsetY="42"	w="62"	h="21"/>
+						<OffSet x="62" y="21" />
+					</NineSquare>
+				</Texture>
+				##高亮
+				<Texture name="$parentChecked" inherits="BkgTemplate53" hidden="true" abs_x="252" abs_y="94">
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+						</Anchor>
+					</Anchors>
+				</Texture>
+
+				##地图名
+				<Texture name="$parentNameBkg" file="ui/mobile/texture/uitex4.xml" uvname="sxjm_heidi" abs_x="250" abs_y="49">
+					<Anchors>
+						<Anchor point="bottom" relativeTo="$parentPic" relativePoint="bottom">
+						</Anchor>
+					</Anchors>
+				</Texture> 				
+				<FontString name="$parentName" justifyH="center" fonttype="BlackFont20" lineInterval="1" text="荒野行动只跳伞大乱斗" abs_x="250" abs_y="20">
+					<Color r="255" g="253" b="233"/>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentNameBkg">
+							<Offset>
+								<AbsDimension x="0" y="-5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				##火热图标
+				<Texture name="$parentFieryIcon" file="ui/mobile/texture/uitex3.xml" uvname="rljm_huo02" hidden="false" abs_x="25" abs_y="28">
+					<Anchors>
+						<Anchor point="bottomleft" relativePoint="bottomleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="5" y="-2"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick>RoomFrameMap_OnClick();</OnClick>
+		</Scripts>
+	</Button>
+
+	##地图组
+	<Button name="NewRoomMapGroupTemplate" virtual="true" click_threshold="10" hidden="true" abs_x="518" abs_y="320">
+		<Frames>
+			<Frame name="$parentTop" abs_x="518" abs_y="30">
+				<Anchors>
+					<Anchor point="top" relativeTo="$parent" relativePoint="top">
+						<Offset>
+							<AbsDimension x="0" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						##标题
+						<Texture name="$parentTitleBkg" inherits="RoomFrameTemplate03" hidden="true">
+							<Anchors>
+								<Anchor point="top" relativeTo="$parent" relativePoint="top">
+									<Offset>
+										<AbsDimension x="0" y="0" />
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<Texture name="$parentTitleIcon" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_fl_icon01" abs_x="23" abs_y="25">
+							<Anchors>
+								<Anchor point="left" relativeTo="$parentTitleBkg" relativePoint="left">
+									<Offset>
+										<AbsDimension x="10" y="0" />
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<FontString name="$parentTitle" justifyH="left" fonttype="BlackFont24" lineInterval="1" text="当前热门" abs_x="300" abs_y="24">
+							<Color r="123" g="92" b="60"/>
+							<Anchors>
+								<Anchor point="left" relativePoint="left" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="40" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						##横线
+						<Texture name="$parentFenGeXian" inherits="RoomFrameFenGeXianTemplate" abs_x="310" abs_y="2" DrawType="center" >
+							<Anchors>
+								<Anchor point="left" relativePoint="left" relativeTo="$parentTitleBkg">
+									<Offset>
+										<AbsDimension x="195" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+					</Layer>
+				</Layers>
+				<Frames>
+					##刷新按钮
+					<Button name="$parentRefreshBtn" abs_x="40" abs_y="44" hidden="true">
+						<Anchors>
+							<Anchor point="right" relativePoint="right" relativeTo="$parent">
+								<Offset>
+									<AbsDimension x="-10" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<NormalTexture name="$parentNormal"   file="ui/mobile/texture/uitex4.xml" uvname="mngfg_shuaxin" />
+						<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="mngfg_shuaxin" abs_x="37" abs_y="40" >
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+								</Anchor>
+							</Anchors>
+						</PushedTexture>
+						<Scripts>
+							<OnClick>RoomFrameMapFreshBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+				</Frames>
+			</Frame>
+			<Button name="$parentBtn1" id="1" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn2" id="2" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn3" id="3" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn4" id="4" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn5" id="5" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn6" id="6" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn7" id="7" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn8" id="8" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn9" id="9" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn10" id="10" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn11" id="11" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn12" id="12" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn13" id="13" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn14" id="14" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn15" id="15" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn16" id="16" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn17" id="17" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn18" id="18" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn19" id="19" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn20" id="20" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn21" id="21" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn22" id="22" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn23" id="23" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn24" id="24" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn25" id="25" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn26" id="26" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn27" id="27" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn28" id="28" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn29" id="29" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn30" id="30" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn31" id="31" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn32" id="32" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn33" id="33" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn34" id="34" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn35" id="35" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn36" id="36" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn37" id="37" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn38" id="38" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn39" id="39" inherits="NewRoomMapTemplate" />
+			<Button name="$parentBtn40" id="40" inherits="NewRoomMapTemplate" />
+		</Frames>
+	</Button>
+
+	##下拉选项
+	<Button name="NewRoomDrawBtnTemplate" virtual="true" hidden="false" abs_x="180" abs_y="50">
+		<Layers>
+			<Layer level="BACKGROUND">
+				<FontString name="$parentName" justifyH="center" fonttype="BlackFont24" lineInterval="1" text="全部房间" abs_x="170" abs_y="24">
+					<Color r="255" g="253" b="233"/>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick>AllRoomItemBtn_OnClick();</OnClick>
+		</Scripts>
+	</Button>
+
+	##勾选按钮.
+	<Button name="RoomCheckBtnTemplate" virtual="true" abs_x="200" abs_y="40">
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/mobile/texture/uitex3.xml" uvname="cjsj_diban05" abs_x="40" abs_y="40">
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentTick" file="ui/mobile/texture/uitex3.xml" uvname="cjsj_gou" hidden="true" abs_x="30" abs_y="25">
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="7" y="-4"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentName" fonttype="BlackFont20"  justifyH="left" text="$9059" abs_x="200" abs_y="20">
+					<Color r="126" g="103" b="71"/>
+					<Anchors>
+						<Anchor point="left" relativePoint="right" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="5" y="1"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick>RoomCheckBtnTemplate_OnClick();</OnClick>
+		</Scripts>
+	</Button>
+
+	##联机大厅
+	<Frame name="RoomFrame" parent="UIClient" frameStrata="BACKGROUND" hidden="true" framelevel="3" abs_x="1280" abs_y="720">
+		<Anchors>
+			<Anchor point="center" relativePoint="center" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0" />
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" inherits="BkgTemplate85" />
+			</Layer>
+		</Layers>
+		<Frames>
+			##2. 左侧面板
+			<Frame name="$parentLeftFrame" abs_x="149" abs_y="630">
+				<Anchors>
+					<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+						<Offset>
+							<AbsDimension x="10" y="75" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentBkg" inherits="RoomFrameDiban01" abs_x="149" abs_y="552" >
+							<Anchors>
+								<Anchor point="top" relativeTo="$parent" relativePoint="top">
+									<Offset>
+										<AbsDimension x="0" y="0" />
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+					</Layer>
+				</Layers>
+				<Frames>
+					##导航按钮
+					<SlidingFrame name="$parentBox" slidingY="true" slideplane="$parentPlane" abs_x="149" abs_y="505">
+						<Anchors>
+							<Anchor point="top" relativeTo="$parent" relativePoint="top">
+								<Offset>
+									<AbsDimension x="0" y="20" />
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Frames>
+							<Frame name="$parentPlane" hidden="true" abs_x="149" abs_y="550" />
+							<Button name="$parentBtn1" inherits="RoomFrameLeftBtnTemplate" id="1" />
+							<Button name="$parentBtn2" inherits="RoomFrameLeftBtnTemplate" id="2" />
+							<Button name="$parentBtn3" inherits="RoomFrameLeftBtnTemplate" id="3" />
+							<Button name="$parentBtn4" inherits="RoomFrameLeftBtnTemplate" id="4" />
+							<Button name="$parentBtn5" inherits="RoomFrameLeftBtnTemplate" id="5" />
+							<Button name="$parentBtn6" inherits="RoomFrameLeftBtnTemplate" id="6" />
+							<Button name="$parentBtn7" inherits="RoomFrameLeftBtnTemplate" id="7" />
+							<Button name="$parentBtn8" inherits="RoomFrameLeftBtnTemplate" id="8" />
+							<Button name="$parentBtn9" inherits="RoomFrameLeftBtnTemplate" id="9" />
+						</Frames>
+					</SlidingFrame>
+					##收藏按钮
+					<Button name="$parentCollocBtn" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_btn10" hidden="false" abs_x="149" abs_y="65">
+						<Anchors>
+							<Anchor point="bottom" relativeTo="$parent" relativePoint="bottom">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<FontString name="$parentText" fonttype="BlackFont24" justifyH="center" fontStyle="border" text="$897" abs_x="150" abs_y="24">
+									<Color r="255" g="253" b="233"/>
+									<Anchors>	
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<Texture name="$parentCheck" file="ui/mobile/texture/uitex4.xml" uvname="sdjm_xuanzhong02" hidden="true" DrawType="ninesquare" abs_x="149" abs_y="60">
+									<Anchors>	
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+										</Anchor>
+									</Anchors>
+									<NineSquare>
+										<Topleft		offsetX="0"  offsetY="0"	w="50"	h="26"/>
+										<Top			offsetX="50" offsetY="0"	w="126" h="26"/>
+										<Topright		offsetX="176" offsetY="0"	w="50"	h="26"/>
+										<Left			offsetX="0"  offsetY="26"	w="50"	h="26"/>
+										<Center			offsetX="50" offsetY="26"	w="126"	h="26"/>
+										<Right			offsetX="176" offsetY="26"	w="50"	h="26"/>
+										<Bottomleft		offsetX="0"  offsetY="52"	w="50"	h="26"/>
+										<Bottom			offsetX="50" offsetY="52"	w="126"	h="26"/>
+										<Bottomright	offsetX="176" offsetY="52"	w="50"	h="26"/>
+										<OffSet x="50" y="26" />
+									</NineSquare>
+								</Texture>
+							</Layer>
+						</Layers>
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_btn10.png" />
+						<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_btn10.png" abs_x="145" abs_y="60">
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+								</Anchor>
+							</Anchors>
+						</PushedTexture>
+						<Scripts>
+							<OnClick>RoomFrameLeftBtn_OnClick(9);</OnClick>
+						</Scripts>
+					</Button>
+				</Frames>
+			</Frame>
+
+			##3. 展开地图框按钮
+			<Button name="$parentOpenmapBtn" hidden="false" abs_x="173" abs_y="49">
+				<Anchors>
+					<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+						<Offset>
+							<AbsDimension x="170" y="80"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<FontString name="$parentText" fonttype="BlackFont24" justifyH="center" fontStyle="border" text="$9084" abs_x="150" abs_y="24">
+							<Color r="255" g="253" b="233"/>
+							<Anchors>	
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="-10" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<Texture name="$parentIcon" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_jiantou01.png" abs_x="22" abs_y="12">
+							<Anchors>
+								<Anchor point="right" relativeTo="$parent" relativePoint="right">
+									<Offset>
+										<AbsDimension x="-20" y="0" />
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+					</Layer>
+				</Layers>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="gljdt_btn01.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="gljdt_btn01.png" abs_x="170" abs_y="46">
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>RoomFrameRoomLeftBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+
+			##3. 服务器勾选按钮
+			<Button name="$parentServerChkBtn" inherits="RoomCheckBtnTemplate" abs_x="200" abs_y="40" >
+				<Anchors>
+					<Anchor point="left" relativePoint="right" relativeTo="$parentOpenmapBtn">
+						<Offset>
+							<AbsDimension x="30" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</Button>
+
+			##3. 搜索框
+			<Frame name="$parentSearch" abs_x="427" abs_y="45">
+				<Anchors>
+					<Anchor point="left" relativeTo="$parentOpenmapBtn" relativePoint="left">
+						<Offset>
+							<AbsDimension x="600" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<Texture name="$parentEditBkg" inherits="BkgTemplate76" abs_x="294" abs_y="45" >
+							<Anchors>
+								<Anchor point="left" relativeTo="$parent" relativePoint="left">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+					</Layer>
+				</Layers>
+				<Frames>
+					<EditBox name="$parentEdit" letters="81" multiLine="false" editMethod="2" editimetype="1" abs_x="210" abs_y="31">
+						<Anchors>
+							<Anchor point="left" relativeTo="$parent" relativePoint="left">
+								<Offset>
+									<AbsDimension x="50" y="2" />
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<FontString name="$parentFont" fonttype="BlackFont24"  justifyH="left">
+							<Color r="255" g="255" b="255"/>
+						</FontString>
+						<FontString name="$parentDefault" default="true" fonttype="BlackFont24" text="$145" textcolor="ff796449"/>
+						<Scripts>
+							<OnFocusLost>RoomFrameListSearchEdit_OnFocusLost();</OnFocusLost>
+							<OnEnterPressed platform="pc">RoomFrameListSearchEdit_OnEnterPressed();</OnEnterPressed>
+						</Scripts>
+					</EditBox>
+					<Button name="$parentBtn" abs_x="131" abs_y="44">
+						<Anchors>
+							<Anchor point="right" relativeTo="$parent" relativePoint="right">
+								<Offset>
+									<AbsDimension x="0" y="0" />
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<FontString name="$parentName" fonttype="BlackFont24" justifyH="center" fontStyle="border" text="$3197" abs_x="80" abs_y="24">
+									<Color r="255" g="253" b="233"/>
+									<Anchors>	
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="hdfl_btn_tz.png" />
+						<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="hdfl_btn_tz.png" abs_x="127" abs_y="41">
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+								</Anchor>
+							</Anchors>
+						</PushedTexture>
+						<Scripts>
+							<OnClick>RoomFrameTopSearchBtn();</OnClick>
+						</Scripts>
+					</Button>
+				</Frames>
+			</Frame>
+
+			##3. 房间框
+			<Frame name="$parentRoom" abs_x="1100" abs_y="490">
+				<Anchors>
+					<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+						<Offset>
+							<AbsDimension x="165" y="135" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentBkg" inherits="BkgTemplateGrzx1" />
+					</Layer>
+				</Layers>
+				
+				<Frames>
+					##1. 展开地图按钮
+					<Button name="$parentLeftBtn" hidden="true" abs_x="30" abs_y="565">
+						<Anchors>
+							<Anchor point="left" relativeTo="$parent" relativePoint="left">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<Texture name="$parentBkg" inherits="RoomFrameTemplate02" />
+								<Texture name="$parentIcon" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_jiantou02.png" abs_x="22" abs_y="39">
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>	
+								</Texture>
+							</Layer>
+						</Layers>
+						<Scripts>
+							<OnClick>RoomFrameRoomLeftBtn_OnClick(1);</OnClick>
+						</Scripts>
+					</Button>
+					##2. 房间展示框
+					<SlidingFrame name="RoomRoomBox" slidingY="true" slideplane="$parentPlane" hidden="false" abs_x="1060" abs_y="460">
+						<Anchors>
+							<Anchor point="center" relativePoint="center" relativeTo="$parent">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Frames>
+							<Frame name="$parentPlane" hidden="true" abs_x="1060" abs_y="520" />
+							<Button name="$parentBtn1" id="1" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn2" id="2" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn3" id="3" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn4" id="4" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn5" id="5" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn6" id="6" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn7" id="7" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn8" id="8" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn9" id="9" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn10" id="10" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn11" id="11" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn12" id="12" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn13" id="13" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn14" id="14" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn15" id="15" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn16" id="16" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn17" id="17" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn18" id="18" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn19" id="19" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn20" id="20" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn21" id="21" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn22" id="22" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn23" id="23" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn24" id="24" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn25" id="25" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn26" id="26" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn27" id="27" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn28" id="28" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn29" id="29" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn30" id="30" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn31" id="31" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn32" id="32" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn33" id="33" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn34" id="34" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn35" id="35" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn36" id="36" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn37" id="37" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn38" id="38" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn39" id="39" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn40" id="40" inherits="NewRoomRoomTemplate" />
+
+							##3. 刷新按钮
+							<Button name="$parentFreshBtn" inherits="BtnTemplate1" hidden="true">
+								<Anchors>
+									<Anchor point="bottom" relativeTo="$parentPlane" relativePoint="bottom">
+										<Offset>
+											<AbsDimension x="0" y="-10"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Layers>
+									<Layer level="ARTWORK">
+										<FontString name="$parentText" fonttype="BlackFont28" justifyH="center" fontStyle="border" text="$578" abs_x="150" abs_y="29">
+											<Color r="255" g="253" b="233"/>
+											<Anchors>	
+												<Anchor point="center" relativePoint="center" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="0" y="0"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>
+									</Layer>
+								</Layers>
+								<Scripts>
+									<OnClick>RoomFrameListFreshBtn_OnClick();</OnClick>
+								</Scripts>
+							</Button>
+						</Frames>
+						<Scripts>
+							<OnMouseMove>RoomListBox_OnMouseMove();</OnMouseMove>
+						</Scripts>
+					</SlidingFrame>
+
+					##4. 无房间提示框
+					<Frame name="$parentNoRoom" hidden="false" abs_x="1060" abs_y="515" >
+						<Anchors>
+							<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+								<Offset>
+									<AbsDimension x="40" y="5"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay" >
+								<Texture name="$parentBkg" file="ui/mobile/texture/bigtex_comm/ckjm_diban04.png" abs_x="502" abs_y="210" >
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+								<FontString name="$parentTitle" fonttype="BlackFont46" lineInterval="2" justifyH="center" text="$576" hidden="false" abs_x="400" abs_y="46" >
+									<Color r="100" g="66" b="38"/>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="-20"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentLanTip" fonttype="BlackFont24" lineInterval="2" autowrap="true" text="$3106" hidden="false" abs_x="425" abs_y="140" >
+									<Color r="152" g="111" b="58"/>
+									<Anchors>
+										<Anchor point="top" relativePoint="bottom" relativeTo="$parentTitle">
+											<Offset>
+												<AbsDimension x="0" y="25"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+					</Frame>
+				</Frames>
+			</Frame>
+
+			##4. 地图框
+			<Frame name="$parentMap" hidden="true" abs_x="1100" abs_y="490">
+				<Anchors>
+					<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+						<Offset>
+							<AbsDimension x="165" y="135" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentLeftBkg" inherits="BkgTemplate3" abs_x="540" abs_y="495">
+							<Anchors>
+								<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+									<Offset>
+										<AbsDimension x="-5" y="-5" />
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<Texture name="$parentRightBkg" inherits="BkgTemplateGrzx1" abs_x="560" abs_y="490" >
+							<Anchors>
+								<Anchor point="topright" relativeTo="$parent" relativePoint="topright">
+									<Offset>
+										<AbsDimension x="0" y="0" />
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+					</Layer>
+				</Layers>
+				
+				<Frames>
+					##1. 展开地图按钮
+					<Button name="$parentLeftBtn" hidden="true" abs_x="30" abs_y="565">
+						<Anchors>
+							<Anchor point="left" relativeTo="$parent" relativePoint="left">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<Texture name="$parentBkg" inherits="RoomFrameTemplate02" />
+								<Texture name="$parentIcon" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_jiantou02.png" UVType="mirroeu" abs_x="22" abs_y="39">
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>	
+								</Texture>
+							</Layer>
+						</Layers>
+						<Scripts>
+							<OnClick>RoomFrameRoomLeftBtn_OnClick(2);</OnClick>
+						</Scripts>
+					</Button>
+					##2. 地图展示框
+					<SlidingFrame name="MapMapBox" slidingY="true" slideplane="$parentPlane" hidden="false" abs_x="524" abs_y="465">
+						<Anchors>
+							<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+								<Offset>
+									<AbsDimension x="8" y="10"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers >
+							<Layer level="BACKGROUND">
+								<FontString name="$parentNoMapTxt" fonttype="BlackFont30" lineInterval="2" justifyH="center" text="$9085" hidden="false" abs_x="400" abs_y="30" >
+									<Color r="100" g="66" b="38"/>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="-20"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Frames>
+							<Frame name="$parentPlane" hidden="true" abs_x="524" abs_y="575"  />
+							##当前热门地图
+							<Button name="$parentGroup1" id="1" inherits="NewRoomMapGroupTemplate" />
+							##精彩地图推荐
+							<Button name="$parentGroup2" id="2" inherits="NewRoomMapGroupTemplate" />
+							##查找作者地图
+							<Button name="$parentGroup3" id="3" inherits="NewRoomMapGroupTemplate" />
+						</Frames>
+					</SlidingFrame>
+
+					##3. 房间展示框
+					<SlidingFrame name="MapRoomBox" slidingY="true" slideplane="$parentPlane" hidden="false" abs_x="524" abs_y="460">
+						<Anchors>
+							<Anchor point="center" relativePoint="center" relativeTo="$parentRightBkg">
+								<Offset>
+									<AbsDimension x="-4" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers >
+							<Layer level="BACKGROUND">
+								##暂时没有房间
+								<FontString name="$parentNoRoomTxt" fonttype="BlackFont30" lineInterval="2" justifyH="center" text="$576" hidden="false">
+									<Color r="98" g="65" b="48"/>
+									<Size>
+										<AbsDimension x="250" y="31"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="-20"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Frames>
+							<Frame name="$parentPlane" hidden="true" abs_x="524" abs_y="575" />
+							<Button name="$parentBtn1" id="1" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn2" id="2" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn3" id="3" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn4" id="4" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn5" id="5" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn6" id="6" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn7" id="7" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn8" id="8" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn9" id="9" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn10" id="10" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn11" id="11" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn12" id="12" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn13" id="13" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn14" id="14" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn15" id="15" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn16" id="16" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn17" id="17" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn18" id="18" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn19" id="19" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn20" id="20" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn21" id="21" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn22" id="22" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn23" id="23" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn24" id="24" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn25" id="25" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn26" id="26" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn27" id="27" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn28" id="28" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn29" id="29" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn30" id="30" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn31" id="31" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn32" id="32" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn33" id="33" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn34" id="34" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn35" id="35" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn36" id="36" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn37" id="37" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn38" id="38" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn39" id="39" inherits="NewRoomRoomTemplate" />
+							<Button name="$parentBtn40" id="40" inherits="NewRoomRoomTemplate" />
+							
+
+							##3. 刷新按钮
+							<Button name="$parentFreshBtn" inherits="BtnTemplate1" hidden="true">
+								<Anchors>
+									<Anchor point="bottom" relativeTo="$parentPlane" relativePoint="bottom">
+										<Offset>
+											<AbsDimension x="0" y="-10"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Layers>
+									<Layer level="ARTWORK">
+										<FontString name="$parentText" fonttype="BlackFont28" justifyH="center" fontStyle="border" text="$578" abs_x="150" abs_y="29">
+											<Color r="255" g="253" b="233"/>
+											<Anchors>	
+												<Anchor point="center" relativePoint="center" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="0" y="0"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>
+									</Layer>
+								</Layers>
+								<Scripts>
+									<OnClick>RoomFrameListFreshBtn_OnClick();</OnClick>
+								</Scripts>
+							</Button>
+
+							##下载按钮
+							<Button name="$parentDownloadBtn" abs_x="90" abs_y="53" hidden="false">
+								<Anchors>
+									<Anchor point="center" relativeTo="$parent" relativePoint="center">
+										<Offset>
+											<AbsDimension x="0" y="60" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Layers>
+									<Layer level="overlay">
+										##:上面的描述文字
+										<FontString name="$parentDesc" fonttype="BlackFont30" justifyH="center" text="$6339" abs_x="500" abs_y="30">
+											<Color r="98" g="65" b="48"/>
+											<Anchors>
+												<Anchor point="bottom" relativePoint="top" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="0" y="-5"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>
+										<!--##下载用向下的箭头标识, 隐藏掉”下载"字样-->
+										<FontString name="$parentName1" fonttype="BlackFont24" justifyH="center" text="$4039" abs_x="95" abs_y="25">
+											<Color r="11" g="105" b="11"/>
+											<Anchors>
+												<Anchor point="top" relativePoint="top" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="0" y="9"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>
+										##地图大小
+										<FontString name="$parentSize" fonttype="BlackFont" justifyH="center" text="6.66M" abs_x="95" abs_y="18">
+											<Color r="11" g="105" b="11"/>
+											<Anchors>
+												<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="0" y="-8"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>
+										##进入
+										<FontString name="$parentName2" fonttype="BlackFont24" justifyH="center" text="$1062" hidden="true" abs_x="95" abs_y="25">
+											<Color r="105" g="71" b="11"/>
+											<Anchors>
+												<Anchor point="center" relativePoint="center" relativeTo="$parent" />
+											</Anchors>
+										</FontString>
+										##暂停
+										<FontString name="$parentName3" fonttype="BlackFont24" justifyH="center" text="$4769" hidden="true" abs_x="95" abs_y="25">
+											<Color r="105" g="60" b="11"/>
+											<Anchors>
+												<Anchor point="top" relativePoint="top" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="0" y="9"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>
+										<Texture name="$parentProgressBarBkg" file="ui/mobile/texture/uitex3.xml" uvname="dtxx_jdt_diban01.png" hidden="false" abs_x="90" abs_y="7">
+											<Anchors>
+												<Anchor point="top" relativeTo="$parent" relativePoint="bottom">
+													<Offset>
+														<AbsDimension x="0" y="2" />
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</Texture>
+										<Texture name="$parentProgressTex" file="ui/mobile/texture/uitex3.xml" uvname="dtxx_jdt_diban02.png" hidden="false" abs_x="50" abs_y="7">
+											<Anchors>
+												<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentProgressBarBkg" />
+											</Anchors>	
+										</Texture>
+										<Texture name="$parentPicDown" file="ui/mobile/texture/uitex4.xml" uvname="mngfg_jiantou02.png" hidden="true" abs_x="20" abs_y="19">
+											<Anchors>
+												<Anchor point="top" relativePoint="top" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="0" y="7"/>
+													</Offset>
+												</Anchor>
+											</Anchors>	
+										</Texture>
+									</Layer>
+								</Layers>
+								<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="mngf_btn03.png" />
+								<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="mngf_btn03.png" abs_x="87" abs_y="50">
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent" />
+									</Anchors>
+								</PushedTexture>
+								<Scripts>
+									<OnClick>RoomFrameListDownloadBtn_OnClick();</OnClick>
+								</Scripts>
+							</Button>
+						</Frames>
+						<Scripts>
+							<OnMouseMove>MapRoomBox_OnMouseMove();</OnMouseMove>
+						</Scripts>
+					</SlidingFrame>
+				</Frames>
+			</Frame>
+
+			##5. 无存档提示
+			<Frame name="$parentNoMapTips" hidden="true">
+				<Size>
+					<RelDimension x="1.0" y="1.0"/>
+				</Size>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentMask" file="ui/white.png" color="40000000" stretchedge="true"/>
+						<Texture name="$parentBkg" inherits="BkgTemplate85">
+							<Size>
+								<AbsDimension x="724" y="391"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+						<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban01.png">
+							<Size>
+								<AbsDimension x="355" y="60"/>
+							</Size>
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+									<Offset>
+										<AbsDimension x="2" y="5"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+						<FontString name="$parentTitle" fonttype="BlackFont46" fontStyle="border" shadowcolor="ff4e2b09" text="$3769">
+							<Color r="255" g="245" b="245"/>
+							<Size>
+								<AbsDimension x="650" y="46"/>
+							</Size>
+							<Anchors>
+								<Anchor point="left" relativePoint="left" relativeTo="$parentTitleBkg">
+									<Offset>
+										<AbsDimension x="40" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+						<Texture name="$parentDecorate" file="ui/mobile/texture/uitex.xml" uvname="xsyd_xzjuese.png">
+							<Size>
+								<AbsDimension x="240" y="320" />
+							</Size>
+							<Anchors>
+								<Anchor point="bottomleft" relativePoint="bottomleft" relativeTo="$parentBkg">
+									<Offset>
+										<AbsDimension x="-7" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</Texture>
+						<FontString name="$parentText" fonttype="BlackFont34" text="$3770">
+							<Color r="108" g="75" b="59"/>
+							<Size>
+								<AbsDimension x="465" y="115"/>
+							</Size>
+							<Anchors>
+								<Anchor point="left" relativePoint="left" relativeTo="$parentBkg">
+									<Offset>
+										<AbsDimension x="250" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Frames>
+					<Button name="$parentCloseBtn">
+						<Size>
+							<AbsDimension x="53" y="53"/>
+						</Size>
+						<Anchors>
+							<Anchor point="topright" relativeTo="$parentBkg" relativePoint="topright">
+								<Offset>
+										<AbsDimension x="-17" y="10"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+						<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" >
+							<Size>
+								<AbsDimension x="48" y="48"/>
+							</Size>
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</PushedTexture>
+						<Scripts>
+							<OnClick>RoomFrameNoMapTipsCloseBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+					<Button name="$parentCancelBtn" inherits="BtnTemplate5">
+						<Anchors>
+							<Anchor point="bottomleft" relativeTo="$parentBkg" relativePoint="bottomleft">
+								<Offset>
+									<AbsDimension x="252" y="-26"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<FontString name="$parentName" justifyH="center" fonttype="BlackFont30" text="$3589" fontStyle="border">
+									<Color r="255" g="255" b="255"/>
+									<Size>
+										<AbsDimension x="135" y="31"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Scripts>
+							<OnClick>RoomFrameNoMapTipsCancelBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+					<Button name="$parentOkBtn" inherits="BtnTemplate3">
+						<Anchors>
+							<Anchor point="bottomleft" relativeTo="$parentCancelBtn" relativePoint="bottomleft">
+								<Offset>
+									<AbsDimension x="228" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<FontString name="$parentName" justifyH="center" fonttype="BlackFont30" text="$3771" fontStyle="border">
+									<Color r="255" g="255" b="255"/>
+									<Size>
+										<AbsDimension x="135" y="31"/>
+									</Size>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Scripts>
+							<OnClick>RoomFrameNoMapTipsOkBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+				</Frames>
+			</Frame>
+
+			##1. 顶部
+			<Frame name="$parentTop" abs_x="1280" abs_y="60">
+				<Anchors>
+					<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban01.png" abs_x="355" abs_y="60">
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="3" y="3"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+						<FontString name="$parentTitle" fonttype="BlackFont46" fontStyle="border" shadowcolor="ff4e2b09" text="$3443" abs_x="265" abs_y="58">
+							<Color r="255" g="245" b="245"/>
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="50" y="10"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Frames>
+					##1. 关闭按钮
+					<Button name="$parentCloseBtn" abs_x="53" abs_y="53">
+						<Anchors>
+							<Anchor point="topright" relativeTo="$parent" relativePoint="topright">
+								<Offset>
+										<AbsDimension x="-17" y="10"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+						<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" abs_x="48" abs_y="48">
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+								</Anchor>
+							</Anchors>
+						</PushedTexture>
+						<Scripts>
+							<OnClick>RoomFrameBackBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+					##2. 全部房间
+					<Frame name="$parentAllRoomItem" abs_x="182" abs_y="256" hidden="true">
+						<Anchors>
+							<Anchor point="top" relativeTo="$parentAllRoom" relativePoint="top">
+								<Offset>
+									<AbsDimension x="0" y="8"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<Texture name="$parentEditBkg" file="ui/mobile/texture/uitex4.xml" uvname="gljdt_diban01.png"/>
+							</Layer>
+						</Layers>
+						<Frames>
+							<Button name="$parentServer1" id="1" inherits="NewRoomDrawBtnTemplate" />
+							<Button name="$parentServer2" id="2" inherits="NewRoomDrawBtnTemplate" />
+							<Button name="$parentServer3" id="3" inherits="NewRoomDrawBtnTemplate" />
+						</Frames>
+					</Frame>
+					<Button name="$parentAllRoom" abs_x="173" abs_y="49" hidden="true">
+						<Anchors>
+							<Anchor point="left" relativeTo="$parentTitleBkg" relativePoint="right">
+								<Offset>
+										<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<Texture name="$parentIcon" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_jiantou01.png" UVType="mirroev" abs_x="22" abs_y="12">
+									<Anchors>
+										<Anchor point="right" relativePoint="right" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="-20" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>	
+								</Texture>
+								<FontString name="$parentName" fonttype="BlackFont24" fontStyle="border" text="全部房间" justifyH="left" abs_x="150" abs_y="24">
+									<Color r="255" g="253" b="233"/>
+									<Anchors>
+										<Anchor point="left" relativePoint="left" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="25" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="gljdt_btn01.png" />
+						<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="gljdt_btn01.png" abs_x="170" abs_y="47">
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+								</Anchor>
+							</Anchors>
+						</PushedTexture>
+						<Scripts>
+							<OnClick>RoomFrameTopAllRoom_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+					
+					##3. 搜索框
+					<!-- <Frame name="$parentSearch" abs_x="428" abs_y="45">
+						<Anchors>
+							<Anchor point="left" relativeTo="$parentAllRoom" relativePoint="right">
+								<Offset>
+									<AbsDimension x="15" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<Texture name="$parentEditBkg" inherits="BkgTemplate76"/>
+							</Layer>
+						</Layers>
+						<Frames>
+							<EditBox name="$parentEdit" letters="81" multiLine="false" editMethod="2" editimetype="1" abs_x="210" abs_y="31">
+								<Anchors>
+									<Anchor point="left" relativeTo="$parent" relativePoint="left">
+										<Offset>
+											<AbsDimension x="50" y="2" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<FontString name="$parentFont" fonttype="BlackFont24"  justifyH="left">
+									<Color r="255" g="255" b="255"/>
+								</FontString>
+								<FontString name="$parentDefault" default="true" fonttype="BlackFont24" text="$145" textcolor="ff796449"/>
+								<Scripts>
+									<OnFocusLost>RoomFrameListSearchEdit_OnFocusLost();</OnFocusLost>
+									<OnEnterPressed platform="pc">RoomFrameListSearchEdit_OnEnterPressed();</OnEnterPressed>
+								</Scripts>
+							</EditBox>
+							<Button name="$parentBtn">
+								<Size>
+									<AbsDimension x="45" y="45" />
+								</Size>
+								<Anchors>
+									<Anchor point="center" relativeTo="$parentEditBkg" relativePoint="left">
+										<Offset>
+											<AbsDimension x="27" y="0" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Scripts>
+									<OnClick>RoomFrameTopSearchBtn();</OnClick>
+								</Scripts>
+							</Button>
+						</Frames>
+					</Frame> -->
+
+					##4. 网络联机/热点联机
+					<Frame name="$parentNet" hidden="true" abs_x="232" abs_y="45">
+						<Anchors>
+							<Anchor point="right" relativeTo="$parent" relativePoint="right">
+								<Offset>
+									<AbsDimension x="-110" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<Texture name="$parentBkg" file="ui/mobile/texture/uitex4.xml" uvname="gljdt_diban02.png" />
+							</Layer>
+						</Layers>
+						<Frames>
+							<Button name="$parentBtn1" inherits="RoomFrameNetModeBtnTemplate" id="1">
+								<Anchors>
+									<Anchor point="left" relativeTo="$parent" relativePoint="left">
+									</Anchor>
+								</Anchors>
+							</Button>
+							<Button name="$parentBtn2" inherits="RoomFrameNetModeBtnTemplate" id="2">
+								<Anchors>
+									<Anchor point="right" relativeTo="$parent" relativePoint="right">
+									</Anchor>
+								</Anchors>
+							</Button>
+						</Frames>
+					</Frame>
+
+					##new:网络切换按钮
+					<Button name="$parentNetChangeBtn" inherits="SwitchBtnTemplate1" hidden="false">
+						<Anchors>
+							<Anchor point="right" relativeTo="$parent" relativePoint="right">
+								<Offset>
+									<AbsDimension x="-90" y="5"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						
+						<!-- <Scripts>
+							<OnClick>RoomFrameTopNetChangeBtn_OnClick();</OnClick>
+						</Scripts> -->
+					</Button>
+				</Frames>
+			</Frame>
+
+			##5. 底部
+			<Frame name="$parentBottom" abs_x="1100" abs_y="65">
+				<Anchors>
+					<Anchor point="bottomleft" relativeTo="$parent" relativePoint="bottomleft">
+						<Offset>
+							<AbsDimension x="165" y="-15" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						##分割线
+						<Texture name="$parentFenGeXian" inherits="RoomFrameFenGeXianTemplate" abs_x="1100" abs_y="2" DrawType="center" hidden="true">
+							<Anchors>
+								<Anchor point="top" relativePoint="top" relativeTo="$parent">
+								</Anchor>
+							</Anchors>
+						</Texture>
+						##版本信息
+						<FontString name="$parentVersionTxt" fonttype="BlackFont24" justifyH="left" text="当前版本：0.220	最新版本: 0.220" hidden="true" abs_x="550" abs_y="24">
+							<Color r="191" g="170" b="145"/>
+							<Anchors>	
+								<Anchor point="left" relativePoint="left" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="50" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Frames>
+					##创建房间
+					<Button name="$parentCreateRoom" inherits="BtnTemplate3" hidden="false">
+						<Anchors>
+							<Anchor point="center" relativeTo="$parent" relativePoint="center">
+								<Offset>
+									<AbsDimension x="0" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="ARTWORK">
+								<FontString name="$parentText" fonttype="BlackFont28" justifyH="center" fontStyle="border" text="$9065" abs_x="150" abs_y="28">
+									<Color r="255" g="253" b="233"/>
+									<Anchors>	
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="1"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Scripts>
+							<OnClick>RoomFrameBottomCreateRoom_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+
+					##刷新按钮
+					<Button name="$parentFlashBtn" inherits="BtnTemplate1" hidden="false">
+						<Anchors>
+							<Anchor point="right" relativeTo="$parent" relativePoint="right">
+								<Offset>
+									<AbsDimension x="-5" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="ARTWORK">
+								<FontString name="$parentText" fonttype="BlackFont28" justifyH="center" fontStyle="border" text="$578" abs_x="150" abs_y="28">
+									<Color r="255" g="253" b="233"/>
+									<Anchors>	
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="1"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Scripts>
+							<OnClick>RoomFrameBottomFlashBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+
+					##快速进入房间
+					<Button name="$parentFastEnterBtn" inherits="BtnTemplate3" hidden="false">
+						<Anchors>
+							<Anchor point="right" relativeTo="$parentFlashBtn" relativePoint="left">
+								<Offset>
+									<AbsDimension x="-10" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="ARTWORK">
+								<FontString name="$parentText" fonttype="BlackFont28" justifyH="center" fontStyle="border" text="$9168" abs_x="150" abs_y="28">
+									<Color r="255" g="253" b="233"/>
+									<Anchors>	
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="1"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Scripts>
+							<OnClick>RoomFrameBottomFastEnterBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+				</Frames>
+			</Frame>
+
+			##6. 房间信息弹出框
+			<Frame name="$parentInfo" hidden="true" rel_x="1.0" rel_y="1.0">
+				<Anchors>
+					<Anchor point="center" relativeTo="$parent" relativePoint="center">
+						<Offset>
+							<AbsDimension x="0" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture name="$parentBkg" file="ui/white.png" stretchedge="true" color="80000000" />
+					</Layer>
+				</Layers>
+				<Frames>
+					<Frame name="$parentIntroduce" abs_x="450" abs_y="614">
+						<Anchors>
+							<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="BACKGROUND">
+								<Texture name="$parentBkg" inherits="BkgTemplate6"/>
+								<Texture name="$parentLine" file="ui/mobile/texture/uitex3.xml" uvname="wdcc_fengexian.png" abs_x="385" abs_y="3">
+									<Anchors>
+										<Anchor point="top" relativeTo="$parent" relativePoint="top">
+											<Offset>
+												<AbsDimension x="0" y="68" />
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+								<FontString name="$parentNameTitle" fonttype="BlackFont21" lineInterval="2" text="$889" abs_x="75" abs_y="22">
+									<Color r="247" g="214" b="166"/>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="104" y="85"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentquanxiantitle" fonttype="BlackFont21"  lineInterval="2" text="$4999" abs_x="250" abs_y="21">
+									<Color r="247" g="214" b="166"/>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="293" y="135"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentquanxian" fonttype="BlackFont21" text="$4998" abs_x="250" abs_y="21">
+									<Color r="0" g="255" b="127"/>
+									<Anchors>
+										<Anchor point="left" relativePoint="left" relativeTo="$parentquanxiantitle">
+											<Offset>
+												<AbsDimension x="60" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<Texture name="$parentVipIcon1" file="ui/mobile/texture/uitex.xml" uvname="vip_qq_blue_1" abs_x="21" abs_y="21">
+									<Anchors>
+										<Anchor point="left" relativePoint="left" relativeTo="$parentNameTitle">
+											<Offset>
+												<AbsDimension x="78" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+								<Texture name="$parentVipIcon2" file="ui/mobile/texture/uitex.xml" uvname="vip_qq_blue_1" abs_x="21" abs_y="21">
+									<Anchors>
+										<Anchor point="left" relativePoint="left" relativeTo="$parentNameTitle">
+											<Offset>
+												<AbsDimension x="100" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+								<FontString name="$parentRoleName" fonttype="BlackFont21" lineInterval="2" text="卡哇伊就是正义" abs_x="220" abs_y="22">
+									<Color r="247" g="214" b="166"/>
+									<Anchors>
+										<Anchor point="left" relativePoint="left" relativeTo="$parentNameTitle">
+											<Offset>
+												<AbsDimension x="78" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentUinTitle" fonttype="BlackFont21" lineInterval="2" text="$359" abs_x="75" abs_y="22">
+									<Color r="247" g="214" b="166"/>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentNameTitle">
+											<Offset>
+												<AbsDimension x="0" y="25"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentUin" fonttype="BlackFont21" lineInterval="2" text="952728" abs_x="220" abs_y="22">
+									<Color r="247" g="214" b="166"/>
+									<Anchors>
+										<Anchor point="left" relativePoint="left" relativeTo="$parentUinTitle">
+											<Offset>
+												<AbsDimension x="78" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<Texture name="$parentIconBkg" file="ui/mobile/texture/uitex3.xml" uvname="dtxx_touxiangkuang_diban.png" abs_x="90" abs_y="91">
+									<Anchors>
+										<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+											<Offset>
+												<AbsDimension x="14" y="77" />
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+								<Texture name="$parentIcon" file="ui/roleicons/1.png" abs_x="80" abs_y="80">
+									<Anchors>
+										<Anchor point="center" relativeTo="$parentIconBkg" relativePoint="center">
+											<Offset>
+												<AbsDimension x="0" y="0" />
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>	
+								<Texture name="$parentTagIcon" file="ui/mobile/ui1.png" x="512" y="90" w="39" h="39" hidden="true" abs_x="25" abs_y="25">
+									<Anchors>
+										<Anchor point="left" relativeTo="$parentGameTypeIcon" relativePoint="right">
+											<Offset>
+												<AbsDimension x="18" y="0" />
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+								<FontString name="$parentTagTitle" fonttype="BlackFont21" lineInterval="2" text="$890" abs_x="75" abs_y="22">
+									<Color r="247" g="214" b="166"/>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentUinTitle">
+											<Offset>
+												<AbsDimension x="0" y="25"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<FontString name="$parentTag" fonttype="BlackFont21" lineInterval="2"  text="生存" abs_x="215" abs_y="22">
+									<Color r="247" g="214" b="166"/>
+									<Anchors>
+										<Anchor point="left" relativePoint="left" relativeTo="$parentTagTitle">
+											<Offset>
+												<AbsDimension x="78" y="0"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<Texture name="$parentPic" file="ui/login_bg.png" abs_x="424" abs_y="240">
+									<Anchors>
+										<Anchor point="top" relativeTo="$parent" relativePoint="top">
+											<Offset>
+												<AbsDimension x="0" y="170" />
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+								<Texture name="$parentDescBkg" inherits="BkgTemplate16" abs_x="424" abs_y="104">
+									<Anchors>
+										<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="-95"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+								<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitex3.xml" uvname="wdcc_fenye01.png" abs_x="162" abs_y="60">
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="8" y="5"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+								<FontString name="$parentTitleName" justifyH="center" fonttype="BlackFont24" lineInterval="2" text="$763" abs_x="160" abs_y="25">
+									<Color r="255" g="233" b="195"/>
+									<Anchors>
+										<Anchor point="top" relativePoint="top" relativeTo="$parentTitleBkg">
+											<Offset>
+												<AbsDimension x="0" y="12"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Frames>
+							<RichText name="$parentDesc" lineInterval="15" multiLine="false" fonttype="BlackFont21" fontStyle="border" abs_x="400" abs_y="70">
+								<Anchors>
+									<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentDescBkg">
+										<Offset>
+											<AbsDimension x="9" y="9"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+							</RichText>
+							##加入房间
+							<Button name="$parentStartGameBtn" inherits="BtnTemplate4">
+								<Anchors>
+									<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="110" y="-8"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Layers>
+									<Layer level="overlay">
+										<FontString name="$parentName" justifyH="center" fontStyle="border" fonttype="BlackFont30" lineInterval="2" text="$4887" abs_x="160" abs_y="30">
+											<Color r="254" g="249" b="224"/>
+											<Anchors>
+												<Anchor point="center" relativePoint="center" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="0" y="0"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>
+									</Layer>
+								</Layers>
+								<Scripts>
+									<OnClick>RoomFrameInfoStartGameBtn_OnClick();</OnClick>
+								</Scripts>
+							</Button>
+
+							##进入地图
+							<Button name="$parentGotoMapBtn" inherits="BtnTemplate2">
+								<Anchors>
+									<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+										<Offset>
+											<AbsDimension x="-110" y="-8"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Layers>
+									<Layer level="overlay">
+										<FontString name="$parentName" justifyH="center" fontStyle="border" fonttype="BlackFont30" lineInterval="2" text="$9169" abs_x="160" abs_y="30">
+											<Color r="254" g="249" b="224"/>
+											<Anchors>
+												<Anchor point="center" relativePoint="center" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="0" y="0"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>
+									</Layer>
+								</Layers>
+								<Scripts>
+									<OnClick>RoomFrameInfoIntroduceGotoMapBtn_OnClick();</OnClick>
+								</Scripts>
+							</Button>
+
+							##收藏
+							<Button name="$parentCollocBtn" abs_x="120" abs_y="42">
+								<Anchors>
+									<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentPic">
+										<Offset>
+											<AbsDimension x="5" y="5"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Layers>
+									<Layer level="overlay">
+										<Texture name="$parentBkg" file="ui/mobile/texture/uitex2.xml" uvname="ljdt_bd_shoucang.png">
+											<Anchors>
+												<Anchor point="center" relativeTo="$parent" relativePoint="center">
+												</Anchor>
+											</Anchors>
+										</Texture>
+										<Texture name="$parentIcon" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_aixin02" abs_x="30" abs_y="29">
+											<Anchors>
+												<Anchor point="left" relativePoint="left" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="10" y="0"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</Texture>
+										<FontString name="$parentName" justifyH="left" fonttype="BlackFont20" lineInterval="2" text="$897" abs_x="100" abs_y="20">
+											<Color r="213" g="212" b="205"/>
+											<Anchors>
+												<Anchor point="left" relativePoint="right" relativeTo="$parentIcon">
+													<Offset>
+														<AbsDimension x="10" y="0"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>
+									</Layer>
+								</Layers>
+								<Scripts>
+									<OnClick>RoomFrameInfoIntroduceCollocBtn_OnClick();</OnClick>
+								</Scripts>
+							</Button>
+						</Frames>
+					</Frame>
+					<Button name="$parentCloseBtn" abs_x="48" abs_y="48">
+						<Anchors>
+							<Anchor point="topright" relativeTo="$parentIntroduce" relativePoint="topright">
+								<Offset>
+									<AbsDimension x="-14" y="14"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex3.xml" uvname="wdcc_icon_guanbi.png" />
+						<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex3.xml" uvname="wdcc_icon_guanbi.png" abs_x="38" abs_y="38">
+							<Anchors>
+								<Anchor point="center" relativePoint="center" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>
+						</PushedTexture>
+						<Scripts>
+							<OnClick>RoomFrameInfoCloseBtn_OnClick();</OnClick>
+						</Scripts>
+					</Button>
+				</Frames>
+				<Scripts>
+					<OnShow>RoomFrameInfo_OnShow();</OnShow>
+					<OnHide>RoomFrameInfo_OnHide();</OnHide>
+					<OnClick>RoomFrameInfoCloseBtn_OnClick();</OnClick>
+				</Scripts>
+			</Frame>
+
+		</Frames>
+		<Scripts>
+			<OnLoad>RoomFrame_OnLoad();</OnLoad>
+			<OnEvent>RoomFrame_OnEvent();</OnEvent>
+			<OnShow>RoomFrame_OnShow();</OnShow>
+			<OnHide>RoomFrame_Hide();</OnHide>
+			<OnUpdate>RoomFrame_OnUpdate();</OnUpdate>
+		</Scripts>
+	</Frame>
+
+	##存档
+	<Button name="CreateRoomArchiveTemplate" virtual="true" click_threshold="10" abs_x="465" abs_y="99">
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" inherits="ljdtBkgTemplate01"/>
+				<Texture name="$parentCheck" inherits="BkgTemplate55" hidden="true" />
+				<Texture name="$parentPic" file="ui/login_bg.png" abs_x="185" abs_y="97">
+					<Anchors>
+						<Anchor point="left" relativeTo="$parent" relativePoint="left">
+							<Offset>
+								<AbsDimension x="1" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentMask" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_zhezhao01" abs_x="187" abs_y="99">
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parentPic" />
+					</Anchors>
+				</Texture>
+				<Texture name="$parentHightLight" inherits="BkgTemplate53" hidden="true" />
+				<FontString name="$parentArchiveName" fonttype="BlackFont24" text="卡哇伊就是正义的生存" abs_x="255" abs_y="24">
+					<Color r="98" g="65" b="48"/>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topright" relativeTo="$parentPic">
+							<Offset>
+								<AbsDimension x="10" y="15"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentArchiveTime" fonttype="BlackFont" text="上次登录 10:06" abs_x="255" abs_y="16">
+					<Color r="152" g="108" b="85"/>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="bottomleft" relativeTo="$parentArchiveName">
+							<Offset>
+								<AbsDimension x="0" y="14"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentArchiveType" file="ui/mobile/ui1.png" x="822" y="84" w="76" h="76" hidden="true">
+					<Size>
+						<AbsDimension x="76" y="76"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativeTo="$parentBkg" relativePoint="left">
+							<Offset>
+								<AbsDimension x="570" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Frames>
+		</Frames>
+		<Scripts>
+			<OnClick>CreateRoomArchiveBtn_OnClick();</OnClick>
+		</Scripts>
+	</Button>
+
+	<!--LLDO:新的创建房间面板-->
+	<Frame name="CreateRoomFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="1000" rel_x="1.0" rel_y="1.0">
+		<Layers>
+			<Layer level="background">
+				<Texture name="$parentBkg" file="ui/white.png" stretchedge="true" color="80000000" />
+			</Layer>
+		</Layers>
+		<Frames>
+			<Frame name="$parentBody" abs_x="1170" abs_y="656">
+				<Anchors>
+					<Anchor point="center" relativePoint="center" relativeTo="$parent">
+					</Anchor>
+				</Anchors>	
+				<Layers>
+					<Layer level="background">
+						<Texture name="$parentBkg" inherits="BkgTemplate85" />
+					</Layer>
+				</Layers>
+				<Frames>
+					##标题栏
+					<Frame name="$parentTop" abs_x="1170" abs_y="60">
+						<Anchors>
+							<Anchor point="top" relativeTo="$parent" relativePoint="top">
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<Texture name="$parentTitleBkg" inherits="BkgTemplate80" abs_x="340" abs_y="60">
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="3" y="3"/>
+											</Offset>
+										</Anchor>
+									</Anchors>	
+								</Texture>
+								<FontString name="$parentTitle" fonttype="BlackFont46" fontStyle="border" shadowcolor="ff4e2b09" text="$9072" abs_x="265" abs_y="58">
+									<Color r="255" g="245" b="245"/>
+									<Anchors>
+										<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="65" y="10"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Frames>
+							##1. 关闭按钮
+							<Button name="$parentCloseBtn" abs_x="53" abs_y="53">
+								<Anchors>
+									<Anchor point="topright" relativeTo="$parent" relativePoint="topright">
+										<Offset>
+												<AbsDimension x="-17" y="10"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+								<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" abs_x="48" abs_y="48">
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+										</Anchor>
+									</Anchors>
+								</PushedTexture>
+								<Scripts>
+									<OnClick>CreateRoomFrameTopCloseBtn_OnClick();</OnClick>
+								</Scripts>
+							</Button>
+						</Frames>
+					</Frame>
+
+					##1. 模式选择
+					<Frame name="CreatRoomTypeFrame" abs_x="170" abs_y="580">
+						<Anchors>
+							<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+								<Offset>
+									<AbsDimension x="12" y="65"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_diban05.png" abs_x="150" abs_y="41" DrawType="center">
+									<Anchors>
+										<Anchor point="top" relativePoint="top" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="10"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+									<Center>
+										<Left			offsetX="0" 	offsetY="0"	w="69"	h="41" />
+										<Center			offsetX="69"	offsetY="0"	w="69"	h="41" />
+										<Right			offsetX="138"	offsetY="0"	w="69"	h="41" />
+									</Center>	
+								</Texture>
+								<FontString name="$parentTitle" fonttype="BlackFont20" justifyH="center" text="$9080" abs_x="200" abs_y="20">
+									<Color r="121" g="89" b="58"/>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parentTitleBkg">
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<Texture name="$parentBkg" inherits="RoomFrameDiban01" abs_x="170" abs_y="520">
+									<Anchors>
+										<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="-5"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>
+							</Layer>
+						</Layers>
+						<Frames>
+							<Button name="$parentType1" id="1" inherits="CreatRoomModeBtnTemplate" />
+							<Button name="$parentType2" id="2" inherits="CreatRoomModeBtnTemplate" />
+							<Button name="$parentType3" id="3" inherits="CreatRoomModeBtnTemplate" />
+							<Button name="$parentType4" id="4" inherits="CreatRoomModeBtnTemplate" />
+							<Button name="$parentType5" id="5" inherits="CreatRoomModeBtnTemplate" />
+							<Button name="$parentType6" id="6" inherits="CreatRoomModeBtnTemplate" />
+							<Button name="$parentType7" id="7" inherits="CreatRoomModeBtnTemplate" />
+						</Frames>
+					</Frame>
+
+					##2. 地图选择
+					<Frame name="CreatRoomMapFrame" abs_x="492" abs_y="580">
+						<Anchors>
+							<Anchor point="topleft" relativeTo="CreatRoomTypeFrame" relativePoint="topright">
+								<Offset>
+									<AbsDimension x="5" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_diban05.png" abs_x="206" abs_y="41">
+									<Anchors>
+										<Anchor point="top" relativePoint="top" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="10"/>
+											</Offset>
+										</Anchor>
+									</Anchors>	
+								</Texture>
+								<FontString name="$parentTitle" fonttype="BlackFont20" justifyH="center" text="$9081" abs_x="200" abs_y="20">
+									<Color r="121" g="89" b="58"/>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parentTitleBkg">
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<Texture name="$parentBkg" inherits="RoomFrameDiban01" abs_x="492" abs_y="520">
+									<Anchors>
+										<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="-5"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>								
+							</Layer>
+						</Layers>
+						<Frames>
+							<SlidingFrame name="CreateRoomArchiveBox" slidingY="true" slideplane="$parentPlane" abs_x="492" abs_y="490">
+								<Anchors>
+									<Anchor point="top" relativePoint="top" relativeTo="$parentBkg">
+										<Offset>
+											<AbsDimension x="0" y="15"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Frames>
+									<Frame name="$parentPlane" hidden="true" abs_x="492" abs_y="490">
+									</Frame>
+									<Button name="$parentArchive1" id="1" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive2" id="2" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive3" id="3" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive4" id="4" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive5" id="5" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive6" id="6" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive7" id="7" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive8" id="8" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive9" id="9" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive10" id="10" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive11" id="11" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive12" id="12" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive13" id="13" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive14" id="14" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive15" id="15" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive16" id="16" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive17" id="17" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive18" id="18" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive19" id="19" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive20" id="20" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive21" id="21" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive22" id="22" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive23" id="23" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive24" id="24" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive25" id="25" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive26" id="26" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive27" id="27" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive28" id="28" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive29" id="29" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive30" id="30" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive31" id="31" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive32" id="32" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive33" id="33" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive34" id="34" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive35" id="35" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive36" id="36" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive37" id="37" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive38" id="38" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive39" id="39" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive40" id="40" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive41" id="41" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive42" id="42" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive43" id="43" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive44" id="44" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive45" id="45" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive46" id="46" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive47" id="47" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive48" id="48" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive49" id="49" inherits="CreateRoomArchiveTemplate"/>
+									<Button name="$parentArchive50" id="50" inherits="CreateRoomArchiveTemplate"/>
+								</Frames>
+								<Scripts>
+									<OnMouseMove>CreateRoomArchiveBox_OnMouseMove();</OnMouseMove>
+								</Scripts>
+							</SlidingFrame>
+						</Frames>
+					</Frame>
+
+					##3. 房间设置
+					<Frame name="CreatRoomSetFrame" abs_x="473" abs_y="580">
+						<Anchors>
+							<Anchor point="topleft" relativeTo="CreatRoomMapFrame" relativePoint="topright">
+								<Offset>
+									<AbsDimension x="5" y="0"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<Layers>
+							<Layer level="overlay">
+								<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_diban05.png" abs_x="206" abs_y="41">
+									<Anchors>
+										<Anchor point="top" relativePoint="top" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="10"/>
+											</Offset>
+										</Anchor>
+									</Anchors>	
+								</Texture>
+								<FontString name="$parentTitle" fonttype="BlackFont20" justifyH="center" text="$9082" abs_x="200" abs_y="20">
+									<Color r="121" g="89" b="58"/>
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parentTitleBkg">
+										</Anchor>
+									</Anchors>
+								</FontString>
+								<Texture name="$parentBkg" inherits="RoomFrameDiban01" abs_x="473" abs_y="520">
+									<Anchors>
+										<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+											<Offset>
+												<AbsDimension x="0" y="-5"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</Texture>	
+							</Layer>
+						</Layers>
+						<Frames>
+							##1. 名称
+							<Frame name="$parentName" abs_x="460" abs_y="49">
+								<Anchors>
+									<Anchor point="top" relativeTo="$parentBkg" relativePoint="top">
+										<Offset>
+											<AbsDimension x="0" y="15"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Layers>
+									<Layer level="BACKGROUND">
+										<FontString name="$parentTitle" fonttype="BlackFont20" justifyH="left" text="$153" abs_x="60" abs_y="20">
+											<Color r="104" g="73" b="56"/>
+											<Anchors>
+												<Anchor point="left" relativePoint="left" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="10" y="0"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>
+										<Texture name="$parentEditBkg" inherits="BkgTemplate58" abs_x="379" abs_y="45" >
+											<Anchors>
+												<Anchor point="left" relativePoint="right" relativeTo="$parentTitle">
+													<Offset>
+														<AbsDimension x="0" y="0"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</Texture>
+									</Layer>
+								</Layers>
+								<Frames>
+									<EditBox name="$parentEdit" letters="33" multiLine="false" editMethod="527" abs_x="350" abs_y="20">
+										<Anchors>
+											<Anchor point="center" relativeTo="$parentEditBkg" relativePoint="center">
+												<Offset>
+													<AbsDimension x="0" y="0" />
+												</Offset>
+											</Anchor>
+										</Anchors>
+										<FontString name="$parentFont" fonttype="BlackFont20"  justifyH="left">
+											<Color r="182" g="172" b="140"/>
+										</FontString>
+										<FontString name="$parentDefault" default="true" fonttype="BlackFont20" text="" textcolor="ffb6a38c"/>
+										<Scripts>
+											<OnFocusLost>CreateRoomFrameSetRoomNameEdit_OnFocusLost();</OnFocusLost>
+											<OnEnterPressed platform="pc">CreateRoomFrameSetRoomNameEdit_OnEnterPressed();</OnEnterPressed>
+											<OnTabPressed platform="pc">CreateRoomFrameSetRoomNameEdit_OnTabPressed();</OnTabPressed>
+										</Scripts>
+									</EditBox>
+								</Frames>
+							</Frame>
+							##2. 人数
+							<Frame name="$parentNum" abs_x="460" abs_y="70">
+								<Anchors>
+									<Anchor point="top" relativeTo="$parentName" relativePoint="bottom">
+										<Offset>
+											<AbsDimension x="0" y="35"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Layers>
+									<Layer level="BACKGROUND">
+										<FontString name="$parentTitle" fonttype="BlackFont20" justifyH="left" text="$154" abs_x="60" abs_y="20">
+											<Color r="104" g="73" b="56"/>
+											<Anchors>
+												<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="10" y="5"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>
+									</Layer>
+								</Layers>
+								<Frames>
+									<Button name="$parentBtn1" id="1" inherits="RoomNumBtnTempate" />
+									<Button name="$parentBtn2" id="2" inherits="RoomNumBtnTempate" />
+									<Button name="$parentBtn3" id="3" inherits="RoomNumBtnTempate" />
+									<Button name="$parentBtn4" id="4" inherits="RoomNumBtnTempate" />
+									<Button name="$parentBtn5" id="5" inherits="RoomNumBtnTempate" />
+									<Button name="$parentBtn6" id="6" inherits="RoomNumBtnTempate" />
+									<Button name="$parentBtn7" id="7" inherits="RoomNumBtnTempate" />
+									<Button name="$parentBtn8" id="8" inherits="RoomNumBtnTempate" />
+									<Button name="$parentBtn9" id="9" inherits="RoomNumBtnTempate" />
+									<Button name="$parentBtn10" id="10" inherits="RoomNumBtnTempate" />
+
+									##PC测速
+									<Button name="CreateRoomTestPCSpeedBtn" hidden="true" abs_x="50" abs_y="53">
+										<Anchors>
+											<Anchor point="topright" relativeTo="$parent" relativePoint="topright">
+												<Offset>
+													<AbsDimension x="-120" y="30"/>
+												</Offset>
+											</Anchor>
+										</Anchors>
+										<Layers>
+											<Layer level="overlay">
+												<FontString name="$parentName" fonttype="BlackFont" justifyH="center" text="$6094" abs_x="180" abs_y="16">
+													<Color r="130" g="111" b="76"/>
+													<Anchors>
+														<Anchor point="center" relativePoint="center" relativeTo="$parent">
+															<Offset>
+																<AbsDimension x="0" y="35"/>
+															</Offset>
+														</Anchor>
+													</Anchors>
+												</FontString>
+											</Layer>
+										</Layers>
+										<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex3.xml" uvname="testspeed.png" />
+										<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex3.xml" uvname="testspeed.png" abs_x="46" abs_y="50">
+											<Anchors>
+												<Anchor point="center" relativePoint="center" relativeTo="$parent">
+												</Anchor>
+											</Anchors>
+										</PushedTexture>
+										<Scripts>
+											<OnClick>CreateRoomTestPCSpeedBtn_OnClick();</OnClick>
+										</Scripts>
+									</Button>
+								</Frames>
+							</Frame>
+							##3. 权限
+							<Frame name="$parentLimit" abs_x="460" abs_y="55">
+								<Anchors>
+									<Anchor point="top" relativeTo="$parentNum" relativePoint="bottom">
+										<Offset>
+											<AbsDimension x="0" y="35"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Layers>
+									<Layer level="BACKGROUND">
+										<FontString name="$parentTitle" fonttype="BlackFont20" justifyH="left" text="$412" abs_x="60" abs_y="20">
+											<Color r="104" g="73" b="56"/>
+											<Anchors>
+												<Anchor point="left" relativePoint="left" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="10" y="0"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>
+									</Layer>
+								</Layers>
+								<Frames>
+									<Button name="$parentBtn1" id="1" inherits="RoomLimitBtnTempate" />
+									<Button name="$parentBtn2" id="2" inherits="RoomLimitBtnTempate" />
+								</Frames>
+							</Frame>
+							##4. 密码
+							<Frame name="$parentPassword" abs_x="460" abs_y="49">
+								<Anchors>
+									<Anchor point="top" relativeTo="$parentLimit" relativePoint="bottom">
+										<Offset>
+											<AbsDimension x="0" y="35"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Layers>
+									<Layer level="BACKGROUND">
+										<FontString name="$parentTitle" fonttype="BlackFont20" justifyH="left" text="$3073" abs_x="60" abs_y="20">
+											<Color r="104" g="73" b="56"/>
+											<Anchors>
+												<Anchor point="left" relativePoint="left" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="10" y="0"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>
+										<Texture name="$parentEditBkg" inherits="BkgTemplate58" abs_x="379" abs_y="45" >
+											<Anchors>
+												<Anchor point="left" relativePoint="right" relativeTo="$parentTitle">
+													<Offset>
+														<AbsDimension x="0" y="0"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</Texture>
+									</Layer>
+								</Layers>
+								<Frames>
+									<EditBox name="$parentEdit" letters="4" multiLine="false" editMethod="3" editimetype="1" abs_x="350" abs_y="20">
+										<Anchors>
+											<Anchor point="center" relativeTo="$parentEditBkg" relativePoint="center">
+												<Offset>
+													<AbsDimension x="0" y="0" />
+												</Offset>
+											</Anchor>
+										</Anchors>
+										<FontString name="$parentFont" fonttype="BlackFont20"  justifyH="left">
+											<Color r="182" g="172" b="140"/>
+										</FontString>
+										<Scripts>
+											<OnEnterPressed platform="pc">CreateRoomFrameSetRoomPasswordEdit_OnEnterPressed();</OnEnterPressed>
+											<OnTabPressed platform="pc">CreateRoomFrameSetRoomPasswordEdit_OnTabPressed();</OnTabPressed>
+										</Scripts>
+									</EditBox>
+								</Frames>
+							</Frame>
+							##5. 介绍
+							<Frame name="$parentComment" abs_x="460" abs_y="80">
+								<Anchors>
+									<Anchor point="top" relativeTo="$parentPassword" relativePoint="bottom">
+										<Offset>
+											<AbsDimension x="0" y="35"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Layers>
+									<Layer level="BACKGROUND">
+										<FontString name="$parentTitle" fonttype="BlackFont20" justifyH="left" text="$169" abs_x="60" abs_y="20" autowrap="true">
+											<Color r="104" g="73" b="56"/>
+											<Anchors>
+												<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="10" y="5"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>
+										<Texture name="$parentEditBkg" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_diban06.png" abs_x="379" abs_y="90" DrawType="ninesquare">
+											<Anchors>
+												<Anchor point="topleft" relativePoint="topright" relativeTo="$parentTitle">
+													<Offset>
+														<AbsDimension x="0" y="-20"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+											<NineSquare ox="0" oy="0" tilew="15" tileh="15"/>
+										</Texture>
+									</Layer>
+								</Layers>
+								<Frames>
+									<MultiEditBox name="$parentEdit" letters="90" fonttype="BlackFont21" lineInterval="6" editMethod="527" abs_x="350" abs_y="65">
+										<textcolor r="182" g="172" b="140" />
+										<Anchors>
+											<Anchor point="center" relativeTo="$parentEditBkg" relativePoint="center">
+												<Offset>
+													<AbsDimension x="0" y="0" />
+												</Offset>
+											</Anchor>
+										</Anchors>
+										<Scripts>
+											<OnFocusLost>CreateRoomFrameSetDescEdit_OnFocusLost();</OnFocusLost>
+											<OnTabPressed platform="pc">CreateRoomFrameSetDescEdit_OnTabPressed();</OnTabPressed>
+										</Scripts>
+									</MultiEditBox>
+								</Frames>
+							</Frame>
+
+							##直播
+							<Button name="$parentDeepLinkBtn" abs_x="68" abs_y="54" hidden="true">
+								<Anchors>
+									<Anchor point="bottom" relativeTo="$parent" relativePoint="bottom">
+										<Offset>
+											<AbsDimension x="145" y="-15" />
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_btn11.png" />
+								<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitex4.xml" uvname="ljdt_btn11.png" abs_x="64" abs_y="50">
+									<Anchors>
+										<Anchor point="center" relativePoint="center" relativeTo="$parent">
+										</Anchor>
+									</Anchors>
+								</PushedTexture>
+								<Scripts>
+									<OnClick>CreateRoomFrameSetDeepLinkBtn_OnClick();</OnClick>
+								</Scripts>
+							</Button>
+
+							##开始游戏
+							<Button name="$parentStartGameBtn" inherits="BtnTemplate3" hidden="false">
+								<Anchors>
+									<Anchor point="bottom" relativeTo="$parent" relativePoint="bottom">
+										<Offset>
+											<AbsDimension x="0" y="-15"/>
+										</Offset>
+									</Anchor>
+								</Anchors>
+								<Layers>
+									<Layer level="ARTWORK">
+										<FontString name="$parentText" fonttype="BlackFont28" justifyH="center" fontStyle="border" text="$3068" abs_x="150" abs_y="29">
+											<Color r="255" g="253" b="233"/>
+											<Anchors>	
+												<Anchor point="center" relativePoint="center" relativeTo="$parent">
+													<Offset>
+														<AbsDimension x="0" y="0"/>
+													</Offset>
+												</Anchor>
+											</Anchors>
+										</FontString>
+									</Layer>
+								</Layers>
+								<Scripts>
+									<OnClick>CreateRoomFrameSetStartGameBtn_OnClick();</OnClick>
+								</Scripts>
+							</Button>
+						</Frames>
+					</Frame>
+				</Frames>
+			</Frame>
+		</Frames>
+		<Scripts>
+			<OnLoad>CreateRoomFrame_OnLoad();</OnLoad>
+			<OnShow>CreateRoomFrame_OnShow();</OnShow>
+			<OnHide>CreateRoomFrame_OnHide();</OnHide>	
+		</Scripts>
+	</Frame>
+</Ui>
+
+

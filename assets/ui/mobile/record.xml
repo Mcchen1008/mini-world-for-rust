@@ -1,0 +1,496 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<Ui>
+	<Script file="ui/mobile/record.lua" />
+	<Frame name="RecordFrame" parent="UIClient" frameStrata="TOOLTIP" framelevel="8000" input_transparent="true" hidden="true">
+		<Size>
+			<AbsDimension x="30" y="20" />
+		</Size>
+		<Anchors>
+			<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="-200"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentStripBkg" inherits="StripTemplate3" hidden="true">
+					<Size>
+						<AbsDimension x="1280" y="140"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentDesc" fonttype="BlackFont130" justifyH="center" text="正在播放唱片：BGM1">
+					<Color r="166" g="0" b="0"/>
+					<Size>
+						<AbsDimension x="1280" y="38"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentStripBkg">
+							<Offset>
+								<AbsDimension x="0" y="-6"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+	</Frame>
+	<Frame name="Record1Frame" parent="UIClient" frameStrata="TOOLTIP" framelevel="8000" input_transparent="true" hidden="true">
+		<Size>
+			<AbsDimension x="30" y="20" />
+		</Size>
+		<Anchors>
+			<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="-200"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentStripBkg" inherits="StripTemplate3" hidden="true">
+					<Size>
+						<AbsDimension x="1280" y="140"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentDesc" fonttype="BlackFont130" justifyH="center" text="正在播放唱片：BGM2">
+					<Color r="166" g="0" b="0"/>
+					<Size>
+						<AbsDimension x="1280" y="38"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentStripBkg">
+							<Offset>
+								<AbsDimension x="0" y="-6"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+	</Frame>
+	<Frame name="Record2Frame" parent="UIClient" frameStrata="TOOLTIP" framelevel="8000" input_transparent="true" hidden="true">
+		<Size>
+			<AbsDimension x="30" y="20" />
+		</Size>
+		<Anchors>
+			<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="-200"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentStripBkg" inherits="StripTemplate3" hidden="true">
+					<Size>
+						<AbsDimension x="1280" y="140"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentDesc" fonttype="BlackFont130" justifyH="center" text="正在播放唱片：BGM3">
+					<Color r="166" g="0" b="0"/>
+					<Size>
+						<AbsDimension x="1280" y="38"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentStripBkg">
+							<Offset>
+								<AbsDimension x="0" y="-6"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+	</Frame>
+	<Frame name="Record3Frame" parent="UIClient" frameStrata="TOOLTIP" framelevel="8000" input_transparent="true" hidden="true">
+		<Size>
+			<AbsDimension x="30" y="20" />
+		</Size>
+		<Anchors>
+			<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="-200"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentStripBkg" inherits="StripTemplate3" hidden="true">
+					<Size>
+						<AbsDimension x="1280" y="140"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentDesc" fonttype="BlackFont130" justifyH="center" text="正在播放唱片：BGM4">
+					<Color r="166" g="0" b="0"/>
+					<Size>
+						<AbsDimension x="1280" y="38"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentStripBkg">
+							<Offset>
+								<AbsDimension x="0" y="-6"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+	</Frame>
+	<Frame name="Record4Frame" parent="UIClient" frameStrata="TOOLTIP" framelevel="8000" input_transparent="true" hidden="true">
+		<Size>
+			<AbsDimension x="30" y="20" />
+		</Size>
+		<Anchors>
+			<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="-200"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentStripBkg" inherits="StripTemplate3" hidden="true">
+					<Size>
+						<AbsDimension x="1280" y="140"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentDesc" fonttype="BlackFont130" justifyH="center" text="正在播放唱片：BGM5">
+					<Color r="166" g="0" b="0"/>
+					<Size>
+						<AbsDimension x="1280" y="38"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentStripBkg">
+							<Offset>
+								<AbsDimension x="0" y="-6"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+	</Frame>
+	<Frame name="Record5Frame" parent="UIClient" frameStrata="TOOLTIP" framelevel="8000" input_transparent="true" hidden="true">
+		<Size>
+			<AbsDimension x="30" y="20" />
+		</Size>
+		<Anchors>
+			<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="-200"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentStripBkg" inherits="StripTemplate3" hidden="true">
+					<Size>
+						<AbsDimension x="1280" y="140"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentDesc" fonttype="BlackFont130" justifyH="center" text="正在播放唱片：BGM6">
+					<Color r="166" g="0" b="0"/>
+					<Size>
+						<AbsDimension x="1280" y="38"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentStripBkg">
+							<Offset>
+								<AbsDimension x="0" y="-6"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+	</Frame>
+	<Frame name="Record6Frame" parent="UIClient" frameStrata="TOOLTIP" framelevel="8000" input_transparent="true" hidden="true">
+		<Size>
+			<AbsDimension x="30" y="20" />
+		</Size>
+		<Anchors>
+			<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="-200"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentStripBkg" inherits="StripTemplate3" hidden="true">
+					<Size>
+						<AbsDimension x="1280" y="140"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentDesc" fonttype="BlackFont130" justifyH="center" text="正在播放唱片：BGM7">
+					<Color r="166" g="0" b="0"/>
+					<Size>
+						<AbsDimension x="1280" y="38"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentStripBkg">
+							<Offset>
+								<AbsDimension x="0" y="-6"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+	</Frame>
+	<Frame name="Record7Frame" parent="UIClient" frameStrata="TOOLTIP" framelevel="8000" input_transparent="true" hidden="true">
+		<Size>
+			<AbsDimension x="30" y="20" />
+		</Size>
+		<Anchors>
+			<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="-200"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentStripBkg" inherits="StripTemplate3" hidden="true">
+					<Size>
+						<AbsDimension x="1280" y="140"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentDesc" fonttype="BlackFont130" justifyH="center" text="正在播放唱片：BGM8">
+					<Color r="166" g="0" b="0"/>
+					<Size>
+						<AbsDimension x="1280" y="38"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentStripBkg">
+							<Offset>
+								<AbsDimension x="0" y="-6"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+	</Frame>
+	<Frame name="Record8Frame" parent="UIClient" frameStrata="TOOLTIP" framelevel="8000" input_transparent="true" hidden="true">
+		<Size>
+			<AbsDimension x="30" y="20" />
+		</Size>
+		<Anchors>
+			<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="-200"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentStripBkg" inherits="StripTemplate3" hidden="true">
+					<Size>
+						<AbsDimension x="1280" y="140"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentDesc" fonttype="BlackFont130" justifyH="center" text="正在播放唱片：BGM9">
+					<Color r="166" g="0" b="0"/>
+					<Size>
+						<AbsDimension x="1280" y="38"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentStripBkg">
+							<Offset>
+								<AbsDimension x="0" y="-6"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+	</Frame>
+	<Frame name="Record9Frame" parent="UIClient" frameStrata="TOOLTIP" framelevel="8000" input_transparent="true" hidden="true">
+		<Size>
+			<AbsDimension x="30" y="20" />
+		</Size>
+		<Anchors>
+			<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="-200"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentStripBkg" inherits="StripTemplate3" hidden="true">
+					<Size>
+						<AbsDimension x="1280" y="140"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentDesc" fonttype="BlackFont130" justifyH="center" text="正在播放唱片：BGM10">
+					<Color r="166" g="0" b="0"/>
+					<Size>
+						<AbsDimension x="1280" y="38"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentStripBkg">
+							<Offset>
+								<AbsDimension x="0" y="-6"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+	</Frame>
+	<Frame name="Record10Frame" parent="UIClient" frameStrata="TOOLTIP" framelevel="8000" input_transparent="true" hidden="true">
+		<Size>
+			<AbsDimension x="30" y="20" />
+		</Size>
+		<Anchors>
+			<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="-200"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentStripBkg" inherits="StripTemplate3" hidden="true">
+					<Size>
+						<AbsDimension x="1280" y="140"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentDesc" fonttype="BlackFont130" justifyH="center" text="正在播放唱片：BGM11">
+					<Color r="166" g="0" b="0"/>
+					<Size>
+						<AbsDimension x="1280" y="38"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentStripBkg">
+							<Offset>
+								<AbsDimension x="0" y="-6"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+	</Frame>
+	<Frame name="Record11Frame" parent="UIClient" frameStrata="TOOLTIP" framelevel="8000" input_transparent="true" hidden="true">
+		<Size>
+			<AbsDimension x="30" y="20" />
+		</Size>
+		<Anchors>
+			<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="-200"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentStripBkg" inherits="StripTemplate3" hidden="true">
+					<Size>
+						<AbsDimension x="1280" y="140"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentDesc" fonttype="BlackFont130" justifyH="center" text="正在播放唱片：BGM12">
+					<Color r="166" g="0" b="0"/>
+					<Size>
+						<AbsDimension x="1280" y="38"/>
+					</Size>
+					<Anchors>
+						<Anchor point="bottom" relativePoint="bottom" relativeTo="$parentStripBkg">
+							<Offset>
+								<AbsDimension x="0" y="-6"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+	</Frame>
+</Ui>

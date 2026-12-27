@@ -1,0 +1,606 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<Ui>
+	<Script file="ui/mobile/furnace.lua" />
+	<Frame name="FurnaceFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="10">
+		<Size>
+			<AbsDimension x="992" y="577"/>
+		</Size>
+		<Anchors>
+			<Anchor point="bottom" relativePoint="top" relativeTo="PlayShortcut">
+				<Offset>
+					<AbsDimension x="0" y="-15" />
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" inherits="BkgTemplate18"/>
+				<Texture name="$parentTitleBkg" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_diban01.png">
+					<Size>
+						<AbsDimension x="355" y="60"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="2" y="5"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentTitle" fonttype="BlackFont46" fontStyle="border" text="$3501" shadowcolor="ff6A3A0C">
+					<Color r="255" g="253" b="233"/>
+					<Size>
+						<AbsDimension x="300" y="46"/>
+					</Size>
+					<Anchors>
+						<Anchor point="left" relativePoint="left" relativeTo="$parentTitleBkg">
+							<Offset>
+								<AbsDimension x="25" y="-3"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentVLine" inherits="LineTemplate1">
+					<Size>
+						<AbsDimension x="69" y="508"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="531" y="62"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentTips1" justifyH="center" fonttype="BlackFont30" text="$3030">
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="500" y="30"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="topleft" relativeTo="$parentBkg">
+							<Offset>
+								<AbsDimension x="286" y="78"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentTopBkg" inherits="BkgTemplate3">
+					<Size>
+						<AbsDimension x="527" y="185"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="bottom" relativeTo="$parentTips1">
+							<Offset>
+								<AbsDimension x="0" y="12"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentTips2" justifyH="center" fonttype="BlackFont30" text="$3031">
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="500" y="30"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentTips1">
+							<Offset>
+								<AbsDimension x="0" y="250"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<Texture name="$parentBottomBkg" inherits="BkgTemplate3">
+					<Size>
+						<AbsDimension x="527" y="185"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="bottom" relativeTo="$parentTips2">
+							<Offset>
+								<AbsDimension x="0" y="12"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentFireBkg" file="ui/mobile/texture/uitex3.xml" uvname="rljm_huo01">
+					<Size>
+						<AbsDimension x="105" y="122"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="639" y="280"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<Texture name="$parentArrow" file="ui/mobile/texture/uitex3.xml" uvname="tzjm_jiantou02">
+					<Size>
+						<AbsDimension x="77" y="53"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="741" y="190"/>
+							</Offset>
+						</Anchor>
+					</Anchors>	
+				</Texture>
+				<FontString name="$parentTips3" fonttype="BlackFont24" text="$490" hidden="true">
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="250" y="24"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="650" y="140"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentTips4" fonttype="BlackFont24" text="$489" >
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="340" y="24"/>
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="617" y="84"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+				<FontString name="$parentName" fonttype="BlackFont21" justifyH="right" text="">
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="120" y="24"/>
+					</Size>
+					<Anchors>
+						<Anchor point="right" relativePoint="right" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="-220" y="-10"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<RichText name="$parentItemDesc" lineInterval="2" multiLine="false" fonttype="BlackFont21" autoextend="true">
+				<Size>
+					<AbsDimension x="210" y="150" />
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativeTo="$parentName" relativePoint="topright">
+						<Offset>
+							<AbsDimension x="5" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</RichText>
+			<Button name="$parentCloseBtn">
+				<Size>
+					<AbsDimension x="53" y="53"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentBkg" relativePoint="topright">
+						<Offset>
+							<AbsDimension x="-17" y="11"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" />
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi01.png" >
+					<Size>
+						<AbsDimension x="42" y="42"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>FurnaceFrameCloseBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<ProgressBar name="$parentFuelProgressBar" barname="FuelProgressTex" orientation="VERTICAL">
+				<Size>
+					<AbsDimension x="105" y="122"/>
+				</Size>
+				<Anchors>
+					<Anchor point="center" relativeTo="$parentFireBkg" relativePoint="center">
+						<Offset>
+							<AbsDimension x="0" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="ARTWORK">
+						<Texture name="FuelProgressTex" file="ui/mobile/texture/uitex3.xml" uvname="rljm_huo02">
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+					</Layer>
+				</Layers>
+			</ProgressBar>
+			<ProgressBar name="$parentArrowProgressBar" barname="ArrowProgressTex" orientation="HORIZONTAL">
+				<Size>
+					<AbsDimension x="77" y="53"/>
+				</Size>
+				<Anchors>
+					<Anchor point="center" relativeTo="$parentArrow" relativePoint="center">
+						<Offset>
+							<AbsDimension x="0" y="0"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="ARTWORK">
+						<Texture name="ArrowProgressTex" file="ui/mobile/texture/uitex3.xml" uvname="tzjm_jiantou03">
+							<Anchors>
+								<Anchor point="topleft" relativePoint="topleft" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="0" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+					</Layer>
+				</Layers>
+			</ProgressBar>
+
+			## pc
+			<Button platform="pc" name="$parentFurnaceItem1" inherits="PackGridBtnTemplate" id="9001">
+				<Size>
+					<AbsDimension x="89" y="89"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+						<Offset>
+							<AbsDimension x="652" y="172" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<Texture name="$parentBrokenLine" file="ui/mobile/texture/uitex3.xml" uvname="fmt_jiantou">
+							<Size>
+								<AbsDimension x="69" y="45"/>
+							</Size>
+							<Anchors>
+								<Anchor point="right" relativePoint="left" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="-12" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+					</Layer>
+				</Layers>
+			</Button>
+			<Button platform="pc" name="$parentFurnaceItem2" inherits="PackGridBtnTemplate" id="9002">
+				<Size>
+					<AbsDimension x="89" y="89"/>
+				</Size>
+				<Anchors>
+					<Anchor point="top" relativePoint="bottom" relativeTo="$parentFurnaceItem1">
+						<Offset>
+							<AbsDimension x="0" y="167" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<Texture name="$parentBrokenLine" file="ui/mobile/texture/uitex3.xml" uvname="fmt_jiantou">
+							<Size>
+								<AbsDimension x="69" y="45"/>
+							</Size>
+							<Anchors>
+								<Anchor point="right" relativePoint="left" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="-12" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+					</Layer>
+				</Layers>
+			</Button>
+			<Button platform="pc" name="$parentFurnaceItem3" inherits="PackGridBtnTemplate" id="9003">
+				<Size>
+					<AbsDimension x="89" y="89"/>
+				</Size>
+				<Anchors>
+					<Anchor point="left" relativePoint="left" relativeTo="$parentFurnaceItem1">
+						<Offset>
+							<AbsDimension x="173" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</Button>
+			<SlidingFrame platform="pc" name="FurnaceStuffBox" slidingY="true" slideplane="$parentPlane">
+				<Size>
+					<AbsDimension x="503" y="166"/>
+				</Size>
+				<Anchors>
+				<Anchor point="top" relativePoint="top" relativeTo="$parentTopBkg">
+						<Offset>
+							<AbsDimension x="0" y="10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Frames>
+					<Frame name="$parentPlane" hidden="true">
+						<Size>
+							<AbsDimension x="503" y="414"/>
+						</Size>
+					</Frame>
+					<Button name="$parentItem1" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem2" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem3" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem4" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem5" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem6" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem7" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem8" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem9" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem10" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem11" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem12" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem13" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem14" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem15" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem16" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem17" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem18" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem19" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem20" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem21" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem22" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem23" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem24" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem25" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem26" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem27" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem28" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem29" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem30" inherits="PackGridBtnTemplate"/>
+				</Frames>
+			</SlidingFrame>
+			<SlidingFrame platform="pc" name="FurnaceFuelBox" slidingY="true" slideplane="$parentPlane">
+				<Size>
+					<AbsDimension x="503" y="166"/>
+				</Size>
+				<Anchors>
+				<Anchor point="top" relativePoint="top" relativeTo="$parentBottomBkg">
+						<Offset>
+							<AbsDimension x="0" y="10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Frames>
+					<Frame name="$parentPlane" hidden="true">
+						<Size>
+							<AbsDimension x="503" y="414"/>
+						</Size>
+					</Frame>
+					<Button name="$parentItem1" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem2" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem3" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem4" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem5" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem6" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem7" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem8" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem9" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem10" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem11" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem12" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem13" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem14" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem15" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem16" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem17" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem18" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem19" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem20" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem21" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem22" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem23" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem24" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem25" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem26" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem27" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem28" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem29" inherits="PackGridBtnTemplate"/>
+					<Button name="$parentItem30" inherits="PackGridBtnTemplate"/>
+				</Frames>
+			</SlidingFrame>
+
+
+			## mobile
+			<Button platform="mobile" name="$parentFurnaceItem1" inherits="CraftingTableGridBtnTemplate" id="9001">
+				<Size>
+					<AbsDimension x="89" y="89"/>
+				</Size>
+				<Anchors>
+					<Anchor point="topleft" relativePoint="topleft" relativeTo="$parentBkg">
+						<Offset>
+							<AbsDimension x="652" y="172" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<Texture name="$parentBrokenLine" file="ui/mobile/texture/uitex3.xml" uvname="fmt_jiantou">
+							<Size>
+								<AbsDimension x="69" y="45"/>
+							</Size>
+							<Anchors>
+								<Anchor point="right" relativePoint="left" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="-12" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+					</Layer>
+				</Layers>
+			</Button>
+			<Button platform="mobile" name="$parentFurnaceItem2" inherits="CraftingTableGridBtnTemplate" id="9002">
+				<Size>
+					<AbsDimension x="89" y="89"/>
+				</Size>
+				<Anchors>
+					<Anchor point="top" relativePoint="bottom" relativeTo="$parentFurnaceItem1">
+						<Offset>
+							<AbsDimension x="0" y="167" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Layers>
+					<Layer level="overlay">
+						<Texture name="$parentBrokenLine" file="ui/mobile/texture/uitex3.xml" uvname="fmt_jiantou">
+							<Size>
+								<AbsDimension x="69" y="45"/>
+							</Size>
+							<Anchors>
+								<Anchor point="right" relativePoint="left" relativeTo="$parent">
+									<Offset>
+										<AbsDimension x="-12" y="0"/>
+									</Offset>
+								</Anchor>
+							</Anchors>	
+						</Texture>
+					</Layer>
+				</Layers>
+			</Button>
+			<Button platform="mobile" name="$parentFurnaceItem3" inherits="CraftingTableGridBtnTemplate" id="9003">
+				<Size>
+					<AbsDimension x="89" y="89"/>
+				</Size>
+				<Anchors>
+					<Anchor point="left" relativePoint="left" relativeTo="$parentFurnaceItem1">
+						<Offset>
+							<AbsDimension x="173" y="0" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+			</Button>
+			<SlidingFrame platform="mobile" name="FurnaceStuffBox" slidingY="true" slideplane="$parentPlane">
+				<Size>
+					<AbsDimension x="503" y="166"/>
+				</Size>
+				<Anchors>
+				<Anchor point="top" relativePoint="top" relativeTo="$parentTopBkg">
+						<Offset>
+							<AbsDimension x="0" y="10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Frames>
+					<Frame name="$parentPlane" hidden="true">
+						<Size>
+							<AbsDimension x="503" y="414"/>
+						</Size>
+					</Frame>
+					<Button name="$parentItem1" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem2" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem3" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem4" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem5" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem6" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem7" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem8" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem9" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem10" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem11" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem12" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem13" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem14" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem15" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem16" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem17" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem18" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem19" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem20" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem21" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem22" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem23" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem24" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem25" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem26" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem27" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem28" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem29" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem30" inherits="CraftingTableGridBtnTemplate"/>
+				</Frames>
+			</SlidingFrame>
+			<SlidingFrame platform="mobile" name="FurnaceFuelBox" slidingY="true" slideplane="$parentPlane">
+				<Size>
+					<AbsDimension x="503" y="166"/>
+				</Size>
+				<Anchors>
+				<Anchor point="top" relativePoint="top" relativeTo="$parentBottomBkg">
+						<Offset>
+							<AbsDimension x="0" y="10"/>
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Frames>
+					<Frame name="$parentPlane" hidden="true">
+						<Size>
+							<AbsDimension x="503" y="414"/>
+						</Size>
+					</Frame>
+					<Button name="$parentItem1" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem2" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem3" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem4" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem5" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem6" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem7" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem8" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem9" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem10" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem11" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem12" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem13" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem14" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem15" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem16" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem17" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem18" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem19" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem20" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem21" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem22" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem23" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem24" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem25" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem26" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem27" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem28" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem29" inherits="CraftingTableGridBtnTemplate"/>
+					<Button name="$parentItem30" inherits="CraftingTableGridBtnTemplate"/>
+				</Frames>
+			</SlidingFrame>
+		</Frames>		
+		<Scripts>
+			<OnLoad>FurnaceFrame_OnLoad();</OnLoad>
+			<OnShow>FurnaceFrame_OnShow();</OnShow>
+			<OnHide>FurnaceFrame_OnHide();</OnHide>
+			<OnEvent>FurnaceFrame_OnEvent();</OnEvent>
+		</Scripts>
+	</Frame>
+</Ui>

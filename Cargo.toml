@@ -1,0 +1,41 @@
+[package]
+name = "miniworld-engine"
+version = "0.30.0"
+edition = "2021"
+description = "迷你世界 (MiniWorld) AppPlay/Ogre 游戏引擎的 Rust 重写：核心 Ogre 层、游戏层、LuaJIT 脚本引擎与 tolua++ 绑定层"
+license = "MIT"
+readme = "README.md"
+keywords = ["game-engine", "lua", "luajit", "voxel", "miniworld"]
+categories = ["game-engines"]
+
+[lib]
+name = "miniworld_engine"
+path = "src/lib.rs"
+
+[[bin]]
+name = "miniworld"
+path = "src/main.rs"
+
+[dependencies]
+mlua = { version = "0.10", features = ["luajit", "vendored"] }
+winit = "0.30"
+softbuffer = "0.4"
+tiny-skia = "0.11"
+png = "0.17"
+ab_glyph = "0.2"
+quick-xml = "0.41"
+flate2 = "1.1"
+libc = "0.2"
+parking_lot = "0.12"
+jpeg-decoder = "0.3"
+
+# Software rasteriser needs a little optimisation even in dev builds; keep
+# debug info off so `target/` stays small.
+[profile.dev]
+opt-level = 1
+debug = 0
+incremental = false
+
+[profile.test]
+opt-level = 1
+debug = 0

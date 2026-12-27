@@ -1,0 +1,24 @@
+
+##game script files
+luascript/json.lua
+luascript/common.lua
+luascript/buffdef.lua
+luascript/blocks.lua
+luascript/items.lua
+luascript/mobs.lua
+luascript/gm.lua
+luascript/cutscenes/cutscene0.lua
+luascript/cutscenes/cutscene_util.lua
+luascript/aiconfig.lua
+ui/mobile/palette_function.lua
+luascript/serverbattle.lua
+luascript/serverroom.lua
+ui/mobile/globaldata.lua
+ui/mobile/http.lua
+ui/mobile/mapservice.lua
+ui/mobile/uicommon.lua
+luascript/TerrainBlockConfig.lua
+luascript/survivegameconfig.lua
+
+
+

@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<Ui>
+	<Script file="ui/mobile/chatframe.lua" />
+	<Frame name="ChatInputFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="12">
+		<Size>
+			<RelDimension x="1.0" y="0.04" />
+		</Size>
+		<Anchors>
+			<Anchor point="bottomleft" relativePoint="bottomleft" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="0"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/white.png" stretchedge="true" color="40000000">
+					<Size>
+						<RelDimension x="1.0" y="1.0"/>
+					</Size>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Frames>
+			<EditBox name="ChatInputBox" letters="256" historyLines="1" multiLine="false">
+				<Size>
+					<RelDimension x="1.0" y="1.0" />
+				</Size>
+				<FontString name="$parentDefault" default="true" fonttype="BlackFont" text="$20210" textcolor="ff4c4c4c" />
+				<FontString name="$parentFont" fonttype="BlackFont">abc:</FontString>
+				<Scripts>
+					<OnEnterPressed>ChatInputBox_OnEnterPressed();</OnEnterPressed>
+				</Scripts>
+			</EditBox>
+		</Frames>
+		<Scripts>
+			<OnShow>ChatInputFrame_OnShow();</OnShow>
+			<OnHide>ChatInputFrame_OnHide();</OnHide>
+		</Scripts>
+	</Frame>
+
+	<Frame name="ChatContentFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="3000" input_transparent="true">
+		<Size>
+			<AbsDimension x="343" y="260" />
+		</Size>
+		<Anchors>
+			<Anchor point="topright" relativePoint="topright" relativeTo="$parent">
+				<Offset>
+					<AbsDimension x="0" y="94"/>
+				</Offset>
+			</Anchor>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture name="$parentBkg" file="ui/white.png" stretchedge="true" color="40000000">
+					<Size>
+						<RelDimension x="1.0" y="1.0" />
+					</Size>
+					<Anchors>
+						<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+							<Offset>
+								<AbsDimension x="0" y="0" />
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Frames>
+			<RichText name="ChatContentText" lineInterval="10" multiLine="true" fonttype="BlackFont18" fontStyle="border" autoextend="true" input_transparent="true">
+				<Size>
+					<AbsDimension x="333" y="250" />
+				</Size>		
+				<Anchors>
+					<Anchor point="topleft" relativeTo="$parent" relativePoint="topleft">
+						<Offset>
+							<AbsDimension x="5" y="5" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<Scripts>
+				</Scripts>
+			</RichText>
+		</Frames>
+		<Scripts>
+			<OnLoad>ChatContentFrame_OnLoad();</OnLoad>
+			<OnEvent>ChatContentFrame_OnEvent();</OnEvent>
+			<OnUpdate>ChatContentFrame_OnUpdate();</OnUpdate>
+		</Scripts>
+	</Frame>
+	<!-- 背景音乐选择 -->
+	<Frame name="RecordMusicFrame" parent="UIClient" frameStrata="MEDIUM" hidden="true" framelevel="1000">
+		<Size>
+			<RelDimension x="1.0" y="1.0" />
+		</Size>
+		<Layers>
+			<Layer level="background">
+				<Texture name="$parentBkg" file="ui/white.png" stretchedge="true" color="B1000000" />
+				<Texture name="$parentChenDi1" inherits="BkgTemplate62">
+					<Size>
+						<AbsDimension x="457" y="484"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<Texture name="$parentChenDi2" inherits="BkgTemplate3" >
+					<Size>
+						<AbsDimension x="442" y="359"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentChenDi1">
+							<Offset>
+								<AbsDimension x="0" y="57"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</Texture>
+				<FontString name="$parentTitle" fonttype="BlackFont30" justifyH="center" text="$6140" >
+					<Color r="98" g="65" b="48"/>
+					<Size>
+						<AbsDimension x="285" y="30"/>
+					</Size>
+					<Anchors>
+						<Anchor point="top" relativePoint="top" relativeTo="$parentChenDi1">
+							<Offset>
+								<AbsDimension x="0" y="18"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Button name="$parentCloseBtn">
+				<Size>
+					<AbsDimension x="31" y="32" />
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentChenDi1" relativePoint="topright">
+						<Offset>
+							<AbsDimension x="-8" y="8" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi02"/>
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="juese_guanbi02">
+					<Size>
+						<AbsDimension x="25" y="26"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>RecordMusicFrameCloseBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="$parentMusicBtn">
+				<Size>
+					<AbsDimension x="160" y="30" />
+				</Size>
+				<Anchors>
+					<Anchor point="topright" relativeTo="$parentChenDi1" relativePoint="topright">
+						<Offset>
+							<AbsDimension x="130" y="30" />
+						</Offset>
+					</Anchor>
+				</Anchors>
+				<NormalTexture name="$parentNormal" file="ui/mobile/texture/uitcomm1.xml" uvname="fhjm_btn02.png"/>
+				<PushedTexture name="$parentPushedBG" file="ui/mobile/texture/uitcomm1.xml" uvname="fhjm_btn02.png">
+					<Size>
+						<AbsDimension x="25" y="26"/>
+					</Size>
+					<Anchors>
+						<Anchor point="center" relativePoint="center" relativeTo="$parent">
+							<Offset>
+								<AbsDimension x="0" y="0"/>
+							</Offset>
+						</Anchor>
+					</Anchors>
+				</PushedTexture>
+				<Scripts>
+					<OnClick>MusicBtn_OnClick();</OnClick>
+				</Scripts>
+			</Button>
+		</Frames>
+		<Scripts>
+			<OnLoad>RecordMusicFrame_OnLoad();</OnLoad>
+			<OnShow>RecordMusicFrame_OnShow();</OnShow>
+			<OnHide>RecordMusicFrame_OnHide();</OnHide>
+		</Scripts>
+	</Frame>
+</Ui>
