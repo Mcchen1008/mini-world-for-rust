@@ -387,12 +387,14 @@ impl App {
         ui::run_calls(&mut vm, calls);
     }
 
-    /// Mouse / touch at window pixel coordinates.
+    /// A tap / click at window pixel coordinates: hit test and handlers run
+    /// right away. Input events themselves are injected by the hosts (and
+    /// arrive here through `handle_input`); this must not feed one back into
+    /// the input queue, or every frame would repeat the click.
     pub fn click(&mut self, x: f32, y: f32) {
         let calls = {
             let mut e = self.engine.borrow_mut();
             let (sx, sy) = (e.ui.screen_scale_x().max(1e-6), e.ui.screen_scale_y().max(1e-6));
-            e.input.on_touch_pressed(0, x, y);
             let (_, calls) = e.ui.click_calls((x / sx).round() as i32, (y / sy).round() as i32);
             calls
         };

@@ -48,7 +48,8 @@ miniworld-engine/
 ## 构建与运行
 
 需要较新的稳定版 Rust（本包在 rustc 1.101 上构建并测试）和 C 编译器（用于内置编译 LuaJIT）。
-桌面窗口在运行时需要 X11 或 Wayland 的客户端库与 `libxkbcommon`；没有显示服务器时自动退化为 headless。
+桌面窗口在运行时需要 X11 或 Wayland 的客户端库与 `libxkbcommon`（X11 下还要 `libxkbcommon-x11`：Debian/Ubuntu 的 `libxkbcommon-x11-0`）；
+没有显示服务器时自动退化为 headless。
 
 ```sh
 cd miniworld-engine
@@ -57,8 +58,11 @@ cargo build --release
 # 无窗口启动：执行完整脚本栈、跑 400 帧、点击“进入游戏”并截图
 ./target/release/miniworld --headless --frames 400 --click 640,485 --screenshot /tmp/login.png
 
-# 桌面窗口（需要显示服务器）
+# 桌面窗口（需要 X11 或 Wayland 的显示服务器）
 ./target/release/miniworld
+
+# 在虚拟显示上做同样的自动化测试（Xvfb），跑 200 帧后自行退出
+Xvfb :99 -screen 0 1280x720x24 & DISPLAY=:99 ./target/release/miniworld --frames 200 --screenshot /tmp/login.png
 ```
 
 选项：
@@ -66,11 +70,11 @@ cargo build --release
 | 选项 | 说明 |
 |---|---|
 | `--headless` | 无窗口运行：脚本启动、tick、渲染 |
-| `--frames N` | headless 下跑 N 帧后退出（默认 30） |
-| `--screenshot FILE` | 把最后一帧写成 PNG |
+| `--frames N` | 跑 N 帧后退出（headless 默认 30；窗口模式不给则一直运行） |
+| `--screenshot FILE` | 把最后一帧写成 PNG（两种模式都可以） |
 | `--shot-every N` | 每 N 帧存一张到 `<data>/frames/` |
-| `--click X,Y` | （可重复）在第 20 帧点击窗口像素坐标 |
-| `--lua CODE` | （可重复，headless）启动后执行一段 Lua，返回值打印为 `lua> …`，用于调试 |
+| `--click X,Y` | （可重复）在第 20 帧点击窗口像素坐标（两种模式都可以） |
+| `--lua CODE` | （可重复）启动后执行一段 Lua，返回值打印为 `lua> …`，用于调试 |
 | `--assets DIR` / `--data DIR` | 资源根目录 / 可写数据目录（默认 `./assets` / `./data`，或环境变量 `MINIWORLD_ASSETS` / `MINIWORLD_DATA`）|
 | `--size WxH` / `--max-fps N` | 渲染尺寸（默认 1280x720，即 `iworld.cfg` 的窗口）/ 帧率上限（默认 30）|
 | `--quiet` / `--quit-on-esc` | 只输出警告 / Esc 关闭窗口 |
@@ -82,21 +86,27 @@ cargo build --release
 | `MW_TRACE` | 启动进度（toc、`__init__`、绑定安装…）|
 | `MW_PROFILE` | 每帧各阶段耗时（tick / `__tick__` / drain / ui_update / render）|
 | `MW_DUMP_UI` | 结束时打印可见 UI 树（frame / region 的矩形、文本、字体）|
-| `MW_PCALL_DEBUG` | 打印 `pcall` 捕获到的 userdata 错误对象 |
+| `MW_PCALL_DEBUG` | 打印每一次失败的 `pcall` 及出错位置的调用栈 |
+| `MINIWORLD_CLIENT_MODE=api` | 以“api 模式”（`ClientMgr:mode()` 为 0，脚本服务走嵌入式路径）启动；默认是普通客户端模式（1） |
 | `MINIWORLD_LUA_JIT=1` | 打开 LuaJIT 编译器（默认关闭：计数钩子不会在 JIT 轨迹里触发，关闭后指令预算看门狗才生效）|
 
-headless 结束时输出：统计行（帧数、阶段、Lua 调用/错误数、已加载包、内存、UI 帧数、存根调用）、
+headless 与带 `--frames` 的窗口运行结束时输出：统计行（帧数、阶段、Lua 调用/错误数、已加载包、内存、UI 帧数、存根调用）、
 `boot:`、最近的 Lua 错误、启动错误，以及 **`stubs:`** ——被调用但没有实现的目录成员及次数。
 
-## 当前验证结果（自带资源，headless）
+LuaJIT 按原版带有 FFI 库（自带脚本的 `debugger.lua` 启动时 `require("ffi")`，没有它普通模式起不来）；
+`package.loadlib` 与 C 模块搜索路径保持禁用。
+
+## 当前验证结果（自带资源）
 
 ![登录界面](docs/screenshot_login.png)
 
-`--headless --frames 400 --click 640,485 --screenshot …` 的输出（版本号、热更新检查完成后的状态）。
+桌面窗口在 Xvfb 虚拟显示上的截图（PC 布局，热更新检查完成后、未点击）。
+
+headless 与窗口模式的结果一致（`--frames 400 --click 640,485 --screenshot …`，普通客户端模式）：
 
 ```
 boot: 42 toc entries, 9 ui files, 0 boot errors
-frames=400 stage=MainMenuStage lua: calls=1062 errors=1 pkgs=41 mem≈5MB ui_frames=153
+frames=400 stage=MainMenuStage lua: calls=685 errors=1 pkgs=41 mem≈6MB ui_frames=153 ui_visible=15 boot_errors=0
 recent lua errors (1):
   OnLoad: [string "ui#149:OnLoad"]:1: attempt to call global 'ImageCarouselFrame_OnLoad' (a nil value)
 stubs: 4 calls over 2 native members without an implementation
@@ -104,11 +114,24 @@ stubs: 4 calls over 2 native members without an implementation
        1 (root).addBackgroundEffect
 ```
 
+窗口模式在虚拟显示（Xvfb 1280x720 + xdotool 真实输入）上验证过：窗口正常呈现、一次鼠标点击只触发一次
+`LoginFrame_OnClick`、Esc（`--quit-on-esc`）关闭窗口、拖动改变窗口尺寸（960x540、1600x900）不崩溃，400 帧用时约 13.5 s（30 fps 上限）。
+测试中修掉的问题：
+
+* headless 之前跑在“api 模式”，而桌面是普通客户端模式：普通模式下 `init.lua` 因 `require("ffi")` 失败而整段中止 → 启用 LuaJIT FFI，两种宿主统一为普通模式。
+* 点击反馈环：`App::click` 一边派发点击一边又向输入队列注入按下事件，导致每帧重复触发 `OnClick` → 点击只派发，输入事件只由宿主注入。
+* 绘制顺序只对根 frame 排序：`frameStrata` / `framelevel` 对同一父节点下的兄弟 frame 不起作用，弹窗被登录界面盖住 → 兄弟 frame 按（strata, level, 创建顺序）排序。
+* 单边锚点：`point="top"/"bottom"/"left"/"right"` 的另一轴应居中；`relativeTo="$parentName"` 现在能解析到同级 region。
+* 图集雪碧名：脚本写 `uvname="dljm_btn01.png"`，图集里是 `dljm_btn01` → 带不带扩展名、大小写都能匹配（之前大量按钮/面板贴图不显示）。
+* `RichText` 标签没有任何渲染 → 作为带隐式 FontString 的 frame 实现，并支持标记：`#n` 换行、`#cRRGGBB` / `#r` / `#R#G#B#Y` 颜色、`#L` `#b` 可点击片段（`OnClick` 收到片段文字）、`#A###` 内嵌图标占位。
+* Lua `print` 改走引擎日志：原来写到被重定向的 C stdout 时按块缓冲，进程被杀就丢。
+* 缺少 `libxkbcommon-x11` 时 winit 在库内 panic → 捕获为带安装提示的普通错误。
+
 * 启动顺序与原版一致：`luascript/script.toc` → `__init__(sec, msec)` → `ui/mobile/game_start.toc`（各 XML 的 `OnLoad`）→ `ClientMgr:gotoGame("MainMenuStage")`。
-* 登录界面完整渲染：JPEG 背景、PNG 图标、GBK/UTF-8 中文文本（“版本号”、“点击进入游戏”、“公告”…）、平台/语言版本过滤。
+* 登录界面渲染：JPEG 背景、图集与 PNG 图标、GBK/UTF-8 中文文本（“版本号”、“点击进入游戏”、“公告”…）、平台/语言版本过滤、PC 与手机两种布局（`ClientMgr:isPC()`）。
 * 宿主投递 `GE_LOAD_PROGRESS(-1)`（原版由原生加载阶段投递）后，登录脚本的热更新检查协程在 Lua 线程池里跑完，`isLoadFinish = true`，提示条按原版逻辑隐藏。
 * 点击“进入游戏”触发 `LoginFrame_OnClick → EnterGame → AccountManager:requestEnterGame()`；没有账号服务器的传输层，请求被拒绝，脚本弹出它自己的提示框。
-* 128 个单元测试通过（`cargo test`）：CSV/定义表、事件队列、世界生成、区块解码、物理、UI 布局/事件、脚本 VM、文件系统、渲染、字体、xxtea/md5 等。
+* 130 个单元测试通过（`cargo test`）：CSV/定义表、事件队列、世界生成、区块解码、物理、UI 布局/事件、脚本 VM、文件系统、渲染、字体、xxtea/md5 等。
 
 ## 已实现 / 未实现（如实说明）
 

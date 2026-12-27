@@ -232,7 +232,9 @@ impl Engine {
         let world = World::new(crate::game::world::WorldDesc::default(), generator);
         let mut manager = ClientManager::with_platform(crate::game::manager::PLATFORM_LINUXPC, !headless);
         manager.settings = root.config.settings.clone();
-        manager.mode = if headless { crate::game::manager::MODE_API } else { crate::game::manager::MODE_NORMAL };
+        // the original client runs in normal mode in every host; `MINIWORLD_CLIENT_MODE=api`
+    // selects the embedding mode, in which the script services skip their UI
+    manager.mode = if std::env::var("MINIWORLD_CLIENT_MODE").as_deref() == Ok("api") { crate::game::manager::MODE_API } else { crate::game::manager::MODE_NORMAL };
         manager.data_dir = data.to_string_lossy().into_owned();
         let cfg: &AppConfig = &root.config;
         let ui = FrameManager::new(cfg.width, cfg.height);

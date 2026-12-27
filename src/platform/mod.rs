@@ -4,14 +4,30 @@
 //! A host owns the window / lifecycle, feeds [`InputManager`] with events,
 //! and calls [`App::on_frame`] once per frame. Two hosts are provided:
 //! a desktop window ([`desktop`], winit + softbuffer) and a windowless
-//! renderer for tests and CI ([`headless`]).
+//! renderer for tests and CI ([`headless`]). Both accept the same
+//! [`Automation`] (`--frames`, `--click`, `--screenshot`, `--shot-every`,
+//! `--lua`), so a desktop window can be exercised on a virtual display the
+//! same way as the headless renderer.
 
 pub mod desktop;
 pub mod headless;
 
+use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
+use crate::ogre::app::App;
 use crate::ogre::input::KeyCode;
+
+/// What a host did before the engine stopped (for the end-of-run report).
+#[derive(Debug, Default)]
+pub struct RunInfo {
+    pub toc: usize,
+    pub errors: Vec<String>,
+    pub ui_files: usize,
+    pub boot_ms: u128,
+    pub screenshot: Option<PathBuf>,
+    pub saved: Vec<PathBuf>,
+}
 
 /// Frame pacing helper shared by the hosts (`iworld.cfg` `Settinig maxfps`).
 pub struct FramePacer {
@@ -66,6 +82,113 @@ pub fn default_dirs() -> (std::path::PathBuf, std::path::PathBuf) {
     let assets = std::env::var("MINIWORLD_ASSETS").map(std::path::PathBuf::from).unwrap_or_else(|_| std::path::PathBuf::from("assets"));
     let data = std::env::var("MINIWORLD_DATA").map(std::path::PathBuf::from).unwrap_or_else(|_| std::path::PathBuf::from("data"));
     (assets, data)
+}
+
+/// Scripted input and stop conditions, shared by the hosts.
+#[derive(Debug)]
+pub struct Automation {
+    /// Frame at which the engine stops (`--frames`; `None` = run until closed).
+    pub stop_frame: Option<u64>,
+    /// Window pixel positions to click at frame 20 (`--click`).
+    pub clicks: Vec<(f32, f32)>,
+    /// Last frame as PNG (`--screenshot`).
+    pub screenshot: Option<PathBuf>,
+    /// Every N-th frame as PNG under `frames_dir` (`--shot-every`).
+    pub shot_every: u64,
+    /// Lua snippets to run after the boot (`--lua`).
+    pub lua: Vec<String>,
+    pub frames_dir: PathBuf,
+    /// The frame at which the scripted clicks fire.
+    pub click_frame: u64,
+    saved: Vec<PathBuf>,
+    clicked: bool,
+}
+
+impl Default for Automation {
+    fn default() -> Self {
+        Automation { stop_frame: None, clicks: Vec::new(), screenshot: None, shot_every: 0, lua: Vec::new(), frames_dir: PathBuf::from("data/frames"), click_frame: 20, saved: Vec::new(), clicked: false }
+    }
+}
+
+impl Automation {
+    /// Headless runs stop after 30 frames unless `--frames` says otherwise;
+    /// a window runs until closed.
+    pub fn new(stop_frame: Option<u64>, data: &Path) -> Automation {
+        Automation { stop_frame, frames_dir: data.join("frames"), ..Default::default() }
+    }
+
+    pub fn with_clicks(mut self, clicks: Vec<(f32, f32)>) -> Automation {
+        self.clicks = clicks;
+        self
+    }
+    pub fn with_shots(mut self, screenshot: Option<PathBuf>, shot_every: u64) -> Automation {
+        self.screenshot = screenshot;
+        self.shot_every = shot_every;
+        self
+    }
+    pub fn with_lua(mut self, lua: Vec<String>) -> Automation {
+        self.lua = lua;
+        self
+    }
+
+    /// Run the `--lua` snippets on the booted stack; results go to `out`.
+    pub fn after_boot(&self, app: &mut App, out: &mut dyn std::io::Write) {
+        for code in &self.lua {
+            match app.eval_lua(code) {
+                Ok(values) => {
+                    if !values.is_empty() {
+                        let _ = writeln!(out, "lua> {}", values.join("\t"));
+                    }
+                }
+                Err(e) => {
+                    let _ = writeln!(out, "lua error: {}", e);
+                }
+            }
+        }
+    }
+
+    /// Scripted input of a frame.
+    pub fn before_frame(&mut self, app: &mut App) {
+        if !self.clicked && app.frames >= self.click_frame {
+            self.clicked = true;
+            for &(x, y) in &self.clicks {
+                app.click(x, y);
+            }
+        }
+    }
+
+    /// Periodic screenshots after a frame.
+    pub fn after_frame(&mut self, app: &mut App) {
+        if self.shot_every == 0 || app.frames == 0 || app.frames % self.shot_every != 0 {
+            return;
+        }
+        if let Some(p) = self.save(app.png().as_deref(), app.frames) {
+            self.saved.push(p);
+        }
+    }
+
+    fn save(&self, png: Option<&[u8]>, n: u64) -> Option<PathBuf> {
+        let png = png?;
+        std::fs::create_dir_all(&self.frames_dir).ok()?;
+        let path = self.frames_dir.join(format!("frame_{:05}.png", n));
+        std::fs::write(&path, png).ok()?;
+        Some(path)
+    }
+
+    /// The last frame, written by `--screenshot`.
+    /// Returns the PNG and the path written.
+    pub fn finish(&mut self, app: &mut App) -> (Option<Vec<u8>>, Option<PathBuf>) {
+        let png = app.png();
+        let written = self.screenshot.as_ref().and_then(|path| {
+            let _ = std::fs::create_dir_all(path.parent().unwrap_or(Path::new(".")));
+            std::fs::write(path, png.as_deref()?).ok().map(|_| path.clone())
+        });
+        (png, written)
+    }
+
+    pub fn saved(&self) -> &[PathBuf] {
+        &self.saved
+    }
 }
 
 /// Is a display available for a window?

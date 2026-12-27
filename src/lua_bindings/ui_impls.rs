@@ -359,21 +359,26 @@ fn region_call(lua: &Lua, e: &mut Engine, r: crate::game::ui::RegionId, m: &str,
         "GetTextLines" => {
             let (text, font, px) = text_metrics(e, r);
             let width = e.ui.region(r).map(|x| x.rect.w).filter(|w| *w > 0).unwrap_or(i32::MAX);
-            let mut lines = 1;
-            let mut line_width = 0.0f32;
-            for ch in text.chars() {
-                if ch == '\n' {
-                    lines += 1;
-                    line_width = 0.0;
-                    continue;
+            let lines = if text.contains('#') {
+                e.ui.rich_line_count(&mut e.fs, &font, &text, if width == i32::MAX { 0.0 } else { width as f32 })
+            } else {
+                let mut lines = 1;
+                let mut line_width = 0.0f32;
+                for ch in text.chars() {
+                    if ch == '\n' {
+                        lines += 1;
+                        line_width = 0.0;
+                        continue;
+                    }
+                    line_width += measure_text(e, &font, &ch.to_string(), px);
+                    if line_width > width as f32 {
+                        lines += 1;
+                        line_width = 0.0;
+                    }
                 }
-                line_width += measure_text(e, &font, &ch.to_string(), px);
-                if line_width > width as f32 {
-                    lines += 1;
-                    line_width = 0.0;
-                }
-            }
-            integer(lines)
+                lines
+            };
+            integer(lines as i64)
         }
         "clearHistory" => Ok(Some(Vec::new())),
         "GetTextExtentHeight" | "GetLineHeight" => {
@@ -698,6 +703,11 @@ fn frame_generic(lua: &Lua, e: &mut Engine, f: crate::game::ui::FrameId, m: &str
         "SetAngle" | "GetAngle" => Ok(None),
         "SetText" => {
             let ok = e.ui.set_text(f, &a.str(0));
+            // rich text labels take the text colour along:
+            // `SetText(text, r, g, b, a)` (bytes) or `SetText(text, "#rrggbb")`
+            if a.len() >= 4 && matches!(a.get(1), Some(v) if v.is_number()) {
+                e.ui.set_text_color(f, crate::ogre::math::Color::new(a.f32(1) / 255.0, a.f32(2) / 255.0, a.f32(3) / 255.0, 1.0));
+            }
             boolean(ok)
         }
         "GetText" => match e.ui.get_text(f) {

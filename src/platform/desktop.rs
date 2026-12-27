@@ -17,17 +17,53 @@ use winit::window::{Window, WindowAttributes, WindowId};
 
 use crate::ogre::app::App;
 use crate::ogre::input::{KeyCode, Modifiers};
-use crate::platform::{key_code, FramePacer};
+use crate::platform::{key_code, Automation, FramePacer, RunInfo};
 
 /// Title of the main window.
 pub const WINDOW_TITLE: &str = "MiniWorld 0.30.0 (Rust)";
 
-/// Run the engine in a window until the user closes it.
-pub fn run(app: App, width: u32, height: u32, max_fps: i32, quit_on_esc: bool) -> Result<(), String> {
-    let event_loop = EventLoop::new().map_err(|e| format!("winit event loop: {e}"))?;
+/// Run the engine in a window until the user closes it or the
+/// [`Automation`] stops it. Returns the app and what happened before the
+/// engine stopped.
+pub fn run(app: App, width: u32, height: u32, max_fps: i32, quit_on_esc: bool, auto: Automation) -> Result<(Rc<RefCell<App>>, RunInfo), String> {
+    let app = Rc::new(RefCell::new(app));
+    app.borrow_mut().max_frames = auto.stop_frame;
+    let event_loop = match new_event_loop() {
+        Ok(l) => l,
+        Err(e) => return Err(e),
+    };
     event_loop.set_control_flow(ControlFlow::Poll);
-    let mut host = DesktopHost::new(Rc::new(RefCell::new(app)), width, height, max_fps, quit_on_esc);
-    event_loop.run_app(&mut host).map_err(|e| format!("winit: {e}"))
+    let mut host = DesktopHost::new(app, width, height, max_fps, quit_on_esc, auto);
+    event_loop.run_app(&mut host).map_err(|e| format!("winit: {e}"))?;
+    host.finish();
+    Ok((host.app, host.info))
+}
+
+/// The winit event loop. Its creation connects to the display server and
+/// panics (inside the X11 backend) when a system library is missing, so it
+/// is caught and reported as a regular error with the remedy.
+fn new_event_loop() -> Result<EventLoop<()>, String> {
+    let attempt = std::panic::catch_unwind(|| EventLoop::new().map_err(|e| format!("winit event loop: {e}")));
+    match attempt {
+        Ok(r) => r,
+        Err(payload) => {
+            let detail = payload.downcast_ref::<String>().cloned().or_else(|| payload.downcast_ref::<&str>().map(|s| s.to_string())).unwrap_or_default();
+            Err(format!(
+                "could not open the display ({}): {}\n\
+                 the window needs the X11 client libraries including libxkbcommon-x11: install libxkbcommon-x11-0 (Debian/Ubuntu), libxcb-xkb1 and libxkbcommon-x11-0 (Fedora: libxkbcommon-x11) — or run with --headless",
+                display_name(),
+                detail
+            ))
+        }
+    }
+}
+
+fn display_name() -> String {
+    match (std::env::var("WAYLAND_DISPLAY"), std::env::var("DISPLAY")) {
+        (Ok(w), _) => format!("wayland display {w}"),
+        (Err(_), Ok(x)) => format!("X display {x}"),
+        (Err(_), Err(_)) => "no WAYLAND_DISPLAY / DISPLAY set".to_string(),
+    }
 }
 
 struct DesktopHost {
@@ -41,24 +77,54 @@ struct DesktopHost {
     error: Option<String>,
     modifiers: Modifiers,
     cursor: Option<(f64, f64)>,
+    /// Scripted input / stop conditions (`--frames`, `--click`, ...).
+    auto: Automation,
+    /// Filled while the host runs, reported on exit for scripted runs.
+    info: RunInfo,
+    title_tick: u32,
 }
 
 impl DesktopHost {
-    fn new(app: Rc<RefCell<App>>, width: u32, height: u32, max_fps: i32, quit_on_esc: bool) -> DesktopHost {
+    fn new(app: Rc<RefCell<App>>, width: u32, height: u32, max_fps: i32, quit_on_esc: bool, auto: Automation) -> DesktopHost {
         app.borrow_mut().quit_on_esc = quit_on_esc;
         app.borrow_mut().set_screen(width, height);
-        DesktopHost { app, window: None, context: None, surface: None, pacer: FramePacer::new(max_fps), title: WINDOW_TITLE.to_string(), boot_done: false, error: None, modifiers: Modifiers::default(), cursor: None }
+        DesktopHost { app, window: None, context: None, surface: None, pacer: FramePacer::new(max_fps), title: WINDOW_TITLE.to_string(), boot_done: false, error: None, modifiers: Modifiers::default(), cursor: None, auto, info: RunInfo::default(), title_tick: 0 }
     }
 
     fn boot(&mut self) {
-        let mut app = self.app.borrow_mut();
-        if let Err(e) = app.boot() {
-            self.error = Some(e);
-        }
-        for err in app.boot_errors.iter().take(50) {
-            app.engine.borrow().log().warn("boot", err);
+        let started = Instant::now();
+        let mut out = std::io::stdout();
+        {
+            let mut app = self.app.borrow_mut();
+            match app.boot() {
+                Ok(n) => {
+                    self.info.toc = n;
+                    self.info.errors = app.boot_errors.clone();
+                    self.info.ui_files = app.ui_files.len();
+                }
+                Err(e) => {
+                    self.error = Some(e.clone());
+                    self.info.errors = vec![e];
+                }
+            }
+            for err in app.boot_errors.iter().take(50) {
+                app.engine.borrow().log().warn("boot", err);
+            }
+            self.info.boot_ms = started.elapsed().as_millis();
+            if self.error.is_none() {
+                self.auto.after_boot(&mut app, &mut out);
+            }
         }
         self.boot_done = true;
+    }
+
+    /// Last frame as PNG (`--screenshot`) once the event loop is done.
+    fn finish(&mut self) {
+        if self.boot_done && self.error.is_none() {
+            let (_, written) = self.auto.finish(&mut self.app.borrow_mut());
+            self.info.screenshot = written;
+            self.info.saved = self.auto.saved().to_vec();
+        }
     }
 
     fn frame(&mut self) {
@@ -68,7 +134,9 @@ impl DesktopHost {
             return;
         }
         let dt = self.pacer.pace();
+        self.auto.before_frame(&mut self.app.borrow_mut());
         self.app.borrow_mut().on_frame(dt);
+        self.auto.after_frame(&mut self.app.borrow_mut());
         if self.app.borrow().quit {
             return;
         }
@@ -90,8 +158,13 @@ impl DesktopHost {
                 }
             }
             window.set_ime_allowed(self.app.borrow().ime_wanted());
-            let title = format!("{} — {}", self.title, self.app.borrow().summary_short());
-            window.set_title(&title);
+            // the title carries the live status; updating it on every frame
+            // would mean a window property change 30 times a second
+            self.title_tick = self.title_tick.wrapping_add(1);
+            if self.title_tick % 30 == 1 {
+                let title = format!("{} — {}", self.title, self.app.borrow().summary_short());
+                window.set_title(&title);
+            }
             window.request_redraw();
         }
     }
@@ -224,18 +297,10 @@ impl ApplicationHandler for DesktopHost {
                     _ => 3,
                 };
                 let down = state == ElementState::Pressed;
-                {
-                    let app = self.app.borrow_mut();
-                    app.engine.borrow_mut().input.on_mouse_button(idx, down);
-                }
-                if button == MouseButton::Left && down {
-                    if let Some(w) = &self.window {
-                        if let Some((px, py)) = self.cursor {
-                            let (x, y) = Self::mouse_pos(w, px, py);
-                            self.app.borrow_mut().click(x, y);
-                        }
-                    }
-                }
+                // the input manager queues the press / release; the frame
+                // loop (`App::handle_input`) turns it into the UI click
+                let app = self.app.borrow_mut();
+                app.engine.borrow_mut().input.on_mouse_button(idx, down);
             }
             WindowEvent::MouseWheel { delta, .. } => {
                 let d = match delta {
@@ -251,9 +316,8 @@ impl ApplicationHandler for DesktopHost {
                     let app = self.app.borrow_mut();
                     match touch.phase {
                         TouchPhase::Started => {
+                            // queued like a mouse press, dispatched by `App::handle_input`
                             app.engine.borrow_mut().input.on_touch_pressed(touch.id as i32, x, y);
-                            drop(app);
-                            self.app.borrow_mut().click(x, y);
                         }
                         TouchPhase::Moved => app.engine.borrow_mut().input.on_touch_moved(&[touch.id as i32], &[x], &[y]),
                         TouchPhase::Ended => app.engine.borrow_mut().input.on_touch_released(touch.id as i32, x, y),

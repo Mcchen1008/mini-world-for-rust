@@ -110,10 +110,12 @@ fn disable_jit(lua: &Lua) -> mlua::Result<()> {
 impl ScriptVm {
     pub fn new() -> mlua::Result<ScriptVm> {
         // The game's scripts use `debug.getinfo` / `debug.traceback`, so the
-        // state needs the debug library, which mlua's safe mode refuses. The
-        // scripts are the ones shipped with the game (no third-party code):
-        // native loading stays disabled below.
-        let libs = StdLib::ALL_SAFE | StdLib::DEBUG | StdLib::JIT;
+        // state needs the debug library, which mlua's safe mode refuses, and
+        // the shipped debugger does `require("ffi")` on the original's
+        // LuaJIT (built with FFI): the normal-mode boot fails without it.
+        // The scripts are the ones shipped with the game (no third-party
+        // code); the `package` C loader stays disabled below.
+        let libs = StdLib::ALL_SAFE | StdLib::DEBUG | StdLib::JIT | StdLib::FFI;
         let lua = unsafe { Lua::unsafe_new_with(libs, LuaOptions::default()) };
         disable_native_loaders(&lua)?;
         // Count hooks are not called from JIT-compiled traces, so the watchdog
@@ -577,9 +579,35 @@ impl ScriptVm {
         mt.raw_set("loadpackage", loadpackage)?;
 
         // diagnostics: report error objects swallowed by `pcall`
+        // (traceback of every failed `pcall`, where the error was raised)
         if std::env::var_os("MW_PCALL_DEBUG").is_some() {
-            self.lua.load("local __old_pcall = pcall\npcall = function(f, ...)\n    local r = { __old_pcall(f, ...) }\n    if not r[1] and type(r[2]) == 'userdata' then\n        print('[mw] pcall error object: ' .. tostring(r[2]))\n    end\n    return unpack(r)\nend").exec()?;
+            self.lua
+                .load(
+                    "local __old_pcall, __unpack = pcall, unpack or table.unpack\n\
+                     pcall = function(f, ...)\n\
+                     local args, n = {...}, select('#', ...)\n\
+                     local tb\n\
+                     local r = { xpcall(function() return f(__unpack(args, 1, n)) end, function(e) tb = debug.traceback(); return e end) }\n\
+                     if not r[1] then print('[mw] pcall failed: ' .. tostring(r[2]) .. ' at\\n' .. (tb or '?')) end\n\
+                     return __unpack(r, 1, #r)\n\
+                     end",
+                )
+                .exec()?;
         }
+
+        // `print` goes through the engine log, like the original wrote it to
+        // logcat: a C stdout redirected to a file is block-buffered, so a
+        // process that does not exit cleanly would lose the lines
+        self.lua.globals().set(
+            "print",
+            // any values, like the C `print` (converted with `tostring`)
+            self.lua.create_function(|lua, values: mlua::MultiValue| {
+                let line = values.iter().map(crate::ogre::script_vm::lua_tostring).collect::<Vec<String>>().join("\t");
+                let eng = crate::ogre::script_vm::engine(lua)?;
+                eng.log().info("Lua", &line);
+                Ok(())
+            })?,
+        )?;
 
         // `io.open` — files are read fully on open and written back on close.
         let io = self.lua.create_table()?;

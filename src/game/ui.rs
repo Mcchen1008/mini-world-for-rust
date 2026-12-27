@@ -100,11 +100,13 @@ enum Side {
 }
 
 /// Split an anchor point name into (horizontal, vertical) parts.
-fn sides(point: &str) -> (Option<Side>, Option<Side>) {
+/// Sides of an anchor point; a one-sided point (`top`, `left`) has no side
+/// on the other axis, which means it is centred there.
+fn sides_raw(point: &str) -> (Option<Side>, Option<Side>) {
     let p = point.to_ascii_lowercase();
     let h = if p.contains("left") { Some(Side::Left) } else if p.contains("right") { Some(Side::Right) } else if p.contains("center") || p.contains("middle") { Some(Side::Center) } else { None };
     let v = if p.contains("top") { Some(Side::Top) } else if p.contains("bottom") { Some(Side::Bottom) } else if p.contains("center") || p.contains("middle") { Some(Side::Center) } else { None };
-    (h.or(Some(Side::Left)), v.or(Some(Side::Top)))
+    (h, v)
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -180,6 +182,108 @@ impl Default for FontString {
     fn default() -> Self {
         FontString { text: String::new(), font: "BlackFont".into(), color: Color::WHITE, shadow: None, justify_h: "left".into(), justify_v: "top".into(), line_interval: 0.0, wrap: false, multiline: false, alpha: 1.0, scale: 1.0 }
     }
+}
+
+/// One styled run of a rich text line.
+#[derive(Clone, Debug, PartialEq)]
+pub struct RichSpan {
+    pub text: String,
+    pub color: Color,
+    /// Clickable run (`#b` / `#L`): `OnClick` gets its text as `arg1`.
+    pub link: bool,
+}
+
+/// Parse the engine's rich text markup into lines of styled runs: `#n`
+/// breaks the line, `#cRRGGBB` sets the colour, `#r` returns to the base
+/// colour, `#R/#G/#B/#Y/#W/#K` are named colours, `#b` and `#L` start a
+/// clickable run, `#A###` is an inline icon (dropped) and any other
+/// `#letter` code is removed.
+pub fn parse_rich(text: &str, base: Color) -> Vec<Vec<RichSpan>> {
+    let mut lines: Vec<Vec<RichSpan>> = vec![Vec::new()];
+    let mut color = base;
+    let mut link = false;
+    let mut chars = text.chars().peekable();
+    let push = |lines: &mut Vec<Vec<RichSpan>>, ch: char, color: Color, link: bool| {
+        let line = lines.last_mut().expect("a line");
+        match line.last_mut() {
+            Some(s) if s.color == color && s.link == link => s.text.push(ch),
+            _ => line.push(RichSpan { text: ch.to_string(), color, link }),
+        }
+    };
+    while let Some(c) = chars.next() {
+        if c != '#' {
+            push(&mut lines, c, color, link);
+            continue;
+        }
+        let Some(code) = chars.next() else {
+            push(&mut lines, '#', color, link);
+            break;
+        };
+        let same_alpha = |r: f32, g: f32, b: f32| Color { r, g, b, a: base.a };
+        match code {
+            'n' => {
+                // the new line also ends a clickable run
+                lines.push(Vec::new());
+                link = false;
+            }
+            'c' => {
+                let mut hex = String::new();
+                while hex.len() < 6 && chars.peek().is_some_and(|c| c.is_ascii_hexdigit()) {
+                    hex.push(chars.next().unwrap());
+                }
+                if hex.len() == 6 {
+                    let v = |i: usize| u8::from_str_radix(&hex[i..i + 2], 16).unwrap_or(255) as f32 / 255.0;
+                    color = same_alpha(v(0), v(2), v(4));
+                }
+            }
+            'r' => color = base,
+            'R' => color = same_alpha(1.0, 0.0, 0.0),
+            'G' => color = same_alpha(0.0, 1.0, 0.0),
+            'B' => color = same_alpha(0.0, 0.0, 1.0),
+            'Y' => color = same_alpha(1.0, 1.0, 0.0),
+            'W' => color = same_alpha(1.0, 1.0, 1.0),
+            'K' => color = same_alpha(0.0, 0.0, 0.0),
+            'b' | 'L' => link = true,
+            'A' => {
+                let mut digits = 0;
+                while digits < 3 && chars.peek().is_some_and(|c| c.is_ascii_digit()) {
+                    chars.next();
+                    digits += 1;
+                }
+            }
+            '#' => push(&mut lines, '#', color, link),
+            _ => {}
+        }
+    }
+    lines
+}
+
+/// Wrap parsed rich text to `width` (0 = no wrapping).
+fn rich_wrap(lines: &[Vec<RichSpan>], width: f32, measure: &mut dyn FnMut(&str) -> f32) -> Vec<Vec<RichSpan>> {
+    let mut out = Vec::with_capacity(lines.len());
+    for line in lines {
+        let mut cur: Vec<RichSpan> = Vec::new();
+        let (mut cur_w, mut chars) = (0.0f32, 0usize);
+        let place = |cur: &mut Vec<RichSpan>, ch: char, span: &RichSpan| match cur.last_mut() {
+            Some(s) if s.color == span.color && s.link == span.link => s.text.push(ch),
+            _ => cur.push(RichSpan { text: ch.to_string(), color: span.color, link: span.link }),
+        };
+        for span in line {
+            for ch in span.text.chars() {
+                let w = measure(&ch.to_string());
+                if width > 0.0 && chars > 0 && cur_w + w > width {
+                    out.push(std::mem::take(&mut cur));
+                    cur_w = 0.0;
+                    chars = 0;
+                }
+                place(&mut cur, ch, span);
+                cur_w += w;
+                chars += 1;
+            }
+        }
+        out.push(cur);
+    }
+    out
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -364,6 +468,18 @@ pub struct Atlas {
     pub sprites: HashMap<String, (f32, f32, f32, f32)>,
 }
 
+impl Atlas {
+    /// Sprite by the `uvname` used in the UI: the scripts write
+    /// `dljm_btn01.png` while the atlas lists `dljm_btn01`, so the name is
+    /// matched with and without the file extension and case-insensitively.
+    pub fn sprite(&self, uvname: &str) -> Option<(f32, f32, f32, f32)> {
+        let lower = uvname.to_ascii_lowercase();
+        let stem = crate::util::text::file_stem(uvname).to_string();
+        let candidates = [uvname.to_string(), lower, stem.clone(), stem.to_ascii_lowercase(), format!("{stem}.png")];
+        self.sprites.get(&candidates[0]).or_else(|| self.sprites.get(&candidates[1])).or_else(|| self.sprites.get(&candidates[2])).or_else(|| self.sprites.get(&candidates[3])).or_else(|| self.sprites.get(&candidates[4])).copied()
+    }
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct UiLoad {
     /// `<Script file=…>` files to execute before the frames' `OnLoad`.
@@ -399,6 +515,9 @@ pub struct FrameManager {
     /// `lang_ver` code the elements are created for (`set_language`).
     pub language: String,
     pub draw_order: Vec<FrameId>,
+    /// Clickable runs of the rich text frames, in design coordinates, as laid
+    /// out by the last draw (`OnClick` receives the text as `arg1`).
+    pub link_hits: HashMap<FrameId, Vec<(IntRect, String)>>,
     pub layout_dirty: bool,
     pub stats: UiStats,
     pub errors: Vec<String>,
@@ -424,6 +543,7 @@ impl FrameManager {
             cur_edit_box: None,
             language: "cn".into(),
             draw_order: Vec::new(),
+            link_hits: HashMap::new(),
             layout_dirty: true,
             stats: UiStats::default(),
             errors: Vec::new(),
@@ -743,15 +863,20 @@ impl FrameManager {
 
     // ---- layout ----------------------------------------------------------
     fn anchor_offset(point: &str, w: f32, h: f32) -> (f32, f32) {
-        let (h_side, v_side) = sides(point);
+        // a one-sided point (`top`, `bottom`, `left`, `right`) is centred on
+        // the other axis; no point at all is the top-left corner
+        if point.is_empty() {
+            return (0.0, 0.0);
+        }
+        let (h_side, v_side) = sides_raw(point);
         let (hw, hh) = (w / 2.0, h / 2.0);
-        let x = match h_side.unwrap_or(Side::Left) {
+        let x = match h_side.unwrap_or(Side::Center) {
             Side::Left => 0.0,
             Side::Right => w,
             Side::Center => hw,
             _ => hw,
         };
-        let y = match v_side.unwrap_or(Side::Top) {
+        let y = match v_side.unwrap_or(Side::Center) {
             Side::Top => 0.0,
             Side::Bottom => h,
             Side::Center => hh,
@@ -769,11 +894,21 @@ impl FrameManager {
                 None => default,
             };
         }
+        // `$parentName` — a sibling of the parent frame, e.g. one of its regions
+        if let Some(rest) = name.strip_prefix("$parent") {
+            let Some(p) = parent else { return default };
+            let resolved = format!("{}{}", self.frames[p as usize].name, rest);
+            return self.relative_rect(&resolved, None, None);
+        }
         if name == "$screen" || name == ROOT_NAME {
             return default;
         }
         if let Some(&id) = self.by_name.get(name) {
             return self.frames[id as usize].rect;
+        }
+        // regions (`$parentChenDi` of a texture) can be the relative frame too
+        if let Some(&id) = self.regions_by_name.get(name) {
+            return self.regions[id as usize].rect;
         }
         if let Some(o) = own {
             if let Some(f) = self.frames.get(o as usize) {
@@ -806,14 +941,16 @@ impl FrameManager {
             }
             let (ox, oy) = Self::anchor_offset(&a.relative_point, rw, rh);
             let (px, py) = (rel.x as f32 + ox + a.x, rel.y as f32 + oy + a.y);
-            let (hs, vs) = sides(&a.point);
-            match hs.unwrap_or(Side::Left) {
+            // `point="bottom"` means the bottom-centre of the object; a frame
+            // without anchors sits at its parent's top-left
+            let (hs, vs) = if a.point.is_empty() { (Some(Side::Left), Some(Side::Top)) } else { sides_raw(&a.point) };
+            match hs.unwrap_or(Side::Center) {
                 Side::Left => left = Some(px),
                 Side::Right => right = Some(px),
                 Side::Center => cx = Some(px),
                 _ => cx = Some(px),
             }
-            match vs.unwrap_or(Side::Top) {
+            match vs.unwrap_or(Side::Center) {
                 Side::Top => top = Some(py),
                 Side::Bottom => bottom = Some(py),
                 Side::Center => cy = Some(py),
@@ -855,7 +992,7 @@ impl FrameManager {
         }
         self.draw_order.clear();
         let mut roots: Vec<FrameId> = (0..self.frames.len() as FrameId).filter(|i| self.frames[*i as usize].parent.is_none()).collect();
-        roots.sort_by_key(|i| (self.frames[*i as usize].strata, self.frames[*i as usize].frame_level, *i));
+        roots.sort_by_key(|i| self.order_key(*i));
         let mut order = Vec::with_capacity(self.frames.len());
         for r in roots {
             self.push_order(r, &mut order, 0);
@@ -866,12 +1003,20 @@ impl FrameManager {
         self.stats.regions = self.regions.len() as u32;
     }
 
+    /// Draw / hit order among siblings: `frameStrata`, then `framelevel`, then
+    /// creation order (a child always draws above its parent).
+    fn order_key(&self, id: FrameId) -> (i32, i32, FrameId) {
+        let f = &self.frames[id as usize];
+        (f.strata, f.frame_level, id)
+    }
+
     fn push_order(&self, id: FrameId, out: &mut Vec<FrameId>, depth: u32) {
         if depth > 64 {
             return;
         }
         out.push(id);
-        let children = self.frames[id as usize].children.clone();
+        let mut children = self.frames[id as usize].children.clone();
+        children.sort_by_key(|c| self.order_key(*c));
         for c in children {
             self.push_order(c, out, depth + 1);
         }
@@ -1098,6 +1243,15 @@ impl FrameManager {
         self.push_frame(frame, true);
         self.frames[parent as usize].children.push(id);
         let mut created = vec![id];
+        // a rich text label is a frame with an implicit font string filling it
+        if kind == "RichText" {
+            let mut fs = Self::parse_font_string(node_ref);
+            fs.text = fs.text.replace("$parent", &parent_name);
+            let rid = self.create_region(id, &format!("{name}Text"), RegionKind::FontString(fs));
+            if let Some(r) = self.region_mut(rid) {
+                r.size = Size::fill();
+            }
+        }
         // button / slider textures
         for tag in ["NormalTexture", "PushedTexture", "CheckedTexture", "HighlightTexture", "DisabledTexture", "ThumbTexture"] {
             for tn in node_ref.children_named(tag) {
@@ -1265,8 +1419,8 @@ impl FrameManager {
             if t.uvname.is_empty() {
                 return Some((a.image, t.sub.filter(|(_, _, w, h)| *w > 0.0 && *h > 0.0).or(Some((0.0, 0.0, a.width, a.height)))));
             }
-            let s = a.sprites.get(&t.uvname).or_else(|| a.sprites.get(&t.uvname.to_ascii_lowercase()))?;
-            return Some((a.image, Some(*s)));
+            let sub = a.sprite(&t.uvname)?;
+            return Some((a.image, Some(sub)));
         }
         Some((t.file.clone(), t.sub))
     }
@@ -1432,7 +1586,13 @@ impl FrameManager {
             RegionKind::FontString(fs_) => {
                 let font = fs_.font.clone();
                 let text = self.resolve_text(&fs_.text, defs).into_owned();
-                self.draw_text_block(canvas, fs, &font, &text, dst, fs_.color.with_alpha(fs_.color.a * fs_.alpha * a), fs_.justify_h.clone(), fs_.justify_v.clone(), fs_.wrap, fs_.line_interval, fs_.shadow, fs_.scale);
+                let color = fs_.color.with_alpha(fs_.color.a * fs_.alpha * a);
+                if text.contains('#') {
+                    self.link_hits.remove(&region.owner);
+                    self.draw_rich_block(canvas, fs, &font, &text, dst, color, fs_.justify_h.clone(), fs_.justify_v.clone(), fs_.wrap, fs_.line_interval, fs_.shadow, fs_.scale, Some((region.owner, scale)));
+                } else {
+                    self.draw_text_block(canvas, fs, &font, &text, dst, color, fs_.justify_h.clone(), fs_.justify_v.clone(), fs_.wrap, fs_.line_interval, fs_.shadow, fs_.scale);
+                }
                 1
             }
         }
@@ -1519,6 +1679,88 @@ impl FrameManager {
         canvas.pop_clip();
     }
 
+    /// Text with the rich markup: styled runs, explicit and wrapped lines.
+    /// With `hits` the clickable runs are recorded for the frame (in design
+    /// coordinates: `scale` is applied back).
+    #[allow(clippy::too_many_arguments)]
+    fn draw_rich_block(
+        &mut self,
+        canvas: &mut Canvas,
+        fs: &mut FileSystem,
+        font: &str,
+        text: &str,
+        dst: IntRect,
+        base: Color,
+        justify_h: String,
+        justify_v: String,
+        wrap: bool,
+        line_interval: f32,
+        shadow: Option<Color>,
+        scale: f32,
+        hits: Option<(FrameId, (f32, f32))>,
+    ) {
+        let font = if font.is_empty() { "BlackFont" } else { font };
+        let Some((fid, px)) = self.font(fs, font) else { return };
+        let px = (px as f32 * scale).round().max(1.0) as u32;
+        let lh = self.font_mgr.line_height(fid, px).max(px as f32) + line_interval;
+        let lines = self.rich_lines(fid, px, text, base, if wrap { dst.w as f32 } else { 0.0 });
+        if lines.is_empty() || dst.is_empty() {
+            return;
+        }
+        let total = lh * lines.len() as f32;
+        let top = match justify_v.as_str() {
+            "middle" | "center" => dst.y as f32 + (dst.h as f32 - total) / 2.0,
+            "bottom" => dst.y as f32 + dst.h as f32 - total,
+            _ => dst.y as f32,
+        };
+        let mut y = top + (lh - px as f32) * 0.5 + self.font_mgr.ascent(fid, px);
+        let x0 = match justify_h.as_str() {
+            "center" => dst.x as f32 + dst.w as f32 / 2.0,
+            "right" => dst.x as f32 + dst.w as f32,
+            _ => dst.x as f32,
+        };
+        canvas.push_clip(dst);
+        for line in &lines {
+            if y as i32 >= dst.bottom() {
+                break;
+            }
+            let width = line.iter().map(|s| self.font_mgr.measure(fid, &s.text, px)).sum::<f32>();
+            let mut x = match justify_h.as_str() {
+                "center" => x0 - width / 2.0,
+                "right" => x0 - width,
+                _ => x0,
+            };
+            for span in line {
+                let w = self.font_mgr.measure(fid, &span.text, px);
+                if span.link {
+                    if let Some((owner, (sx, sy))) = hits {
+                        let (sx, sy) = (sx.max(1e-6), sy.max(1e-6));
+                        let rect = IntRect::new((x / sx).round() as i32, ((y - lh + px as f32) / sy).round() as i32, (w / sx).round() as i32, (lh / sy).round() as i32);
+                        self.link_hits.entry(owner).or_default().push((rect, span.text.clone()));
+                    }
+                }
+                self.draw_glyphs(canvas, fid, px, &span.text, x, y, span.color, shadow);
+                x += w;
+            }
+            y += lh;
+        }
+        canvas.pop_clip();
+    }
+
+    /// Line count of a text with the rich markup, wrapped to `wrap_w` (0 = no
+    /// wrapping) — `GetTextLines` of a rich text label.
+    pub fn rich_line_count(&mut self, fs: &mut FileSystem, font: &str, text: &str, wrap_w: f32) -> usize {
+        let font = if font.is_empty() { "BlackFont" } else { font };
+        let Some((fid, px)) = self.font(fs, font) else { return 1 };
+        self.rich_lines(fid, px, text, Color::WHITE, wrap_w).len()
+    }
+
+    /// Lines of a rich text, laid out with the font at `px`.
+    fn rich_lines(&mut self, fid: FontId, px: u32, text: &str, base: Color, wrap_w: f32) -> Vec<Vec<RichSpan>> {
+        let parsed = parse_rich(text, base);
+        rich_wrap(&parsed, wrap_w, &mut |s| self.font_mgr.measure(fid, s, px))
+    }
+
     fn draw_text_line(&mut self, canvas: &mut Canvas, fs: &mut FileSystem, text: &str, rect: IntRect, color: Color, justify_h: &str, justify_v: &str, font: &str, px: f32) {
         self.draw_text_block(canvas, fs, font, text, rect, color, justify_h.to_string(), justify_v.to_string(), false, 0.0, None, px / 16.0);
     }
@@ -1548,7 +1790,7 @@ impl FrameManager {
             if f.parent.is_none() || f.input_transparent || !self.is_shown_chain(id) || f.rect.w <= 0 || f.rect.h <= 0 {
                 continue;
             }
-            if f.rect.contains(x, y) && (f.is_button() || f.is_edit_box() || f.kind == "Slider" || f.is_scroll_frame() || f.handler("OnMouseDown").is_some()) {
+            if f.rect.contains(x, y) && (f.is_button() || f.is_edit_box() || f.kind == "Slider" || f.is_scroll_frame() || f.handler("OnMouseDown").is_some() || (f.kind == "RichText" && f.handler("OnClick").is_some())) {
                 return Some(id);
             }
         }
@@ -1733,8 +1975,11 @@ impl FrameManager {
         if let Some(f) = self.frame(id) {
             calls.extend(call_of(f, "OnMouseDown", vec![]));
             calls.extend(call_of(f, "OnMouseUp", vec![]));
-            if f.is_button() && f.enabled {
-                calls.extend(call_of(f, "OnClick", vec![]));
+            // buttons and rich text labels (their `OnClick`) react to a click;
+            // a click on a rich text link passes its text as `arg1`
+            let link = self.link_hits.get(&id).and_then(|v| v.iter().find(|(r, _)| r.contains(x, y)).map(|(_, s)| s.clone()));
+            if (f.is_button() && f.enabled) || (f.kind == "RichText" && f.handler("OnClick").is_some()) {
+                calls.extend(call_of(f, "OnClick", link.map(UiArg::Str).into_iter().collect()));
             }
         }
         (Some(id), calls)
@@ -1841,10 +2086,11 @@ mod tests {
         assert_eq!(parse_color_str("F00"), Color::RED);
         assert_eq!(parse_color_str("bogus"), Color::WHITE);
         assert_eq!(layer_level("HIGHLIGHT"), 3);
-        assert_eq!(sides("topleft"), (Some(Side::Left), Some(Side::Top)));
-        assert_eq!(sides("bottomright"), (Some(Side::Right), Some(Side::Bottom)));
-        assert_eq!(sides("center"), (Some(Side::Center), Some(Side::Center)));
-        assert_eq!(sides("left"), (Some(Side::Left), Some(Side::Top)));
+        assert_eq!(sides_raw("topleft"), (Some(Side::Left), Some(Side::Top)));
+        assert_eq!(sides_raw("bottomright"), (Some(Side::Right), Some(Side::Bottom)));
+        assert_eq!(sides_raw("center"), (Some(Side::Center), Some(Side::Center)));
+        assert_eq!(sides_raw("left"), (Some(Side::Left), None), "`left` is left-centre");
+        assert_eq!(sides_raw("bottom"), (None, Some(Side::Bottom)), "`bottom` is bottom-centre");
         assert_eq!(FrameManager::anchor_offset("bottomright", 10.0, 20.0), (10.0, 20.0));
         assert_eq!(FrameManager::anchor_offset("center", 10.0, 20.0), (5.0, 10.0));
         assert_eq!(offset_of(&XmlNode::parse_str("<Anchor point=\"left\"><Offset><AbsDimension x=\"3\" y=\"-1\"/></Offset></Anchor>").unwrap()), (3.0, -1.0));
@@ -2102,6 +2348,93 @@ mod tests {
         assert_eq!(m.frame(sc).unwrap().scroll_y, 50.0);
         assert!(m.set_scroll(sc, Some(-10.0), None) && !m.set_scroll(999, None, None));
         vm.clear_handlers(b);
+    }
+
+    fn rgb(hex: u32) -> Color {
+        Color { r: ((hex >> 16) & 0xFF) as f32 / 255.0, g: ((hex >> 8) & 0xFF) as f32 / 255.0, b: (hex & 0xFF) as f32 / 255.0, a: 1.0 }
+    }
+
+    #[test]
+    fn rich_text_markup() {
+        let base = Color::WHITE;
+        let flat = |text: &str| parse_rich(text, base).into_iter().map(|l| l.into_iter().map(|s| (s.text, s.color, s.link)).collect::<Vec<_>>()).collect::<Vec<_>>();
+        assert_eq!(flat("plain"), vec![vec![("plain".into(), base, false)]]);
+        assert_eq!(flat("#cf15200x#ny"), vec![vec![("x".into(), rgb(0xf15200), false)], vec![("y".into(), rgb(0xf15200), false)]], "a colour lasts over line breaks");
+        assert_eq!(flat("#cf15200x#r y"), vec![vec![("x".into(), rgb(0xf15200), false), (" y".into(), base, false)]], "`#r` returns to the base colour");
+        assert_eq!(flat("#L#Ylink#n#A017tail##!#Tt"), vec![vec![("link".into(), rgb(0xFFFF00), true)], vec![("tail#!t".into(), rgb(0xFFFF00), false)]], "link run ends at the break, icon code and unknown code are dropped");
+        assert_eq!(flat("#Rr#Gg#Bb"), vec![vec![("r".into(), Color::RED, false), ("g".into(), Color::GREEN, false), ("b".into(), rgb(0x0000FF), false)]]);
+        assert_eq!(flat("a#czz"), vec![vec![("azz".into(), base, false)]], "a colour code without hex digits is dropped");
+        let dark = Color { r: 0.5, g: 0.5, b: 0.5, a: 0.25 };
+        assert_eq!(parse_rich("#Rr", dark)[0][0].color.a, 0.25, "named colours keep the base alpha");
+        // wrapping by measure: "abcdef" at 3 chars per line
+        let spans = parse_rich("abcdef", base);
+        let wrapped = rich_wrap(&spans, 3.0, &mut |s| s.chars().count() as f32);
+        let texts: Vec<String> = wrapped.iter().map(|l| l.iter().map(|s| s.text.as_str()).collect()).collect();
+        assert_eq!(texts, ["abc", "def"]);
+    }
+
+    #[test]
+    fn rich_anchors_atlas_and_sibling_order() {
+        let (mut fs, dir) = temp_fs("rich-anchor");
+        std::fs::write(
+            dir.join("ui/t.xml"),
+            r#"<Ui>
+            <Frame name="Panel" parent="UIClient" frameStrata="HIGH" framelevel="5000">
+                <Size><AbsDimension x="200" y="100"/></Size>
+            </Frame>
+            <Frame name="Login" parent="UIClient">
+                <Size><AbsDimension x="400" y="300"/></Size>
+                <Layers><Layer level="background">
+                    <Texture name="LoginChenDi" file="ui/sheet.xml" uvname="panel.png">
+                        <Size><AbsDimension x="100" y="80"/></Size>
+                        <Anchors><Anchor point="center" relativePoint="center" relativeTo="$parent"/></Anchors>
+                    </Texture>
+                </Layer></Layers>
+                <Frames>
+                    <Button name="LoginBtn"><Size><AbsDimension x="40" y="20"/></Size>
+                        <Anchors><Anchor point="bottom" relativePoint="bottom" relativeTo="$parentChenDi"><Offset><AbsDimension x="0" y="-4"/></Offset></Anchor></Anchors>
+                        <Scripts><OnClick>btn()</OnClick></Scripts>
+                    </Button>
+                    <RichText name="LoginDesc" fonttype="BlackFont18" autoextend="true" text="read#nmore">
+                        <Size><AbsDimension x="120" y="40"/></Size>
+                        <Scripts><OnClick>clicked()</OnClick></Scripts>
+                    </RichText>
+                </Frames>
+            </Frame>
+        </Ui>"#,
+        )
+        .unwrap();
+        std::fs::write(dir.join("ui/sheet.xml"), r#"<TextureAtlas imagePath="sheet.png" width="64" height="64"><sprite n="panel" x="1" y="2" w="30" h="40"/></TextureAtlas>"#).unwrap();
+        let mut m = ui();
+        m.load_xml(&mut fs, "ui/t.xml").unwrap();
+        m.layout();
+        // HIGH strata draw above the default one whatever the creation order
+        let pos = |m: &FrameManager, name: &str| m.draw_order.iter().position(|i| m.frame(*i).is_some_and(|f| f.name == name)).unwrap();
+        assert!(pos(&m, "Login") < pos(&m, "Panel"));
+        // `point="bottom"` is the bottom-centre; `$parentChenDi` names the region
+        let chendi = m.find_region("LoginChenDi").unwrap();
+        assert_eq!(m.region(chendi).unwrap().rect, IntRect::new(150, 110, 100, 80));
+        let btn = m.find("LoginBtn").unwrap();
+        // bottom-centre of the texture (200, 190), 4 pixels up
+        assert_eq!(m.frame(btn).unwrap().rect, IntRect::new(180, 166, 40, 20));
+        // the atlas sprite is found with the file extension the scripts use
+        let t = Texture { file: "ui/sheet.xml".into(), uvname: "Panel.PNG".into(), ..Default::default() };
+        assert_eq!(m.resolve_texture(&mut fs, &t).unwrap(), ("ui/sheet.png".to_string(), Some((1.0, 2.0, 30.0, 40.0))));
+        // a rich text label renders through an implicit font string filling it
+        let desc = m.find("LoginDesc").unwrap();
+        let rid = m.frame(desc).unwrap().regions[0];
+        assert_eq!(m.frame(m.find("Login").unwrap()).unwrap().rect, IntRect::new(0, 0, 400, 300), "no anchors: top-left of the parent");
+        let region = m.region(rid).unwrap().clone();
+        assert!(matches!(region.kind, RegionKind::FontString(ref f) if f.text == "read#nmore" && f.wrap));
+        assert_eq!(region.rect, IntRect::new(0, 0, 120, 40));
+        m.set_text(desc, "read#nmore#Llink#n");
+        assert_eq!(m.get_text(desc).as_deref(), Some("read#nmore#Llink#n"));
+        // a click on the label fires its OnClick
+        let calls = m.click_calls(10, 10).1;
+        assert!(calls.iter().any(|c| c.handler == "OnClick"));
+        // a click on the button fires OnClick once
+        let calls = m.click_calls(190, 180).1;
+        assert_eq!(calls.iter().filter(|c| c.handler == "OnClick").count(), 1);
     }
 
     #[test]
