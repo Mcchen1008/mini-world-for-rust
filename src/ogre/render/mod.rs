@@ -284,14 +284,37 @@ impl Canvas {
     /// Draw a tinted image (colour multiplied, alpha kept) — used for
     /// `Texture:SetColor` and greyed-out icons.
     pub fn draw_image_tinted(&mut self, img: &crate::ogre::resource::Image, dst: IntRect, tint: Color, alpha: f32) {
+        // tint per pixel during the blend: a full-screen `img.clone()` per
+        // call used to dominate the frame time
         let [tr, tg, tb, ta] = tint.to_rgba8();
-        let mut tinted = img.clone();
-        for p in tinted.rgba.chunks_exact_mut(4) {
-            p[0] = ((p[0] as u32 * tr as u32) / 255) as u8;
-            p[1] = ((p[1] as u32 * tg as u32) / 255) as u8;
-            p[2] = ((p[2] as u32 * tb as u32) / 255) as u8;
+        if (tr, tg, tb) == (255, 255, 255) {
+            self.draw_image(img, None, dst, alpha * (ta as f32 / 255.0));
+            return;
         }
-        self.draw_image(&tinted, None, dst, alpha * (ta as f32 / 255.0));
+        let clip = self.clip();
+        let vis = dst.intersect(&clip);
+        if vis.is_empty() || alpha <= 0.0 || ta == 0 {
+            return;
+        }
+        let (sw, sh) = (img.width as i32, img.height as i32);
+        let scale_x = sw as f32 / dst.w as f32;
+        let scale_y = sh as f32 / dst.h as f32;
+        let a8 = (alpha.clamp(0.0, 1.0) * 255.0) as u32;
+        let stride = self.width as usize * 4;
+        for y in vis.y..vis.bottom() {
+            let sy = ((y - dst.y) as f32 * scale_y).clamp(0.0, (sh - 1) as f32) as usize;
+            let row = y as usize * stride;
+            for x in vis.x..vis.right() {
+                let sx = ((x - dst.x) as f32 * scale_x).clamp(0.0, (sw - 1) as f32) as usize;
+                let p = &img.rgba[(sy * sw as usize + sx as usize) * 4..][..4];
+                let a = (p[3] as u32 * a8 + 127) / 255;
+                let r = ((p[0] as u32 * tr as u32) / 255) as u32;
+                let g = ((p[1] as u32 * tg as u32) / 255) as u32;
+                let b = ((p[2] as u32 * tb as u32) / 255) as u32;
+                self.blend_pixel(row + x as usize * 4, r, g, b, a);
+            }
+        }
+        self.draw_calls += 1;
     }
 
     /// Draw a sub-rectangle given in normalised texture coordinates.
@@ -390,30 +413,38 @@ impl Canvas {
         }
         let [r8, g8, b8, _] = color.to_rgba8();
         let a8 = (alpha * 255.0) as u32;
+        // edge functions with per-row / per-pixel increments (a per-pixel
+        // re-evaluation of three edge functions was the rasteriser hot spot);
+        // depth comes from the same edge values: z = (Σ z_i w_i) / area
+        let (d0x, d1x, d2x) = (b.y - a.y, c.y - b.y, a.y - c.y);
+        let inv_area = 1.0 / area;
         for y in y0..=y1 {
             let py = y as f32 + 0.5;
+            let (mut w0, mut w1, mut w2) = (
+                edge(x0 as f32 + 0.5, py, a, b),
+                edge(x0 as f32 + 0.5, py, b, c),
+                edge(x0 as f32 + 0.5, py, c, a),
+            );
             for x in x0..=x1 {
-                let px = x as f32 + 0.5;
-                let w0 = edge(px, py, a, b);
-                let w1 = edge(px, py, b, c);
-                let w2 = edge(px, py, c, a);
                 let inside = if area < 0.0 { w0 <= 0.0 && w1 <= 0.0 && w2 <= 0.0 } else { w0 >= 0.0 && w1 >= 0.0 && w2 >= 0.0 };
-                if !inside {
-                    continue;
-                }
-                let idx = y as usize * self.width as usize + x as usize;
-                if use_depth {
-                    let n0 = w0 / area;
-                    let n1 = w1 / area;
-                    let n2 = w2 / area;
-                    let zpix = z[0] * n0 + z[1] * n1 + z[2] * n2;
-                    let buf = self.depth.as_mut().unwrap();
-                    if zpix >= buf[idx] {
-                        continue;
+                if inside {
+                    let idx = y as usize * self.width as usize + x as usize;
+                    if use_depth {
+                        let zpix = (z[0] * w0 + z[1] * w1 + z[2] * w2) * inv_area;
+                        let buf = self.depth.as_mut().unwrap();
+                        if zpix >= buf[idx] {
+                            w0 += d0x;
+                            w1 += d1x;
+                            w2 += d2x;
+                            continue;
+                        }
+                        buf[idx] = zpix;
                     }
-                    buf[idx] = zpix;
+                    self.blend_pixel(idx * 4, r8 as u32, g8 as u32, b8 as u32, a8);
                 }
-                self.blend_pixel(idx * 4, r8 as u32, g8 as u32, b8 as u32, a8);
+                w0 += d0x;
+                w1 += d1x;
+                w2 += d2x;
             }
         }
         self.draw_calls += 1;

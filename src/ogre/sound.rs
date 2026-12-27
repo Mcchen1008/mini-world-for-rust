@@ -93,6 +93,51 @@ impl SoundDecoder for WavDecoder {
     }
 }
 
+/// Ogg Vorbis decoder (lewton, pure Rust): every sound in the shipped assets
+/// is `.ogg`, so without this the whole game is silent.
+pub struct OggVorbisDecoder;
+
+impl OggVorbisDecoder {
+    pub fn decode(bytes: &[u8]) -> Option<PcmSound> {
+        use lewton::inside_ogg::OggStreamReader;
+        let mut reader = OggStreamReader::new(std::io::Cursor::new(bytes)).ok()?;
+        let rate = reader.ident_hdr.audio_sample_rate;
+        let channels = reader.ident_hdr.audio_channels.max(1) as u8;
+        let mut out: Vec<i16> = Vec::new();
+        loop {
+            // `read_dec_packet` yields decoded `Pcm { channels: Vec<Vec<i16>> }`
+            match reader.read_dec_packet() {
+                Ok(Some(pcm)) => {
+                    // lewton hands over Vec<Vec<i16>> (per channel)
+                    let ch = pcm.len().max(1);
+                    let frames = pcm.first().map(|c| c.len()).unwrap_or(0);
+                    out.reserve(frames * ch);
+                    for f in 0..frames {
+                        for c in 0..ch {
+                            out.push(pcm.get(c).and_then(|cc| cc.get(f)).copied().unwrap_or(0));
+                        }
+                    }
+                }
+                Ok(None) => break,
+                Err(_) => break, // corrupt tail: keep what decoded so far
+            }
+        }
+        if out.is_empty() {
+            return None;
+        }
+        Some(PcmSound { sample_rate: rate, channels, samples: out })
+    }
+}
+
+impl SoundDecoder for OggVorbisDecoder {
+    fn can_decode(&self, _name: &str, bytes: &[u8]) -> bool {
+        bytes.starts_with(b"OggS")
+    }
+    fn decode(&self, bytes: &[u8]) -> Option<PcmSound> {
+        OggVorbisDecoder::decode(bytes)
+    }
+}
+
 /// Audio output: PCM16 interleaved frames. Implementors provide a device,
 /// a file writer, or nothing at all.
 pub trait AudioBackend: Send {
@@ -334,6 +379,21 @@ impl SoundSystem {
         id
     }
 
+    /// Ensure a sound is decoded (cached) before it can play.
+    pub fn ensure_loaded(&mut self, fs: &mut FileSystem, name: &str) -> bool {
+        if self.sounds.contains_key(&crate::util::text::normalize_path(name)) {
+            return true;
+        }
+        self.load(fs, name).is_some()
+    }
+
+    /// Load (if needed) and play: the usual entry point from scripts and the
+    /// engine hooks — `play_2d` alone only finds already-decoded sounds.
+    pub fn play_2d_loaded(&mut self, fs: &mut FileSystem, name: &str, looped: bool, volume: f32) -> Option<ChannelId> {
+        self.ensure_loaded(fs, name);
+        self.play_2d(name, looped, volume)
+    }
+
     pub fn play_2d(&mut self, name: &str, looped: bool, volume: f32) -> Option<ChannelId> {
         let s = self.sounds.get(&crate::util::text::normalize_path(name))?.clone();
         Some(self.spawn(s, looped, volume, None, Bus::Sfx))
@@ -351,6 +411,12 @@ impl SoundSystem {
         let id = self.spawn(s, true, volume, None, Bus::Music);
         self.current_music.push(id);
         Some(id)
+    }
+
+    /// Load (if needed) and start background music.
+    pub fn play_music_loaded(&mut self, fs: &mut FileSystem, name: &str, volume: f32) -> Option<ChannelId> {
+        self.ensure_loaded(fs, name);
+        self.play_music(name, volume)
     }
 
     pub fn stop_music(&mut self) {
@@ -421,6 +487,9 @@ impl SoundSystem {
 
     /// Mix a chunk of frames and hand it to the backend (call each frame).
     pub fn pump(&mut self) {
+        if self.voices.is_empty() {
+            return;
+        }
         let frames = ((self.sample_rate as f32 / 60.0) as usize).max(1);
         let pcm = self.mix(frames);
         if let Some(b) = self.backend.as_mut() {
@@ -503,4 +572,23 @@ mod tests {
         assert!(pcm.samples.iter().any(|v| *v > 0));
         std::fs::remove_dir_all(&dir).unwrap();
     }
+    #[test]
+    fn decodes_vorbis() {
+        let bytes = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/assets/sounds/ui/button/button_click.ogg")).unwrap();
+        assert!(bytes.starts_with(b"OggS"));
+        let pcm = OggVorbisDecoder::decode(&bytes).expect("click decodes");
+        assert!(pcm.sample_rate >= 8000, "rate {}", pcm.sample_rate);
+        assert!((1..=2).contains(&pcm.channels), "channels {}", pcm.channels);
+        assert!(pcm.samples.len() > 1000, "frames {}", pcm.samples.len());
+        assert!(pcm.samples.iter().any(|s| *s != 0), "not silence");
+        assert!(pcm.duration() > 0.05 && pcm.duration() < 5.0, "duration {}", pcm.duration());
+    }
+
+    #[test]
+    fn decodes_music_theme() {
+        let bytes = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/assets/sounds/music/theme1.ogg")).unwrap();
+        let pcm = OggVorbisDecoder::decode(&bytes).expect("theme decodes");
+        assert!(pcm.duration() > 5.0, "duration {}", pcm.duration());
+    }
 }
+

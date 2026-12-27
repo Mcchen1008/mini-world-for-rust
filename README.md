@@ -107,22 +107,55 @@ LuaJIT 按原版带有 FFI 库（自带脚本的 `debugger.lua` 启动时 `requi
 
 ### 可以完整跑通的用户流程（qazwsx 移植版）
 
-离线直进大厅 → 创建世界 → 进入世界 → WASD 移动 → 点击可交互物打开 GUI：
+离线直进大厅 → 创建世界 → 进入世界 → WASD 移动 → 挖方块/点交互物 → 自动存档：
 
 ```
 miniworld --frames 280 \
   --click 20:640,485     # 点击进入游戏（离线登录，直接进大厅）
   --click 90:293,553     # 大厅“开始游戏”→ 单人地图页
   --click 130:161,650    # “创建新世界”→ 世界设置对话框
-  --click 170:627,644    # “开始游戏”→ 生成世界、进入 SurviveGame
+  --click 175:392,476    # 选择“创造模式”（生存模式默认，挖掘仅创造模式可用）
+  --click 180:627,644    # “开始游戏”→ 生成世界、进入 SurviveGame
   --keys  w:200-240      # WASD 移动（位置随按键变化）
-  --click 210:640,150    # 点击出生点前的合成台 → 打开合成界面 GUI
+  --click 215:640,600    # 挖掉准星指向的方块（附带挖掘音效）
+  --click 220:640,640
   --screenshot out.png
 ```
 
 在 Xvfb 虚拟显示上的真窗口模式（winit + softbuffer，脚本点击与按键与真实输入走同一条
 `InputManager` 路径）实测通过；X11 下需要 `libxkbcommon-x11` 与 `libxcb-xkb`（Debian 的
 `libxkbcommon-x11-0`、`libxcb-xkb1` 两个包）。
+
+### 音频系统
+
+* **解码**：`OggVorbisDecoder`（lewton，纯 Rust）——资源里 1159 个音效/音乐全部是 `.ogg`，没有它整个游戏无声。
+* **挂接**：登录/大厅/世界 BGM（`ClientMgr:playMusic`）、UI 按钮点击音（原版由原生 UI 框架触发，这里在按钮命中时播放
+  `sounds/ui/button/button_click.ogg`）、创造模式挖掘音（按方块材质族 `sounds/blocks/<grass|stone|wood|sand|snow|gravel|cloth>N.ogg`）。
+* **输出**：`AudioBackend` trait 可插拔——桌面模式把混音结果写入 `data/miniworld-audio.wav`（便于无音频设备的环境验证），
+  真实设备后端（ALSA/PulseAudio）尚未接入。
+* 混音器按帧泵送（`SoundSystem::pump`），音乐/SFX 双总线、3D 距离衰减、声道重采样齐备。
+
+### 性能（相对上一提交的基准）
+
+| 阶段 | 之前 | 现在 | 提升 |
+|---|---|---|---|
+| 启动加载（Engine+Lua+全部 UI） | 3840 ms | **~1230 ms** | **3.1×** |
+| 大厅帧时间 | ~65 ms | **~21 ms** | **3.0×** |
+| 游戏内帧时间 | ~97 ms | **~30 ms** | **3.2×** |
+
+优化点：布局两轮收敛 + 借出表免克隆（启动 93% 的时间在布局的全表克隆上）、`create_region` 不再扫全表
+（每个 RichText O(全部 region)）、增量布局（大厅每帧只重算脏帧子树，原来每帧全量 2 遍 34751 帧）、
+`draw_image_tinted` 逐像素着色（去掉每次调用整图 clone）、三角形光栅化行内增量（去掉逐像素边函数重算）、
+世界采集按整行跳过空气。
+
+### 存档
+
+* 目录结构与原版一致：`worlds/w<owid>/m0/x{cx}z{cz}.r`；进入世界时加载已有区域文件，游戏中每
+  600 tick 与退出时自动保存脏块。
+* `.r` 载荷目前用本移植的 `MWR1` 容器（头 + zlib 压缩的 id/data 数组）。原版客户端的区域数据带
+  其二进制内的密钥（样本看起来是混淆/加密的），没有密钥无法逐字节互通——拿到原版密钥后只需替换
+  `Chunk::encode/decode`。
+* `wdesc.fb` / `wglobal.fb` 是 FlatBuffers（原版样本可解析出版本串与种子串），写方向尚未实现。
 
 ### 这一阶段修掉/补上的问题
 
@@ -151,8 +184,8 @@ miniworld --frames 280 \
 * 启动顺序与原版一致：`luascript/script.toc` → `__init__(sec, msec)` → `ui/mobile/game_start.toc`
   → `ui/mobile/game_main.toc`（大厅与游戏 HUD 的界面定义）→ `ClientMgr:gotoGame("MainMenuStage")`。
 * 登录界面渲染：JPEG 背景、图集与 PNG 图标、GBK/UTF-8 中文文本、PC 与手机两种布局。
-* 129 个单元测试通过（`cargo test`）：CSV/定义表、事件队列、世界生成、区块解码、物理、UI 布局/事件、
-  脚本 VM、文件系统、渲染、字体、xxtea/md5 等。
+* 131 个单元测试通过（`cargo test`）：CSV/定义表、事件队列、世界生成、区块解码、物理、UI 布局/事件、
+  脚本 VM、文件系统、渲染、字体、xxtea/md5、**Vorbis 解码（按钮音 + 主题曲）** 等。
 
 ## 已实现 / 未实现（如实说明）
 

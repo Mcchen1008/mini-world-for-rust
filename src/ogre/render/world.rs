@@ -171,6 +171,11 @@ pub fn draw(world: &mut World, camera: &CameraManager, defs: &DefManager, canvas
                 for lz in 0..16i32 {
                     let z = chz * 16 + lz;
                     let z_local = lz as usize;
+                    // whole rows of air are common: skip them with one scan
+                    let row = &ids[y_base + z_local * 16..y_base + z_local * 16 + 16];
+                    if row.iter().all(|&v| v == 0) {
+                        continue;
+                    }
                     for lx in 0..16i32 {
                         let x = chx * 16 + lx;
                         let x_local = lx as usize;

@@ -178,6 +178,8 @@ pub struct Engine {
     pub headless: bool,
     pub paused: bool,
     pub running: bool,
+    /// Ticks since the last world autosave.
+    pub save_tick: u64,
     /// Strings exposed through `LuaInterface`.
     pub stdio_root: String,
     pub url: String,
@@ -239,6 +241,7 @@ impl Engine {
         let cfg: &AppConfig = &root.config;
         let ui = FrameManager::new(cfg.width, cfg.height);
         let mut sound = SoundSystem::new(None, 44100, 2);
+        sound.add_decoder(Box::new(crate::ogre::sound::OggVorbisDecoder));
         if !cfg.silent && !headless {
             let wav = data.join("miniworld-audio.wav");
             sound.set_backend(Some(Box::new(crate::ogre::sound::WaveFileBackend::new(wav))));
@@ -285,6 +288,7 @@ impl Engine {
             stats: EngineStats::default(),
             time: (0, 0),
             time_secs: 0.0,
+            save_tick: 0,
             stdio_root: data.to_string_lossy().into_owned(),
             url: String::new(),
             device_id: format!("mw-{:08x}", std::process::id() as u32),
@@ -421,6 +425,16 @@ impl Engine {
         self.account.cur_world = Some(desc.clone());
         self.game.goto_stage("SurviveGame", self.time_secs);
         self.spawn_main_player();
+        // world saves live in the original's directory layout; existing
+        // regions around the spawn replace generated chunks
+        let save_dir = format!("worlds/w{}", desc.owid);
+        let (px, pz) = (self.actors.main_player, 0i32);
+        let _ = px;
+        for cx in -2..=2 {
+            for cz in -2..=2 {
+                self.world.load_region_file(&mut self.fs, &save_dir, cx, cz);
+            }
+        }
         use crate::game::event::EventValue as V;
         // hide the loading screen (progress -2 = "done, hide")
         if let Some(id) = crate::game::event::event_id("GE_LOAD_PROGRESS") {
@@ -476,11 +490,17 @@ impl Engine {
         self.manager.frame_count += 1;
         self.manager.cur_tick += 1;
         self.manager.partial_tick = ((self.time_secs * 20.0) % 1.0) as f32;
+        self.sound.pump();
         self.cutscenes.tick((dt * 1000.0) as i64);
         self.player.tick_cooldowns(1);
         if self.game.stage == crate::game::game::Stage::Survive {
             self.world.tick(&self.defs);
             self.control_main_player(dt);
+            self.save_tick += 1;
+            if self.save_tick >= 600 {
+                self.save_tick = 0;
+                self.save_world();
+            }
         }
         let expired = self.actors.tick(&mut self.world, &self.defs, &mut self.seed_rand);
         for (actor, buffs) in expired {
@@ -550,6 +570,7 @@ impl Engine {
 
     /// Render the world (in-game) and the UI layer into the engine target.
     pub fn render(&mut self) {
+        let t_r = std::time::Instant::now();
         let (w, h) = self.screen_size();
         let mut canvas = Canvas::new(w, h);
         if self.game.stage == crate::game::game::Stage::Survive {
@@ -560,7 +581,11 @@ impl Engine {
             canvas.clear(Color::BLACK);
         }
         self.ui.set_screen(w, h);
+        let t_layout = t_r.elapsed();
         self.ui.draw(&mut canvas, &mut self.root.textures, &mut self.fs, &self.defs);
+        if std::env::var_os("MW_PROFILE").is_some() {
+            eprintln!("[mw]   r-layout {} us", t_layout.as_micros());
+        }
         self.stats.frames += 1;
         self.stats.ui_handlers = self.ui.scripts_count() as u64;
         self.target.present(canvas.rgba8(), canvas.width, canvas.height);
@@ -596,8 +621,33 @@ impl Engine {
         self.ui.set_screen(w.max(1), h.max(1));
     }
 
+    /// Persist modified chunks of the current world (original directory
+    /// layout `worlds/w<owid>/m0/x{cx}z{cz}.r`).
+    pub fn save_world(&mut self) {
+        if self.game.stage != crate::game::game::Stage::Survive {
+            return;
+        }
+        let owid = self.world.desc.owid;
+        let dir = format!("worlds/w{}", owid);
+        let dirty = self.world.dirty_count();
+        if dirty == 0 {
+            return;
+        }
+        let mut saved = 0;
+        let coords: Vec<(i32, i32)> = self.world.dirty_chunk_list();
+        for (cx, cz) in coords {
+            if self.world.save_region_file(&mut self.fs, &dir, cx, cz) {
+                saved += 1;
+            }
+        }
+        if saved > 0 {
+            self.root.logger.info("World", format!("autosaved {} chunks to {}", saved, dir));
+        }
+    }
+
     /// Tear down in the original's order (script → sound → resources → log).
     pub fn term(&mut self) {
+        self.save_world();
         self.running = false;
         self.sound.term();
         self.root.shutdown();

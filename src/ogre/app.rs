@@ -154,6 +154,8 @@ impl App {
         let n = self.load_toc(MAIN_UI_TOC, true)?;
         self.toc_entries += n;
         self.drain();
+        // one layout per toc instead of one per XML file
+        self.engine.borrow_mut().ui.layout();
         Ok(self.toc_entries)
     }
 
@@ -172,6 +174,7 @@ impl App {
             }
             let path = line.to_string();
             trace(&format!("toc: {}", path));
+            let t_entry = std::time::Instant::now();
             match crate::util::text::extension(&path).to_ascii_lowercase().as_str() {
                 "lua" => {
                     let res = self.load_lua(&path);
@@ -187,6 +190,10 @@ impl App {
                 other => self.boot_errors.push(format!("{}: unsupported entry type '{}'", path, other)),
             }
             self.drain();
+            let ems = t_entry.elapsed().as_millis();
+            if ems > 25 {
+                trace(&format!("toc entry {} took {} ms", path, ems));
+            }
         }
         Ok(count)
     }
@@ -199,6 +206,7 @@ impl App {
 
     /// Create the frames of a UI XML and run its scripts / `OnLoad` handlers.
     fn load_ui_xml(&mut self, path: &str) -> Result<(), String> {
+        let t0 = std::time::Instant::now();
         let load = {
             let mut e = self.engine.borrow_mut();
             let mut fs = std::mem::take(&mut e.fs);
@@ -206,6 +214,7 @@ impl App {
             e.fs = fs;
             r
         }?;
+        let t_xml = t0.elapsed();
         self.ui_files.push(path.to_string());
         // `<Script file>` first so the handlers' functions exist
         for script in &load.scripts {
@@ -218,6 +227,7 @@ impl App {
         ui::run_calls(&mut vm, calls);
         drop(vm);
         self.drain();
+        trace(&format!("ui file {} frames: onload {:?}", load.frames.len(), t0.elapsed() - t_xml));
         Ok(())
     }
 
@@ -417,6 +427,11 @@ impl App {
             Some(n) => trace(&format!("click ({x},{y}) -> {n}")),
             None => trace(&format!("click ({x},{y}) -> world")),
         }
+        // the original UI framework played a click sound on every button hit
+        if hit_name.as_ref().map(|n| n.contains("(Button)")).unwrap_or(false) {
+            let crate::ogre::engine::Engine { sound, fs, .. } = &mut *self.engine.borrow_mut();
+            let _ = sound.play_2d_loaded(fs, "sounds/ui/button/button_click.ogg", false, 0.8);
+        }
         self.drain();
         let mut vm = self.vm.borrow_mut();
         ui::run_calls(&mut vm, calls);
@@ -490,8 +505,37 @@ impl App {
                 self.engine.borrow_mut().post_event(eid, vec![("opencontainer".to_string(), V::Table(vec![("baseindex".to_string(), V::Int(base)), ("blockid".to_string(), V::Int(id as i64))]))]);
             }
         } else if self.engine.borrow().world.game_mode().is_creative() {
-            self.engine.borrow_mut().world.destroy_block(block.x, block.y, block.z, &self.engine.borrow().defs);
+            // dig: destroy + the block family's dig sound (grass / stone / wood …)
+            let (destroyed, sfx, n) = {
+                let crate::ogre::engine::Engine { world, defs, seed_rand, .. } = &mut *self.engine.borrow_mut();
+                let destroyed = world.destroy_block(block.x, block.y, block.z, defs);
+                let n = 1 + seed_rand.below(5) as i64;
+                (destroyed, Self::dig_sound(id), n)
+            };
+            if destroyed {
+                if let Some(sfx) = sfx {
+                    let name = format!("sounds/blocks/{}{}.ogg", sfx, n);
+                    let crate::ogre::engine::Engine { sound, fs, .. } = &mut *self.engine.borrow_mut();
+                    let _ = sound.play_2d_loaded(fs, &name, false, 1.0);
+                }
+            }
         }
+    }
+
+    /// Dig-sound family of a block id (`sounds/blocks/<family>N.ogg`).
+    fn dig_sound(id: i32) -> Option<&'static str> {
+        let family = match id {
+            100 | 101 | 102 | 103 | 224 | 226 | 227 | 229 | 230 | 234 | 236 | 239..=242 | 255 | 212..=221 => "grass",
+            1 | 104 | 105 | 112 | 116 | 505 | 536 | 633..=648 | 9000..=9999 => "stone",
+            200..=203 | 251..=254 | 534 | 535 | 538 | 548 | 549 | 569 | 812 | 813 | 814 | 817 | 820 => "wood",
+            106 | 124 | 125 | 667 => "sand",
+            122 | 123 => "snow",
+            107 => "gravel",
+            600 | 828 => "cloth",
+            813 => "ladder",
+            _ => return None,
+        };
+        Some(family)
     }
 
     fn typed(&mut self, text: &str) {

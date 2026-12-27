@@ -334,6 +334,8 @@ pub struct UiFrame {
     pub rect: IntRect,
     /// `SetDispPosX/Y` display offset in design pixels, applied on layout.
     pub disp: (f32, f32),
+    /// Rect needs recompute (incremental layout).
+    pub rect_dirty: bool,
     pub input_transparent: bool,
     pub clipped: bool,
     /// Handler name → Lua body.
@@ -397,6 +399,7 @@ impl UiFrame {
             size: Size::default(),
             rect: IntRect::default(),
             disp: (0.0, 0.0),
+            rect_dirty: true,
             input_transparent: false,
             clipped: false,
             scripts: HashMap::new(),
@@ -522,6 +525,10 @@ pub struct FrameManager {
     /// out by the last draw (`OnClick` receives the text as `arg1`).
     pub link_hits: HashMap<FrameId, Vec<(IntRect, String)>>,
     pub layout_dirty: bool,
+    /// Structure changed since the last layout (frames/regions added or removed).
+    structure_dirty: bool,
+    /// Frames whose rect needs recompute (incremental layout).
+    dirty_frames: Vec<FrameId>,
     pub stats: UiStats,
     pub errors: Vec<String>,
     pub file: String,
@@ -548,6 +555,8 @@ impl FrameManager {
             draw_order: Vec::new(),
             link_hits: HashMap::new(),
             layout_dirty: true,
+            structure_dirty: true,
+            dirty_frames: Vec::new(),
             stats: UiStats::default(),
             errors: Vec::new(),
             file: String::new(),
@@ -561,13 +570,24 @@ impl FrameManager {
         ui
     }
 
+    /// A frame's rect must be recomputed (incremental layout).
+    pub fn mark_frame_dirty(&mut self, id: FrameId) {
+        if let Some(f) = self.frames.get_mut(id as usize) {
+            if !f.rect_dirty {
+                f.rect_dirty = true;
+                self.dirty_frames.push(id);
+            }
+        }
+        self.layout_dirty = true;
+    }
+
     fn push_frame(&mut self, f: UiFrame, register: bool) -> FrameId {
         let id = f.id;
         if register && !f.name.is_empty() {
             self.by_name.insert(f.name.clone(), id);
         }
         self.frames.push(f);
-        self.layout_dirty = true;
+        self.structure_dirty = true;
         id
     }
 
@@ -577,7 +597,7 @@ impl FrameManager {
             self.regions_by_name.insert(r.name.clone(), id);
         }
         self.regions.push(r);
-        self.layout_dirty = true;
+        self.structure_dirty = true;
         id
     }
 
@@ -606,14 +626,17 @@ impl FrameManager {
     /// Mutable access: anchors / size may change, so the layout is re-run
     /// before the next draw.
     pub fn frame_mut(&mut self, id: FrameId) -> Option<&mut UiFrame> {
-        self.layout_dirty = true;
+        self.mark_frame_dirty(id);
         self.frames.get_mut(id as usize).filter(|f| f.id == id)
     }
     pub fn region(&self, id: RegionId) -> Option<&Region> {
         self.regions.get(id as usize).filter(|r| r.id == id)
     }
     pub fn region_mut(&mut self, id: RegionId) -> Option<&mut Region> {
-        self.layout_dirty = true;
+        if let Some(r) = self.regions.get(id as usize) {
+            let owner = r.owner;
+            self.mark_frame_dirty(owner);
+        }
         self.regions.get_mut(id as usize).filter(|r| r.id == id)
     }
     pub fn find(&self, name: &str) -> Option<FrameId> {
@@ -639,7 +662,7 @@ impl FrameManager {
         0
     }
     pub fn frames_mut(&mut self) -> &mut Vec<UiFrame> {
-        self.layout_dirty = true;
+        self.structure_dirty = true;
         &mut self.frames
     }
     /// A frame was renamed: keep the name index in sync.
@@ -675,13 +698,15 @@ impl FrameManager {
             return u32::MAX;
         }
         let id = self.regions.len() as RegionId;
-        let layer = self.regions.iter().filter(|r| r.owner == owner).map(|r| r.layer).max().unwrap_or(0);
+        // only the owner's own regions (a full scan here is O(all regions)
+        // per RichText and made boot quadratic in practice)
+        let layer = self.frames[owner as usize].regions.iter().filter_map(|&rid| self.regions.get(rid as usize)).map(|r| r.layer).max().unwrap_or(0);
         self.push_region(Region { id, name: name.to_string(), owner, kind, anchors: vec![Anchor::topleft()], size: Size::default(), rect: IntRect::default(), shown: true, layer, role: String::new() });
         self.frames[owner as usize].regions.push(id);
         // layout() walks every frame and region; while a UI XML is being
-        // instantiated this would make boot O(n²) — mark dirty instead, the
-        // next draw / explicit layout recomputes.
-        self.layout_dirty = true;
+        // instantiated this would make boot O(n²) — the caller lays out once
+        // per toc instead.
+        self.structure_dirty = true;
         id
     }
     /// Remove a frame and its descendants.
@@ -712,7 +737,7 @@ impl FrameManager {
         if let Some(p) = parent {
             self.frames[p as usize].children.retain(|c| *c != id);
         }
-        self.layout_dirty = true;
+        self.structure_dirty = true;
         true
     }
 
@@ -891,127 +916,117 @@ impl FrameManager {
         (x, y)
     }
 
-    fn relative_rect(&self, relative_to: &str, parent: Option<FrameId>, own: Option<FrameId>) -> IntRect {
-        let name = relative_to.trim();
-        let default = IntRect::new(0, 0, self.design_w as i32, self.design_h as i32);
-        if name.is_empty() || name == "$parent" {
-            return match parent {
-                Some(p) => self.frames.get(p as usize).map(|f| f.rect).unwrap_or(default),
-                None => default,
+    /// Recompute all absolute rectangles and the draw order.
+    pub fn layout(&mut self) {
+        if !self.structure_dirty && !self.dirty_frames.is_empty() {
+            self.layout_incremental();
+            self.layout_dirty = false;
+            return;
+        }
+        self.structure_dirty = false;
+        self.dirty_frames.clear();
+        // per-item work goes through the borrow-split context: no anchors /
+        // size clones (millions of allocations during boot otherwise)
+        {
+            let Self { frames, regions, by_name, regions_by_name, design_w, design_h, .. } = self;
+            let mut ctx = LayoutCtx {
+                frames: &mut **frames,
+                regions,
+                by_name,
+                regions_by_name,
+                design_w: *design_w,
+                design_h: *design_h,
             };
-        }
-        // `$parentName` — a sibling of the parent frame, e.g. one of its regions
-        if let Some(rest) = name.strip_prefix("$parent") {
-            let Some(p) = parent else { return default };
-            let resolved = format!("{}{}", self.frames[p as usize].name, rest);
-            return self.relative_rect(&resolved, None, None);
-        }
-        if name == "$screen" || name == ROOT_NAME {
-            return default;
-        }
-        if let Some(&id) = self.by_name.get(name) {
-            return self.frames[id as usize].rect;
-        }
-        // regions (`$parentChenDi` of a texture) can be the relative frame too
-        if let Some(&id) = self.regions_by_name.get(name) {
-            return self.regions[id as usize].rect;
-        }
-        if let Some(o) = own {
-            if let Some(f) = self.frames.get(o as usize) {
-                if f.name == name {
-                    return f.rect;
+            for f in ctx.frames.iter_mut() {
+                f.rect_dirty = false;
+            }
+            // two passes: frames reference regions and regions reference
+            // frames, the second pass settles the cross references (the old
+            // code relied on callers running layout twice)
+            for _ in 0..2 {
+                for i in 0..ctx.frames.len() {
+                    let f = &ctx.frames[i];
+                    let mut rect = ctx.compute_rect(&f.anchors, &f.size, f.parent, Some(i as FrameId));
+                    let (dx, dy) = f.disp;
+                    if dx != 0.0 || dy != 0.0 {
+                        rect = rect.translated(dx.round() as i32, dy.round() as i32);
+                    }
+                    ctx.frames[i].rect = rect;
+                }
+                for r in 0..ctx.regions.len() {
+                    let reg = &ctx.regions[r];
+                    let (dx, dy) = ctx.frames.get(reg.owner as usize).filter(|f| f.is_scroll_frame()).map(|f| (f.scroll_x, f.scroll_y)).unwrap_or((0.0, 0.0));
+                    let mut rect = ctx.compute_rect(&reg.anchors, &reg.size, Some(reg.owner), None);
+                    rect = rect.translated(dx.round() as i32, dy.round() as i32);
+                    ctx.regions[r].rect = rect;
                 }
             }
         }
-        default
-    }
-
-    /// Absolute rect from anchors and size.
-    fn compute_rect(&self, anchors: &[Anchor], size: &Size, parent: Option<FrameId>, own: Option<FrameId>) -> IntRect {
-        let mut left: Option<f32> = None;
-        let mut right: Option<f32> = None;
-        let mut top: Option<f32> = None;
-        let mut bottom: Option<f32> = None;
-        let mut cx: Option<f32> = None;
-        let mut cy: Option<f32> = None;
-        let mut pw = self.design_w as f32;
-        let mut ph = self.design_h as f32;
-        let n = anchors.len().max(1);
-        for i in 0..n {
-            let a = anchors.get(i).unwrap_or(&ROOT_ANCHOR);
-            let rel = self.relative_rect(&a.relative_to, parent, own);
-            let (rw, rh) = (rel.w as f32, rel.h as f32);
-            if i == 0 {
-                pw = rw;
-                ph = rh;
-            }
-            let (ox, oy) = Self::anchor_offset(&a.relative_point, rw, rh);
-            let (px, py) = (rel.x as f32 + ox + a.x, rel.y as f32 + oy + a.y);
-            // `point="bottom"` means the bottom-centre of the object; a frame
-            // without anchors sits at its parent's top-left
-            let (hs, vs) = if a.point.is_empty() { (Some(Side::Left), Some(Side::Top)) } else { sides_raw(&a.point) };
-            match hs.unwrap_or(Side::Center) {
-                Side::Left => left = Some(px),
-                Side::Right => right = Some(px),
-                Side::Center => cx = Some(px),
-                _ => cx = Some(px),
-            }
-            match vs.unwrap_or(Side::Center) {
-                Side::Top => top = Some(py),
-                Side::Bottom => bottom = Some(py),
-                Side::Center => cy = Some(py),
-                _ => cy = Some(py),
-            }
-        }
-        let (sw, sh) = size.of((pw, ph));
-        let w = match (left, right) {
-            (Some(l), Some(r)) => (r - l).max(0.0),
-            _ => sw.max(0.0),
-        };
-        let h = match (top, bottom) {
-            (Some(t), Some(b)) => (b - t).max(0.0),
-            _ => sh.max(0.0),
-        };
-        let x = left.or_else(|| right.map(|r| r - w)).or_else(|| cx.map(|c| c - w / 2.0)).unwrap_or(0.0);
-        let y = top.or_else(|| bottom.map(|b| b - h)).or_else(|| cy.map(|c| c - h / 2.0)).unwrap_or(0.0);
-        IntRect::new(x.round() as i32, y.round() as i32, w.round() as i32, h.round() as i32)
-    }
-
-    /// Recompute all absolute rectangles and the draw order.
-    pub fn layout(&mut self) {
-        for i in 0..self.frames.len() {
-            let (anchors, size, parent) = {
-                let f = &self.frames[i];
-                (f.anchors.clone(), f.size.clone(), f.parent)
-            };
-            let mut rect = self.compute_rect(&anchors, &size, parent, Some(i as FrameId));
-            let (dx, dy) = self.frames[i].disp;
-            if dx != 0.0 || dy != 0.0 {
-                rect = rect.translated(dx.round() as i32, dy.round() as i32);
-            }
-            self.frames[i].rect = rect;
-        }
-        for r in 0..self.regions.len() {
-            let (anchors, size, owner) = {
-                let reg = &self.regions[r];
-                (reg.anchors.clone(), reg.size.clone(), reg.owner)
-            };
-            let (dx, dy) = self.frames.get(owner as usize).filter(|f| f.is_scroll_frame()).map(|f| (f.scroll_x, f.scroll_y)).unwrap_or((0.0, 0.0));
-            let mut rect = self.compute_rect(&anchors, &size, Some(owner), None);
-            rect = rect.translated(dx.round() as i32, dy.round() as i32);
-            self.regions[r].rect = rect;
-        }
         self.draw_order.clear();
+        let keys: Vec<(i32, i32, FrameId)> = (0..self.frames.len() as FrameId).map(|i| self.order_key(i)).collect();
         let mut roots: Vec<FrameId> = (0..self.frames.len() as FrameId).filter(|i| self.frames[*i as usize].parent.is_none()).collect();
-        roots.sort_by_key(|i| self.order_key(*i));
+        roots.sort_by_key(|i| keys[*i as usize]);
         let mut order = Vec::with_capacity(self.frames.len());
         for r in roots {
-            self.push_order(r, &mut order, 0);
+            Self::push_order_keys(&mut self.frames, r, &keys, &mut order, 0);
         }
         self.draw_order = order;
         self.layout_dirty = false;
         self.stats.frames = self.frames.len() as u32;
         self.stats.regions = self.regions.len() as u32;
+    }
+
+    /// Recompute only the dirty frames, their descendants and regions. Parents
+    /// are created before children, so one ascending pass propagates a parent
+    /// rect change to the whole subtree; a second pass settles frame ↔ region
+    /// cross references (the same convergence the full pass gets for free).
+    fn layout_incremental(&mut self) {
+        let mut dirty: Vec<FrameId> = std::mem::take(&mut self.dirty_frames);
+        {
+            let Self { frames, regions, by_name, regions_by_name, design_w, design_h, .. } = self;
+            let mut ctx = LayoutCtx {
+                frames: &mut **frames,
+                regions,
+                by_name,
+                regions_by_name,
+                design_w: *design_w,
+                design_h: *design_h,
+            };
+            // propagate down the parent chains (ascending ids: parents first)
+            for i in 0..ctx.frames.len() {
+                let pd = ctx.frames[i].parent.map(|p| ctx.frames[p as usize].rect_dirty).unwrap_or(false);
+                if pd && !ctx.frames[i].rect_dirty {
+                    ctx.frames[i].rect_dirty = true;
+                    dirty.push(i as FrameId);
+                }
+            }
+            dirty.sort_unstable();
+            dirty.dedup();
+            for _ in 0..2 {
+                for &i in &dirty {
+                    let f = &ctx.frames[i as usize];
+                    let mut rect = ctx.compute_rect(&f.anchors, &f.size, f.parent, Some(i));
+                    let (dx, dy) = f.disp;
+                    if dx != 0.0 || dy != 0.0 {
+                        rect = rect.translated(dx.round() as i32, dy.round() as i32);
+                    }
+                    ctx.frames[i as usize].rect = rect;
+                }
+                for r in 0..ctx.regions.len() {
+                    let reg = &ctx.regions[r];
+                    if !ctx.frames.get(reg.owner as usize).map(|f| f.rect_dirty).unwrap_or(false) {
+                        continue;
+                    }
+                    let (dx, dy) = ctx.frames.get(reg.owner as usize).filter(|f| f.is_scroll_frame()).map(|f| (f.scroll_x, f.scroll_y)).unwrap_or((0.0, 0.0));
+                    let mut rect = ctx.compute_rect(&reg.anchors, &reg.size, Some(reg.owner), None);
+                    rect = rect.translated(dx.round() as i32, dy.round() as i32);
+                    ctx.regions[r].rect = rect;
+                }
+            }
+            for &i in &dirty {
+                ctx.frames[i as usize].rect_dirty = false;
+            }
+        }
     }
 
     /// Draw / hit order among siblings: `frameStrata`, then `framelevel`, then
@@ -1021,15 +1036,17 @@ impl FrameManager {
         (f.strata, f.frame_level, id)
     }
 
-    fn push_order(&self, id: FrameId, out: &mut Vec<FrameId>, depth: u32) {
+    fn push_order_keys(frames: &mut [UiFrame], id: FrameId, keys: &[(i32, i32, FrameId)], out: &mut Vec<FrameId>, depth: u32) {
         if depth > 64 {
             return;
         }
         out.push(id);
-        let mut children = self.frames[id as usize].children.clone();
-        children.sort_by_key(|c| self.order_key(*c));
-        for c in children {
-            self.push_order(c, out, depth + 1);
+        // sorting the children list in place is safe: nothing depends on the
+        // original order, draw order is (strata, level, id) sorted anyway
+        frames[id as usize].children.sort_by_key(|c| keys[*c as usize]);
+        for i in 0..frames[id as usize].children.len() {
+            let c = frames[id as usize].children[i];
+            Self::push_order_keys(frames, c, keys, out, depth + 1);
         }
     }
 
@@ -1158,6 +1175,7 @@ impl FrameManager {
 
     /// Parse a `<Ui>` document.
     pub fn load_xml(&mut self, fs: &mut FileSystem, path: &str) -> Result<UiLoad, String> {
+        let t0 = std::time::Instant::now();
         let Some(bytes) = fs.read_bytes(path) else {
             return Err(format!("ui xml not found: {}", path));
         };
@@ -1177,6 +1195,7 @@ impl FrameManager {
             }
         }
         self.pending_scripts.clear();
+        let t_parse = t0.elapsed();
         for child in &root.children {
             if matches!(child.name.as_str(), "Script" | "Font" | "Cursor" | "Accel") {
                 if child.name == "Font" {
@@ -1191,7 +1210,11 @@ impl FrameManager {
             load.frames.extend(self.instantiate(child, root));
         }
         load.scripts.append(&mut self.pending_scripts);
-        self.layout();
+        // the caller decides when to lay out (once per toc at boot, lazily on
+        // the next draw for runtime reloads) — a full pass over every frame
+        // per XML file made boot O(files × frames)
+        self.structure_dirty = true;
+        crate::ogre::app::trace(&format!("ui xml: {} parse+inst {:?}", path, t0.elapsed() - t_parse));
         Ok(load)
     }
 
@@ -1200,9 +1223,12 @@ impl FrameManager {
         if !platform_ok(node) {
             return Vec::new();
         }
+        let t_body = std::time::Instant::now();
         let merged = self.merge_template(node, false);
         let node_ref = merged.as_ref().unwrap_or(node);
         let kind = node_ref.name.clone();
+        let t_merge = t_body.elapsed();
+        let t_new = std::time::Instant::now();
         let parent_name = self.frames[parent as usize].name.clone();
         let name = node_ref.attr("name").map(|n| n.replace("$parent", &parent_name)).unwrap_or_default();
         let id = self.frames.len() as FrameId;
@@ -1312,6 +1338,7 @@ impl FrameManager {
             }
         }
         // layers
+
         if let Some(layers) = node_ref.first_child("Layers") {
             for layer in layers.children_named("Layer") {
                 let level = layer_level(layer.attr_or("level", "ARTWORK"));
@@ -1503,9 +1530,11 @@ impl FrameManager {
 
     // ---- rendering ---------------------------------------------------------
     pub fn draw(&mut self, canvas: &mut Canvas, textures: &mut TextureCache, fs: &mut FileSystem, defs: &DefManager) {
-        if self.layout_dirty {
+        let t_d0 = std::time::Instant::now();
+        if self.layout_dirty || !self.dirty_frames.is_empty() {
             self.layout();
         }
+        let t_dlayout = t_d0.elapsed();
         let (sx, sy) = (self.screen_scale_x(), self.screen_scale_y());
         let order = self.draw_order.clone();
         let mut visible = 0u32;
@@ -1563,6 +1592,9 @@ impl FrameManager {
         canvas.reset_clip();
         self.stats.visible = visible;
         self.stats.draw_calls = calls;
+        if std::env::var_os("MW_PROFILE").is_some() {
+            eprintln!("[mw]   draw:layout {:?} draw {:?}", t_dlayout, t_d0.elapsed() - t_dlayout);
+        }
     }
 
     fn draw_region(&mut self, r: RegionId, canvas: &mut Canvas, textures: &mut TextureCache, fs: &mut FileSystem, defs: &DefManager, scale: (f32, f32), alpha: f32) -> u64 {
@@ -1850,6 +1882,13 @@ fn color_of(node: &XmlNode) -> Option<Color> {
 }
 
 thread_local! {
+    /// Temporary instantiate profiling accumulators.
+    static SEC_INST: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
+    static SEC_BODY: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
+    static SEC_TEXLOOP: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
+    static SEC_NEW: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
+    static SEC_ATTRS: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
+    static SEC_LAY: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
     /// `lang_ver` code of the UI language ("cn", "tw", "en", …); the game
     /// ships one element per language and creates the matching one.
     static UI_LANGUAGE: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
@@ -1881,6 +1920,116 @@ fn lang_ok(node: &XmlNode) -> bool {
 /// Desktop host: elements whose `platform` list names only touch / Apple /
 /// Windows-Phone platforms are not created ("pc|android" stays), and only
 /// the element of the current language is.
+/// Borrow-split view of the frame tables for one layout pass; the manager
+/// hands its tables over so per-frame work needs no clones (boot used to
+/// spend seconds in anchor/size clones alone).
+struct LayoutCtx<'a> {
+    frames: &'a mut [UiFrame],
+    regions: &'a mut [Region],
+    by_name: &'a HashMap<String, FrameId>,
+    regions_by_name: &'a HashMap<String, RegionId>,
+    design_w: u32,
+    design_h: u32,
+}
+
+impl<'a> LayoutCtx<'a> {
+    fn relative_rect(&self, relative_to: &str, parent: Option<FrameId>, own: Option<FrameId>) -> IntRect {
+        self.relative_rect_scratch(relative_to, parent, own, &mut String::new())
+    }
+
+    fn relative_rect_scratch(&self, relative_to: &str, parent: Option<FrameId>, own: Option<FrameId>, scratch: &mut String) -> IntRect {
+        let name = relative_to.trim();
+        let default = IntRect::new(0, 0, self.design_w as i32, self.design_h as i32);
+        if name.is_empty() || name == "$parent" {
+            return match parent {
+                Some(p) => self.frames.get(p as usize).map(|f| f.rect).unwrap_or(default),
+                None => default,
+            };
+        }
+        // `$parentName` — a sibling of the parent frame, e.g. one of its regions
+        if let Some(rest) = name.strip_prefix("$parent") {
+            let Some(p) = parent else { return default };
+            // resolve against the parent's name (rare path; the common
+            // `$parent` case is handled above without touching scratch)
+            scratch.clear();
+            scratch.push_str(self.frames[p as usize].name.as_str());
+            scratch.push_str(rest);
+            let resolved = scratch.clone();
+            return self.relative_rect_scratch(resolved.as_str(), None, None, scratch);
+        }
+        if name == "$screen" || name == ROOT_NAME {
+            return default;
+        }
+        if let Some(&id) = self.by_name.get(name) {
+            return self.frames[id as usize].rect;
+        }
+        // regions (`$parentChenDi` of a texture) can be the relative frame too
+        if let Some(&id) = self.regions_by_name.get(name) {
+            return self.regions[id as usize].rect;
+        }
+        if let Some(o) = own {
+            if let Some(f) = self.frames.get(o as usize) {
+                if f.name == name {
+                    return f.rect;
+                }
+            }
+        }
+        default
+    }
+
+    /// Absolute rect from anchors and size.
+    fn compute_rect(&self, anchors: &[Anchor], size: &Size, parent: Option<FrameId>, own: Option<FrameId>) -> IntRect {
+        let mut scratch = String::new();
+        let mut left: Option<f32> = None;
+        let mut right: Option<f32> = None;
+        let mut top: Option<f32> = None;
+        let mut bottom: Option<f32> = None;
+        let mut cx: Option<f32> = None;
+        let mut cy: Option<f32> = None;
+        let mut pw = self.design_w as f32;
+        let mut ph = self.design_h as f32;
+        let n = anchors.len().max(1);
+        for i in 0..n {
+            let a = anchors.get(i).unwrap_or(&ROOT_ANCHOR);
+            let rel = self.relative_rect_scratch(&a.relative_to, parent, own, &mut scratch);
+            let (rw, rh) = (rel.w as f32, rel.h as f32);
+            if i == 0 {
+                pw = rw;
+                ph = rh;
+            }
+            let (ox, oy) = FrameManager::anchor_offset(&a.relative_point, rw, rh);
+            let (px, py) = (rel.x as f32 + ox + a.x, rel.y as f32 + oy + a.y);
+            // `point="bottom"` means the bottom-centre of the object; a frame
+            // without anchors sits at its parent's top-left
+            let (hs, vs) = if a.point.is_empty() { (Some(Side::Left), Some(Side::Top)) } else { sides_raw(&a.point) };
+            match hs.unwrap_or(Side::Center) {
+                Side::Left => left = Some(px),
+                Side::Right => right = Some(px),
+                Side::Center => cx = Some(px),
+                _ => cx = Some(px),
+            }
+            match vs.unwrap_or(Side::Center) {
+                Side::Top => top = Some(py),
+                Side::Bottom => bottom = Some(py),
+                Side::Center => cy = Some(py),
+                _ => cy = Some(py),
+            }
+        }
+        let (sw, sh) = size.of((pw, ph));
+        let w = match (left, right) {
+            (Some(l), Some(r)) => (r - l).max(0.0),
+            _ => sw.max(0.0),
+        };
+        let h = match (top, bottom) {
+            (Some(t), Some(b)) => (b - t).max(0.0),
+            _ => sh.max(0.0),
+        };
+        let x = left.or_else(|| right.map(|r| r - w)).or_else(|| cx.map(|c| c - w / 2.0)).unwrap_or(0.0);
+        let y = top.or_else(|| bottom.map(|b| b - h)).or_else(|| cy.map(|c| c - h / 2.0)).unwrap_or(0.0);
+        IntRect::new(x.round() as i32, y.round() as i32, w.round() as i32, h.round() as i32)
+    }
+}
+
 fn platform_ok(node: &XmlNode) -> bool {
     let platform = match node.attr("platform") {
         None | Some("") => true,
@@ -2253,6 +2402,7 @@ mod tests {
             </Frame></Ui>"#).unwrap();
         let mut m = ui();
         let load = m.load_xml(&mut fs, "ui/t.xml").unwrap();
+        m.layout(); // rects are laid out by the caller now (once per toc)
         let a = m.find("A").unwrap();
         let inner = m.find("AInner").unwrap();
         let btn2 = m.find("A_Btn2").unwrap();

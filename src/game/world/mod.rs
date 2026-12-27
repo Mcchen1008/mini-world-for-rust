@@ -141,6 +141,11 @@ impl World {
     pub fn chunk_count(&self) -> usize {
         self.chunks.len()
     }
+    /// Coordinates of the chunks modified since the last save.
+    pub fn dirty_chunk_list(&self) -> Vec<(i32, i32)> {
+        self.dirty_chunks.clone()
+    }
+
     pub fn dirty_count(&self) -> usize {
         self.dirty_chunks.len()
     }
@@ -404,6 +409,30 @@ impl World {
         }
         n
     }
+
+    /// Save a chunk in the original client's directory layout:
+    /// `<dir>/m0/x{cx}z{cz}.r` (one region file per chunk column). The chunk
+    /// payload uses the port's MWR1 container — the original client encrypts
+    /// its region data with a key from its binary, so cross-compatibility of
+    /// the `.r` payload needs that key (see README).
+    pub fn save_region_file(&mut self, fs: &mut FileSystem, dir: &str, cx: i32, cz: i32) -> bool {
+        let Some(c) = self.chunks.get(&(cx, cz)) else { return false };
+        let path = format!("{}/m0/x{}z{}.r", dir, cx, cz);
+        fs.write_bytes(&path, &c.encode()).is_ok()
+    }
+
+    /// Load a chunk region file from the original layout.
+    pub fn load_region_file(&mut self, fs: &mut FileSystem, dir: &str, cx: i32, cz: i32) -> bool {
+        let path = format!("{}/m0/x{}z{}.r", dir, cx, cz);
+        match fs.read_bytes(&path).and_then(|b| Chunk::decode(&b)) {
+            Some(c) => {
+                self.insert_chunk(c);
+                true
+            }
+            None => false,
+        }
+    }
+
     /// Load a chunk from disk if present.
     pub fn load_chunk(&mut self, fs: &mut FileSystem, dir: &str, cx: i32, cz: i32) -> bool {
         let path = format!("{}/region/c.{}.{}.mwr", dir, cx, cz);

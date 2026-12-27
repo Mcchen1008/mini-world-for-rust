@@ -258,15 +258,16 @@ fn client_manager(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
             e.sound.music_volume = a.f32(0).clamp(0.0, 1.0);
             Ok(Some(Vec::new()))
         }
-        "playSound2D" => {
+        "playSound2D" | "playSound2DControl" | "playStoreSound2D" => {
             let name = a.str(0);
-            match e.sound.play_2d(&name, a.bool(1), 1.0) {
-                Some(_) => Ok(None),
-                None => Ok(None),
-            }
+            let crate::ogre::engine::Engine { sound, fs, .. } = &mut *e;
+            let _ = sound.play_2d_loaded(fs, &name, a.bool(1), 1.0);
+            Ok(None)
         }
         "playMusic" => {
-            let _ = e.sound.play_music(&a.str(0), 1.0);
+            let name = a.str(0);
+            let crate::ogre::engine::Engine { sound, fs, .. } = &mut *e;
+            let _ = sound.play_music_loaded(fs, &name, 1.0);
             Ok(Some(Vec::new()))
         }
         "stopMusic" => {

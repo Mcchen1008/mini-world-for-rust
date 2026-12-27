@@ -28,6 +28,7 @@ flate2 = "1.1"
 libc = "0.2"
 parking_lot = "0.12"
 jpeg-decoder = "0.3"
+lewton = "0.10"
 
 # Software rasteriser needs a little optimisation even in dev builds; keep
 # debug info off so `target/` stays small.
