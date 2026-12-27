@@ -332,6 +332,8 @@ pub struct UiFrame {
     pub anchors: Vec<Anchor>,
     pub size: Size,
     pub rect: IntRect,
+    /// `SetDispPosX/Y` display offset in design pixels, applied on layout.
+    pub disp: (f32, f32),
     pub input_transparent: bool,
     pub clipped: bool,
     /// Handler name → Lua body.
@@ -394,6 +396,7 @@ impl UiFrame {
             anchors: vec![Anchor::topleft()],
             size: Size::default(),
             rect: IntRect::default(),
+            disp: (0.0, 0.0),
             input_transparent: false,
             clipped: false,
             scripts: HashMap::new(),
@@ -675,7 +678,10 @@ impl FrameManager {
         let layer = self.regions.iter().filter(|r| r.owner == owner).map(|r| r.layer).max().unwrap_or(0);
         self.push_region(Region { id, name: name.to_string(), owner, kind, anchors: vec![Anchor::topleft()], size: Size::default(), rect: IntRect::default(), shown: true, layer, role: String::new() });
         self.frames[owner as usize].regions.push(id);
-        self.layout();
+        // layout() walks every frame and region; while a UI XML is being
+        // instantiated this would make boot O(n²) — mark dirty instead, the
+        // next draw / explicit layout recomputes.
+        self.layout_dirty = true;
         id
     }
     /// Remove a frame and its descendants.
@@ -978,7 +984,12 @@ impl FrameManager {
                 let f = &self.frames[i];
                 (f.anchors.clone(), f.size.clone(), f.parent)
             };
-            self.frames[i].rect = self.compute_rect(&anchors, &size, parent, Some(i as FrameId));
+            let mut rect = self.compute_rect(&anchors, &size, parent, Some(i as FrameId));
+            let (dx, dy) = self.frames[i].disp;
+            if dx != 0.0 || dy != 0.0 {
+                rect = rect.translated(dx.round() as i32, dy.round() as i32);
+            }
+            self.frames[i].rect = rect;
         }
         for r in 0..self.regions.len() {
             let (anchors, size, owner) = {
@@ -1385,7 +1396,7 @@ impl FrameManager {
     }
 
     // ---- atlases and textures -------------------------------------------
-    fn atlas(&mut self, fs: &mut FileSystem, xml: &str) -> Option<Atlas> {
+    pub fn atlas(&mut self, fs: &mut FileSystem, xml: &str) -> Option<Atlas> {
         if let Some(a) = self.atlases.get(xml) {
             return a.clone();
         }
@@ -1559,7 +1570,7 @@ impl FrameManager {
                         if a <= 0.0 {
                             return 0;
                         }
-                        let (sw, sh) = (img.width as i32, img.height as i32);
+                                                let (sw, sh) = (img.width as i32, img.height as i32);
                         let src = sub.map(|(x, y, w, h)| IntRect::new(x as i32, y as i32, w as i32, h as i32)).unwrap_or(IntRect::new(0, 0, sw, sh));
                         let src = src.intersect(&IntRect::new(0, 0, sw, sh));
                         if src.is_empty() {
@@ -1889,7 +1900,7 @@ fn collect_virtual(node: &XmlNode, out: &mut HashMap<String, XmlNode>) {
     }
 }
 
-/// `color="A0000000"` (AARRGGBB) or `"FF0000"` (RRGGBB).
+/// `color="A0000000`"` (AARRGGBB) or `"FF0000"` (RRGGBB).
 pub fn parse_color_str(v: &str) -> Color {
     let hex = v.trim().trim_start_matches('#');
     let u = u32::from_str_radix(hex, 16).unwrap_or(0xFFFF_FFFF);
@@ -1938,9 +1949,10 @@ impl FrameManager {
     }
     /// `OnEvent` of every shown frame registered for the event's name.
     pub fn event_calls(&self, ev: &GameEvent) -> Vec<UiCall> {
+        // the original delivers registered events to hidden frames as well
         self.frames
             .iter()
-            .filter(|f| f.shown && f.registered.iter().any(|n| n.eq_ignore_ascii_case(&ev.name)))
+            .filter(|f| f.registered.iter().any(|n| n.eq_ignore_ascii_case(&ev.name)))
             .filter_map(|f| call_of(f, "OnEvent", vec![UiArg::Str(ev.name.clone())]))
             .collect()
     }
@@ -1949,10 +1961,13 @@ impl FrameManager {
         let Some(f) = self.frame(id) else { return Vec::new() };
         call_of(f, if f.shown { "OnShow" } else { "OnHide" }, vec![]).into_iter().collect()
     }
-    /// `OnUpdate` of all frames whose interval elapsed.
+    /// `OnUpdate` of all frames whose interval elapsed. Only frames whose
+    /// whole parent chain is shown tick (a hidden HUD must not run handlers).
     pub fn update_calls(&mut self, dt: f32) -> Vec<UiCall> {
         let mut calls = Vec::new();
-        for f in self.frames.iter_mut().filter(|f| f.update_time.is_some() && f.shown) {
+        let ticking: Vec<FrameId> = self.frames.iter().filter(|f| f.update_time.is_some() && f.shown && self.is_shown_chain(f.id)).map(|f| f.id).collect();
+        for id in ticking {
+            let Some(f) = self.frame_mut(id) else { continue };
             let interval = f.update_time.unwrap_or(0.05);
             f.update_accum += dt;
             if f.update_accum >= interval {
@@ -2262,7 +2277,8 @@ mod tests {
         assert_eq!(ev.name, "GE_LOAD_PROGRESS");
         assert_eq!(run_calls(&mut vm, m.event_calls(&ev)), 1);
         m.show(a, false);
-        assert!(m.event_calls(&ev).is_empty(), "hidden frames get no events");
+        // like the original client, registered events reach hidden frames too
+        assert_eq!(run_calls(&mut vm, m.event_calls(&ev)), 1, "hidden frames still get events");
         m.frame_mut(a).unwrap().shown = true;
         m.frame_mut(a).unwrap().scripts.insert("OnLoad".into(), "x = = 1".into());
         run_calls(&mut vm, m.load_calls(&[a]));

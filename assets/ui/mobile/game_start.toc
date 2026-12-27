@@ -5,6 +5,8 @@ ui/mobile/uicommon.lua
 ui/mobile/http.lua
 ui/mobile/hotfix.lua
 
+ui/mobile/offline_patch.lua
+
 ui/mobile/cursor.xml
 ui/mobile/Fonts.xml
 ui/mobile/uitemplate.xml

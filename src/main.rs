@@ -29,10 +29,12 @@ struct Options {
     shot_every: u64,
     quiet: bool,
     quit_on_esc: bool,
-    /// Window pixel positions to click at frame 20 (headless testing).
-    clicks: Vec<(f32, f32)>,
+    /// Window pixel positions to click (headless testing; `frame:X,Y` or `X,Y`).
+    clicks: Vec<miniworld_engine::platform::Click>,
     /// Lua snippets to run after the boot (`--lua CODE`, repeatable).
     lua: Vec<String>,
+    /// Lua snippets to run after the frame loop (`--lua-after CODE`, repeatable).
+    lua_after: Vec<String>,
 }
 
 /// Value following option `i` in `args`.
@@ -42,7 +44,7 @@ fn value<'a>(args: &'a [String], i: usize, name: &str) -> Result<&'a str, String
 
 fn parse(args: &[String]) -> Result<Options, String> {
     let (mut assets, mut data) = default_dirs();
-    let mut o = Options { headless: false, frames: None, max_fps: 30, size: (1280, 720), assets: None, data: None, screenshot: None, shot_every: 0, quiet: false, quit_on_esc: false, clicks: Vec::new(), lua: Vec::new() };
+    let mut o = Options { headless: false, frames: None, max_fps: 30, size: (1280, 720), assets: None, data: None, screenshot: None, shot_every: 0, quiet: false, quit_on_esc: false, clicks: Vec::new(), lua: Vec::new(), lua_after: Vec::new() };
     let mut i = 0;
     while i < args.len() {
         let a = args[i].as_str();
@@ -53,11 +55,19 @@ fn parse(args: &[String]) -> Result<Options, String> {
                 o.lua.push(value(args, i, a)?.to_string());
                 i += 1;
             }
+            "--lua-after" => {
+                o.lua_after.push(value(args, i, a)?.to_string());
+                i += 1;
+            }
             "--click" => {
                 let v = value(args, i, a)?.to_string();
                 i += 1;
-                let (x, y) = v.split_once(',').ok_or("click: use X,Y")?;
-                o.clicks.push((x.parse().map_err(|_| "click: bad x")?, y.parse().map_err(|_| "click: bad y")?));
+                let (frame, xy) = match v.split_once(':') {
+                    Some((f, xy)) => (f.parse().map_err(|_| "click: bad frame")?, xy),
+                    None => (20, v.as_str()),
+                };
+                let (x, y) = xy.split_once(',').ok_or("click: use X,Y")?;
+                o.clicks.push(miniworld_engine::platform::Click { frame, x: x.parse().map_err(|_| "click: bad x")?, y: y.parse().map_err(|_| "click: bad y")? });
             }
             "--quit-on-esc" => o.quit_on_esc = true,
             "--help" | "-h" => return Err(String::new()),
@@ -105,8 +115,9 @@ OPTIONS:
     --data DIR            writable data dir (default: ./data, or $MINIWORLD_DATA)
     --size WxH            render size (default 1280x720, the iworld.cfg window)
     --max-fps N           frame cap (default 30, the iworld.cfg setting)
-    --click X,Y           click at window pixels X,Y at frame 20 (any mode)
+    --click [F:]X,Y        click at window pixels X,Y at frame F (default 20; repeatable)
     --lua CODE            run Lua CODE after the boot (repeatable); results are printed
+    --lua-after CODE      run Lua CODE after the last frame (repeatable)
     --quiet               only warnings and errors on the console
     --quit-on-esc         Escape closes the window
     -h, --help            show this help"
@@ -128,7 +139,7 @@ fn main() {
     let data = opts.data.clone().unwrap_or_default();
     // headless: 30 frames by default; a window runs until closed
     let stop_frame = opts.frames.or(if opts.headless { Some(30) } else { None });
-    let auto = Automation::new(stop_frame, &data).with_clicks(opts.clicks.clone()).with_shots(opts.screenshot.clone(), opts.shot_every).with_lua(opts.lua.clone());
+    let auto = Automation::new(stop_frame, &data).with_clicks(opts.clicks.clone()).with_shots(opts.screenshot.clone(), opts.shot_every).with_lua(opts.lua.clone(), opts.lua_after.clone());
     let started = Instant::now();
     if opts.headless || !display_available() {
         run_headless(opts, &assets, &data, auto, started);
@@ -156,6 +167,13 @@ pub fn report(app: &App, info: &RunInfo, started: Instant) {
     }
     if !info.saved.is_empty() {
         println!("frames saved: {} ({})", info.saved.len(), info.saved[0].parent().map(|p| p.display().to_string()).unwrap_or_default());
+    }
+    let missing = app.engine.borrow().ui.stats.missing_textures.clone();
+    if !missing.is_empty() {
+        println!("missing textures ({}):", missing.len());
+        for m in missing.iter().take(40) {
+            println!("  {}", m);
+        }
     }
     let (stubs, members, mut counts) = {
         let e = app.engine.borrow();
@@ -237,6 +255,9 @@ fn run_headless(opts: Options, assets: &std::path::Path, data: &std::path::Path,
         }
         if std::env::var_os("MW_DUMP_UI").is_some() {
             dump_ui(&host.app);
+        }
+        if !auto.lua_after.is_empty() {
+            auto.after_frames(&mut host.app, &mut std::io::stdout());
         }
         let (_, written) = auto.finish(&mut host.app);
         host.app.shutdown();

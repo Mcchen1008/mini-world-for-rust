@@ -196,6 +196,8 @@ pub struct ClientAccountMgr {
     pub guide_level: i32,
     pub guide_step: i32,
     pub guide_state: i32,
+    /// `getNoviceGuideState("guidekey")` flags (string keyed, as the scripts use them).
+    pub novice: BTreeMap<String, i32>,
     pub novice_task: i32,
     pub svr_time_offset: i64,
     pub search_result: Vec<WorldEntry>,
@@ -226,6 +228,7 @@ impl Default for ClientAccountMgr {
             guide_level: 0,
             guide_step: 0,
             guide_state: 0,
+            novice: BTreeMap::new(),
             novice_task: 0,
             svr_time_offset: 0,
             search_result: Vec::new(),
@@ -249,6 +252,17 @@ impl ClientAccountMgr {
     }
     pub fn nick_name(&self) -> String {
         self.nickname.clone()
+    }
+    /// `getNoviceGuideState(key)` — a string keyed flag (`1` / `0`).
+    pub fn novice_state(&self, key: &str) -> i32 {
+        self.novice.get(key).copied().unwrap_or(0)
+    }
+    pub fn set_novice_state(&mut self, key: &str, v: i32) {
+        if v == 0 {
+            self.novice.remove(key);
+        } else {
+            self.novice.insert(key.to_string(), v);
+        }
     }
     /// `createNewbieWorld` — a local world entry for the first game.
     pub fn create_newbie_world(&mut self, map_id: i32, seed: i32, name: &str, _owner: i64) -> WorldDesc {

@@ -396,11 +396,30 @@ fn region_call(lua: &Lua, e: &mut Engine, r: crate::game::ui::RegionId, m: &str,
             _ => Ok(None),
         },
         "SetTexUV" | "SetTexRelUV" | "SetFaceTexUV" | "SetFaceTexRelUV" => {
-            let (x, y, w, h) = (a.f32(0), a.f32(1), a.f32(2), a.f32(3));
-            if let Some(RegionKind::Texture(t)) = e.ui.region_mut(r).map(|r| &mut r.kind) {
-                t.sub = Some((x, y, w, h));
+            // either four numbers (a raw uv rect) or a sprite name that is
+            // resolved in the texture's atlas, like `uvname` attributes
+            if a.values().first().is_some_and(|v| matches!(v, Value::String(_))) {
+                let name = a.str(0);
+                let file = e.ui.region(r).and_then(|x| match &x.kind {
+                    RegionKind::Texture(t) => Some(t.file.clone()),
+                    _ => None,
+                });
+                if let Some(file) = file {
+                    let fs = &mut e.fs;
+                    let sub = e.ui.atlas(fs, &file).and_then(|at| at.sprite(&name).map(|(x, y, w, h)| Some((x, y, w, h)))).flatten();
+                    if let Some(RegionKind::Texture(t)) = e.ui.region_mut(r).map(|r| &mut r.kind) {
+                        t.uvname = name;
+                        t.sub = sub;
+                    }
+                }
+                Ok(Some(Vec::new()))
+            } else {
+                let (x, y, w, h) = (a.f32(0), a.f32(1), a.f32(2), a.f32(3));
+                if let Some(RegionKind::Texture(t)) = e.ui.region_mut(r).map(|r| &mut r.kind) {
+                    t.sub = Some((x, y, w, h));
+                }
+                Ok(Some(Vec::new()))
             }
-            Ok(Some(Vec::new()))
         }
         "ChangeTexUVWidth" => {
             let w = a.f32(0);
@@ -408,6 +427,15 @@ fn region_call(lua: &Lua, e: &mut Engine, r: crate::game::ui::RegionId, m: &str,
                 if let Some(s) = t.sub.as_mut() {
                     s.2 = w;
                 }
+            }
+            Ok(Some(Vec::new()))
+        }
+        "SetColor" | "SetMaskColor" => {
+            let c = crate::ogre::math::Color::from_rgba8(a.i32(0).clamp(0, 255) as u8, a.i32(1).clamp(0, 255) as u8, a.i32(2).clamp(0, 255) as u8, (if a.values().len() > 3 { a.i32(3) } else { 255 }).clamp(0, 255) as u8);
+            match e.ui.region_mut(r).map(|x| &mut x.kind) {
+                Some(RegionKind::Texture(t)) => t.color = c,
+                Some(RegionKind::FontString(fs)) => fs.color = c,
+                None => {}
             }
             Ok(Some(Vec::new()))
         }
@@ -596,6 +624,39 @@ fn frame_generic(lua: &Lua, e: &mut Engine, f: crate::game::ui::FrameId, m: &str
                 "GetRealWidth" => r.w,
                 _ => r.h,
             })
+        }
+        // `SetDispPosX/Y` display offset (scrolling ticker texts, …)
+        "GetDispPosX" => floats(vec![e.ui.frame(f).map(|x| x.disp.0).unwrap_or(0.0)]),
+        "GetDispPosY" => floats(vec![e.ui.frame(f).map(|x| x.disp.1).unwrap_or(0.0)]),
+        "SetDispPosX" | "SetDispPosY" => {
+            let v = a.f32(0);
+            if let Some(x) = e.ui.frame_mut(f) {
+                if m == "SetDispPosX" {
+                    x.disp.0 = v;
+                } else {
+                    x.disp.1 = v;
+                }
+            }
+            e.ui.layout_dirty = true;
+            Ok(Some(Vec::new()))
+        }
+        // RichText helpers: line metrics of the resolved text (one wrapped
+        // block; the width is the text measure, the height the frame box)
+        "GetLineWidth" => {
+            let (w, _) = rich_text_metrics(e, f);
+            floats(vec![w])
+        }
+        "GetTotalHeight" => {
+            let (_, h) = rich_text_metrics(e, f);
+            floats(vec![h])
+        }
+        "ScrollFirst" | "ScrollNext" | "ScrollToLine" | "ScrollBottom" | "Clear" | "clearHistory" | "resetOffsetPos" => Ok(Some(Vec::new())),
+        "SetColor" => {
+            let c = crate::ogre::math::Color::from_rgba8(a.i32(0).clamp(0, 255) as u8, a.i32(1).clamp(0, 255) as u8, a.i32(2).clamp(0, 255) as u8, (if a.values().len() > 3 { a.i32(3) } else { 255 }).clamp(0, 255) as u8);
+            if let Some(x) = e.ui.frame_mut(f) {
+                x.text_color = c;
+            }
+            Ok(Some(Vec::new()))
         }
         "GetSelfScale" => floats(vec![e.ui.frame(f).map(|x| x.scale).unwrap_or(1.0)]),
         "SetSelfScale" => {
@@ -1143,6 +1204,23 @@ pub fn var_set(_lua: &Lua, e: &mut Engine, _class: &str, member: &str, this: Opt
         }
         _ => false,
     }
+}
+
+/// Resolved text metrics of a RichText frame (its implicit font string).
+fn rich_text_metrics(e: &mut Engine, f: crate::game::ui::FrameId) -> (f32, f32) {
+    let fallback = e.ui.frame(f).map(|x| (x.rect.w as f32, x.rect.h as f32)).unwrap_or((0.0, 0.0));
+    let Some(rid) = e.ui.frame(f).and_then(|x| x.regions.first().copied()) else { return fallback };
+    let (text, font) = match e.ui.region(rid) {
+        Some(crate::game::ui::Region { kind: crate::game::ui::RegionKind::FontString(fs), .. }) => (fs.text.clone(), fs.font.clone()),
+        _ => return fallback,
+    };
+    let text = e.ui.resolve_text(&text, &e.defs).into_owned();
+    let Some((font_id, px)) = e.ui.font(&mut e.fs, &font) else { return fallback };
+    let w = e.ui.font_mgr.measure(font_id, &text, px);
+    // wrap into the frame width to estimate lines and height
+    let box_w = fallback.0.max(1.0);
+    let lines = (w / box_w).ceil().max(1.0);
+    (w.min(box_w), lines * px as f32)
 }
 
 #[cfg(test)]

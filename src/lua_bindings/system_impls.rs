@@ -487,10 +487,24 @@ fn account(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
             acc.guide_step = a.i32(0);
             Ok(Some(Vec::new()))
         }
-        "getNoviceGuideState" => integer(acc.guide_state),
-        "getNoviceGuideStateInt" => integer(acc.guide_state),
-        "setNoviceGuideState" | "setNoviceGuideStateInt" => {
-            acc.guide_state = a.i32(0);
+        // string keyed flags: `getNoviceGuideState("guidekey")`
+        "getNoviceGuideState" => {
+            let key = a.str(0);
+            integer(if key.is_empty() { acc.guide_state } else { acc.novice_state(&key) })
+        }
+        "setNoviceGuideState" => {
+            let key = a.str(0);
+            if key.is_empty() {
+                acc.guide_state = a.i32(1);
+            } else {
+                acc.set_novice_state(&key, if a.bool(1) { 1 } else { 0 });
+            }
+            Ok(Some(Vec::new()))
+        }
+        "getNoviceGuideStateInt" => integer(acc.novice_state(&a.str(0))),
+        "setNoviceGuideStateInt" => {
+            let key = a.str(0);
+            acc.set_novice_state(&key, a.i32(1));
             Ok(Some(Vec::new()))
         }
         "getCurNoviceGuideTask" => integer(acc.novice_task),
@@ -537,8 +551,8 @@ fn account(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
         }
         "requestOpenOWorld" | "requestLoadWorld" => boolean(false),
         // the login request of the original went to the account server over
-        // HTTP; no transport is ported, so the request is refused (the
-        // scripts show their own "request failed" box, as with a failed send)
+        // HTTP; no transport is ported, so the request is refused. The login
+        // flow itself is bypassed in Lua (`ui/mobile/login.lua: EnterGame`)
         "requestEnterGame" | "requestEnterGameByOpenstring" => {
             e.log().warn("Account", &format!("{}: account server transport not ported, request refused", m));
             boolean(false)

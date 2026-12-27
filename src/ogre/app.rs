@@ -26,6 +26,11 @@ use crate::ogre::script_vm::{EngineCell, PendingCall, PendingValue, ScriptVm};
 /// Script entry points of the original client.
 pub const SCRIPT_TOC: &str = "luascript/script.toc";
 pub const UI_TOC: &str = "ui/mobile/game_start.toc";
+/// Lobby and in-game frames (`SelectRoleFrame`, `MiniLobbyFrame`,
+/// `CreateWorldFrame`, `PlayMainFrame`, the container windows …). The
+/// original host loaded them behind the boot loading screen, before the
+/// login reply could arrive.
+pub const MAIN_UI_TOC: &str = "ui/mobile/game_main.toc";
 
 /// The host application.
 pub struct App {
@@ -145,6 +150,10 @@ impl App {
             }
         }
         self.drain();
+        trace(&format!("boot: {MAIN_UI_TOC}"));
+        let n = self.load_toc(MAIN_UI_TOC, true)?;
+        self.toc_entries += n;
+        self.drain();
         Ok(self.toc_entries)
     }
 
@@ -221,6 +230,10 @@ impl App {
             if !events.is_empty() {
                 calls = {
                     let e = self.engine.borrow();
+                    for ev in &events {
+                        let receivers = e.ui.frames.iter().filter(|f| f.registered.iter().any(|n| n.eq_ignore_ascii_case(&ev.name))).count();
+                        trace(&format!("event {} ({} receivers)", ev.name, receivers));
+                    }
                     events.iter().flat_map(|ev| e.ui.event_calls(ev)).collect()
                 };
             }

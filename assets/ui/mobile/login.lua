@@ -505,25 +505,21 @@ function EnterGame()
 	--测试websocket和messagepack消息打包解包
 	--TestMsgPacker()
 
-	if ClientMgr:getApiId() == 47 then
-		if not AccountManager:requestEnterGameByOpenstring(SdkManager:getTpLoginAccount(), SdkManager:getTpLoginAccountParams()) then
-			MessageBox(4, DefMgr:getStringDef(158));
-			getglobal("MessageBoxFrame"):SetClientString( "存储空间不够" );
-		end
-		--[[if not AccountManager:requestEnterGameByOpenstring("F417A5C3EE2F8E6BB944373BFFE373E3", "pf=qq_m_qq-10021755-android-10021755-qq-1105856612-F417A5C3EE2F8E6BB944373BFFE373E3-android&openkey=AC316715CF933FC53837FDDC9311E92C&openid=F417A5C3EE2F8E6BB944373BFFE373E3") then
-			MessageBox(4, DefMgr:getStringDef(158));
-			getglobal("MessageBoxFrame"):SetClientString( "存储空间不够" );
-		end]]
-	elseif ClientMgr:isQQGamePcApi(ClientMgr:getApiId()) or ClientMgr:getApiId() == 121 or ClientMgr:getApiId() == 122 or ClientMgr:getApiId() == 124 or ClientMgr:getApiId() == 125 or ClientMgr:getApiId() == 126 then
-		if not AccountManager:requestEnterGameByOpenstring(SdkManager:getTpLoginAccount(), SdkManager:getTpLoginAccountParams()) then
-			AccountManager:requestEnterGameByOpenstring(SdkManager:getTpLoginAccount(), SdkManager:getTpLoginAccountParams());
-		end
-	else
-		if not AccountManager:requestEnterGame() then
-			MessageBox(4, DefMgr:getStringDef(158));
-			getglobal("MessageBoxFrame"):SetClientString( "存储空间不够" );
-		end
+	-- 离线模式（qazwsx 移植版）：原版把登录请求发给账号服务器并等待
+	-- GE_ENTER_GAME 回包，但账号服务器早已停止服务。这里跳过联网校验，
+	-- 按"登录成功"的原版后续流程直接进入大厅（firsttime=false，老玩家路径）。
+	ClientMgr:setAccount(10001, "迷你玩家1001");
+	isInMainGame = true;
+	IsFirstLogin = false;
+	getglobal("LoginScreenFrame"):Hide();
+	InitCommandModeForPlayer();
+	if not AccountManager:getNoviceGuideState("guideagreement") then
+		AccountManager:setNoviceGuideState("guideagreement", true);
 	end
+	if BuddyManager and BuddyManager.getOfflineChat then
+		BuddyManager:getOfflineChat();
+	end
+	getglobal("MiniLobbyFrame"):Show();
 end
 
 local alphaIncSpeed = 0.25/10;

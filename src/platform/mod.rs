@@ -84,19 +84,29 @@ pub fn default_dirs() -> (std::path::PathBuf, std::path::PathBuf) {
     (assets, data)
 }
 
+/// One scripted click: window pixels at a given frame.
+#[derive(Clone, Debug)]
+pub struct Click {
+    pub frame: u64,
+    pub x: f32,
+    pub y: f32,
+}
+
 /// Scripted input and stop conditions, shared by the hosts.
 #[derive(Debug)]
 pub struct Automation {
     /// Frame at which the engine stops (`--frames`; `None` = run until closed).
     pub stop_frame: Option<u64>,
-    /// Window pixel positions to click at frame 20 (`--click`).
-    pub clicks: Vec<(f32, f32)>,
+    /// Scripted clicks (`--click [F:]X,Y`).
+    pub clicks: Vec<Click>,
     /// Last frame as PNG (`--screenshot`).
     pub screenshot: Option<PathBuf>,
     /// Every N-th frame as PNG under `frames_dir` (`--shot-every`).
     pub shot_every: u64,
     /// Lua snippets to run after the boot (`--lua`).
     pub lua: Vec<String>,
+    /// Lua snippets to run after the last frame (`--lua-after`).
+    pub lua_after: Vec<String>,
     pub frames_dir: PathBuf,
     /// The frame at which the scripted clicks fire.
     pub click_frame: u64,
@@ -106,7 +116,7 @@ pub struct Automation {
 
 impl Default for Automation {
     fn default() -> Self {
-        Automation { stop_frame: None, clicks: Vec::new(), screenshot: None, shot_every: 0, lua: Vec::new(), frames_dir: PathBuf::from("data/frames"), click_frame: 20, saved: Vec::new(), clicked: false }
+        Automation { stop_frame: None, clicks: Vec::new(), screenshot: None, shot_every: 0, lua: Vec::new(), lua_after: Vec::new(), frames_dir: PathBuf::from("data/frames"), click_frame: 20, saved: Vec::new(), clicked: false }
     }
 }
 
@@ -117,7 +127,8 @@ impl Automation {
         Automation { stop_frame, frames_dir: data.join("frames"), ..Default::default() }
     }
 
-    pub fn with_clicks(mut self, clicks: Vec<(f32, f32)>) -> Automation {
+    pub fn with_clicks(mut self, clicks: Vec<Click>) -> Automation {
+        self.click_frame = clicks.iter().map(|c| c.frame).min().unwrap_or(20);
         self.clicks = clicks;
         self
     }
@@ -126,14 +137,24 @@ impl Automation {
         self.shot_every = shot_every;
         self
     }
-    pub fn with_lua(mut self, lua: Vec<String>) -> Automation {
+    pub fn with_lua(mut self, lua: Vec<String>, lua_after: Vec<String>) -> Automation {
         self.lua = lua;
+        self.lua_after = lua_after;
         self
     }
 
     /// Run the `--lua` snippets on the booted stack; results go to `out`.
     pub fn after_boot(&self, app: &mut App, out: &mut dyn std::io::Write) {
-        for code in &self.lua {
+        self.run_snippets(app, &self.lua, out);
+    }
+
+    /// Run the `--lua-after` snippets after the frame loop.
+    pub fn after_frames(&self, app: &mut App, out: &mut dyn std::io::Write) {
+        self.run_snippets(app, &self.lua_after, out);
+    }
+
+    fn run_snippets(&self, app: &mut App, codes: &[String], out: &mut dyn std::io::Write) {
+        for code in codes {
             match app.eval_lua(code) {
                 Ok(values) => {
                     if !values.is_empty() {
@@ -147,13 +168,12 @@ impl Automation {
         }
     }
 
-    /// Scripted input of a frame.
+    /// Scripted input of a frame: every click fires once at its frame.
     pub fn before_frame(&mut self, app: &mut App) {
-        if !self.clicked && app.frames >= self.click_frame {
-            self.clicked = true;
-            for &(x, y) in &self.clicks {
-                app.click(x, y);
-            }
+        let frame = app.frames;
+        let due: Vec<(f32, f32)> = self.clicks.iter().filter(|c| c.frame == frame).map(|c| (c.x, c.y)).collect();
+        for (x, y) in due {
+            app.click(x, y);
         }
     }
 

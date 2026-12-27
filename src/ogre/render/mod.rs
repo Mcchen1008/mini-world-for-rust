@@ -281,13 +281,14 @@ impl Canvas {
     /// Draw a tinted image (colour multiplied, alpha kept) — used for
     /// `Texture:SetColor` and greyed-out icons.
     pub fn draw_image_tinted(&mut self, img: &crate::ogre::resource::Image, dst: IntRect, tint: Color, alpha: f32) {
+        let [tr, tg, tb, ta] = tint.to_rgba8();
         let mut tinted = img.clone();
         for p in tinted.rgba.chunks_exact_mut(4) {
-            p[0] = ((p[0] as u32 * tint.r as u32) / 255) as u8;
-            p[1] = ((p[1] as u32 * tint.g as u32) / 255) as u8;
-            p[2] = ((p[2] as u32 * tint.b as u32) / 255) as u8;
+            p[0] = ((p[0] as u32 * tr as u32) / 255) as u8;
+            p[1] = ((p[1] as u32 * tg as u32) / 255) as u8;
+            p[2] = ((p[2] as u32 * tb as u32) / 255) as u8;
         }
-        self.draw_image(&tinted, None, dst, alpha * tint.a);
+        self.draw_image(&tinted, None, dst, alpha * (ta as f32 / 255.0));
     }
 
     /// Draw a sub-rectangle given in normalised texture coordinates.
