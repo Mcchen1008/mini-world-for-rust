@@ -169,6 +169,15 @@ pub fn report(app: &App, info: &RunInfo, started: Instant) {
     for e in recent.iter().rev() {
         println!("  {}", e);
     }
+    // every distinct message of the run, most frequent first — the recent
+    // list only shows the tail of the log
+    let histogram = app.vm.borrow().error_histogram(30);
+    if histogram.len() > 1 || histogram.first().is_some_and(|(c, _)| *c > 1) {
+        println!("lua errors by message:");
+        for (count, message) in &histogram {
+            println!("  {:>6} {}", count, message);
+        }
+    }
     println!("boot errors ({}):", info.errors.len());
     for e in info.errors.iter().take(15) {
         println!("  {}", e);
@@ -195,6 +204,32 @@ pub fn report(app: &App, info: &RunInfo, started: Instant) {
     println!("stubs: {} calls over {} native members without an implementation", stubs, members);
     for (c, m, n) in counts.iter().take(40) {
         println!("  {:>6} {}.{}", c, m, n);
+    }
+    if std::env::var_os("MW_PROFILE").is_some() {
+        let mut handlers: Vec<(u128, u64, String, String)> = {
+            let map = miniworld_engine::game::ui::HANDLER_PROFILE.lock().unwrap();
+            let e = app.engine.borrow();
+            map.iter()
+                .map(|((frame, handler), (count, ns))| {
+                    let name = e.ui.frame(*frame).map(|f| f.name.clone()).unwrap_or_default();
+                    (*ns, *count, name, handler.clone())
+                })
+                .collect()
+        };
+        handlers.sort_by(|a, b| b.0.cmp(&a.0));
+        println!("ui handlers by time ({} ms total):", handlers.iter().map(|h| h.0).sum::<u128>() / 1_000_000);
+        for (ns, count, frame, handler) in handlers.iter().take(20) {
+            println!("  {:>8} ms {:>7} calls {}.{}", ns / 1_000_000, count, frame, handler);
+        }
+        let mut calls: Vec<(u64, String, String)> = {
+            let e = app.engine.borrow();
+            e.impl_counts.iter().map(|((m, n), c)| (*c, m.clone(), n.clone())).collect()
+        };
+        calls.sort_by(|a, b| b.0.cmp(&a.0));
+        println!("native calls by member ({} total):", calls.iter().map(|c| c.0).sum::<u64>());
+        for (count, module, member) in calls.iter().take(25) {
+            println!("  {:>8} {}.{}", count, module, member);
+        }
     }
     println!("total {} ms", started.elapsed().as_millis());
 }

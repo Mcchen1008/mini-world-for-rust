@@ -187,6 +187,11 @@ pub struct ClientAccountMgr {
     pub bind_tp: bool,
     pub cur_world: Option<WorldDesc>,
     pub my_worlds: Vec<WorldEntry>,
+    /// Selected role model / skin / head icon (1-based ids; the offline
+    /// account keeps the first model).
+    pub role_model: i32,
+    pub role_skin: i32,
+    pub role_icon: i32,
     pub hot_rooms: Vec<RoomDesc>,
     pub rooms: Vec<RoomDesc>,
     pub buddies: Vec<BuddyInfo>,
@@ -219,6 +224,9 @@ impl Default for ClientAccountMgr {
             bind_tp: false,
             cur_world: None,
             my_worlds: Vec::new(),
+            role_model: 1,
+            role_skin: 0,
+            role_icon: 1,
             hot_rooms: Vec::new(),
             rooms: Vec::new(),
             buddies: Vec::new(),

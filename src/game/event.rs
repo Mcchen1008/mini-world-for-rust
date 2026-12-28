@@ -267,11 +267,15 @@ pub struct GameEventQue {
     pub log: VecDeque<(f64, i32, String)>,
     pub log_cap: usize,
     pub posted: u64,
+    /// The last events posted, so that each can be made current again
+    /// while it is delivered (UI handlers of one event and the Lua
+    /// `__event__` hook of the next must not see each other's body).
+    history: VecDeque<GameEvent>,
 }
 
 impl Default for GameEventQue {
     fn default() -> Self {
-        GameEventQue { queue: VecDeque::new(), cur: None, log: VecDeque::new(), log_cap: 256, posted: 0 }
+        GameEventQue { queue: VecDeque::new(), cur: None, log: VecDeque::new(), log_cap: 256, posted: 0, history: VecDeque::new() }
     }
 }
 
@@ -290,7 +294,20 @@ impl GameEventQue {
         }
         self.cur = Some(ev.clone());
         self.queue.push_back(ev.clone());
+        self.history.push_back(ev.clone());
+        while self.history.len() > 64 {
+            self.history.pop_front();
+        }
         ev
+    }
+    /// Make the event with this id the one `getCurEvent()` returns.
+    pub fn set_cur_by_id(&mut self, id: i32) -> bool {
+        if let Some(ev) = self.history.iter().rev().find(|e| e.id == id) {
+            self.cur = Some(ev.clone());
+            true
+        } else {
+            false
+        }
     }
     /// Queue an event by constant name (`"GE_INFO_TIPS"`).
     pub fn post_named(&mut self, name: &str, body: Vec<(String, EventValue)>, now: f64) -> Option<GameEvent> {

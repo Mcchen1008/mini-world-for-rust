@@ -74,6 +74,45 @@ pub struct CameraNode {
     pub relate_next: bool,
 }
 
+/// Per-frame projection basis: the view axis and the screen axes are the
+/// same for every point of a frame, so the renderer projects thousands of
+/// block corners through one precomputed basis instead of rebuilding it per
+/// point ([`CameraManager::project`] rebuilds it for a single point).
+#[derive(Clone, Debug)]
+pub struct CameraBasis {
+    pub eye: Vec3,
+    pub fwd: Vec3,
+    pub right: Vec3,
+    pub up: Vec3,
+    /// tan(fov / 2), scaled by the aspect for x.
+    pub tan_x: f32,
+    pub tan_y: f32,
+    pub depth_start: f32,
+}
+
+impl CameraBasis {
+    pub fn new(camera: &CameraManager) -> CameraBasis {
+        let f = camera.dir;
+        let right = Vec3::new(0.0, 1.0, 0.0).cross(f).normalize();
+        let up = f.cross(right);
+        let tan_half = (camera.config.fov.max(10.0).min(150.0)).to_radians().mul_add(0.5, 0.0).tan();
+        CameraBasis { eye: camera.eye, fwd: f, right, up, tan_x: tan_half, tan_y: tan_half, depth_start: camera.depth_start }
+    }
+    /// Screen position of a world point and its depth along the view axis
+    /// (x / y are NaN when the point is behind the near plane).
+    pub fn project(&self, p: Vec3, width: u32, height: u32) -> (f32, f32, f32) {
+        let d = p - self.eye;
+        let z = d.dot(self.fwd);
+        if z < self.depth_start {
+            return (f32::NAN, f32::NAN, z);
+        }
+        let aspect = width as f32 / height.max(1) as f32;
+        let ndc_x = d.dot(self.right) / (z * self.tan_x * aspect);
+        let ndc_y = d.dot(self.up) / (z * self.tan_y);
+        ((ndc_x * 0.5 + 0.5) * width as f32, (0.5 - ndc_y * 0.5) * height as f32, z)
+    }
+}
+
 /// The game camera.
 #[derive(Clone, Debug)]
 pub struct CameraManager {
@@ -120,6 +159,10 @@ impl CameraManager {
         self.distance = d.clamp(self.min_distance, self.max_distance);
     }
     /// Recompute eye / direction from yaw, pitch and distance.
+    pub fn basis(&self) -> CameraBasis {
+        CameraBasis::new(self)
+    }
+    /// Recompute eye / direction from yaw, pitch and distance.
     pub fn update(&mut self) {
         // positive pitch looks down onto the target; the eye sits behind it
         let fwd = Vec3::from_yaw_pitch(self.yaw, -self.pitch);
@@ -162,6 +205,21 @@ impl CameraManager {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn basis_projects_like_the_camera() {
+        let mut cam = CameraManager::new();
+        cam.set_yaw(37.0);
+        cam.set_pitch(-12.0);
+        cam.update();
+        let basis = cam.basis();
+        for p in [cam.target, cam.target + Vec3::new(300.0, 50.0, -200.0), cam.eye + cam.dir * 900.0 + Vec3::new(-75.0, 20.0, 0.0)] {
+            let a = cam.project(p, 1280, 720);
+            let b = basis.project(p, 1280, 720);
+            assert!((a.0 - b.0).abs() < 0.05 && (a.1 - b.1).abs() < 0.05 && (a.2 - b.2).abs() < 0.05, "{:?} vs {:?}", a, b);
+        }
+        assert!(basis.project(cam.eye - cam.dir * 10.0, 1280, 720).0.is_nan());
+    }
 
     #[test]
     fn config_options() {

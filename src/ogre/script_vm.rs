@@ -76,6 +76,8 @@ pub struct ScriptVm {
     pub loaded_tocs: Vec<String>,
     pub last_error: String,
     errors: Vec<String>,
+    /// Every error message with its count (the recent list is capped).
+    error_counts: std::collections::HashMap<String, usize>,
     pub pending_calls: Rc<PMutex<Vec<PendingCall>>>,
     /// Compiled UI handlers by (frame, handler name).
     handler_cache: std::collections::HashMap<(u32, String), (u64, Function)>,
@@ -152,6 +154,7 @@ impl ScriptVm {
             loaded_tocs: Vec::new(),
             last_error: String::new(),
             errors: Vec::new(),
+            error_counts: std::collections::HashMap::new(),
             pending_calls: Rc::new(PMutex::new(Vec::new())),
             handler_cache: std::collections::HashMap::new(),
         })
@@ -166,6 +169,14 @@ impl ScriptVm {
     pub fn recent_errors(&self, n: usize) -> Vec<String> {
         self.errors.iter().rev().take(n).cloned().collect()
     }
+    /// Distinct error messages with their counts, most frequent first
+    /// (the traceback lines that follow a message are not part of the key).
+    pub fn error_histogram(&self, n: usize) -> Vec<(usize, String)> {
+        let mut v: Vec<(usize, String)> = self.error_counts.iter().map(|(k, c)| (*c, k.clone())).collect();
+        v.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.cmp(&b.1)));
+        v.truncate(n);
+        v
+    }
     pub fn set_instruction_budget(&mut self, budget: u64) {
         self.budget.set((budget, 0));
     }
@@ -176,6 +187,7 @@ impl ScriptVm {
     pub(crate) fn record_error(&mut self, msg: String) {
         self.stats.errors += 1;
         self.last_error = msg.clone();
+        *self.error_counts.entry(msg.lines().next().unwrap_or("").trim().to_string()).or_insert(0) += 1;
         if self.errors.len() < 200 {
             self.errors.push(msg);
         }
@@ -425,6 +437,12 @@ impl ScriptVm {
                 "__event__" => {
                     let eid = args.first().cloned().unwrap_or(Value::Nil);
                     let name = args.get(1).cloned().unwrap_or(Value::Nil);
+                    // the Lua hook reads the body through `GameEventQue:getCurEvent()`
+                    if let Value::Integer(id) = eid {
+                        if let Ok(mut e) = engine(&self.lua) {
+                            e.events.set_cur_by_id(id as i32);
+                        }
+                    }
                     let _ = self.call_global_if_present("__event__", MultiValue::from_vec(vec![eid, name]));
                 }
                 "__setglobal__" => {
@@ -574,9 +592,7 @@ impl ScriptVm {
             }
             Ok(first)
         })?;
-        let modules: Table = self.lua.named_registry_value("__mw_modules")?;
-        let mt: Table = modules.raw_get("LuaInterface")?;
-        mt.raw_set("loadpackage", loadpackage)?;
+        crate::lua_bindings::set_module_override(&self.lua, "LuaInterface", "loadpackage", loadpackage)?;
 
         // diagnostics: report error objects swallowed by `pcall`
         // (traceback of every failed `pcall`, where the error was raised)
@@ -710,6 +726,38 @@ impl ScriptVm {
                     Ok(Value::Integer(b.1 as i64))
                 })?,
             )?;
+            // `close` / `flush` write the buffered content back to the
+            // engine's file system (opening for write truncates, like C stdio)
+            let c = cell.clone();
+            let close_path = path.clone();
+            file.set(
+                "close",
+                lua.create_function_mut(move |lua, (): ()| -> mlua::Result<bool> {
+                    let mut b = c.borrow_mut();
+                    let write = b.2;
+                    let data = std::mem::take(&mut b.0);
+                    if write {
+                        let eng = crate::ogre::script_vm::engine(lua)?;
+                        eng.fs.write_bytes(&close_path, &data).map_err(|e| mlua::Error::RuntimeError(e.to_string()))?;
+                    }
+                    // a second `close` must not write the emptied buffer back
+                    b.2 = false;
+                    Ok(true)
+                })?,
+            )?;
+            let c = cell.clone();
+            let flush_path = path.clone();
+            file.set(
+                "flush",
+                lua.create_function_mut(move |lua, (): ()| -> mlua::Result<bool> {
+                    let b = c.borrow();
+                    if b.2 {
+                        let eng = crate::ogre::script_vm::engine(lua)?;
+                        eng.fs.write_bytes(&flush_path, &b.0).map_err(|e| mlua::Error::RuntimeError(e.to_string()))?;
+                    }
+                    Ok(true)
+                })?,
+            )?;
             file.set("__path", path)?;
             Ok(Value::Table(file))
         })?)?;
@@ -744,6 +792,20 @@ impl ScriptVm {
             self.lua.create_function(|lua, (a, b): (Value, Value)| {
                 let (a, b) = (lua_tostring(&a), lua_tostring(&b));
                 crate::ogre::script_vm::engine(lua)?.fs.rename(&a, &b).map_err(|e| mlua::Error::RuntimeError(e.to_string()))
+            })?,
+        )?;
+        // `os.execute` — the scripts only use it to create their storage
+        // directories (`mkdir -p "<dir>"`, `if not exist "<dir>" mkdir
+        // "<dir>"`); the command is never handed to a shell, the quoted
+        // directory is created through the engine's file system instead.
+        // Anything else reports failure (exit status 1).
+        os.set(
+            "execute",
+            self.lua.create_function(|lua, cmd: String| {
+                let eng = crate::ogre::script_vm::engine(lua)?;
+                let made = cmd.to_ascii_lowercase().contains("mkdir")
+                    && cmd.split('"').nth(1).filter(|d| !d.is_empty()).is_some_and(|d| eng.fs.mkdirs(d).is_ok());
+                Ok(Value::Integer(if made { 0 } else { 1 }))
             })?,
         )?;
         self.lua.globals().set("os", os)?;

@@ -128,17 +128,19 @@ fn frame_manager(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
             }
             None => boolean(false),
         },
+        // "not found" is a nil result, not a missing implementation (the
+        // stub counter must not report lookups that simply missed)
         "FindLayoutFrame" => match named(e) {
             Some(h) => handle(lua, e, h),
-            None => Ok(None),
+            None => one(Value::Nil),
         },
         "FindButton" => match e.ui.find(&name).filter(|id| e.ui.frame(*id).is_some_and(|f| f.is_button())) {
             Some(id) => handle(lua, e, handles::frame(id)),
-            None => Ok(None),
+            None => one(Value::Nil),
         },
         "FindTexture" | "FindFontString" => match e.ui.find_region(&name) {
             Some(id) => handle(lua, e, handles::region(id)),
-            None => Ok(None),
+            None => one(Value::Nil),
         },
         "GetFrameCount" => integer(e.ui.frame_count()),
         "GetFrameByIndex" => match e.ui.frames.get(usize::try_from(a.int(0)).unwrap_or(usize::MAX)).map(|f| f.id) {
@@ -210,6 +212,23 @@ fn root(lua: &Lua, e: &mut Engine, this: Option<u64>, m: &str, a: &Args) -> Out 
         }
     } else if let Some(f) = frame_of(e, this) {
         if let Some(v) = frame_generic(lua, e, f, m, a)? {
+            return Ok(Some(v));
+        }
+        // Members the catalog lists as root functions but the scripts call
+        // on a frame (`rich:getLineWidth(0)`, `RichText:Setfilterstring`)
+        // resolve to the frame's own API, in the usual class order
+        if let Some(v) = frame(lua, e, this, m, a)? {
+            return Ok(Some(v));
+        }
+        let kind = e.ui.frame(f).map(|x| x.kind.as_str()).unwrap_or("");
+        let specific = match kind {
+            "Button" | "CheckButton" => button(lua, e, this, m, a),
+            "EditBox" | "MultiEditBox" => edit_box(lua, e, this, m, a),
+            "ScrollFrame" | "SlidingFrame" => scroll_frame(lua, e, this, m, a),
+            "Slider" | "ProgressBar" => slider(lua, e, this, m, a),
+            _ => Ok(None),
+        };
+        if let Some(v) = specific? {
             return Ok(Some(v));
         }
     }
@@ -560,6 +579,14 @@ fn text_metrics(e: &mut Engine, r: crate::game::ui::RegionId) -> (String, String
 
 fn set_texture(e: &mut Engine, r: crate::game::ui::RegionId, file: &str, uvname: &str) -> Out {
     if let Some(RegionKind::Texture(t)) = e.ui.region_mut(r).map(|r| &mut r.kind) {
+        // an empty path clears the texture (the "null item" icon of the
+        // backpack: nothing is drawn for an empty grid)
+        if file.is_empty() && uvname.is_empty() {
+            t.file = String::new();
+            t.uvname = String::new();
+            t.sub = None;
+            return Ok(Some(Vec::new()));
+        }
         if !uvname.is_empty() {
             t.file = file.to_string();
             t.uvname = uvname.to_string();
@@ -652,12 +679,15 @@ fn frame_generic(lua: &Lua, e: &mut Engine, f: crate::game::ui::FrameId, m: &str
             Ok(Some(Vec::new()))
         }
         // RichText helpers: line metrics of the resolved text (one wrapped
-        // block; the width is the text measure, the height the frame box)
-        "GetLineWidth" => {
+        // block; the width is the text measure, the height the frame box).
+        // The scripts spell the name in both cases (`rich:getLineWidth(0)`,
+        // `ins:GetLineWidth(1)`).
+        "Setfilterstring" | "setFilterString" => Ok(Some(Vec::new())),
+        "GetLineWidth" | "getLineWidth" => {
             let (w, _) = rich_text_metrics(e, f);
             floats(vec![w])
         }
-        "GetTotalHeight" => {
+        "GetTotalHeight" | "getTotalHeight" => {
             let (_, h) = rich_text_metrics(e, f);
             floats(vec![h])
         }
@@ -773,6 +803,9 @@ fn frame_generic(lua: &Lua, e: &mut Engine, f: crate::game::ui::FrameId, m: &str
         }
         "GetAlpha" => floats(vec![e.ui.frame(f).map(|x| x.alpha).unwrap_or(1.0)]),
         "SetAngle" | "GetAngle" => Ok(None),
+        // sensitive-word filtering of a label (the word list came from the
+        // account server; the flag is accepted, the text shows as set)
+        "Setfilterstring" | "setFilterString" => Ok(Some(Vec::new())),
         "SetText" => {
             let ok = e.ui.set_text(f, &a.str(0));
             // rich text labels take the text colour along:
@@ -1023,6 +1056,7 @@ fn edit_box(lua: &Lua, e: &mut Engine, this: Option<u64>, m: &str, a: &Args) -> 
 fn font_string(lua: &Lua, e: &mut Engine, this: Option<u64>, m: &str, a: &Args) -> Out {
     let Some(r) = region_of(e, this) else { return Ok(None) };
     match m {
+        "Setfilterstring" | "setFilterString" => Ok(Some(Vec::new())),
         "SetText" => {
             let t = a.str(0);
             e.ui.set_region_text(r, &t);
@@ -1126,6 +1160,20 @@ fn scroll_frame(_lua: &Lua, e: &mut Engine, this: Option<u64>, m: &str, a: &Args
         "setSlidingPlaneSize" => {
             if let Some(x) = e.ui.frame_mut(f) {
                 x.slide_plane = (a.f32(0), a.f32(1));
+            }
+            Ok(Some(Vec::new()))
+        }
+        // whether the frame itself consumes wheel messages (scroll parents
+        // forward them otherwise); the host routes the wheel by geometry
+        "setDealMsg" => Ok(Some(Vec::new())),
+        "setSlidingX" | "setSlidingY" => {
+            let on = a.bool(0);
+            if let Some(x) = e.ui.frame_mut(f) {
+                if m == "setSlidingX" {
+                    x.sliding_x = on;
+                } else {
+                    x.sliding_y = on;
+                }
             }
             Ok(Some(Vec::new()))
         }

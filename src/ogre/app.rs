@@ -187,7 +187,11 @@ impl App {
                     Ok(()) => count += 1,
                     Err(e) => self.boot_errors.push(e),
                 },
-                other => self.boot_errors.push(format!("{}: unsupported entry type '{}'", path, other)),
+                // The shipped `game_main.toc` lists `ui/mobile/furnaceOxy.xm`
+                // (a truncated `.xml`); the original client boots with that
+                // list, so entries of an unknown type are skipped rather than
+                // failing the boot.
+                other => trace(&format!("toc entry {} skipped (type '{}')", path, other)),
             }
             self.drain();
             let ems = t_entry.elapsed().as_millis();
@@ -236,20 +240,21 @@ impl App {
     pub fn drain(&mut self) {
         for _ in 0..500 {
             let events: Vec<GameEvent> = self.engine.borrow_mut().events.drain_all();
-            let mut calls = Vec::new();
-            if !events.is_empty() {
-                calls = {
-                    let e = self.engine.borrow();
-                    for ev in &events {
-                        let receivers = e.ui.frames.iter().filter(|f| f.registered.iter().any(|n| n.eq_ignore_ascii_case(&ev.name))).count();
-                        trace(&format!("event {} ({} receivers)", ev.name, receivers));
-                    }
-                    events.iter().flat_map(|ev| e.ui.event_calls(ev)).collect()
+            // one event at a time: the handlers read the body through
+            // `GameEventQue:getCurEvent()`, which must be the event being
+            // delivered (several are posted back-to-back when entering a world)
+            for ev in &events {
+                let calls = {
+                    let mut e = self.engine.borrow_mut();
+                    e.events.set_cur_by_id(ev.id);
+                    let receivers = e.ui.frames.iter().filter(|f| f.registered.iter().any(|n| n.eq_ignore_ascii_case(&ev.name))).count();
+                    trace(&format!("event {} ({} receivers)", ev.name, receivers));
+                    e.ui.event_calls(ev)
                 };
-            }
-            if !calls.is_empty() {
-                let mut vm = self.vm.borrow_mut();
-                ui::run_calls(&mut vm, calls);
+                if !calls.is_empty() {
+                    let mut vm = self.vm.borrow_mut();
+                    ui::run_calls(&mut vm, calls);
+                }
             }
             let pending: Vec<PendingCall> = {
                 let e = self.engine.borrow();
@@ -500,7 +505,12 @@ impl App {
             _ => (0, false),
         };
         if opened {
-            self.engine.borrow_mut().container(block);
+            let handle = self.engine.borrow_mut().open_container_handle(block);
+            if let Some(h) = handle {
+                if let Ok(vm) = self.vm.try_borrow_mut() {
+                    let _ = vm.set_global_handle("OpenContainer", h);
+                }
+            }
             if let Some(eid) = crate::game::event::event_id("GE_OPEN_CONTAINER") {
                 self.engine.borrow_mut().post_event(eid, vec![("opencontainer".to_string(), V::Table(vec![("baseindex".to_string(), V::Int(base)), ("blockid".to_string(), V::Int(id as i64))]))]);
             }

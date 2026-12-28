@@ -22,7 +22,7 @@ pub mod values;
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
-use mlua::{LightUserData, MultiValue, Table, Value};
+use mlua::{IntoLua, LightUserData, MultiValue, Table, Value};
 
 use crate::ogre::engine::{Engine, Object};
 use crate::ogre::script_vm::{self, EngineCell, ScriptVm};
@@ -158,7 +158,7 @@ pub fn install(vm: &mut ScriptVm, engine_cell: EngineCell) -> R<()> {
         mt.raw_set("__index", lua.create_function(|lua, (t, k): (Table, Value)| {
             let Some(k) = key_name(&k) else { return Ok(Value::Nil) };
             let class: String = table_class(&t).unwrap_or_default();
-            resolve(lua, &class, &k, None).map_err(as_lua_error)
+            resolve(lua, &class, &k, None, None).map_err(as_lua_error)
         })?)?;
         mt.raw_set("__call", lua.create_function(|lua, (t, args): (Table, MultiValue)| {
             let class: String = table_class(&t).unwrap_or_default();
@@ -167,7 +167,12 @@ pub fn install(vm: &mut ScriptVm, engine_cell: EngineCell) -> R<()> {
         mt.raw_set("__tostring", lua.create_function(|_, t: Table| -> R<String> { Ok(format!("class {}", table_class(&t).unwrap_or_default())) })?)?;
         t.set_metatable(Some(mt));
     }
-    install_handle_metatable(lua)?;
+    // method closures depend on (class path, member) only, so the handle
+    // `__index` hands out shared functions instead of building one per
+    // `obj:method()` call
+    let method_cache = lua.create_table()?;
+    let method_cache_key = lua.create_registry_value(method_cache)?;
+    install_handle_metatable(lua, method_cache_key)?;
     install_root(lua)?;
     install_extras(lua, &*vm)?;
     Ok(())
@@ -200,7 +205,7 @@ pub fn new_record(lua: &mlua::Lua, class: &str) -> R<Table> {
             }
         }
         let class: String = table_class(&t).unwrap_or_default();
-        resolve(lua, &class, &k, Some(Value::Table(t))).map_err(as_lua_error)
+        resolve(lua, &class, &k, Some(Value::Table(t)), None).map_err(as_lua_error)
     })?)?;
     mt.raw_set("__newindex", lua.create_function(|_, (t, k, v): (Table, Value, Value)| {
         let Some(k) = key_name(&k) else { return t.raw_set(k, v) };
@@ -230,12 +235,13 @@ fn ensure_table(lua: &mlua::Lua, path: &str) -> R<Table> {
 
 /// All engine handles are light userdata sharing one metatable; the handle's
 /// class decides which members exist.
-fn install_handle_metatable(lua: &mlua::Lua) -> R<()> {
+fn install_handle_metatable(lua: &mlua::Lua, method_cache: mlua::RegistryKey) -> R<()> {
     let mt = lua.create_table()?;
-    mt.raw_set("__index", lua.create_function(|lua, (ud, k): (LightUserData, Value)| {
+    mt.raw_set("__index", lua.create_function(move |lua, (ud, k): (LightUserData, Value)| {
         let Some(k) = key_name(&k) else { return Ok(Value::Nil) };
         let class = handle_class(lua, ud)?;
-        resolve(lua, &class, &k, Some(Value::LightUserData(ud))).map_err(as_lua_error)
+        let cache = lua.registry_value::<Table>(&method_cache).ok();
+        resolve(lua, &class, &k, Some(Value::LightUserData(ud)), cache.as_ref()).map_err(as_lua_error)
     })?)?;
     mt.raw_set("__newindex", lua.create_function(|lua, (ud, k, v): (LightUserData, Value, Value)| {
         let Some(k) = key_name(&k) else { return Ok(()) };
@@ -354,9 +360,13 @@ fn note_stub(lua: &mlua::Lua, module: &str, member: &str) {
 // ---- member resolution -----------------------------------------------------
 
 /// Resolve a member of `class` for `this` (object handle / record table / None).
-pub fn resolve(lua: &mlua::Lua, class: &str, key: &str, this: Option<Value>) -> R<Value> {
+pub fn resolve(lua: &mlua::Lua, class: &str, key: &str, this: Option<Value>, method_cache: Option<&Table>) -> R<Value> {
     if key.starts_with("__") {
         return Ok(Value::Nil);
+    }
+    // hot path: a method cached for (class, key) is one table read
+    if let Some(f) = cached_method(lua, class, key, method_cache)? {
+        return Ok(f);
     }
     if let Some(v) = module_override(lua, class, key) {
         return Ok(v);
@@ -367,7 +377,13 @@ pub fn resolve(lua: &mlua::Lua, class: &str, key: &str, this: Option<Value>) -> 
         reg.lookup("(root)", key).filter(|_| !class.is_empty())
     });
     match found {
-        Some((m, name, MemberKind::Method)) => method_closure(lua, m, name),
+        Some((m, name, MemberKind::Method)) => {
+            let f = method_closure(lua, m, name)?;
+            if let Some(cache) = method_cache {
+                cache_method(lua, class, key, cache, f.clone())?;
+            }
+            Ok(f)
+        }
         Some((m, name, MemberKind::Const)) => {
             let v = m.consts.iter().chain(catalog::client::ROOT.consts.iter()).chain(catalog::ui::ROOT.consts.iter()).find(|(n, _)| *n == name).map(|(_, v)| *v).unwrap_or(0.0);
             Ok(number(v))
@@ -401,15 +417,70 @@ pub fn as_lua_error(e: mlua::Error) -> mlua::Error {
     }
 }
 
-/// Lua-defined member of a class (set on the metatable of its module table,
-/// e.g. `LuaInterface.loadpackage`); takes precedence over native bindings.
+/// Classes whose module metatable carries Lua-defined members. The set is
+/// consulted before any registry lookup: `obj:method()` resolves the member
+/// through `__index` on every call, and a registry round trip per call was
+/// the largest single cost of the script layer.
+fn override_classes() -> &'static parking_lot::Mutex<std::collections::HashSet<String>> {
+    static SET: std::sync::LazyLock<parking_lot::Mutex<std::collections::HashSet<String>>> = std::sync::LazyLock::new(|| parking_lot::Mutex::new(std::collections::HashSet::new()));
+    &SET
+}
+
+/// Define a Lua-side member of a class (set on the metatable of its module
+/// table, e.g. `LuaInterface.loadpackage`); it takes precedence over native
+/// bindings.
+pub fn set_module_override(lua: &mlua::Lua, class: &str, key: &str, value: impl IntoLua) -> R<()> {
+    let modules: Table = lua.named_registry_value("__mw_modules")?;
+    let mt: Table = modules.raw_get(class)?;
+    mt.raw_set(key, value)?;
+    override_classes().lock().insert(class.to_string());
+    Ok(())
+}
+
+/// Lua-defined member of a class; see [`set_module_override`].
 pub fn module_override(lua: &mlua::Lua, class: &str, key: &str) -> Option<Value> {
+    if !override_classes().lock().contains(class) {
+        return None;
+    }
     let modules: Table = lua.named_registry_value("__mw_modules").ok()?;
     let mt: Table = modules.raw_get(class).ok()?;
     match mt.raw_get::<Value>(key) {
         Ok(v) if !matches!(v, Value::Nil) => Some(v),
         _ => None,
     }
+}
+
+/// (class, member) → slot in the shared method cache table.
+fn method_slots() -> &'static parking_lot::Mutex<(std::collections::HashMap<String, u64>, u64)> {
+    static SLOTS: std::sync::LazyLock<parking_lot::Mutex<(std::collections::HashMap<String, u64>, u64)>> = std::sync::LazyLock::new(|| parking_lot::Mutex::new((std::collections::HashMap::new(), 1)));
+    &SLOTS
+}
+
+fn method_slot_key(class: &str, key: &str) -> String {
+    format!("{class}\0{key}")
+}
+
+/// The shared closure of a native method, if it was cached before.
+fn cached_method(_lua: &mlua::Lua, class: &str, key: &str, cache: Option<&Table>) -> R<Option<Value>> {
+    let Some(cache) = cache else { return Ok(None) };
+    let slot = method_slots().lock().0.get(&method_slot_key(class, key)).copied();
+    match slot {
+        Some(slot) => match cache.raw_get::<Value>(slot)? {
+            Value::Function(f) => Ok(Some(Value::Function(f))),
+            _ => Ok(None),
+        },
+        None => Ok(None),
+    }
+}
+
+fn cache_method(_lua: &mlua::Lua, class: &str, key: &str, cache: &Table, f: Value) -> R<()> {
+    let slot = {
+        let mut slots = method_slots().lock();
+        let next = slots.1;
+        slots.1 += 1;
+        *slots.0.entry(method_slot_key(class, key)).or_insert(next)
+    };
+    cache.raw_set(slot, f)
 }
 
 /// Closure for `Module.member` / `obj:member` (self is stripped when present).
@@ -438,10 +509,20 @@ fn method_closure(lua: &mlua::Lua, m: &'static BindingModule, name: &'static str
     })?))
 }
 
+fn profile_histogram() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var_os("MW_PROFILE").is_some())
+}
+
 /// Execute one native call: constructors, hand-written impls, then the stub.
 pub fn dispatch(lua: &mlua::Lua, module: &str, member: &str, this: Option<Value>, args: Args) -> R<MultiValue> {
     let mut e = script_vm::engine(lua).map_err(|err| mlua::Error::RuntimeError(format!("engine borrow: {}", err)))?;
     e.stats.impl_calls += 1;
+    // per-member histogram for `MW_PROFILE` (a hot loop inside a script's
+    // OnUpdate shows up here as one member with a huge count)
+    if profile_histogram() {
+        *e.impl_counts.entry((module.to_string(), member.to_string())).or_insert(0) += 1;
+    }
     let outcome = call_native(lua, &mut e, module, member, this.as_ref(), &args);
     let globals = std::mem::take(&mut e.lua_globals);
     if let Err(err) = &outcome {
@@ -579,7 +660,13 @@ pub fn def_var(lua: &mlua::Lua, e: &mut Engine, table: &'static str, id: i32, co
     let Some(t) = e.defs.table(table) else { return Ok(Value::Nil) };
     let raw = t.get(id, column).trim().to_string();
     let value = if raw.is_empty() {
-        Value::Nil
+        // an empty cell of a numeric column is 0 (the native rows were
+        // plain C members); an empty text cell stays nil
+        if t.column_is_numeric(column) {
+            Value::Integer(0)
+        } else {
+            Value::Nil
+        }
     } else if let Ok(n) = raw.parse::<i64>() {
         Value::Integer(n)
     } else if let Ok(f) = raw.parse::<f64>() {

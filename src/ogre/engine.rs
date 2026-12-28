@@ -170,6 +170,8 @@ pub struct Engine {
     pub input: InputManager,
     pub objects: HandleStore,
     pub pending: Rc<PMutex<Vec<PendingCall>>>,
+    /// Native calls per (module, member); only counted when `MW_PROFILE` is set.
+    pub impl_counts: std::collections::HashMap<(String, String), u64>,
     pub stub_counts: HashMap<(String, String), u32>,
     pub stats: EngineStats,
     /// (seconds, milliseconds) since start — passed to `__init__`/`__tick__`.
@@ -285,6 +287,7 @@ impl Engine {
             objects,
             pending: Rc::new(PMutex::new(Vec::new())),
             stub_counts: HashMap::new(),
+            impl_counts: HashMap::new(),
             stats: EngineStats::default(),
             time: (0, 0),
             time_secs: 0.0,
@@ -366,7 +369,7 @@ impl Engine {
     }
     /// Frame kinds that are tolua classes of their own (anything else is a
     /// plain `Frame`).
-    pub const UI_FRAME_KINDS: &[&str] = &["Frame", "Button", "CheckButton", "EditBox", "ScrollFrame", "Slider", "Model", "SimpleHTML", "StatusBar", "Cooldown", "GameTooltip", "MessageFrame", "ScrollingMessageFrame", "ColorSelect", "DressUpModel"];
+    pub const UI_FRAME_KINDS: &[&str] = &["Frame", "Button", "CheckButton", "EditBox", "ScrollFrame", "SlidingFrame", "Slider", "ProgressBar", "Model", "SimpleHTML", "StatusBar", "Cooldown", "GameTooltip", "MessageFrame", "ScrollingMessageFrame", "ColorSelect", "DressUpModel"];
 
     /// tolua class of a handle: UI frames / regions are classified by their
     /// encoded handle and kind, everything else by its object row.
@@ -412,10 +415,43 @@ impl Engine {
         id
     }
 
+    /// `gotoGame`: switch the stage and queue the Lua stage callbacks the
+    /// original engine called from C++ — `<old>_Quit()` before the switch and
+    /// `<new>_Enter()` right after it (`replaytheater.lua`: "都是在c++中调用").
+    /// They are what shows the in-game HUD (`SurviveGame_Enter` →
+    /// `PlayMainFrame`), the lobby after leaving a world, and hides the lobby
+    /// float buttons in-game. The callbacks run from the pending-call queue
+    /// once the current native call has returned.
+    pub fn switch_stage(&mut self, name: &str) -> bool {
+        use crate::game::game::Stage;
+        let old = self.game.type_name().to_string();
+        let had_stage = self.game.stage != Stage::None;
+        let ok = self.game.goto_stage(name, self.time_secs);
+        let new = self.game.type_name().to_string();
+        if had_stage && old != new {
+            self.queue_call(&format!("{}_Quit", old), Vec::new());
+        }
+        if ok {
+            self.queue_call(&format!("{}_Enter", new), Vec::new());
+        }
+        // `ClientCurGame` is the stage object: its class follows the stage so
+        // that stage-specific members resolve (`SurviveGame:getNumPlayerBriefInfo`,
+        // `MainMenuStage:…` are registered below `ClientGame` in the catalog)
+        let class: &'static str = match self.game.stage {
+            Stage::Survive => "SurviveGame",
+            Stage::MainMenu => "MainMenuStage",
+            Stage::SimpleLoading => "SimpleLoadingStage",
+            Stage::None => "ClientGame",
+        };
+        let h = self.alloc(class, Object::Class(class));
+        self.set_lua_global("ClientCurGame", crate::game::event::EventValue::Handle(h));
+        ok
+    }
+
     /// Enter (or create and enter) a world: the original did this natively —
     /// load the map, report loading progress, switch to the `SurviveGame`
-    /// stage, drop the player at the spawn and notify the scripts. No world
-    /// data is persisted yet, so every entry generates from the seed.
+    /// stage, drop the player at the spawn and notify the scripts. Chunks
+    /// already saved under `worlds/w<owid>` replace the generated ones.
     pub fn enter_world(&mut self, desc: &crate::game::world::WorldDesc) {
         let terrgen = self.fs.read_bytes("terrgen.xml").unwrap_or_default();
         let seed = if desc.seed != 0 { desc.seed } else { 1 };
@@ -423,8 +459,11 @@ impl Engine {
         self.world = crate::game::world::World::new(desc.clone(), generator);
         self.actors = crate::game::actor::ActorMgr::new();
         self.account.cur_world = Some(desc.clone());
-        self.game.goto_stage("SurviveGame", self.time_secs);
+        self.save_tick = 0;
         self.spawn_main_player();
+        // `SurviveGame_Enter` is queued here and runs after the events below
+        // have been delivered (the host drains events before pending calls)
+        self.switch_stage("SurviveGame");
         // world saves live in the original's directory layout; existing
         // regions around the spawn replace generated chunks
         let save_dir = format!("worlds/w{}", desc.owid);
@@ -448,6 +487,12 @@ impl Engine {
         }
         if let Some(id) = crate::game::event::event_id("GE_WORLD_CHANGE") {
             self.post_event(id, vec![("worldchange".to_string(), V::Table(vec![("owid".to_string(), V::Int(desc.owid))]))]);
+        }
+        // the native code hands the freshly built backpack to the scripts on
+        // entry (`grid_index` < 0 = every grid); this is what refreshes the
+        // shortcut bar (`ShortCutFrame_UpdateAllGrids`)
+        if let Some(id) = crate::game::event::event_id("GE_BACKPACK_CHANGE") {
+            self.post_event(id, vec![("backpack".to_string(), V::Table(vec![("grid_index".to_string(), V::Int(-1))]))]);
         }
         // demo interactive props straight ahead of the spawn view (yaw 0
         // looks along +z): a crafting table and two chests, so there is
@@ -475,6 +520,16 @@ impl Engine {
             return None;
         }
         Some(self.world.open_container(pos, "WorldContainer", crate::game::item::CONTAINER_SIZE))
+    }
+
+    /// Open (or create) the container at a block and hand out its Lua handle:
+    /// the original published the opened container as the `OpenContainer`
+    /// global for the `GE_OPEN_CONTAINER` handlers.
+    pub fn open_container_handle(&mut self, pos: IVec3) -> Option<u64> {
+        self.container(pos)?;
+        // the opened container is the client-side object (`needSetPassword`,
+        // `getText`, … live on `ClientWorldContainer` in the catalog)
+        Some(self.alloc("ClientWorldContainer", Object::Container(pos)))
     }
 
     // ---- frame loop --------------------------------------------------------
@@ -575,7 +630,8 @@ impl Engine {
         let mut canvas = Canvas::new(w, h);
         if self.game.stage == crate::game::game::Stage::Survive {
             canvas.begin_depth(w, h);
-            crate::ogre::render::world::draw(&mut self.world, &self.camera, &self.defs, &mut canvas);
+            let player = self.actors.main_player().map(|a| (a.pos, a.yaw));
+            crate::ogre::render::world::draw(&mut self.world, &self.camera, &self.defs, &mut canvas, player);
             canvas.end_depth();
         } else {
             canvas.clear(Color::BLACK);

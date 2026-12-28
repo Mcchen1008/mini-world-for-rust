@@ -203,6 +203,20 @@ impl Canvas {
             return;
         }
         let stride = self.width as usize * 4;
+        if a >= 255 {
+            // opaque: whole rows at once (the sky and the panel backgrounds
+            // are large fills, a per-pixel blend dominated them)
+            let px = [r as u8, g as u8, b as u8, 255];
+            for y in dst.y..dst.bottom() {
+                let row = (y as usize) * stride;
+                let span = &mut self.pixels[row + dst.x as usize * 4..row + dst.right() as usize * 4];
+                for p in span.chunks_exact_mut(4) {
+                    p.copy_from_slice(&px);
+                }
+            }
+            self.draw_calls += 1;
+            return;
+        }
         for y in dst.y..dst.bottom() {
             let row = (y as usize) * stride;
             for x in dst.x..dst.right() {

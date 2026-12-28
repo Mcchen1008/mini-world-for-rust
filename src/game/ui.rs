@@ -379,6 +379,10 @@ pub struct UiFrame {
     pub pushed_tex: Option<RegionId>,
     /// `SlidingFrame` drag plane size.
     pub slide_plane: (f32, f32),
+    /// `SlidingFrame` axes the content can slide along (`slidingX="true"`,
+    /// `setSlidingX`).
+    pub sliding_x: bool,
+    pub sliding_y: bool,
 }
 
 impl UiFrame {
@@ -437,6 +441,8 @@ impl UiFrame {
             normal_tex: None,
             pushed_tex: None,
             slide_plane: (0.0, 0.0),
+            sliding_x: false,
+            sliding_y: false,
         }
     }
     pub fn is_edit_box(&self) -> bool {
@@ -512,7 +518,9 @@ pub struct FrameManager {
     templates: HashMap<String, XmlNode>,
     pub fonts: HashMap<String, FontDef>,
     pub font_mgr: FontManager,
-    atlases: HashMap<String, Option<Atlas>>,
+    /// Parsed atlases by xml path (shared: every atlas-based texture of a
+    /// frame asks for its atlas on each draw).
+    atlases: HashMap<String, Option<std::rc::Rc<Atlas>>>,
     pub design_w: u32,
     pub design_h: u32,
     pub screen_w: u32,
@@ -1092,11 +1100,34 @@ impl FrameManager {
         } else if let Some((x, y)) = node.child_xy("AbsDimension") {
             s = Size::fixed(x, y);
         }
+        // The size can also sit on the element itself —
+        // `<Texture file="…" abs_x="560" abs_y="466">`, `<Frame abs_x="992"
+        // abs_y="577">` — which about 2300 elements of the original layouts
+        // use instead of a `<Size>` block. A `<Size>` block, when present,
+        // has already been applied above and wins for the values it set.
+        if node.has_attr("abs_x") && s.w == 0.0 {
+            s.w = node.attr_f32("abs_x", 0.0);
+            s.explicit = true;
+        }
+        if node.has_attr("abs_y") && s.h == 0.0 {
+            s.h = node.attr_f32("abs_y", 0.0);
+            s.explicit = true;
+        }
+        if node.has_attr("rel_x") && s.rel_w == 0.0 {
+            s.rel_w = node.attr_f32("rel_x", 0.0);
+            s.explicit = true;
+        }
+        if node.has_attr("rel_y") && s.rel_h == 0.0 {
+            s.rel_h = node.attr_f32("rel_y", 0.0);
+            s.explicit = true;
+        }
         s
     }
 
+    /// Slices of a `DrawType` texture: `<Center>` / `<NineSquare>` (3 x 3
+    /// grid) and `<Height>` (top / centre / bottom band).
     fn parse_slices(tex: &mut Texture, node: &XmlNode) {
-        for center in node.children_named("Center") {
+        for center in node.children.iter().filter(|c| matches!(c.name.as_str(), "Center" | "NineSquare" | "Height")) {
             for child in &center.children {
                 if matches!(child.name.as_str(), "Offset" | "Size" | "OffSet") {
                     continue;
@@ -1241,7 +1272,12 @@ impl FrameManager {
         frame.alpha = node_ref.attr_f32("alpha", 1.0);
         frame.scale = node_ref.attr_f32("scale", 1.0);
         frame.tips = node_ref.attr_or("tipsTex", "").to_string();
+        // The XML `id` is the frame's client id: the scripts read it back
+        // with `GetClientID()` (`GameTipsFrameTips1..3` → 1..3 for the tip
+        // animation tables, `ArchiveBtn1..N` → the archive slot) and never
+        // call `SetClientID`.
         frame.xml_id = node_ref.attr("id").and_then(|v| v.parse().ok()).unwrap_or(0);
+        frame.client_id = frame.xml_id;
         frame.clipped = node_ref.attr_bool("clipped", false) && !node_ref.attr_bool("notclipped", false);
         match kind.as_str() {
             "Slider" => {
@@ -1262,7 +1298,8 @@ impl FrameManager {
                 }
             }
             "SlidingFrame" => {
-                frame.slide_plane = (node_ref.attr_f32("slidingX", 0.0), node_ref.attr_f32("slidingY", 0.0));
+                frame.sliding_x = node_ref.attr_bool("slidingX", false);
+                frame.sliding_y = node_ref.attr_bool("slidingY", false);
             }
             _ => {}
         }
@@ -1282,6 +1319,14 @@ impl FrameManager {
         }
         frame.anchors = anchors;
         frame.size = Self::parse_size(node_ref);
+        // A frame that declares neither anchors nor a size fills its parent:
+        // the original layouts rely on it for full-screen containers such as
+        // `PlayMainFrame` (its children anchor to the `$parent` edges and it
+        // is `input_transparent` accordingly). With a zero rect the whole
+        // in-game HUD ended up off-screen at the top-left corner.
+        if frame.anchors.is_empty() && !frame.size.explicit {
+            frame.size = Size::fill();
+        }
         if let Some(scripts) = node_ref.first_child("Scripts") {
             for h in &scripts.children {
                 if h.name == "Script" {
@@ -1313,11 +1358,10 @@ impl FrameManager {
                 }
                 let merged = self.merge_template(tn, true);
                 let rn = merged.as_ref().unwrap_or(tn);
-                let mut tex = Self::parse_texture(rn);
-                Self::parse_slices(&mut tex, rn);
+                let tex = Self::parse_texture(rn);
                 let rname = tn.attr("name").map(|n| n.replace("$parent", &name)).unwrap_or_default();
                 let mut r = Region { id: 0, name: rname, owner: id, kind: RegionKind::Texture(tex), anchors: vec![Anchor::topleft()], size: Size::fill(), rect: IntRect::default(), shown: !tn.attr_bool("hidden", false), layer: 0, role: Self::role_of(tag).to_string() };
-                if rn.first_child("Size").is_some() {
+                if rn.first_child("Size").is_some() || rn.has_attr("abs_x") || rn.has_attr("abs_y") {
                     r.size = Self::parse_size(rn);
                 }
                 if let Some(a) = tn.first_child("Anchors").and_then(|an| an.first_child("Anchor")) {
@@ -1350,8 +1394,7 @@ impl FrameManager {
                         "Texture" | "texture" => {
                             let merged = self.merge_template(reg, true);
                             let rn = merged.as_ref().unwrap_or(reg);
-                            let mut tex = Self::parse_texture(rn);
-                            Self::parse_slices(&mut tex, rn);
+                            let tex = Self::parse_texture(rn);
                             let nm = rn.attr("name").map(|n| n.replace("$parent", &name)).unwrap_or_default();
                             (RegionKind::Texture(tex), nm)
                         }
@@ -1439,7 +1482,7 @@ impl FrameManager {
     }
 
     // ---- atlases and textures -------------------------------------------
-    pub fn atlas(&mut self, fs: &mut FileSystem, xml: &str) -> Option<Atlas> {
+    pub fn atlas(&mut self, fs: &mut FileSystem, xml: &str) -> Option<std::rc::Rc<Atlas>> {
         if let Some(a) = self.atlases.get(xml) {
             return a.clone();
         }
@@ -1458,6 +1501,7 @@ impl FrameManager {
             }
             Some(a)
         })();
+        let parsed = parsed.map(std::rc::Rc::new);
         self.atlases.insert(xml.to_string(), parsed.clone());
         parsed
     }
@@ -1471,10 +1515,10 @@ impl FrameManager {
         if lower.ends_with(".xml") || lower.ends_with(".txt") {
             let a = self.atlas(fs, &t.file)?;
             if t.uvname.is_empty() {
-                return Some((a.image, t.sub.filter(|(_, _, w, h)| *w > 0.0 && *h > 0.0).or(Some((0.0, 0.0, a.width, a.height)))));
+                return Some((a.image.clone(), t.sub.filter(|(_, _, w, h)| *w > 0.0 && *h > 0.0).or(Some((0.0, 0.0, a.width, a.height)))));
             }
             let sub = a.sprite(&t.uvname)?;
-            return Some((a.image, Some(sub)));
+            return Some((a.image.clone(), Some(sub)));
         }
         Some((t.file.clone(), t.sub))
     }
@@ -1624,8 +1668,12 @@ impl FrameManager {
                         if src.is_empty() {
                             return 0;
                         }
-                        if t.draw_type == "center" && t.slices.iter().any(|s| s.w > 0.0 && s.h > 0.0) {
+                        let sliced = t.slices.iter().any(|s| s.w > 0.0 && s.h > 0.0);
+                        if sliced && matches!(t.draw_type.as_str(), "center" | "ninesquare") {
                             return self.draw_nine_slice(&img, t, src, dst, canvas, a);
+                        }
+                        if sliced && t.draw_type == "height" {
+                            return self.draw_height_slices(&img, t, src, dst, canvas, a);
                         }
                         if t.stretch_edge || t.color != Color::WHITE {
                             canvas.draw_image_tinted(&img, dst, t.color, a);
@@ -1686,6 +1734,32 @@ impl FrameManager {
                 canvas.draw_image(img, Some(sub_src), sub_dst, a);
                 n += 1;
             }
+        }
+        n
+    }
+
+    /// `DrawType="height"`: a full-width top band and bottom band keep their
+    /// height, the band between them is stretched vertically.
+    fn draw_height_slices(&self, img: &Image, t: &Texture, src: IntRect, dst: IntRect, canvas: &mut Canvas, a: f32) -> u64 {
+        let mut n = 0;
+        let band = |name: &str, t: &Texture| t.slices.iter().find(|s| s.name.eq_ignore_ascii_case(name)).map(|s| (s.offset_y as i32 + src.y, s.h as i32));
+        let (top, bottom) = (band("top", t), band("bottom", t));
+        let top_h = top.map(|(_, h)| h.min(dst.h / 2)).unwrap_or(0);
+        let bottom_h = bottom.map(|(_, h)| h.min((dst.h - top_h) / 2)).unwrap_or(0);
+        let mut draw = |sy: i32, sh: i32, dy: i32, dh: i32| {
+            if sh > 0 && dh > 0 {
+                canvas.draw_image(img, Some(IntRect::new(src.x, sy, src.w, sh)), IntRect::new(dst.x, dst.y + dy, dst.w, dh), a);
+                n += 1;
+            }
+        };
+        if let Some((sy, _)) = top {
+            draw(sy, top_h, 0, top_h);
+        }
+        if let Some((sy, _)) = band("center", t).or(top.map(|(y, _)| (y, 0))) {
+            draw(sy, src.h - top_h - bottom_h, top_h, (dst.h - top_h - bottom_h).max(0));
+        }
+        if let Some((sy, _)) = bottom {
+            draw(sy, bottom_h, dst.h - bottom_h, bottom_h);
         }
         n
     }
@@ -2153,13 +2227,21 @@ impl FrameManager {
         self.cur_edit_box = self.frame(id).filter(|f| f.is_edit_box()).map(|f| f.id);
         let mut calls = Vec::new();
         if let Some(f) = self.frame(id) {
-            calls.extend(call_of(f, "OnMouseDown", vec![]));
-            calls.extend(call_of(f, "OnMouseUp", vec![]));
+            // the original passes the button name and the modifier keys
+            // (`if arg1 ~= "LeftButton" then return end`,
+            // `string.find(arg2, "S")` for shift)
+            let button = vec![UiArg::Str("LeftButton".to_string()), UiArg::Str(String::new())];
+            calls.extend(call_of(f, "OnMouseDown", button.clone()));
+            calls.extend(call_of(f, "OnMouseUp", button.clone()));
             // buttons and rich text labels (their `OnClick`) react to a click;
             // a click on a rich text link passes its text as `arg1`
             let link = self.link_hits.get(&id).and_then(|v| v.iter().find(|(r, _)| r.contains(x, y)).map(|(_, s)| s.clone()));
             if (f.is_button() && f.enabled) || (f.kind == "RichText" && f.handler("OnClick").is_some()) {
-                calls.extend(call_of(f, "OnClick", link.map(UiArg::Str).into_iter().collect()));
+                let mut args = button;
+                if let Some(link) = link {
+                    args[0] = UiArg::Str(link);
+                }
+                calls.extend(call_of(f, "OnClick", args));
             }
         }
         (Some(id), calls)
@@ -2215,9 +2297,20 @@ impl FrameManager {
 }
 
 /// Run prepared handler calls (`this` = the frame).
+/// Time spent in UI handlers by (frame, handler): (calls, nanoseconds).
+/// Only filled when `MW_PROFILE` is set (the report prints the hotest).
+pub static HANDLER_PROFILE: std::sync::LazyLock<std::sync::Mutex<HashMap<(FrameId, String), (u64, u128)>>> = std::sync::LazyLock::new(|| std::sync::Mutex::new(HashMap::new()));
+
+fn handler_profile_on() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var_os("MW_PROFILE").is_some())
+}
+
 pub fn run_calls(vm: &mut ScriptVm, calls: Vec<UiCall>) -> usize {
     let n = calls.len();
+    let profile = handler_profile_on();
     for c in calls {
+        let started = profile.then(std::time::Instant::now);
         let mut args = Vec::with_capacity(c.args.len());
         for a in &c.args {
             let v = match a {
@@ -2233,6 +2326,11 @@ pub fn run_calls(vm: &mut ScriptVm, calls: Vec<UiCall>) -> usize {
             args.push(v);
         }
         let _ = vm.call_handler(c.frame, &c.handler, &c.code, Some(handles::frame(c.frame)), args);
+        if let (Some(t0), Ok(mut map)) = (started, HANDLER_PROFILE.lock()) {
+            let e = map.entry((c.frame, c.handler.clone())).or_insert((0, 0));
+            e.0 += 1;
+            e.1 += t0.elapsed().as_nanos();
+        }
     }
     n
 }
@@ -2454,6 +2552,79 @@ mod tests {
         assert!(m.load_xml(&mut fs, "ui/bad.xml").is_err());
         std::fs::write(dir.join("ui/bad2.xml"), "<Ui><Frame><Size><AbsDimension x='10'></Size></Frame></Ui>").unwrap();
         assert!(m.load_xml(&mut fs, "ui/bad2.xml").is_err(), "malformed xml");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Layout dialect the original layouts rely on (each broke a screen of
+    /// the game before): size attributes on the element, the XML `id` as the
+    /// client id, containers without anchors, nine-slice textures.
+    #[test]
+    fn original_layout_dialect() {
+        let (mut fs, dir) = temp_fs("dialect");
+        std::fs::write(dir.join("ui/d.xml"), r#"<Ui>
+            <Font name="BlackFont12" type="ui/fonts/heiti.ttf" height="12"/>
+            <Texture name="Nine" virtual="true" file="ui/white.png" DrawType="ninesquare">
+                <NineSquare>
+                    <Topleft offsetX="0" offsetY="0" w="10" h="10"/>
+                    <Top offsetX="10" offsetY="0" w="10" h="10"/>
+                    <Topright offsetX="20" offsetY="0" w="10" h="10"/>
+                    <Left offsetX="0" offsetY="10" w="10" h="10"/>
+                    <Center offsetX="10" offsetY="10" w="10" h="10"/>
+                    <Right offsetX="20" offsetY="10" w="10" h="10"/>
+                    <Bottomleft offsetX="0" offsetY="20" w="10" h="10"/>
+                    <Bottom offsetX="10" offsetY="20" w="10" h="10"/>
+                    <Bottomright offsetX="20" offsetY="20" w="10" h="10"/>
+                </NineSquare>
+            </Texture>
+            <Texture name="Band" virtual="true" file="ui/white.png" DrawType="height">
+                <Height><top offsetX="0" offsetY="0" w="30" h="10"/><Center offsetX="0" offsetY="10" w="30" h="10"/><Bottom offsetX="0" offsetY="20" w="30" h="10"/></Height>
+            </Texture>
+            <Frame name="Hud" hidden="true">
+                <Frames>
+                    <Frame name="HudTips1" id="1"/>
+                    <Frame name="HudTips3" id="3"/>
+                    <Frame name="HudPanel" abs_x="560" abs_y="466"/>
+                </Frames>
+                <Layers>
+                    <Layer level="BACKGROUND">
+                        <Texture name="$parentBigPic" file="ui/white.png" abs_x="560" abs_y="466"/>
+                        <Texture name="$parentNine" inherits="Nine"/>
+                        <Texture name="$parentBand" inherits="Band"/>
+                    </Layer>
+                </Layers>
+            </Frame>
+        </Ui>"#).unwrap();
+        let mut m = ui();
+        m.load_xml(&mut fs, "ui/d.xml").unwrap();
+        m.layout();
+        let hud = m.find("Hud").unwrap();
+        // no anchors and no size: the container fills its parent
+        assert_eq!(m.frame(hud).unwrap().rect, IntRect::new(0, 0, 1280, 720));
+        // the XML `id` is the client id the scripts read back
+        assert_eq!(m.frame(m.find("HudTips1").unwrap()).unwrap().client_id, 1);
+        assert_eq!(m.frame(m.find("HudTips3").unwrap()).unwrap().client_id, 3);
+        assert_eq!(m.frame(m.find("HudTips1").unwrap()).unwrap().xml_id, 1);
+        // size attributes on the element itself
+        assert_eq!(m.frame(m.find("HudPanel").unwrap()).unwrap().rect, IntRect::new(0, 0, 560, 466));
+        let big = m.find_region("HudBigPic").unwrap();
+        assert_eq!(m.region(big).unwrap().rect, IntRect::new(0, 0, 560, 466));
+        let nine = m.find_region("HudNine").unwrap();
+        match &m.region(nine).unwrap().kind {
+            RegionKind::Texture(t) => {
+                assert_eq!(t.draw_type, "ninesquare");
+                assert_eq!(t.slices.len(), 9, "the 3 x 3 grid is parsed once");
+                assert!(t.slices.iter().any(|s| s.name == "Topleft" && s.w == 10.0 && s.h == 10.0));
+            }
+            _ => panic!("texture"),
+        }
+        let band = m.find_region("HudBand").unwrap();
+        match &m.region(band).unwrap().kind {
+            RegionKind::Texture(t) => assert_eq!(t.slices.len(), 3),
+            _ => panic!("texture"),
+        }
+        // the child of the container is positioned against the full parent
+        let tips = m.frame(m.find("HudTips3").unwrap()).unwrap();
+        assert_eq!(tips.parent, Some(hud));
         let _ = std::fs::remove_dir_all(&dir);
     }
 

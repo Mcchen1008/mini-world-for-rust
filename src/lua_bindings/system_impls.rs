@@ -47,6 +47,36 @@ fn iv(v: &Value) -> EventValue {
 }
 
 /// Entry point of the group.
+/// A `WorldDesc` record as the scripts read it: identity and owner fields
+/// of one of the account's own worlds (the original filled them from the
+/// account server's world list).
+pub(crate) fn world_desc_record(lua: &Lua, e: &Engine, d: &crate::game::world::WorldDesc) -> mlua::Result<mlua::Table> {
+    let t = new_record(lua, "WorldDesc")?;
+    t.raw_set("worldid", d.owid)?;
+    t.raw_set("owid", d.owid)?;
+    t.raw_set("worldname", d.name.as_str())?;
+    t.raw_set("worldtype", d.map_id)?;
+    t.raw_set("worldType", d.map_id)?;
+    t.raw_set("owneruin", e.account.data.uin)?;
+    t.raw_set("realowneruin", e.account.data.uin)?;
+    t.raw_set("fromowid", 0)?;
+    t.raw_set("open", true)?;
+    t.raw_set("openpushtype", 0)?;
+    t.raw_set("openpushprocess", 0)?;
+    t.raw_set("logintime", 0)?;
+    t.raw_set("gameLabel", 0)?;
+    t.raw_set("isOnlineBackup", false)?;
+    t.raw_set("memo", "")?;
+    t.raw_set("ownernick", e.account.data.nick.as_str())?;
+    t.raw_set("realNickName", e.account.data.nick.as_str())?;
+    t.raw_set("createtime", 0)?;
+    t.raw_set("credit", 0)?;
+    t.raw_set("downloadNum", 0)?;
+    t.raw_set("fileSize", 0)?;
+    t.raw_set("realModel", e.account.role_model)?;
+    Ok(t)
+}
+
 pub fn call(lua: &Lua, e: &mut Engine, module: &str, member: &str, _this: Option<&Value>, args: &Args) -> Out {
     let this = _this.and_then(ScriptVm::take_handle);
     match module {
@@ -203,9 +233,13 @@ fn client_manager(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
             Ok(Some(Vec::new()))
         }
         "setIsARMode" => Ok(None),
+        // the TP (Tencent) real-name / anti-addiction SDK is not part of the port
+        "useTpRealNameAuth" | "sdkRealNameAuth" | "isNeedAntiAddictionTip" => boolean(false),
         "gotoGame" => {
             let name = a.str(0);
-            let ok = e.game.goto_stage(&name, e.time_secs);
+            // stage callbacks (`MainMenuStage_Enter`, `SurviveGame_Quit`, …)
+            // are queued by the engine, like the original's native switch
+            let ok = e.switch_stage(&name);
             if ok {
                 let stage = e.game.type_name().to_string();
                 e.post_event(17, vec![("entergame".into(), EventValue::Table(vec![("stage".into(), EventValue::Str(stage))]))]);
@@ -220,6 +254,9 @@ fn client_manager(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
             e.player.uin = uin;
             e.player.nick = nick.clone();
             cm.sdk.uin = uin;
+            // called on the "login succeeded" path (`isLogin()` is asked
+            // before any account data is synced)
+            e.account.logged_in = true;
             Ok(Some(Vec::new()))
         }
         "setAccountEx" => {
@@ -274,9 +311,11 @@ fn client_manager(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
             e.sound.stop_music();
             Ok(Some(Vec::new()))
         }
-        "getNullItemIcon" => string(lua, "ui/mobile/ui2.png"),
+        // no icon: an empty grid draws its slot background only (`ui2.png` is
+        // a sprite sheet — without a sub-rectangle the whole sheet showed up)
+        "getNullItemIcon" => string(lua, ""),
         "getItemIcon" | "getRealItemIcon" => {
-            let icon = e.defs.item(a.i32(0)).map(|d| d.icon).filter(|s| !s.is_empty()).unwrap_or_else(|| "ui/mobile/ui2.png".into());
+            let icon = e.defs.item(a.i32(0)).map(|d| d.icon).filter(|s| !s.is_empty()).unwrap_or_default();
             string(lua, &icon)
         }
         "getStatistics" | "setStatistics" => {
@@ -366,9 +405,10 @@ fn game_const(lua: &Lua, name: &str) -> Value {
 fn root(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
     let path = a.str(0);
     match m {
+        // a missing file reads as "" (the scripts test `if s_ == "" then`)
         "gFunc_readTxtFile" | "gFunc_getSmallFileTxt" => match e.fs.read_text(&path) {
             Some(t) => string(lua, &t),
-            None => Ok(None),
+            None => string(lua, ""),
         },
         "gFunc_writeTxtFile" => boolean(e.fs.write_text(&path, &a.str(1)).is_ok()),
         "gFunc_isFileExist" | "gFunc_isStdioFileExist" | "gFunc_isNot404" => boolean(e.fs.exists(&path)),
@@ -484,6 +524,23 @@ fn account(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
             Ok(Some(Vec::new()))
         }
         // string keyed flags: `getNoviceGuideState("guidekey")`
+        // 0 = single player (no room server offline)
+        "getMultiPlayer" => integer(0),
+        // share gifts are an account-server feature; nothing to request offline
+        "requestShareGiftInfo" => boolean(true),
+        "getRoleModel" => integer(acc.role_model.max(1)),
+        // prefix of the nickname for VIP accounts (none offline)
+        "getBlueVipIconStr" => string(lua, ""),
+        "setRoleModel" => {
+            acc.role_model = a.i32(0);
+            Ok(Some(Vec::new()))
+        }
+        "getRoleSkinModel" => integer(acc.role_skin),
+        "setRoleSkinModel" => {
+            acc.role_skin = a.i32(0);
+            Ok(Some(Vec::new()))
+        }
+        "getRoleIcon" => integer(acc.role_icon),
         "getNoviceGuideState" => {
             let key = a.str(0);
             integer(if key.is_empty() { acc.guide_state } else { acc.novice_state(&key) })
@@ -517,10 +574,7 @@ fn account(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
         "isInMyWorld" => boolean(acc.is_in_my_world(a.int(0))),
         "createNewbieWorld" => {
             let d = acc.create_newbie_world(a.i32(0), a.i32(1), &a.str(2), uin);
-            let t = new_record(lua, "WorldDesc")?;
-            t.raw_set("worldid", d.owid)?;
-            t.raw_set("worldname", d.name.as_str())?;
-            t.raw_set("worldtype", d.map_id)?;
+            let t = world_desc_record(lua, e, &d)?;
             e.world.desc = d;
             one(Value::Table(t))
         }
@@ -622,6 +676,8 @@ fn account_data(_lua: &Lua, e: &mut Engine, this: Option<u64>, m: &str, a: &Args
         "getWater" => integer(d.wallet.water),
         "getWorms" => integer(d.wallet.worms),
         "getVipLevel" => integer(d.vip_level),
+        // mounts are account items from the server; the offline account owns none
+        "getHorseNum" | "getHorseCount" => integer(0),
         "getVipType" => integer(d.vip_type),
         "getGenuisLv" => integer(d.genius_level),
         "getBagSize" => integer(d.bag_size),

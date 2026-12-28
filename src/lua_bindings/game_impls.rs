@@ -81,8 +81,10 @@ pub fn call(lua: &Lua, e: &mut Engine, module: &str, member: &str, this: Option<
         _ => match actor {
             Some(id) if matches!(module, "ClientActor" | "ActorLiving" | "ClientMob" | "ClientPlayer") => actor_call(lua, e, id, member, args),
             Some(id) if matches!(module, "ActorAttrib" | "LivingAttrib" | "PlayerAttrib" | "MobAttrib") => attrib(lua, e, id, member, args),
-            // `CurMainPlayer` (the `PlayerControl` singleton) is `Object::Player`
-            _ if matches!(module, "PlayerControl" | "ClientPlayer" | "ActorAttrib" | "LivingAttrib" | "PlayerAttrib") && matches!(obj, None | Some(Object::Player)) => player(lua, e, module, member, args),
+            // `CurMainPlayer` (the `PlayerControl` singleton) is `Object::Player`;
+            // the other singletons of these classes (`MainPlayerAttrib` →
+            // `Object::Class("PlayerAttrib")`) address the main player too
+            _ if matches!(module, "PlayerControl" | "ClientPlayer" | "ActorAttrib" | "LivingAttrib" | "PlayerAttrib") && matches!(obj, None | Some(Object::Player) | Some(Object::Class(_))) => player(lua, e, module, member, args),
             _ => match managers(lua, e, this_h, module, member, args) {
                 Ok(None) => value_methods(lua, e, this_h, member, args),
                 other => other,
@@ -312,13 +314,12 @@ fn backpack(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
                 handle(lua, e, "BackPackGrid", Object::Grid(idx))
             }
         }
-        "getGridItem" => match e.backpack.grid(id).filter(|g| g.item_id != 0) {
-            Some(g) => def_row(lua, e, "ItemDef", g.item_id),
-            None => Ok(None),
-        },
+        // item id of a grid, 0 when empty (the scripts compare it:
+        // `if ClientBackpack:getGridItem(i) > 0`)
+        "getGridItem" => integer(e.backpack.grid(id).map(|g| g.item_id).unwrap_or(0)),
         "getGridItemName" => match e.backpack.grid(id).filter(|g| g.item_id != 0) {
             Some(g) => one(Value::String(lua.create_string(e.defs.item(g.item_id).map(|d| d.name).unwrap_or_default())?)),
-            None => Ok(None),
+            None => one(Value::String(lua.create_string("")?)),
         },
         "getGridNum" => integer(e.backpack.grid(id).map(|g| g.num).unwrap_or(0)),
         "getGridMaxStack" => integer(e.backpack.grid(id).map(|g| stack_max(e, g.item_id)).unwrap_or(0)),
@@ -732,7 +733,9 @@ fn player(lua: &Lua, e: &mut Engine, module: &str, m: &str, a: &Args) -> Out {
             e.player.set_mount(a.i32(0));
             Ok(Some(Vec::new()))
         }
-        "getRidingHorse" | "getRidingRocket" => integer(0),
+        // the mount as an actor object, nil when not riding (the scripts
+        // call `ride:getMobAttrib()` on a non-nil result)
+        "getRidingHorse" | "getRidingRocket" => Ok(Some(vec![Value::Nil])),
         "isSightMode" => boolean(e.player.sight_mode),
         "setSightMode" => {
             e.player.sight_mode = a.bool(0);
@@ -962,7 +965,7 @@ fn game(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
             Some(p) => brief(lua, p),
             None => Ok(None),
         },
-        "getNumPlayers" => integer(e.game.num_players()),
+        "getNumPlayers" | "getNumPlayerBriefInfo" => integer(e.game.num_players()),
         "getPlayerByUin" | "getPlayerBriefInfo" => match e.game.player(a.int(0)) {
             Some(p) => brief(lua, p),
             None => Ok(None),
@@ -1064,13 +1067,10 @@ fn world_list(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
                 .or_else(|| e.account.my_worlds.get(usize::try_from(wid.max(0)).unwrap_or(usize::MAX)).map(|w| w.desc.clone()));
             match found {
                 Some(d) => {
-                    let t = new_record(lua, "WorldDesc")?;
-                    t.raw_set("worldid", d.owid)?;
-                    t.raw_set("worldname", d.name.as_str())?;
-                    t.raw_set("worldtype", d.map_id)?;
+                    let t = super::system_impls::world_desc_record(lua, e, &d)?;
                     one(Value::Table(t))
                 }
-                None => Ok(None),
+                None => Ok(Some(vec![Value::Nil])),
             }
         }
         _ => Ok(None),
@@ -1353,14 +1353,27 @@ fn managers(lua: &Lua, e: &mut Engine, this: Option<u64>, module: &str, m: &str,
             }
             _ => Ok(None),
         },
+        // Home chest ("家园") gift boxes come from the account server; the
+        // offline account has none, so every count is zero and every entry nil
+        "HomeChest" => match m {
+            "getChestInfosNum" | "getChestGiftItemsNum" | "getVisitInfosNum" => integer(0),
+            "getChestInfo" | "getChestGiftInfo" | "getChestGiftItem" | "getVisitInfo" => Ok(Some(vec![Value::Nil])),
+            "isFreeOpenGrowUp" => boolean(false),
+            _ => Ok(None),
+        },
         "SnapshotMgr" => match m {
             "getSnapshotTexture" | "isSnapshotTextureExist" => Ok(None),
             _ => Ok(None),
         },
-        "WorldContainer" | "WorldStorageBox" | "WorldFurnace" => with_container(e, this, |e, pos| {
+        "WorldContainer" | "ClientWorldContainer" | "PackContainer" | "BaseContainer" | "WorldStorageBox" | "WorldFurnace" => with_container(e, this, |e, pos| {
             match m {
                 "getAttrib" => integer(e.world.containers.get(&pos).and_then(|c| c.attrib.get(&a.str(0))).copied().unwrap_or(0)),
-                "getPassword" => Ok(None),
+                // password-protected containers are a multiplayer feature;
+                // the storage GUI asks before showing the lock button
+                "needSetPassword" | "hasPassword" => boolean(false),
+                "getPassword" => one(Value::String(lua.create_string("")?)),
+                "setPassword" => Ok(Some(Vec::new())),
+                "getBPDataStr" => one(Value::String(lua.create_string("")?)),
                 "checkEmptyGrid" => boolean(e.world.containers.get(&pos).map(|c| c.grids.is_empty()).unwrap_or(true)),
                 "setItem" => {
                     let ok = e.world.container_at(pos).and_then(|c| c.grids.grid_mut(a.i32(0)).map(|g| g.set_item(a.i32(1), a.i32(2))).map(|_| true)).unwrap_or(false);

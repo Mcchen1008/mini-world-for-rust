@@ -6,7 +6,7 @@
 //! shading, which keeps the CPU rasteriser fast and still reads like the
 //! original world (grass / dirt / stone / wood / water …).
 
-use crate::game::camera::CameraManager;
+use crate::game::camera::{CameraBasis, CameraManager};
 use crate::game::def::DefManager;
 use crate::game::world::physics::{is_liquid, BLOCK_SIZE};
 use crate::game::world::{World, WORLD_HEIGHT};
@@ -22,6 +22,8 @@ const CHUNK_RADIUS: i32 = 2;
 const Y_WINDOW: i32 = 28;
 /// Safety cap on faces per frame.
 const MAX_FACES: usize = 90_000;
+/// Block ids below this are classified through a per-frame table.
+const LIQUID_TABLE: usize = 4096;
 
 /// One drawable face: screen quad with per-corner view depth.
 struct Face {
@@ -122,7 +124,11 @@ impl Dir {
     }
     /// The 4 corners of this face (counter-clockwise seen from outside).
     fn corners(self, x: f32, y: f32, z: f32) -> [Vec3; 4] {
-        let (x1, y1, z1) = (x + BLOCK_SIZE, y + BLOCK_SIZE, z + BLOCK_SIZE);
+        self.corners_box(Vec3::new(x, y, z), Vec3::new(x + BLOCK_SIZE, y + BLOCK_SIZE, z + BLOCK_SIZE))
+    }
+    /// The 4 corners of a face of an arbitrary axis-aligned box.
+    fn corners_box(self, lo: Vec3, hi: Vec3) -> [Vec3; 4] {
+        let (x, y, z, x1, y1, z1) = (lo.x, lo.y, lo.z, hi.x, hi.y, hi.z);
         match self {
             Dir::PosX => [Vec3::new(x1, y, z), Vec3::new(x1, y, z1), Vec3::new(x1, y1, z1), Vec3::new(x1, y1, z)],
             Dir::NegX => [Vec3::new(x, y, z1), Vec3::new(x, y, z), Vec3::new(x, y1, z), Vec3::new(x, y1, z1)],
@@ -145,13 +151,91 @@ fn chunk_block(world: &World, x: i32, y: i32, z: i32) -> i32 {
     world.chunk(ccx, ccz).map(|c| c.get(x.rem_euclid(16) as usize, y as usize, z.rem_euclid(16) as usize) as i32).unwrap_or(0)
 }
 
+/// Stand-in for the player model (the original renders a skinned mesh, which
+/// this port has no renderer for): head, torso, arms and legs as shaded boxes
+/// in the actor's local frame (x right, y up, z forward; the actor box is
+/// 60 x 180 x 60 units, `pos` is its centre).
+fn push_player(faces: &mut Vec<Face>, pos: Vec3, yaw: f32, basis: &CameraBasis, w: u32, h: u32) {
+    const SKIN: Color = Color::new(0.96, 0.8, 0.69, 1.0);
+    const SHIRT: Color = Color::new(0.23, 0.55, 0.86, 1.0);
+    const PANTS: Color = Color::new(0.25, 0.28, 0.55, 1.0);
+    const HAIR: Color = Color::new(0.33, 0.2, 0.1, 1.0);
+    // (low corner, high corner, colour, is head)
+    const PARTS: [(Vec3, Vec3, Color, bool); 6] = [
+        (Vec3::new(-25.0, -90.0, -12.0), Vec3::new(-5.0, -10.0, 12.0), PANTS, false),   // left leg
+        (Vec3::new(5.0, -90.0, -12.0), Vec3::new(25.0, -10.0, 12.0), PANTS, false),     // right leg
+        (Vec3::new(-27.0, -10.0, -15.0), Vec3::new(27.0, 50.0, 15.0), SHIRT, false),    // torso
+        (Vec3::new(-45.0, -5.0, -10.0), Vec3::new(-29.0, 55.0, 10.0), SKIN, false),     // left arm
+        (Vec3::new(29.0, -5.0, -10.0), Vec3::new(45.0, 55.0, 10.0), SKIN, false),       // right arm
+        (Vec3::new(-17.0, 52.0, -17.0), Vec3::new(17.0, 88.0, 17.0), SKIN, true),       // head
+    ];
+    let (sy, cy) = yaw.to_radians().sin_cos();
+    let fwd = Vec3::new(sy, 0.0, cy);
+    let right = Vec3::new(cy, 0.0, -sy);
+    for (lo, hi, color, head) in PARTS {
+        for dir in ALL_DIRS {
+            let quad_world = dir.corners_box(lo, hi);
+            let mut quad = [Vec2::new(0.0, 0.0); 4];
+            let mut z = [0.0f32; 4];
+            let mut ok = true;
+            for (i, c) in quad_world.into_iter().enumerate() {
+                let world = pos + right * c.x + Vec3::new(0.0, c.y, 0.0) + fwd * c.z;
+                let (px, py, pz) = basis.project(world, w, h);
+                if px.is_nan() {
+                    ok = false;
+                    break;
+                }
+                quad[i] = Vec2::new(px, py);
+                z[i] = pz;
+            }
+            if !ok {
+                continue;
+            }
+            let (mut l, mut r, mut t, mut b) = (true, true, true, true);
+            for q in &quad {
+                if q.x >= 0.0 {
+                    l = false;
+                }
+                if q.x <= w as f32 {
+                    r = false;
+                }
+                if q.y >= 0.0 {
+                    t = false;
+                }
+                if q.y <= h as f32 {
+                    b = false;
+                }
+            }
+            if l || r || t || b {
+                continue;
+            }
+            // the top of the head is hair
+            let base = if head && dir == Dir::PosY { HAIR } else { color };
+            let s = face_shade(dir);
+            faces.push(Face { z, quad, color: Color::new(base.r * s, base.g * s, base.b * s, 1.0) });
+        }
+    }
+}
+
 /// Draw the world behind the UI: sky, then every surface face in range.
-pub fn draw(world: &mut World, camera: &CameraManager, defs: &DefManager, canvas: &mut Canvas) {
+/// `player` = (position, yaw) of the main player, drawn as a blocky figure.
+pub fn draw(world: &mut World, camera: &CameraManager, defs: &DefManager, canvas: &mut Canvas, player: Option<(Vec3, f32)>) {
     let (w, h) = (canvas.width, canvas.height);
     draw_sky(canvas, w, h, camera);
 
     let target = camera.target;
     let eye = camera.eye;
+    // one basis and one liquid table per frame: the face loop below asks
+    // both for every block and every corner
+    let basis = camera.basis();
+    let mut liquid_id = vec![false; LIQUID_TABLE];
+    for (id, l) in liquid_id.iter_mut().enumerate() {
+        *l = defs.move_collide(id as i32) == 2;
+    }
+    let is_liq = |id: i32| match usize::try_from(id) {
+        Ok(i) if i < LIQUID_TABLE => liquid_id[i],
+        _ => is_liquid(id, defs),
+    };
     let (chunk_x, chunk_z) = ((target.x / BLOCK_SIZE / 16.0).floor() as i32, (target.z / BLOCK_SIZE / 16.0).floor() as i32);
     let eye_block_y = (eye.y / BLOCK_SIZE).floor() as i32;
     let y_min = (eye_block_y - Y_WINDOW).max(0);
@@ -183,13 +267,20 @@ pub fn draw(world: &mut World, camera: &CameraManager, defs: &DefManager, canvas
                         if id == 0 {
                             continue;
                         }
-                        let liquid = is_liquid(id, defs);
+                        let liquid = is_liq(id);
                         for dir in ALL_DIRS {
                             let n = dir.offset();
-                            // neighbours inside the chunk are array reads;
-                            // only chunk borders fall back to the world lookup
-                            let nid = if (0..16).contains(&(lx + n.x)) && (0..16).contains(&(lz + n.z)) && (y_min..=y_max).contains(&(y + n.y)) && n.y == 0 {
-                                ids[y_base + (z_local + n.z as usize) * 16 + (x_local + n.x as usize)] as i32
+                            // neighbours inside the chunk are array reads (the
+                            // chunk stores its full column, so vertical
+                            // neighbours included); only chunk borders fall
+                            // back to the world lookup
+                            let nid = if (0..16).contains(&(lx + n.x)) && (0..16).contains(&(lz + n.z)) {
+                                let ny = y + n.y;
+                                if ny >= 0 && ny < WORLD_HEIGHT {
+                                    ids[(ny as usize * 16 + (z_local + n.z as usize)) * 16 + (x_local + n.x as usize)] as i32
+                                } else {
+                                    0
+                                }
                             } else {
                                 chunk_block(world, x + n.x, y + n.y, z + n.z)
                             };
@@ -198,7 +289,7 @@ pub fn draw(world: &mut World, camera: &CameraManager, defs: &DefManager, canvas
                             let visible = if liquid {
                                 nid == 0
                             } else {
-                                nid == 0 || is_liquid(nid, defs)
+                                nid == 0 || is_liq(nid)
                             };
                             if !visible || faces.len() >= MAX_FACES {
                                 continue;
@@ -208,7 +299,7 @@ pub fn draw(world: &mut World, camera: &CameraManager, defs: &DefManager, canvas
                             let mut z = [0.0f32; 4];
                             let mut ok = true;
                             for (i, c) in dir.corners(wx, wy, wz).into_iter().enumerate() {
-                                let (px, py, pz) = camera.project(c, w, h);
+                                let (px, py, pz) = basis.project(c, w, h);
                                 if px.is_nan() {
                                     ok = false;
                                     break;
@@ -244,6 +335,10 @@ pub fn draw(world: &mut World, camera: &CameraManager, defs: &DefManager, canvas
                 }
             }
         }
+    }
+
+    if let Some((pos, yaw)) = player {
+        push_player(&mut faces, pos, yaw, &basis, w, h);
     }
 
     // painter's algorithm: far faces first

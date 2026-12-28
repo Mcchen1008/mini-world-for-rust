@@ -110,17 +110,22 @@ LuaJIT 按原版带有 FFI 库（自带脚本的 `debugger.lua` 启动时 `requi
 离线直进大厅 → 创建世界 → 进入世界 → WASD 移动 → 挖方块/点交互物 → 自动存档：
 
 ```
-miniworld --frames 280 \
+miniworld --frames 300 \
   --click 20:640,485     # 点击进入游戏（离线登录，直接进大厅）
   --click 90:293,553     # 大厅“开始游戏”→ 单人地图页
   --click 130:161,650    # “创建新世界”→ 世界设置对话框
   --click 175:392,476    # 选择“创造模式”（生存模式默认，挖掘仅创造模式可用）
-  --click 180:627,644    # “开始游戏”→ 生成世界、进入 SurviveGame
-  --keys  w:200-240      # WASD 移动（位置随按键变化）
-  --click 215:640,600    # 挖掉准星指向的方块（附带挖掘音效）
-  --click 220:640,640
+  --click 180:627,644    # “开始游戏”→ 生成世界、进入 SurviveGame（HUD、快捷栏出现）
+  --keys  w:200-235      # WASD 移动（位置随按键变化）
+  --click 215:700,330    # 点击出生点前方的箱子 → 打开“储物箱”GUI
+  --click 220:900,450    # 挖掉点击处的方块（附带挖掘音效）
   --screenshot out.png
 ```
+
+![游戏内](docs/screenshot_game.png)
+
+进入世界后的 PC 布局：快捷栏、指南针、功能按钮，以及出生点前方作为可交互物的合成台和箱子
+（玩家角色是移植版用方块拼的占位模型：原版渲染的是骨骼动画模型，这部分渲染器尚未移植）。
 
 在 Xvfb 虚拟显示上的真窗口模式（winit + softbuffer，脚本点击与按键与真实输入走同一条
 `InputManager` 路径）实测通过；X11 下需要 `libxkbcommon-x11` 与 `libxcb-xkb`（Debian 的
@@ -142,6 +147,7 @@ miniworld --frames 280 \
 | 启动加载（Engine+Lua+全部 UI） | 3840 ms | **~1230 ms** | **3.1×** |
 | 大厅帧时间 | ~65 ms | **~21 ms** | **3.0×** |
 | 游戏内帧时间 | ~97 ms | **~30 ms** | **3.2×** |
+| 脚本访问原生成员（`obj:method()`） | 3.1 µs | **0.38 µs** | **8×** |
 
 优化点：布局两轮收敛 + 借出表免克隆（启动 93% 的时间在布局的全表克隆上）、`create_region` 不再扫全表
 （每个 RichText O(全部 region)）、增量布局（大厅每帧只重算脏帧子树，原来每帧全量 2 遍 34751 帧）、
@@ -156,6 +162,37 @@ miniworld --frames 280 \
   其二进制内的密钥（样本看起来是混淆/加密的），没有密钥无法逐字节互通——拿到原版密钥后只需替换
   `Chunk::encode/decode`。
 * `wdesc.fb` / `wglobal.fb` 是 FlatBuffers（原版样本可解析出版本串与种子串），写方向尚未实现。
+
+### 自检修复（2026-12-28，复查整套流程后）
+
+复查"登录 → 大厅 → 创建世界 → 游戏内 → 点击交互物"的完整流程时发现并修复：
+
+* **游戏内没有 HUD**：原版引擎切换阶段时会从 C++ 调用 Lua 的 `MainMenuStage_Enter()` / `SurviveGame_Enter()` /
+  `SurviveGame_Quit()`（`replaytheater.lua` 注释"都是在c++中调用"），移植版从未调用，快捷栏、指南针、功能按钮
+  整个 HUD 都不出现。现在 `gotoGame` / 进入世界会按原版顺序排队调用 `<阶段>_Enter` / `<阶段>_Quit`，
+  `ClientCurGame` 的类也随阶段切换（`SurviveGame:getNumPlayerBriefInfo` 这类成员才能解析）。
+* **`GetClientID()` 没有读 XML 的 `id`**：`GameTipsFrameTips1..3`、`ArchiveBtn1..N` 都靠它区分，返回 0 导致
+  提示条每帧报错、永不消失，存档列表里点哪个存档都是 0 号。现在 `id` 属性就是 client id。
+* **尺寸属性写在标签上时被忽略**：`<Texture abs_x="560" abs_y="466">` 这种写法原版布局里有 2300 多处
+  （创建世界对话框的大图、模式按钮底图……），之前全部是 0×0。
+* **没有锚点也没有尺寸的框架**现在填满父框架（`PlayMainFrame` 这类全屏容器依赖这一点，否则整个 HUD
+  排到屏幕左上角外面）。
+* **九宫格贴图**：`DrawType="ninesquare"`（134 处）和 `DrawType="height"`（18 处）之前被当成整图拉伸，
+  对话框圆角变成阶梯；另外切片被解析了两遍。
+* **事件分发串台**：一次投递多个事件时 `GameEventQue:getCurEvent()` 返回的是最后一个，`GIE_ENTER_WORLD` 的
+  处理函数读到的是别的事件体。现在逐个事件分发，并按事件 id 切换"当前事件"。
+* **`MainPlayerAttrib`、`getGridItem`、`getRidingHorse`、`getLineWidth`、`Setfilterstring`、`SetValueStep`、
+  `setSlidingX`、`getCurOffsetX`、`HomeChestMgr:getChestInfosNum`、`WorldDesc` 的所有者字段、`os.execute`
+  与 `io` 文件的 `close`（之前写文件从不落盘）、PC/Android 存储路径映射到数据目录、`gFunc_readTxtFile`
+  缺失文件返回 `""`、CSV 空数值列读作 0** 等绑定补齐或改正（详见提交记录）。
+* **每次 `obj:method()` 都重新解析成员并新建闭包**：`FindEnderBoxNearby` 每帧要调 8000 多次 `getBlockID`，
+  光成员访问就吃掉 30 ms/帧。现在方法闭包按（类, 成员）缓存，Rust 侧先判断有没有脚本覆盖，成员访问快 8 倍。
+* 进入世界时投递 `GE_BACKPACK_CHANGE`（快捷栏随之刷新）、打开容器时发布 `OpenContainer` 全局；
+  渲染器预先算好相机基向量和"是否液体"表（世界渲染 30 ms → 20 ms）。
+* Lua 离线补丁：`checkS2tAuth` 不再弹"登录未成功"、补上热更新脚本里的 `SetRoomTag` / `RefreshAchievements`。
+* 启动加载：`game_main.toc` 里原版自带的 `furnaceOxy.xm`（截断的 `.xml`）不再算启动错误。
+* 报告工具：`MW_PROFILE` 现在还输出"按成员统计的原生调用次数"和"按耗时排序的 UI 处理函数"；
+  运行结束打印全部不同的 Lua 错误及次数（之前只看得到最后 25 条）。
 
 ### 这一阶段修掉/补上的问题
 
@@ -184,7 +221,8 @@ miniworld --frames 280 \
 * 启动顺序与原版一致：`luascript/script.toc` → `__init__(sec, msec)` → `ui/mobile/game_start.toc`
   → `ui/mobile/game_main.toc`（大厅与游戏 HUD 的界面定义）→ `ClientMgr:gotoGame("MainMenuStage")`。
 * 登录界面渲染：JPEG 背景、图集与 PNG 图标、GBK/UTF-8 中文文本、PC 与手机两种布局。
-* 131 个单元测试通过（`cargo test`）：CSV/定义表、事件队列、世界生成、区块解码、物理、UI 布局/事件、
+* 134 个单元测试通过（`cargo test`）：CSV/定义表、事件队列、世界生成、区块解码、物理、UI 布局/事件（含原版布局方言：
+  标签上的尺寸属性、`id` 即 client id、无锚点容器、九宫格）、
   脚本 VM、文件系统、渲染、字体、xxtea/md5、**Vorbis 解码（按钮音 + 主题曲）** 等。
 
 ## 已实现 / 未实现（如实说明）
@@ -194,10 +232,12 @@ miniworld --frames 280 \
 **未实现或替代实现**（调用时按成员记入 `stubs:`，返回 nil，不中断脚本）：
 
 * **网络传输**：RakNet / protobuf / HTTP 均未移植，所有 `request*`/登录/热更新/房间请求或被拒绝或只更新本地状态。登录与进入世界走离线路径（见上），多人/联机大厅不可用。
-* **存档持久化**：世界按种子每次重新生成，尚未写原版存档格式（`worlds/` 目录序列化互兼容是下一步）。
+* **存档字节级兼容**：目录结构和读写流程已按原版（见"存档"），但 `.r` 载荷是本移植的 `MWR1` 容器，
+  与原版客户端的加密载荷不互通（需要原版二进制里的密钥）；`wdesc.fb` 只读不写。
 * **原生加载阶段**：由宿主投递 `GE_LOAD_PROGRESS(-1)` 代替；实际的资源后台加载没有重建。
 * **视觉效果**：粒子/背景特效（`addBackgroundEffect`、`playEffect`）、UV 动画（`SetUVAnimation`）、3D 模型/动画（`Ogre::ModelView`、`attachUIModelView`）、着色器（`shadercache_ogl.dat` 的密钥未知）。
-* **音频解码**：仅 PCM WAV；游戏的 `.ogg` 需要 Vorbis 解码器，可通过 `SoundDecoder` / `AudioBackend` trait 插入，无后端时静音但状态一致。
+* **音频输出设备**：Vorbis 解码与混音已完成（见"音频系统"），但桌面窗口只是把混音结果写成 WAV，
+  还没有接 ALSA/PulseAudio 后端；3D 模型、粒子、UV 动画等特效对应的音效触发点也随特效一起缺失。
 * **贴图格式**：PNG、JPEG 原生解码；WEBP、KTX/PVR/DDS（Android 版的 GPU 压缩纹理）显示为品红占位图。自带资源里已经没有这类文件（KTX 已全部解码为同名 PNG，见下面的“资源清理”）。
 * **目录的完整性**：目录由原二进制 `tolua_*_open` 注册函数的符号化跟踪重建，少数成员跟踪不到（已手工补上脚本会调用的 `LayoutFrame.GetScale/SetScale`、`ClientGame.setOperateUI`、`ClientAccountMgr.requestEnterGame(ByOpenstring)` 等）；若脚本调用仍缺的成员，会得到 `attempt to call method 'X' (a nil value)` 并记入 `recent lua errors`。
 * **平台 SDK**：广告、支付、统计、分享、语音等 SDK 调用均为空操作。

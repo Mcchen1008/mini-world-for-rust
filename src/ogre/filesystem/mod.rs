@@ -130,7 +130,31 @@ impl FileSystem {
         if !root.is_empty() && unified.starts_with(root) && unified.as_bytes().get(root.len()).is_none_or(|b| *b == b'/') {
             return safe_relative(&unified[root.len()..]);
         }
-        safe_relative(name)
+        safe_relative(Self::strip_storage_root(&unified))
+    }
+
+    /// The original hosts kept script-written data (building generation
+    /// state, storage boxes, world rules …) in an account directory outside
+    /// the game files, and the scripts build absolute paths from
+    /// `getStoragePath()`: on PC
+    /// `C:\Users\Administrator\AppData\Roaming\miniworlddata<apiId>\data`, on
+    /// Android `/storage/emulated/0/miniplay/com.minitech.miniworld.v0_30_15.qazwsx/data`.
+    /// That directory is the engine's data directory here (`StdioRoot`), so
+    /// the prefix is mapped onto it.
+    fn strip_storage_root(unified: &str) -> &str {
+        const PC: &str = "c:/users/administrator/appdata/roaming/miniworlddata";
+        const ANDROID: &str = "/storage/emulated/0/miniplay/com.minitech.miniworld.v0_30_15.qazwsx/data";
+        let lower = unified.to_ascii_lowercase();
+        if let Some(rest) = lower.strip_prefix(PC) {
+            // `<apiId>` follows the name; `\data` ends the root
+            let digits = rest.len() - rest.trim_start_matches(|c: char| c.is_ascii_digit()).len();
+            let rest = &unified[PC.len() + digits..];
+            return rest.strip_prefix("/data").unwrap_or(rest).trim_start_matches('/');
+        }
+        if lower.strip_prefix(ANDROID).is_some() {
+            return &unified[ANDROID.len()..].trim_start_matches('/');
+        }
+        unified
     }
 
     pub fn new(source_dir: PathBuf, data_dir: PathBuf) -> Self {
@@ -487,6 +511,20 @@ mod tests {
         fs.remove("tmp/new.txt").unwrap();
         // the data-dir override ("-- hotfixed", 11 bytes) wins over the source file
         assert_eq!(fs.file_size("luascript/init.lua"), Some(11));
+        std::fs::remove_dir_all(data.parent().unwrap()).unwrap();
+    }
+
+    /// The scripts build absolute paths from the original hosts' storage
+    /// roots; they map onto the engine's data directory.
+    #[test]
+    fn storage_roots_map_to_the_data_dir() {
+        let (fs, _src, data) = temp_fs("storage");
+        let pc = "C:\\Users\\Administrator\\AppData\\Roaming\\miniworlddata0\\data\\WorldBuildingGen\\w1\\state.txt";
+        assert_eq!(fs.writable_path(pc), Some(data.join("WorldBuildingGen/w1/state.txt")));
+        let android = "/storage/emulated/0/miniplay/com.minitech.miniworld.v0_30_15.qazwsx/data/play_map_time.plist";
+        assert_eq!(fs.writable_path(android), Some(data.join("play_map_time.plist")));
+        assert_eq!(fs.writable_path("C:\\Windows\\system32\\x"), None, "other absolute paths stay unsafe");
+        assert_eq!(fs.writable_path("worlds/w1/m0/x0z0.r"), Some(data.join("worlds/w1/m0/x0z0.r")));
         std::fs::remove_dir_all(data.parent().unwrap()).unwrap();
     }
 

@@ -122,6 +122,14 @@ impl DefTable {
     pub fn row_of(&self, id: i32) -> Option<usize> {
         self.ids.get(&id).copied()
     }
+    /// A column whose non-empty cells are all numbers. The original binding
+    /// read an empty numeric cell as 0 (the scripts compare and sort such
+    /// fields, e.g. `a.ID < b.ID` over the game rules); only text cells read
+    /// as nil.
+    pub fn column_is_numeric(&self, column: &str) -> bool {
+        let Some(c) = self.csv.column_index(column) else { return false };
+        self.csv.rows.iter().all(|row| row.get(c).is_none_or(|v| { let v = v.trim(); v.is_empty() || v.parse::<f64>().is_ok() }))
+    }
     pub fn id_at(&self, row: usize) -> i32 {
         self.csv.id(row)
     }
