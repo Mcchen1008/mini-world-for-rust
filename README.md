@@ -326,6 +326,41 @@ miniworld --frames 300 \
 
 **原版脚本自带的问题**（不是移植缺陷）：`login.xml` 的 `OnLoad` 调用了资源里任何地方都没有定义的 `ImageCarouselFrame_OnLoad`，原版同样会报这个错。
 
+## 资源版本 0.53.15（2026-12-29 更新，进行中）
+
+`assets/` 已整体替换为 0.53.15 正式版的资源（APK：394,805,363 字节，md5 `8534b270b7ab473d11c285e05884bb6c`，
+提取时剔除了广告/加固 SDK 的附件：`adx_*`、`uniplayad_*`、`gdt_plugin`、`bdxadsdk.jar`、`libjiagu*`、
+`libshellx*`、`libwbsafeedit*`、`39285EFA.dex`、`com.tencent.open.config.json`、混淆名目录 `0OO00l111l1l`）。
+新版本 APK 不再包含 `overseas_res/`、`terrgen.xml`、`texpacker.xml`、`video/`；新增了 `blueprint/`、
+`materials/`、`server_lua/`、`custommodel_equip/` 等目录。0.30.0 的旧资源在 git 历史（`8c979ad`）里。
+
+仓库根目录新增 **`libAppPlayJNI.so`**（0.53.15 的原版引擎，ELF64 aarch64，43 MB）——它是恢复新版
+原生 API 目录和解密脚本的依据。注意 `tools/elf_tools.py` 目前只支持 ELF32（旧引擎），需要扩展。
+
+### 新版资源的加密（当前阻塞点）
+
+0.53.15 的 **全部 Lua 脚本是加密的**（旧版 0.30.0 是明文；XML/TOC/CSV 仍是明文）：
+
+* 文件头：`ff d9 ff d7` + 4 字节（不是文件长度），之后是密文。
+* 反汇编 `Ogre::FileManager::checkFileEncrypt(Ogre::DataStream*, std::string const&)`（0x164265c）：
+  按**文件名**在密钥表（`FileManager+0x70` 的 vector）里匹配条目，命中后对数据做 **16 字节循环 XOR**
+  （`data[i] ^= key[i & 15]`，密钥指针来自条目+8）。
+* 密钥通过 `Ogre::FileManager::addEncryptSubPath(std::string const&, char*)`（0x1644534）按**子路径**注册，
+  运行时调用（`ModManager::parseMod` 内有调用点），即不同目录/来源用不同密钥。
+* 已用统计法恢复出密钥前两字节 `83 b3`（1307/1321 个文件明文以 `--` 开头的先验一致）。
+* `assets/o0oooOO0ooOo.dat`（混淆文件名，144 字节）解析出 6 条 "8 字节 id + 16 字节密钥" 记录
+  （id：`07GI0`、`SMZ40/41/42`、`S9KG0`、`XNC3S`），已逐一试解——不是直接可用的密钥。
+
+**下一步**：扩展 `tools/elf_tools.py` 支持 ELF64 后跟踪 `addEncryptSubPath` 的全部调用链恢复密钥表，
+或在 qemu-aarch64 里直接调 `FileManager::openFile` 提取明文。解密器落地后只需在
+`Ogre::FileSystem::open` 挂一个解密钩子（按子路径选密钥），脚本层无需改动。
+
+### 本版本已随资源更新的引擎适配
+
+* CSV 定义表加载正常（新表 56 张，2 张旧表名已不存在，按缺表容错）。
+* `game_start.toc` / `game_main.toc` 名称未变，启动顺序兼容；新目录按原版容错跳过。
+* 0.30.0 时代记录的完整可玩流程与性能数据见 git 历史（`130aa21` 之前的版本）。
+
 ## 资源清理
 
 `assets/` 是从安卓 APK 里解出来的，夹带了一些运行时用不到的文件。清理的标准是：Lua / XML / CSV（含 GBK 编码的引用）和引擎代码都不引用它，

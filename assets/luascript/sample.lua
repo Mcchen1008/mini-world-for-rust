@@ -54,7 +54,7 @@ return {
             ApiID = 999, 
             RoleInfo = {
                 --{{{
-                SkinID = 0, 
+                SkinID = 52, 
                 Model = 0, 
                 NickName = [[]]
                 --}}}
@@ -95,25 +95,125 @@ return {
                     FlagIntNum = 0
                 }, 
                 FirstSevenDayGiftTime = 0, 
-                UnlockRoleInfoNum = 2, 
+                UnlockRoleInfoNum = 0, 
                 PurchaseLimitInfoNum = 0, 
                 MiniBean = 0, 
                 FirstSevenDayGift = 0, 
-                UnlockRiderInfoNum = 0, 
+                UnlockRiderInfoNum = 27, 
                 SevenDayGiftFlag = 0, 
                 RoleSkinNum = 0, 
                 ItemInfoNum = 0, 
                 RenameTimes = 0, 
                 ClientMiniCoin = 0, 
-                UnlockRoleInfo = {
+                UnlockRiderInfo = {
                     {
-                        GenuisLV = 0, 
-                        Model = 2
+                        RiderLevel = 2, 
+                        RiderID = 3430
                     }, 
                     {
-                        GenuisLV = 0, 
-                        Model = 8
-                    }
+                        RiderLevel = 2, 
+                        RiderID = 3433
+                    }, 
+                    {
+                        RiderLevel = 2, 
+                        RiderID = 3436
+                    }, 
+                    {
+                        RiderLevel = 2, 
+                        RiderID = 3439
+                    }, 
+                    {
+                        RiderLevel = 2, 
+                        RiderID = 3442
+                    }, 
+                    {
+                        RiderLevel = 2, 
+                        RiderID = 3445
+                    },
+                    {
+                        RiderLevel = 1, 
+                        RiderID = 3448
+                    },   
+                    {
+                        RiderLevel = 1, 
+                        RiderID = 3450
+                    }, 
+                    {
+                        RiderLevel = 1, 
+                        RiderID = 3442
+                    },                                                         
+                    {
+                        RiderLevel = 2, 
+                        RiderID = 3454
+                    },
+                    {
+                        RiderLevel = 2, 
+                        RiderID = 3457
+                    },
+                    {
+                        RiderLevel = 2, 
+                        RiderID = 3460
+                    },    
+                    {
+                        RiderLevel = 1, 
+                        RiderID = 3463
+                    },                   
+                    {
+                        RiderLevel = 1, 
+                        RiderID = 3465
+                    },                         
+                    {
+                        RiderLevel = 1, 
+                        RiderID = 3467
+                    },                              
+                    {
+                        RiderLevel = 2, 
+                        RiderID = 3469
+                    },
+                    {
+                        RiderLevel = 1, 
+                        RiderID = 3472
+                    },   
+                    {
+                        RiderLevel = 1, 
+                        RiderID = 3474
+                    }, 
+                    {
+                        RiderLevel = 1, 
+                        RiderID = 3476
+                    },                                                        
+                    {
+                        RiderLevel = 2, 
+                        RiderID = 3478
+                    },
+                    {
+                        RiderLevel = 1, 
+                        RiderID = 3481
+                    },                    
+                    {
+                        RiderLevel = 2, 
+                        RiderID = 3483
+                    },
+                    {
+                        RiderLevel = 1, 
+                        RiderID = 3486
+                    },
+                    {
+                        RiderLevel = 1, 
+                        RiderID = 3488
+                    },
+                    {
+                        RiderLevel = 2, 
+                        RiderID = 3490
+                    },
+                    {
+                        RiderLevel = 1, 
+                        RiderID = 3493
+                    },                    
+                    {
+                        RiderLevel = 2, 
+                        RiderID = 3495
+                    }                              
                 }
                 --}}}
             }

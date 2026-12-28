@@ -30,9 +30,7 @@ ui/mobile/loading.xml
 ##ui/mobile/instance.xml
 ##ui/mobile/repair.xml
 ##ui/mobile/furnace.xml
-##ui/mobile/brewingstand.xml
 ##ui/mobile/achievement.xml
-##ui/mobile/recordmusic.xml
 
 
 luascript/init.lua

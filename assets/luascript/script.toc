@@ -14,20 +14,7 @@ luascript/cutscenes/cutscene_util.lua
 luascript/aiconfig.lua
 luascript/itemskillconfig.lua
 luascript/TerrainBlockConfig.lua
-luascript/world/tree/tree.lua
-luascript/world/tree/MushroomTree.lua
-luascript/world/canyon.lua
+luascript/enum_comm.lua
 
-luascript/world/voxel_loader/loadVmo.lua
-luascript/world/voxel_loader/loadVox.lua
-luascript/world/CommonGeneratingFunction.lua
-luascript/WorldGenerationBuilding/JungleTemple.lua
-luascript/WorldGenerationBuilding/Core fortress.lua
-luascript/WorldGenerationBuilding/SwampHut.lua
-luascript/WorldGenerationBuilding/SwampHut_North.lua
-luascript/WorldGenerationBuilding/SwampHut_West.lua
-luascript/WorldGenerationBuilding/SwampHut_South.lua
-luascript/WorldGenerationBuilding/SwampHut_East.lua
-luascript/WorldGenerationBuilding/VillageGen.lua
-luascript/WorldGenerationBuilding/VillageBuilding.lua
-luascript/WorldGenerationBuilding/StrongholdGen.lua
+
+

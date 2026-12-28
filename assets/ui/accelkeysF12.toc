@@ -1,3 +1,4 @@
 
-ui/mobile/marketactivity.xml
-
+-------------------------------------
+--ui/mobile/account.xml
+--ui/mobile/account.lua

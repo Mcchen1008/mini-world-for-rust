@@ -45,7 +45,7 @@ function Nian_OnTick(mob)
 		mob:playSound("ent.3606.egg", 1.0, 1.0);
 	elseif prob < 7 then
 		mob:dropItem(12568, 1)
-    		mob:playSound("ent.3606.egg", 1.0, 1.0);
+		mob:playSound("ent.3606.egg", 1.0, 1.0);
 	elseif prob < 9 then
 		mob:dropItem(12837, 1)
 		mob:playSound("ent.3606.egg", 1.0, 1.0);
@@ -53,7 +53,7 @@ function Nian_OnTick(mob)
 
 end
 
---设置繁殖
+--设置BreedingItem
 function  InitBreedingItem()
 	MobAddBreedingItem(3407, 12516, 2)
 	MobAddBreedingItem(3407, 12517, 2)
@@ -98,9 +98,9 @@ function  InitBreedingItem()
 	MobAddBreedingItem(3401, 228, 3)
 	MobAddBreedingItem(3812, 229, 2)
 	
-	MobAddBreedingItem(3400, 11400, 2)
-	MobAddBreedingItem(3400, 11401, 2)
-	MobAddBreedingItem(3400, 11402, 2)
+--	MobAddBreedingItem(3400, 11400, 2)
+--	MobAddBreedingItem(3400, 11401, 2)
+--	MobAddBreedingItem(3400, 11402, 2)
 	
 	MobAddBreedingItem(3409, 11403, 2)
 	
@@ -137,34 +137,78 @@ function  InitBreedingItem()
 	MobAddBreedingItem(3438, 11211, 1)
 	
 	MobAddBreedingItem(3509, 980, 1)
-	
-	MobAddBreedingItem(3404, 229, 2)
-	MobAddBreedingItem(3404, 228, 3)
-	MobAddBreedingItem(3815, 229, 2)
-	
-	MobAddBreedingItem(3426, 12520, 2)
-	MobAddBreedingItem(3426, 12520, 3)
-	MobAddBreedingItem(3816, 12520, 2)
-	
+
 	--灯笼鱼
 	MobAddBreedingItem(3600, 12520, 2)
 	MobAddBreedingItem(3600, 12518, 2)
-	MobAddBreedingItem(3800, 12519, 2)
+	MobAddBreedingItem(3600, 12519, 2)
 	
 	MobAddBreedingItem(3439, 241, 1)
 	MobAddBreedingItem(3440, 241, 1)
 	MobAddBreedingItem(3441, 241, 1)
 	
 	--萤火虫
-	MobAddBreedingItem(3419, 11053, 1)
-	MobAddBreedingItem(3419, 12504, 1)
-	MobAddBreedingItem(3419, 12511, 1)
+	--MobAddBreedingItem(3419, 11053, 1)
+	--MobAddBreedingItem(3419, 12504, 1)
+	--MobAddBreedingItem(3419, 12511, 1)
 	
 	--驯服小外星人A
 	MobAddBreedingItem(3124, 12553, 1)	
 	MobAddBreedingItem(3125, 12557, 1)	
-	MobAddBreedingItem(3126, 12552, 1)	
+	MobAddBreedingItem(3126, 12552, 1)
 	
+	--小白象坐骑
+	MobAddBreedingItem(3442, 228, 1)
+	MobAddBreedingItem(3443, 228, 1)
+	MobAddBreedingItem(3444, 228, 1)
+	
+	--小海豹坐骑
+	MobAddBreedingItem(3445, 12520, 1)
+	MobAddBreedingItem(3446, 12520, 1)
+	MobAddBreedingItem(3447, 12520, 1)
+	
+	--小猫咪坐骑
+	MobAddBreedingItem(3454, 12521, 1)
+	MobAddBreedingItem(3455, 12521, 1)
+	MobAddBreedingItem(3456, 12521, 1)	
+	
+	--小天马坐骑
+	MobAddBreedingItem(3457, 236, 1)
+	MobAddBreedingItem(3458, 236, 1)
+	MobAddBreedingItem(3459, 236, 1)	
+	
+	--小仓鼠坐骑
+	MobAddBreedingItem(3460, 11404, 1)
+	MobAddBreedingItem(3461, 11404, 1)
+	MobAddBreedingItem(3462, 11404, 1)	
+	
+	--魔龙坐骑
+	MobAddBreedingItem(3469, 12517, 1)
+	MobAddBreedingItem(3470, 12517, 1)
+	MobAddBreedingItem(3471, 12517, 1)	
+	
+	--月亮坐骑
+	MobAddBreedingItem(3478, 302, 1)
+	MobAddBreedingItem(3479, 302, 1)
+	MobAddBreedingItem(3480, 302, 1)	
+
+	--圣夜雪橇
+	MobAddBreedingItem(3483, 236, 1)
+	MobAddBreedingItem(3484, 236, 1)
+	MobAddBreedingItem(3485, 236, 1)
+	
+	--缤纷幻想
+	MobAddBreedingItem(3486, 11310, 1)
+	MobAddBreedingItem(3487, 11310, 1)
+	
+	--福牛犇犇
+	MobAddBreedingItem(3488, 236, 1)
+	MobAddBreedingItem(3489, 236, 1)
+	
+	--巨鲸坐骑
+	MobAddBreedingItem(3490, 12521, 1)
+	MobAddBreedingItem(3491, 12521, 1)
+	MobAddBreedingItem(3492, 12521, 1)
 end
 
 --狼
@@ -187,14 +231,6 @@ function F3407_SetAi(actor)
 	actor:addAiTaskWatchClosest(9, 600) --看附近的玩家
 	actor:addAiTaskWander(10, 1.0, 60) --闲逛
 	actor:addAiTaskLookIdle(10, 60) --左右看看
-	actor:addAiTaskTargetSpecificEntity(2, 3131, 10) --攻击生物（硫磺弓手）
-	actor:addAiTaskTargetSpecificEntity(2, 3132, 10) --攻击生物（混乱弓手）
-	actor:addAiTaskTargetSpecificEntity(2, 3400, 10) --攻击生物（鸡）
-	actor:addAiTaskTargetSpecificEntity(2, 3401, 10) --攻击生物（牛）
-	actor:addAiTaskTargetSpecificEntity(2, 3402, 10) --攻击生物（猪）
-	actor:addAiTaskTargetSpecificEntity(2, 3403, 10) --攻击生物（羊）
-	actor:addAiTaskTargetSpecificEntity(2, 3425, 10) --攻击生物（混乱弓手）
-	actor:addAiTaskSleep(5, 4000, 100*20) --游戏里面5小时, 睡100秒
 end
 
 --tame_item: 用于驯服的物品
@@ -203,7 +239,7 @@ end
 function TameAnimal_Interact(mob, player, tame_item, tamed_mob, tame_prob)
 	local itemid = player:getCurToolID()
 	if itemid ~= tame_item then return false end
-
+	local bTamed = false
 	local itemused = (mob:onFeed(itemid)==1)
 	if not mob:getAngry() then
 		if math.random(1,tame_prob) == 1  then
@@ -211,6 +247,7 @@ function TameAnimal_Interact(mob, player, tame_item, tamed_mob, tame_prob)
 			if tamed_mob == 3405 or tamed_mob == 3406 or tamed_mob == 3410 or tamed_mob == 3415 then
 				TamedAnimal_RequestReview = 3;
 			end
+			bTamed = true
 		else	
 			mob:playTameEffect(false)
 		end
@@ -218,7 +255,7 @@ function TameAnimal_Interact(mob, player, tame_item, tamed_mob, tame_prob)
 	end
 
 	if itemused then player:shortcutItemUsed() end
-	return true
+	return bTamed
 end
 
 function F3407_Interact(mob, player)
@@ -268,8 +305,6 @@ function F3809_SetAi(actor)
 	actor:addAiTaskTargetHurtee(3, true)
 	--参数  优先级，未驯服时攻击的怪物id，概率
 	actor:addAiTaskTargetNonTamed(4, 3403, 200)
-	actor:addAiTaskTargetSpecificEntity(2, 3131, 10) --攻击生物（硫磺弓手）
-	actor:addAiTaskTargetSpecificEntity(2, 3132, 10) --攻击生物（混乱弓手）
 end
 
 function F3809_Interact(mob, player)
@@ -337,8 +372,7 @@ function F3408_SetAi(actor)
 	actor:addAiTaskLookIdle(9)
 	actor:addAiTaskTargetOnwnerHurtee(1)
 	actor:addAiTaskTargetOnwnerHurter(2)
-	actor:addAiTaskTargetHurtee(3, true)
-	actor:addAiTaskSleep(1, 4000, 100*20) --游戏里面1小时, 睡100秒
+	actor:addAiTaskTargetHurtee(3, true, false)
 end
 
 function F3408_Interact(mob, player)
@@ -391,10 +425,9 @@ function F3810_SetAi(actor)
 	actor:addAiTaskBeg(8, 11302, 800)
 	actor:addAiTaskWatchClosest(9, 600)
 	actor:addAiTaskLookIdle(9)
-	actor:addAiTaskSleep(1, 4000, 100*20) --游戏里面1小时, 睡100秒
 	actor:addAiTaskTargetOnwnerHurtee(1)
 	actor:addAiTaskTargetOnwnerHurter(2)
-	actor:addAiTaskTargetHurtee(3, true)
+	actor:addAiTaskTargetHurtee(3, true, false)
 end
 
 --哮天犬
@@ -654,7 +687,6 @@ function F3402_SetAi(actor)
 	actor:addAiTaskWander(7, 1.0)
 	actor:addAiTaskWatchClosest(8, 600)
 	actor:addAiTaskLookIdle(9)
---	actor:addAiTaskPlayerPanic(5, 5, 500, 40, 40) --玩家逃跑，第2个参数开始是: 逃跑速度, 检测范围, 持续时间, 间隔时间
 end
 
 function F3402_Interact(mob, player)
@@ -691,8 +723,6 @@ function F3811_SetAi(actor)
 	actor:addAiTaskTempt(4, 1.2, 236, false)
 	actor:addAiTaskFollowParent(5, 1.1)
 	actor:addAiTaskWander(6, 1.0)
-	actor:addAiTaskSleep(5, 4000, 100*20) --游戏里面5小时, 睡100秒
---	actor:addAiTaskPlayerPanic(5, 5, 500, 40, 40) --玩家逃跑，第2个参数开始是: 逃跑速度, 检测范围, 持续时间, 间隔时间
 end
 
 function F3811_Interact(mob, player)
@@ -719,77 +749,30 @@ function F3105_SetAi(actor)
 	actor:addAiTaskPanic(1, 3.25,0.0001)
 	--actor:addAiTaskArrowAttack(4, 1.0, 80, 60, 1500, true)--最后一个参数是是否在追击玩家的过程中寻找障碍躲避
 	actor:addAiTaskProjectileAttack(4, 1.0, 80, 60, 1500,15050,1,0,1)
-	actor:addAiTaskSleep(0, 4000, 100*20) --游戏里面5小时, 睡100秒
-	actor:addAiTaskRide(0,3107, 3000) --第二个参数要骑上的怪物id，第三个参数是距离单位厘米
-	actor:addAiTaskRide(0,3107, 3000) --第二个参数要骑上的怪物id，第三个参数是距离单位厘米
 	actor:addAiTaskWander(5, 1.0)
 	actor:addAiTaskWatchClosest(6, 800)
 	actor:addAiTaskLookIdle(6)
 	actor:addAiTaskTargetHurtee(1, false)
 	--参数  优先级，概率 0表示忽略，是否检查可见
 	actor:addAiTaskTargetNearest(2, 0, true, 0.0)
-	actor:setImmuneToFire(2)
-	--免疫火焰伤害
 	actor:addAiTaskTargetSpecificEntity(2, 3121, 10) --攻击生物（稻草人）
 	actor:addAIGetSpecialAttackattr(6, 817, 20, 1); --第二个参数是blockid,然后是每tick的概率分母,第三个参数是速度
-end
 
-function F3105_AttackEntityAsMob(mob, actor)
-	if mob:getEquipItem(5) == 0 and mob:isBurning() then
-		actor:setFire(100, 1)
-	end
-	
-	return true;
-end
-
-function MobAddRandomEquipments(mob)
-	if math.random() < 0.015 * 0.75 then
-		local quality = 0
-		local sumprob = 0
-		local r = math.random() * 100
-		local probs = {4.17, 8.33, 4.17, 0.05} --锁甲, 铁甲, 金甲, 钻甲, 皮甲(缺省)
-		
-		for i=1, 4, 1 do
-			sumprob = sumprob + probs[i]
-			if r < sumprob then
-				quality = i
-				break 
-			end
-		end
-
-		local factor2 = 0.25
-		for slot=0, 3, 1 do
-			if slot>0 and math.random()<factor2 then break end
-
-			local itemid = 12200 + quality*10 + slot + 1
-			mob:addInitEquip(slot, itemid)
-		end
-	end
-end
-
-function F3105_Init(mob)
-	mob:setCanPickUpLoot(true)
-	MobAddRandomEquipments(mob)
-
-	local factor = 0.01
-	if math.random() < factor then
-		if math.random(0,2) == 0 then
-			mob:addInitEquip(5, 12003) --铁剑
-		else
-			mob:addInitEquip(5, 11003) --铁斧
-		end
-	end
+	actor:addAIAttractBlock(2, 1200, 2, 1, 3); --喜欢接近某种方块的ai 第二个参数是方块id ,第三个参数是概率，第四个是走路速度，第5个是离篝火方块几格停下来
+	actor:addAISavageSleep(1);
+	actor:addAIWarning(1, 2, 200, 20);--警戒
+	actor:addAiTaskTargetSpecificEntity(3, 3200, 10) --攻击生物（新野人）
+	actor:addAiTaskTargetSpecificEntity(3, 3201, 10) --攻击生物（新野人猎手）
+	actor:addAiTaskTargetSpecificEntity(3, 3202, 10) --攻击生物（新野人萌宝）
 end
 
 --野人
 function F3101_SetAi(actor)
-    actor:addAIPlant(1, 100, 8, 100, 11400, 1, 0, 0, 24)
-	--actor:setCanPassClosedWoodenDoors(true)
+	actor:setCanPassClosedWoodenDoors(true)
 	actor:setSunHurt(true)
 	actor:addAiTaskSwimming(1)
 	actor:addAiTaskFollowDirection(1, 1.1)--寻找路径方块
 	actor:addAiTaskBreakDoor(1)
-	--actor:addAIEatFood(6, 1, 32, 500, 0, 12526)--神秘吃食物留着看看
 	actor:addAiTaskPanic(1, 3.25,0.0001)
 	actor:addAiTaskAtk(2, 0, false, 1.0)
 	actor:addAiTaskMoveTowardsRestriction(4, 1.0)
@@ -799,12 +782,14 @@ function F3101_SetAi(actor)
 	actor:addAiTaskRide(0,3407, 3000) --第二个参数要骑上的怪物id，第三个参数是距离单位厘米
 	actor:addAiTaskKickAway(3, 3109, 200, 100);	--第二个参数是怪物id,第三个参数是每tick触发这个ai的概率，第四个参数是力度
 	actor:addAiTaskTargetHurtee(1, true)
-	actor:addAiTaskRide(0,3107, 3000) --第二个参数要骑上的怪物id，第三个参数是距离单位厘米
 	actor:addAiTaskTargetNearest(2, 0, true, 0.0)
-	actor:setImmuneToFire(2)
-	--免疫火焰伤害
-	actor:addAiTaskTargetSpecificEntity(2, 3121, 10) --攻击生物（稻草人）
-	actor:addAiTaskTargetSpecificEntity(2, 3070, 10) --攻击生物（铁傀儡）
+
+	actor:addAIAttractBlock(2, 1200, 2, 1, 3); --喜欢接近某种方块的ai 第二个参数是方块id ,第三个参数是概率，第四个是走路速度，第5个是离篝火方块几格停下来
+	actor:addAISavageSleep(1);
+	actor:addAIWarning(1, 2, 200, 20);--警戒
+	actor:addAiTaskTargetSpecificEntity(3, 3200, 10) --攻击生物（新野人）
+	actor:addAiTaskTargetSpecificEntity(3, 3201, 10) --攻击生物（新野人猎手）
+	actor:addAiTaskTargetSpecificEntity(3, 3202, 10) --攻击生物（新野人萌宝）
 end
 
 function F3101_AttackEntityAsMob(mob, actor)
@@ -841,98 +826,6 @@ function MobAddRandomEquipments(mob)
 end
 
 function F3101_Init(mob)
-    mob:setCanPickUpLoot(true)
-    MobAddRandomEquipments(mob) -- 先随机基础装备
-
-    local factor = 100
-    if math.random() < factor then
-        -- 定义可选的武器列表（ID可自行替换）
-        local weapon_list = {
-            12003, -- 铁剑
-            11003, -- 铁斧
-            13003, -- 铁镐
-            14003, -- 铁锹
-        }
-        
-        -- 随机选择 1 个武器
-        local random_weapon = weapon_list[math.random(1, #weapon_list)]
-        mob:addInitEquip(5, random_weapon) -- 装备到槽位5
-    end
-end
-
---野人萌宝
-function F3102_SetAi(actor)
-	actor:addAiTaskSwimming(0)
-	actor:addAiTaskBreakDoor(1)
-	actor:addAiTaskFollowDirection(1, 1.1)--寻找路径方块
-	actor:addAiTaskAtk(2, 0, false, 1.0)
-	--actor:addAiTaskMoveTowardsRestriction(4, 1.0)
-	actor:addAiTaskWander(6, 1.0)
-	actor:addAiTaskWatchClosest(7, 800)
-	actor:addAiTaskLookIdle(7)
-	actor:addAiTaskRide(0,3107, 3000) --第二个参数要骑上的怪物id，第三个参数是距离单位厘米
-	actor:addAiTaskTargetHurtee(1, true)
-	actor:addAiTaskTargetNearest(2, 0, true, 0.0)
-	actor:setImmuneToFire(2)
-	--免疫火焰伤害
-	actor:addAiTaskTargetSpecificEntity(2, 3121, 10) --攻击生物（稻草人）
-	actor:addAiTaskTargetSpecificEntity(2, 3070, 10) --攻击生物（铁傀儡）
-	actor:addAiTaskMakeTrouble(3, 239, 160, 1, 20, true)   -- 第二个参数是方块的id, 第三个是概率 ,第四个是速度。第五个是搜寻的范围，第五个是击碎还是使用  破坏西瓜
-	actor:addAiTaskMakeTrouble(3, 229, 160, 1, 20, true)   -- 破坏小麦
-	actor:addAiTaskMakeTrouble(3, 230, 160, 1, 20, true)   -- 破坏南瓜
-	actor:addAiTaskMakeTrouble(3, 236, 160, 1, 20, true)   -- 破坏胡萝卜
-	actor:addAiTaskMakeTrouble(3, 241, 160, 1, 20, true)   -- 破坏土豆
-	actor:addAiTaskMakeTrouble(3, 724, 160, 1, 20, false)  -- 乱按开关
-	actor:addAiTaskMakeTrouble(3, 715, 160, 1, 20, false)  -- 乱按木按钮
-	actor:addAiTaskMakeTrouble(3, 716, 160, 1, 20, false)  -- 乱按石按钮
-	actor:addAiTaskSleep(1, 4000, 100*20) --游戏里面5小时, 睡100秒
-end
-
-function F3102_AttackEntityAsMob(mob, actor)
-	if mob:getEquipItem(5) == 0 and mob:isBurning() then
-		actor:setFire(100, 1)
-	end
-	
-	return true;
-end
-
-function F3102_Init(mob)
-end
-
-function F3102_AttackEntityAsMob(mob, actor)
-	if mob:getEquipItem(5) == 0 and mob:isBurning() then
-		actor:setFire(100, 1)
-	end
-	
-	return true;
-end
-
-function MobAddRandomEquipments(mob)
-	if math.random() < 0.015 * 0.75 then
-		local quality = 0
-		local sumprob = 0
-		local r = math.random() * 100
-		local probs = {4.17, 8.33, 4.17, 0.05} --锁甲, 铁甲, 金甲, 钻甲, 皮甲(缺省)
-		
-		for i=1, 4, 1 do
-			sumprob = sumprob + probs[i]
-			if r < sumprob then
-				quality = i
-				break 
-			end
-		end
-
-		local factor2 = 0.25
-		for slot=0, 3, 1 do
-			if slot>0 and math.random()<factor2 then break end
-
-			local itemid = 12200 + quality*10 + slot + 1
-			mob:addInitEquip(slot, itemid)
-		end
-	end
-end
-
-function F3102_Init(mob)
 	mob:setCanPickUpLoot(true)
 	MobAddRandomEquipments(mob)
 
@@ -945,6 +838,48 @@ function F3102_Init(mob)
 		end
 	end
 end
+
+--野人萌宝
+function F3102_SetAi(actor)
+	actor:addAiTaskSwimming(0)
+	actor:addAiTaskBreakDoor(1)
+	actor:addAiTaskFollowDirection(1, 1.1)--寻找路径方块
+	actor:addAiTaskAtk(2, 0, false, 1.0)
+	--actor:addAiTaskMoveTowardsRestriction(4, 1.0)
+	actor:addAiTaskWander(6, 1.0)
+	actor:addAiTaskWatchClosest(7, 800)
+	actor:addAiTaskLookIdle(7)
+	actor:addAiTaskTargetHurtee(1, true)
+	actor:addAiTaskTargetNearest(2, 0, true, 0.0)
+	
+	actor:addAiTaskMakeTrouble(3, 239, 160, 1, 20, true)   -- 第二个参数是方块的id, 第三个是概率 ,第四个是速度。第五个是搜寻的范围，第五个是击碎还是使用  破坏西瓜
+	actor:addAiTaskMakeTrouble(3, 229, 160, 1, 20, true)   -- 破坏小麦
+	actor:addAiTaskMakeTrouble(3, 230, 160, 1, 20, true)   -- 破坏南瓜
+	actor:addAiTaskMakeTrouble(3, 236, 160, 1, 20, true)   -- 破坏胡萝卜
+	actor:addAiTaskMakeTrouble(3, 241, 160, 1, 20, true)   -- 破坏土豆
+	actor:addAiTaskMakeTrouble(3, 724, 160, 1, 20, false)  -- 乱按开关
+	actor:addAiTaskMakeTrouble(3, 715, 160, 1, 20, false)  -- 乱按木按钮
+	actor:addAiTaskMakeTrouble(3, 716, 160, 1, 20, false)  -- 乱按石按钮
+
+	actor:addAIAttractBlock(2, 1200, 2, 1, 3); --喜欢接近某种方块的ai 第二个参数是方块id ,第三个参数是概率，第四个是走路速度，第5个是离篝火方块几格停下来
+	actor:addAISavageSleep(1);
+	actor:addAIWarning(1, 2, 200, 20);--警戒
+	actor:addAiTaskTargetSpecificEntity(3, 3200, 10) --攻击生物（新野人）
+	actor:addAiTaskTargetSpecificEntity(3, 3201, 10) --攻击生物（新野人猎手）
+	actor:addAiTaskTargetSpecificEntity(3, 3202, 10) --攻击生物（新野人萌宝）
+end
+
+function F3102_AttackEntityAsMob(mob, actor)
+	if mob:getEquipItem(5) == 0 and mob:isBurning() then
+		actor:setFire(100, 1)
+	end
+	
+	return true;
+end
+
+function F3102_Init(mob)
+end
+
 --爆爆蛋
 function F3109_SetAi(actor)
 	actor:setAiInvulnerableProb(3);--新增ai 1/3概率闪避
@@ -957,13 +892,9 @@ function F3109_SetAi(actor)
 	actor:addAiTaskWatchClosest(6, 800)
 	actor:addAiTaskLookIdle(6)
 	actor:addAiTaskTargetNearest(1, 0, true, 0.0)
-	actor:addAiTaskRide(0,3107, 3000) --第二个参数要骑上的怪物id，第三个参数是距离单位厘米
 	actor:addAiTaskTargetHurtee(2, false)
-	actor:setImmuneToFire(2)
-	--免疫火焰伤害
-	actor:addAiTaskTargetSpecificEntity(2, 3121, 10) --攻击生物（稻草人）
+	
 	actor:addAILoveBlock(1, 834, 1, 1); --喜欢接近某种方块的ai 第二个参数是方块id ,第三个参数是概率，第四个是走路速度
-	actor:addAiTaskSleep(4, 4000, 100*20) --游戏里面5小时, 睡100秒
 	
 end
 
@@ -982,23 +913,6 @@ function F3109_OnFall(mob, fall)
 	return true
 end
 
-function F3109_Interact(mob, player)
-    local itemid = player:getCurToolID()
-    
-    if itemid == 11056 then
-        mob:setTimeSinceIgnited(30)
-        mob:playInteractionEffect();
-        
-        player:shortcutItemUsed();
-        
-        player:playCurToolSound();
-        
-        return true
-    end
-    
-    return false
-end
-
 --蜘蛛
 function F3107_SetAi(actor)
 	actor:addAICeilingAtk(0, 200)   --第二个参数是蜘蛛爬到人头上停留的时间
@@ -1011,14 +925,8 @@ function F3107_SetAi(actor)
 	actor:addAiTaskWander(4, 0.8)
 	actor:addAiTaskWatchClosest(5, 800)
 	actor:addAiTaskLookIdle(6)
-	actor:addAiTaskRide(0,3108, 3000) --第二个参数要骑上的怪物id，第三个参数是距离单位厘米
 	actor:addAiTaskTargetNearest(1, 0, true, 0.5)
 	actor:addAiTaskTargetHurtee(2, false)
-	actor:setImmuneToFire(2)
-	--免疫火焰伤害
-	actor:addAiTaskTargetSpecificEntity(2, 3121, 10) --攻击生物（稻草人）
-	actor:addAiTaskTargetSpecificEntity(2, 3070, 10) --攻击生物（铁傀儡）
-	actor:addAiTaskSleep(5, 4000, 100*20) --游戏里面5小时, 睡100秒
 end
 
 function  F3107_IsPotionApplicable(buffid)
@@ -1040,9 +948,6 @@ function F3108_SetAi(actor)
 	actor:addAiTaskLookIdle(6)
 	actor:addAiTaskTargetNearest(1, 0, true, 0.5)
 	actor:addAiTaskTargetHurtee(2, false)
-	actor:addAiTaskTargetSpecificEntity(2, 3070, 10) --攻击生物（铁傀儡）
-	actor:addAiTaskRide(0,3107, 3000) --第二个参数要骑上的怪物id，第三个参数是距离单位厘米
-	actor:addAiTaskSleep(5, 4000, 100*20) --游戏里面5小时, 睡100秒
 end
 
 function  F3108_IsPotionApplicable(buffid)
@@ -1073,8 +978,6 @@ function F3401_SetAi(actor)
 	actor:addAiTaskWander(7, 1.0)
 	actor:addAiTaskWatchClosest(8, 600)
 	actor:addAiTaskLookIdle(9)
---	actor:addAiTaskPlayerPanic(5, 5, 500, 40, 40) --玩家逃跑，第2个参数开始是: 逃跑速度, 检测范围, 持续时间, 间隔时间
-	actor:addAiTaskSleep(2, 4000, 100*20) --游戏里面2小时, 睡100秒
 end
 
 function F3401_Interact(mob, player)
@@ -1137,8 +1040,6 @@ function F3812_SetAi(actor)
 	actor:addAiTaskWander(5, 1.0)
 	actor:addAiTaskWatchClosest(6, 600)
 	actor:addAiTaskLookIdle(7)
---	actor:addAiTaskPlayerPanic(5, 5, 500, 40, 40) --玩家逃跑，第2个参数开始是: 逃跑速度, 检测范围, 持续时间, 间隔时间
-	actor:addAiTaskSleep(5, 4000, 100*20) --游戏里面5小时, 睡100秒
 end
 
 function F3812_Interact(mob, player)
@@ -1183,7 +1084,6 @@ function F3421_SetAi(actor)
 	actor:addAiTaskWander(2, 1.0)
 	actor:addAiTaskWatchClosest(3, 600)
 	actor:addAiTaskLookIdle(5)
---	actor:addAiTaskPlayerPanic(5, 5, 500, 40, 40) --玩家逃跑，第2个参数开始是: 逃跑速度, 检测范围, 持续时间, 间隔时间
 
 end
 function F3421_Interact(mob, player)
@@ -1216,7 +1116,6 @@ function F3423_SetAi(actor)
 	actor:addAiTaskTempt(4, 1.25, 12591, false)--被大荧光球吸引
 	actor:addAiTaskWander(3, 1.0)
 	actor:addAiTaskTargetHurtee(4, true) --自己被打反击
---	actor:addAiTaskPlayerPanic(5, 5, 500, 40, 40) --玩家逃跑，第2个参数开始是: 逃跑速度, 检测范围, 持续时间, 间隔时间
 
 end
 
@@ -1231,7 +1130,6 @@ function F3424_SetAi(actor)
 	actor:addAITargetScream(1,1000)--第一个参数优先级 第二个是固定时间尖叫的每次叫的时间间隔
 	actor:addAiTaskTempt(2, 1.4, 1020, false)--被鸡饲料吸引
 	actor:addAITargetPanicBuff(3, 1.8, 102001) --荧光buff逃跑ai
---	actor:addAiTaskPlayerPanic(5, 5, 500, 40, 40) --玩家逃跑，第2个参数开始是: 逃跑速度, 检测范围, 持续时间, 间隔时间
 
 end
 
@@ -1257,8 +1155,6 @@ function F3400_SetAi(actor)
 	actor:addAIEatThenMutate(1, 466, 200, 1.5, 20, 100, 71001, 200)  --优先级，被吃的方块id，平均多少时间触发一次，靠近方块的速度，吃多少时间， 倒地多少时间 ,buffid,buff时间
 	actor:addAIEatThenMutate(1, 467, 200, 1.5, 20, 100, 71001, 200)
 	actor:addAIEatThenMutate(1, 468, 200, 1.5, 20, 100, 71001, 200)
---	actor:addAiTaskPlayerPanic(5, 5, 500, 40, 40) --玩家逃跑，第2个参数开始是: 逃跑速度, 检测范围, 持续时间, 间隔时间
-	actor:addAiTaskSleep(3, 4000, 100*20) --游戏里面3小时, 睡100秒
 	
 	
 end
@@ -1280,8 +1176,6 @@ function F3813_SetAi(actor)
 	actor:addAiTaskWander(5, 1.0)
 	actor:addAiTaskWatchClosest(6, 600)
 	actor:addAiTaskLookIdle(7)
---	actor:addAiTaskPlayerPanic(5, 5, 500, 40, 40) --玩家逃跑，第2个参数开始是: 逃跑速度, 检测范围, 持续时间, 间隔时间
-	actor:addAiTaskSleep(5, 4000, 100*20) --游戏里面5小时, 睡100秒
 end
 
 function F3813_OnFall(mob, fall)
@@ -1338,7 +1232,7 @@ function F3403_Interact(mob, player)
 end	
 
 function F3403_Init(mob)
-	mob:getBody():setHeadRotRange(360)
+	mob:getBody():setHeadRotRange(45)
 
 	local rand = math.random(0, 100)
 	if rand < 5 then
@@ -1373,8 +1267,6 @@ function F3403_SetAi(actor)
 	actor:addAiTaskWander(7, 1.0)
 	actor:addAiTaskWatchClosest(8, 600)
 	actor:addAiTaskLookIdle(9)
---	actor:addAiTaskPlayerPanic(5, 5, 500, 40, 40) --玩家逃跑，第2个参数开始是: 逃跑速度, 检测范围, 持续时间, 间隔时间
-	actor:addAiTaskSleep(6, 4000, 100*20) --游戏里面6小时, 睡100秒
 end
 
 --小羊
@@ -1407,261 +1299,6 @@ function F3814_SetAi(actor)
 	actor:addAiTaskWander(7, 1.0)
 	actor:addAiTaskWatchClosest(8, 600)
 	actor:addAiTaskLookIdle(9)
---	actor:addAiTaskPlayerPanic(5, 5, 500, 40, 40) --玩家逃跑，第2个参数开始是: 逃跑速度, 检测范围, 持续时间, 间隔时间
-	actor:addAiTaskSleep(6, 4000, 1000*20) --游戏里面6小时, 睡1000秒
-end
-
---马
-function F3404_SetAi(actor)
-	actor:setAvoidWater(true) --寻路避水
-	actor:addAiTaskSwimming(0) --游泳
-	actor:addAiTaskFollowDirection(1, 1.1)--寻找路径方块
-	actor:addAiTaskPanic(1, 1.4) --受伤逃跑
-	actor:addAiTaskAtk(1, 0, true, 1.2) --近战攻击
-	actor:addAiMate(2, 0.5) --繁殖
-	actor:addAiTaskTempt(3, 1.0, 229, false)
-	actor:addAiTaskTempt(4, 1.0, 11326, false)
-	actor:addAiTaskTempt(4, 1.0, 12500, false)
-	actor:addAiTaskLookIdle(5, 60) --左右看看
-	actor:addAiTaskWatchClosest(6, 600) --看附近的玩家
-	actor:addAiTaskSleep(5, 4000, 100*20) --游戏里面5小时, 睡100秒
-	actor:addAiTaskEatGrass(6)
-	actor:addAiTaskEatLeaf(6,50, 200)  --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
-	actor:addAITaskEatFlower(6, 50, 200) --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
---	actor:addAiTaskPlayerPanic(5, 5, 500, 40, 40) --玩家逃跑，第2个参数开始是: 逃跑速度, 检测范围, 持续时间, 间隔时间
-end
-function F3404_Interact(mob, player)
-	return TameAnimal_Interact(mob, player, 263, 3422, 10);
-end
-
---小马
-function F3815_Init(mob)
-	mob:setGrowingAge(-24600)
-end
-
-function F3815_SetAi(actor)
-	actor:setAvoidWater(true) --寻路避水
-	actor:addAiTaskSwimming(0) --游泳
-	actor:addAiTaskPanic(1, 1.4) --受伤逃跑
-	actor:addAiTaskTempt(3, 1.0, 229, false)
-	actor:addAiTaskLookIdle(5, 60) --左右看看
-	actor:addAiTaskWatchClosest(6, 600) --看附近的玩家
-	actor:addAiTaskSleep(5, 4000, 100*20) --游戏里面5小时, 睡100秒
-	actor:addAiTaskEatGrass(6)
-	actor:addAiTaskEatLeaf(6,50, 200)  --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
-	actor:addAITaskEatFlower(6, 50, 200) --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
---	actor:addAiTaskPlayerPanic(5, 5, 500, 40, 40) --玩家逃跑，第2个参数开始是: 逃跑速度, 检测范围, 持续时间, 间隔时间
-end
-
-function F3815_Interact(mob, player)
-	--[[
-	local itemid = player:getCurToolID()
-	if  itemid == ITEM_BUCKET then
-		player:shortcutItemUsed();
-		player:playCurToolSound();
-		local num = player:getBackPack():addItem(ITEM_BUCKET_MILK, 1)
-		if num ~= 1 then
-			player:dropItem(ITEM_BUCKET_MILK, 1)
-		end
-		return true
-	end
-	--]]
-	
-	local itemid = player:getCurToolID()
-	if itemid == 12509 and not mob:isAdult() then		-- 瓶装牛奶
-		player:playCurToolSound()
-		player:shortcutItemUsed()
-		if math.random(1,4) == 4 then
-			mob:setGrowingAge(-1)
-		end
-		return true
-	end
-		
-	return false
-end
-
---变异飞鸡驯服
-function F3422_SetAi(actor)
-	actor:addAiTaskSwimming(0)
-	actor:addAiTaskFollowDirection(1, 1.1)--寻找路径方块
-	actor:addAiTaskPanic(1, 2)
-	actor:setOxygenNeed(false) -- 是否需要氧气
-	
-	actor:addAiTaskTempt(3, 1.0, 263, false)--被星光孢子种子吸引
-	
-end
-
---野猫
-function F3425_SetAi(actor)
-	actor:setAvoidWater(true) --寻路避水
-	actor:setCanRideByPlayer(false);
-	actor:addAiTaskSwimming(1) --游泳
-	actor:addAiTaskFollowDirection(1, 1.1)--寻找路径方块
-	actor:addAITargetFollowingPlayer(3, 10, false, 1); --第二个参数是每tick首次查找玩家的概率, 第三个是是否可视当遮挡的时候就不跟踪了，第四个是跟随的速度
---	actor:addAiTaskPlayerPanic(5, 12, 500, 40, 40) --玩家逃跑，第2个参数开始是: 逃跑速度, 检测范围, 持续时间, 间隔时间
-	actor:addAiTaskSit(2) --坐下
-	actor:addAiTaskTargetOnwnerHurtee(3) --主人被打帮忙
-	actor:addAiTaskTargetOnwnerHurter(3) --主人攻击帮忙
-	actor:addAiTaskTargetHurtee(3, true) --自己被打反击
-	actor:addAiLeapAtTarget(4, 40.0, 200, 400) --跳跃攻击
-	actor:addAiTaskAtk(4, 0, true, 1.0) --近战攻击
-	actor:addAiMate(2, 1.0) --繁殖
-	actor:addAiTaskFollowOwner(6, 2.0, 1000,200) --跟随主人
-	actor:addAiTaskBeg(7, 12520, 800) --喜欢食物
-	actor:addAiTaskWatchClosest(9, 600) --看附近的玩家
-	actor:addAiTaskWander(10, 1.0, 60) --闲逛
-	actor:addAiTaskLookIdle(10, 60) --左右看看
-	actor:addAiTaskTempt(4, 1.25, 12520, false)--被鱼吸引
-	actor:addAiTaskTempt(4, 1.25, 12524, false)--被鱼吸引
-	actor:addAiTaskTargetSpecificEntity(2, 3407, 10) --攻击狼（混乱弓手）
-end
-
---tame_item: 用于驯服的物品
---tamed_mob: 驯服后的mob id
---tame_prob: 1/tame_prob的概率会驯服
-function TameAnimal_Interact(mob, player, tame_item, tamed_mob, tame_prob)
-	local itemid = player:getCurToolID()
-	if itemid ~= tame_item then return false end
-
-	local itemused = (mob:onFeed(itemid)==1)
-	if not mob:getAngry() then
-		if math.random(1,tame_prob) == 1  then
-			mob:mobTamed(player:getUin(), tamed_mob)
-			if tamed_mob == 3425 or tamed_mob == 3426 or tamed_mob == 3410 or tamed_mob == 3415 then
-				TamedAnimal_RequestReview = 3;
-			end
-		else	
-			mob:playTameEffect(false)
-		end
-		itemused = true
-	end
-
-	if itemused then player:shortcutItemUsed() end
-	return true
-end
-
-function F3425_Interact(mob, player)
-	local itemid = player:getCurToolID()
-	if mob:getTamed() then
-		if itemid >= 11501 and itemid <= 11514 then
-			color = itemid - 11500
-			if mob:getCollarColor() ~= color  then
-				player:shortcutItemUsed()
-				mob:setCollarColor(color)
-				return true
-			end
-		end
-		
-		if  mob:getTamedOwnerID() == player:getUin() and (0 == mob:isBreedItem(itemid))  then
-			mob:setAISitting(not mob:getSitting())
-			return true
-		end
-	end
-	
-	return TameAnimal_Interact(mob, player, 12520, 3426, 3);
-end	
-
---猫
-function F3426_SetAi(actor)
-	--寻路是否要避水
-	actor:setAvoidWater(true)
-	--参数 优先级，设置了这个ai表示会游泳
-	actor:addAITaskToppleOver(0)
-	actor:addAITaskSitbyItem(0, 2)
-	actor:addAiTaskSwimming(1)
-	actor:addAiTaskFollowDirection(1, 1.1)--寻找路径方块
-	actor:addAiLeapAtTarget(3, 40.0, 200, 400)
-	--参数 优先级，被攻击对象的类型，是否追踪,速度因子
-	actor:addAiTaskAtk(4, 0, true, 2.0)
-	actor:addAiTaskFollowOwner(5, 2.0, 1000,200)
-	actor:addAiMate(6, 1.0)
-	actor:addAiTaskWander(7, 1.0)
-	--参数 优先级，喜欢的食物，距离
-	actor:addAiTaskBeg(8, 12520, 800)
-	actor:addAiTaskWatchClosest(9, 600)
-	actor:addAiTaskLookIdle(9)
-	actor:addAiTaskTargetOnwnerHurtee(1)
-	actor:addAiTaskTargetOnwnerHurter(2)
-	actor:addAiTaskTargetHurtee(3, true)
-	actor:setAvoidSun(true)
-end
-
-function F3426_Interact(mob, player)
-	local itemid = player:getCurToolID()
-	if mob:getTamed() then
-		if itemid ~= 0 then
-			if mob:isBreedItem(itemid)>0 and mob:getAttrib():getHP() < mob:getAttrib():getMaxHP()  then
-				mob:getAttrib():addHP(DefMgr:getFoodDef(itemid).HealAmount)
-				player:shortcutItemUsed()
-				return  true
-			elseif 	itemid > 11500 and itemid <= 11514  then
-				color = itemid - 11500
-				if mob:getCollarColor() ~= color  then
-					player:shortcutItemUsed()
-					mob:setCollarColor(color)
-					return true
-				end
-			end
-		end
-		if  mob:getTamedOwnerID() == player:getUin() and (0 == mob:isBreedItem(itemid))  then
-			if (player:getFlagBit(16) == false and not mob:getAIToppleOver()) or mob:getAIToppleOver() then
-				mob:setAIToppleOver(not mob:getAIToppleOver())
-			end
-			return true
-		end	
-	end
-	
-	return false
-end	
-
---小猫
-function F3816_Init(mob)
-	mob:setGrowingAge(-24600)
-end
-
-function F3815_SetAi(actor)
-	actor:setAvoidWater(true) --寻路避水
-	actor:addAiTaskSwimming(0) --游泳
-	actor:addAiTaskPanic(1, 1.4) --受伤逃跑
-	actor:addAiTaskTempt(3, 1.0, 229, false)
-	actor:addAiTaskLookIdle(5, 60) --左右看看
-	actor:addAiTaskWatchClosest(6, 600) --看附近的玩家
-end
-
-function F3815_Interact(mob, player)
-	--[[
-	local itemid = player:getCurToolID()
-	if  itemid == ITEM_BUCKET then
-		player:shortcutItemUsed();
-		player:playCurToolSound();
-		local num = player:getBackPack():addItem(ITEM_BUCKET_MILK, 1)
-		if num ~= 1 then
-			player:dropItem(ITEM_BUCKET_MILK, 1)
-		end
-		return true
-	end
-	--]]
-	
-	local itemid = player:getCurToolID()
-	if itemid == 12509 and not mob:isAdult() then		-- 瓶装牛奶
-		player:playCurToolSound()
-		player:shortcutItemUsed()
-		if math.random(1,4) == 4 then
-			mob:setGrowingAge(-1)
-		end
-		return true
-	end
-		
-	return false
-end
-
---蝙蝠
-function F3427_SetAi(actor)
-    actor:addAICeilingAtk(0, 200)   --第二个参数是蜘蛛爬到人头上停留的时间
-	actor:addAIGoCeiling(1, 1) --第二个是每tick概率判断一下在地上走的蜘蛛是否需要爬上天花板。
-	actor:addAiTaskTargetHurtee(1, false) --自己被打反击
-	actor:addAiTaskTargetNearest(2, 0, true, 0.0)
-	actor:addAiTaskWizardFly(5, 50, 16, 4, 2000);--第二个是多少个tick寻路一次，第三个是高度最高限制，第四个是高度最低限制，第五个范围限制
 end
 
 --地心人
@@ -1675,17 +1312,6 @@ function F3501_SetAi(actor)
 	actor:addAiTaskLookIdle(3)
 	actor:addAIHoldMonster(0, 3102, 800);
 	actor:addAIHoldMonster(0, 3109, 800);
-	actor:addAIHoldMonster(0, 100, 8100);
-	actor:addAIHoldMonster(0, 101, 8100);
-	actor:addAIHoldMonster(0, 104, 800);
-	actor:setImmuneToFire(2)
-	actor:addAiTaskRide(0,3107, 3000) --第二个参数要骑上的怪物id，第三个参数是距离单位厘米
-	actor:addAiTaskTargetSpecificEntity(2, 3121, 10) --攻击生物（稻草人）
-	--免疫火焰伤害
-	actor:addAiTaskSleep(5, 4000, 100*20) --游戏里面5小时, 睡100秒
-	actor:addAiTaskEatGrass(6)
-	actor:addAiTaskEatLeaf(6,50, 200)  --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
-	actor:addAITaskEatFlower(6, 50, 200) --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
 end
 
 
@@ -1755,14 +1381,8 @@ end
 
 --稻草人
 function F3121_SetAi(actor)
-	actor:setAvoidWater(true) --寻路避水
-	actor:addAiTaskSwimming(0) --游泳
 	actor:addAiTaskFollowDirection(1, 1.1)--寻找路径方块
-	actor:addAiTaskPanic(1, 1.5) --受伤逃跑
-	actor:addAiTaskSleep(5, 4000, 100*20) --游戏里面5小时, 睡100秒
-	actor:addAiTaskEatGrass(6)
-	actor:addAiTaskEatLeaf(6,50, 200)  --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
-	actor:addAITaskEatFlower(6, 50, 200) --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
+	actor:addAiTaskTempt(3, 1.0, 300, false)
 end
 
 --地底人
@@ -1779,10 +1399,6 @@ function F3130_SetAi(actor)
 	actor:addAiTaskTargetNearest(2, 0, true, 0.0)
 	actor:setImmuneToFire(2)
 	--免疫火焰伤害
-	actor:addAiTaskSleep(5, 4000, 100*20) --游戏里面5小时, 睡100秒
-	actor:addAiTaskEatGrass(6)
-	actor:addAiTaskEatLeaf(6,50, 200)  --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
-	actor:addAITaskEatFlower(6, 50, 200) --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
 end
 
 --硫磺箭手
@@ -1800,13 +1416,7 @@ function F3131_SetAi(actor)
 	--参数  优先级，概率 0表示忽略，是否检查可见
 	actor:addAiTaskTargetNearest(2, 0, true, 0.0)
 	actor:setImmuneToFire(2)
-	actor:setImmuneToFire(2)
-	--免疫火焰伤害
 	actor:addAiTaskTargetSpecificEntity(2, 3121, 10) --攻击生物（稻草人）
-	actor:addAiTaskSleep(5, 4000, 100*20) --游戏里面5小时, 睡100秒
-	actor:addAiTaskEatGrass(6)
-	actor:addAiTaskEatLeaf(6,50, 200)  --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
-	actor:addAITaskEatFlower(6, 50, 200) --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
 end
 
 --混乱箭手
@@ -1824,218 +1434,9 @@ function F3132_SetAi(actor)
 	--参数  优先级，概率 0表示忽略，是否检查可见
 	actor:addAiTaskTargetNearest(2, 0, true, 0.0)
 	actor:setImmuneToFire(2)
-	--免疫火焰伤害
 	actor:addAiTaskTargetSpecificEntity(2, 3121, 10) --攻击生物（稻草人）
-	actor:addAiTaskSleep(5, 4000, 100*20) --游戏里面5小时, 睡100秒
-	actor:addAiTaskEatGrass(6)
-	actor:addAiTaskEatLeaf(6,50, 200)  --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
-	actor:addAITaskEatFlower(6, 50, 200) --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
 end
 
---僵尸猪人
-function F3060_SetAi(actor)
-	actor:setOxygenNeed(false) -- 是否需要氧气
-	actor:addAiTaskSwimming(0)
-	actor:addAiTaskFollowDirection(1, 1.1)--寻找路径方块
-	actor:addAiTaskBreakDoor(1)
-	--actor:addAiTaskMoveTowardsRestriction(4, 1.0)
-	actor:addAiTaskWander(6, 1.0)
-	actor:addAiTaskWatchClosest(7, 800)
-	actor:addAiTaskLookIdle(7)
-	actor:addAiTaskTargetHurtee(1, true)
-	actor:addAiTaskTargetNearest(2, 0, true, 0.0)
-	actor:setImmuneToFire(2)
-	actor:addAiTaskTargetHurtee(1, true) --自己被打反击
-	actor:addAiLeapAtTarget(4, 40.0, 200, 400) --跳跃攻击
-	actor:addAiTaskWatchClosest(9, 600) --看附近的玩家
-	actor:addAiTaskWander(10, 1.0, 60) --闲逛
-	actor:addAiTaskLookIdle(10, 60) --左右看看
-	actor:addAiTaskAtk(2, 0, false, 1.0)
-	--免疫火焰伤害
-end
-
---史萌萌
-function F3062_SetAi(actor)
-	actor:addAiTaskSwimming(0)
-	actor:addAiTaskFollowDirection(1, 1.1)--寻找路径方块
-	actor:addAiTaskBreakDoor(1)
-	--actor:addAiTaskMoveTowardsRestriction(4, 1.0)
-	actor:addAiTaskWander(6, 1.0)
-	actor:addAiTaskWatchClosest(7, 800)
-	actor:addAiTaskLookIdle(7)
-	actor:addAiTaskTargetHurtee(1, true)
-	actor:addAiTaskTargetNearest(2, 0, true, 0.0)
-	actor:setImmuneToFire(2)
-	actor:addAiTaskWatchClosest(9, 600) --看附近的玩家
-	actor:addAiLeapAtTarget(4, 40.0, 200, 400) --跳跃攻击
-	actor:addAiTaskWander(10, 1.0, 60) --闲逛
-	actor:addAiTaskLookIdle(10, 60) --左右看看
-	actor:addAiTaskAtk(2, 0, false, 1.0)
-	actor:setImmuneToFire(2)
-	--免疫火焰伤害
-	actor:addAiTaskTargetSpecificEntity(2, 3070, 10) --攻击生物（铁傀儡）
-end
-
---蘑菇牛
-function F3063_SetAi(actor)
-	actor:setAvoidWater(true)
-	actor:addAiTaskSwimming(0)
-	actor:addAiTaskFollowDirection(1, 1.1)--寻找路径方块
-	actor:addAiTaskPanic(1, 2.0)
-	actor:addAiMate(2, 1.2)
-	actor:addAiTaskMilking(3)
-	actor:addAiLoggerHeads(4, 0.8, 12578)
-	actor:addAiTaskTempt(5, 1.25, 229, false)
-	actor:addAiTaskTempt(6, 1.25, 227, false)--被小红菇吸引
-	actor:addAiTaskFollowParent(6, 1.25)
-	actor:addAiTaskWander(7, 1.0)
-	actor:addAiTaskWatchClosest(8, 600)
-	actor:addAiTaskLookIdle(9)
---	actor:addAiTaskPlayerPanic(5, 5, 500, 40, 40) --玩家逃跑，第2个参数开始是: 逃跑速度, 检测范围, 持续时间, 间隔时间
-end
-
-function F3063_Interact(mob, player)
-	local itemid = player:getCurToolID()
-	--local ids = {11311};
-	
-	if itemid == ITEM_SMALL_GLASS_BOTTLE then
-		if mob:getFlagBit(ACTORFLAG_AI_MILKING) then
-			if mob:getMilkingTimes() > 0 then
-				player:playCurToolSound()
-				player:shortcutItemUsed()
-				mob:setMilkingTimes(mob:getMilkingTimes()-1)
-				local num = player:getBackPack():addItem(ITEM_BOTTLED_MILK, 1)
-				if num ~= 1 then
-					player:dropItem(ITEM_BOTTLED_MILK, 1)
-				end
-			else			
-				mob:playBodyEffect(BODYFX_FORBIDDEN)
-				mob:stopBodyEffect(BODYFX_MILKING)
-			end
-		else
-			mob:playBodyEffect(BODYFX_AI_NEEDREEDS)
-		end
-		return true
-	--[[elseif itemid == 227 then		-- 小红菇
-		local result = ids[math.random(1)];
-		if math.random(10)==1 then
-			mob:dropItem(result, 1);
-			mob:playSound("misc.fart", 1.0, 1.0);
-		end	
-		player:shortcutItemUsed();
-		return true
-		
-		--mob:playInteractionEffect();
-		--]]
-		
-	elseif itemid == 228 then		-- 甘蔗
-		if not mob:getFlagBit(ACTORFLAG_AI_MILKING) then
-			player:playCurToolSound()
-			player:shortcutItemUsed()
-		end
-		return true
-	end
-	
-	return false
-end
-
---僵尸马
-function F3065_SetAi(actor)
-	actor:setAvoidWater(true) --寻路避水
-	actor:addAiTaskSwimming(0) --游泳
-	actor:addAiTaskFollowDirection(1, 1.1)--寻找路径方块
-	actor:addAiTaskPanic(1, 1.4) --受伤逃跑
-	actor:addAiMate(2, 0.5) --繁殖
-	actor:addAiTaskTempt(4, 1.0, 229, false)
-	actor:addAiTaskLookIdle(5, 60) --左右看看
-	actor:addAiTaskWatchClosest(6, 600) --看附近的玩家
-end
-function F3065_Interact(mob, player)
-	return TameAnimal_Interact(mob, player, 263, 3422, 10);
-end
-
---凋灵
-function F3066_SetAi(actor)
-
-	actor:setOxygenNeed(false) -- 是否需要氧气
-	actor:setAvoidWater(true) --寻路是否要避水	
-	actor:addAiTaskSwimming(1)
-	actor:addAiTaskFollowDirection(1, 1.1)--寻找路径方块
-	actor:addAiTaskLookIdle(5, 60) --左右看看
-	actor:addAiTaskWatchClosest(6, 600) --看附近的玩家
-	actor:addAiTaskProjectileAttack(4, 1.0, 80, 60, 1500,15070,1,0,1) --发射投射物（炸弹）
-	actor:addAiTaskTargetNearest(2, 0, true, 0.0)
-	actor:addAiTaskRandFly(3, 50, 16, 3000); --随机飞行
-	actor:setImmuneToFire(2)
-	--免疫火焰伤害
-end
-
---鸟
-function F3067_SetAi(actor)
-	actor:setAvoidWater(true) --寻路避水
-	actor:addAiTaskSwimming(0) --游泳
-	actor:addAiTaskFollowDirection(1, 1.1)--寻找路径方块
-	actor:addAiTaskPanic(1, 1.4) --受伤逃跑
-	actor:addAiTaskLookIdle(5, 60) --左右看看
-	actor:addAiTaskWatchClosest(6, 600) --看附近的玩家
-	actor:addAiTaskRandFly(3, 50, 16, 3000); --随机飞行
-	actor:addAiTaskPanic(2, 3.25,0.0001);
-end
-
-function F3067_Init(mob)
-	mob:setAvoidWater(false);
-end
-
---雪傀儡
-function F3068_SetAi(actor)
-	actor:addAiTaskFollowDirection(1, 1.1)--寻找路径方块
-    actor:addAiTaskTargetHurtee(1, true) --被攻击后反击
-	actor:addAiTaskWander(4, 1.0, 60) --闲逛
-	actor:addAiTaskLookIdle(5, 60) --左右看看
-	actor:addAiTaskWatchClosest(6, 600) --看附近玩家
-    --actor:addAiTaskArrowAttack(4, 1.0, 80, 60, 1500, true)--最后一个参数是是否在追击玩家的过程中寻找障碍躲避
-	actor:addAiTaskProjectileAttack(4, 1.0, 80, 60, 1500,15069,1,0,1)
-	actor:addAiTaskTargetSpecificEntity(2, 3101, 10)
-	actor:addAiTaskTargetSpecificEntity(2, 3102, 10)
-	actor:addAiTaskTargetSpecificEntity(2, 3105, 10)
-	actor:addAiTaskTargetSpecificEntity(2, 3106, 10)
-	actor:addAiTaskTargetSpecificEntity(2, 3107, 10)
-	actor:addAiTaskTargetSpecificEntity(2, 3108, 10)
-end
-function F3068_Interact(mob, player)
-	return TameAnimal_Interact(mob, player, 122, 3068, 6);
-end
-
---大白
-function F3069_SetAi(actor)
-	actor:setAvoidWater(true) --寻路避水
-	actor:addAiTaskSwimming(0) --游泳
-	actor:addAiTaskFollowDirection(1, 1.1)--寻找路径方块
-	actor:addAiTaskAtk(1, 0, true, 1.2) --近战攻击
-	actor:addAiTaskTargetHurtee(1, true) --被攻击后反击
-	actor:addAiTaskWander(4, 1.0, 60) --闲逛
-	actor:addAiTaskLookIdle(5, 60) --左右看看
-	actor:addAiTaskWatchClosest(6, 600) --看附近玩家
-end
-
---铁傀儡
-function F3070_SetAi(actor)
-	actor:setAvoidWater(true) --寻路避水
-	actor:addAiTaskSwimming(0) --游泳
-	actor:addAiTaskFollowDirection(1, 1.1)--寻找路径方块
-	actor:addAiTaskAtk(1, 0, true, 1.2) --近战攻击
-	actor:addAiTaskTargetHurtee(1, true) --被攻击后反击
-	actor:addAiTaskWander(4, 1.0, 60) --闲逛
-	actor:addAiTaskLookIdle(5, 60) --左右看看
-	actor:addAiTaskWatchClosest(6, 600) --看附近玩家
-	actor:addAiTaskTargetSpecificEntity(2, 3101, 10) --攻击生物（野人）
-	actor:addAiTaskTargetSpecificEntity(2, 3102, 10) --攻击生物（野萌宝）
-	actor:addAiTaskTargetSpecificEntity(2, 3105, 10) --攻击生物（野人投手）
-	actor:addAiTaskTargetSpecificEntity(2, 3107, 10) --攻击生物（大眼蛛）
-	actor:addAiTaskTargetSpecificEntity(2, 3108, 10) --攻击生物（洞穴蜘蛛）
-	actor:addAiTaskTargetSpecificEntity(2, 3062, 10) --攻击生物（史萌萌）
-	actor:addAiTaskTargetSpecificEntity(2, 3066, 10) --攻击生物（凋零）
-end
 
 --企鹅
 function F3409_SetAi(actor)
@@ -2053,10 +1454,6 @@ function F3409_SetAi(actor)
 	actor:addAiTaskWander(7, 1.0)
 	actor:addAiTaskWatchClosest(8, 600)
 	actor:addAiTaskLookIdle(9)
-	actor:addAiTaskSleep(5, 4000, 100*20) --游戏里面5小时, 睡100秒
-	actor:addAiTaskEatGrass(6)
-	actor:addAiTaskEatLeaf(6,50, 200)  --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
-	actor:addAITaskEatFlower(6, 50, 200) --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
 	
 end
 
@@ -2075,10 +1472,6 @@ function F3819_SetAi(actor)
 	actor:addAiTaskWander(5, 1.0)
 	actor:addAiTaskWatchClosest(6, 600)
 	actor:addAiTaskLookIdle(7)
-	actor:addAiTaskSleep(5, 4000, 100*20) --游戏里面5小时, 睡100秒
-	actor:addAiTaskEatGrass(6)
-	actor:addAiTaskEatLeaf(6,50, 200)  --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
-	actor:addAITaskEatFlower(6, 50, 200) --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
 end
 
 function F3819_OnFall(mob, fall)
@@ -2099,10 +1492,6 @@ function F3414_SetAi(actor)
 	actor:addAiTaskWatchClosest(6, 600) --看附近玩家
 	actor:addAiMate(2, 0.5)
 	actor:addAiTaskBeg(7, 12500, 600) --喜欢食物
-	actor:addAiTaskSleep(5, 4000, 100*20) --游戏里面5小时, 睡100秒
-	actor:addAiTaskEatGrass(6)
-	actor:addAiTaskEatLeaf(6,50, 200)  --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
-	actor:addAITaskEatFlower(6, 50, 200) --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
 end
 function F3414_Interact(mob, player)
 	return TameAnimal_Interact(mob, player, 12576, 3415, 6);
@@ -2119,10 +1508,6 @@ function F3415_SetAi(actor)
 	actor:addAiTaskLookIdle(5, 60) --左右看看
 	actor:addAiTaskWatchClosest(6, 600) --看附近的玩家
 	actor:addAiTaskBeg(7, 12500, 600) --喜欢食物
-	actor:addAiTaskSleep(5, 4000, 100*20) --游戏里面5小时, 睡100秒
-	actor:addAiTaskEatGrass(6)
-	actor:addAiTaskEatLeaf(6,50, 200)  --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
-	actor:addAITaskEatFlower(6, 50, 200) --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
 end
 
 --北极熊
@@ -2138,10 +1523,6 @@ function F3405_SetAi(actor)
 	actor:addAiTaskLookIdle(5, 60) --左右看看
 	actor:addAiTaskWatchClosest(6, 600) --看附近的玩家
 	actor:addAiTaskBeg(7, 12524, 600) --喜欢食物
-	actor:addAiTaskSleep(5, 4000, 100*20) --游戏里面5小时, 睡100秒
-	actor:addAiTaskEatGrass(6)
-	actor:addAiTaskEatLeaf(6,50, 200)  --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
-	actor:addAITaskEatFlower(6, 50, 200) --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
 end
 
 
@@ -2158,10 +1539,6 @@ function F3406_SetAi(actor)
 	actor:addAiTaskLookIdle(5, 60) --左右看看
 	actor:addAiTaskWatchClosest(6, 600) --看附近的玩家
 	actor:addAiTaskBeg(7, 12543, 600) --喜欢食物
-	actor:addAiTaskSleep(5, 4000, 100*20) --游戏里面5小时, 睡100秒
-	actor:addAiTaskEatGrass(6)
-	actor:addAiTaskEatLeaf(6,50, 200)  --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
-	actor:addAITaskEatFlower(6, 50, 200) --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
 end
 
 
@@ -2177,10 +1554,6 @@ function F3410_SetAi(actor)
 	actor:addAiTaskWatchClosest(5, 600) --看附近的玩家
 	actor:addAiTaskLookIdle(6, 60) --左右看看
 	actor:addAiTaskBeg(7, 12508, 600) --喜欢食物
-	actor:addAiTaskSleep(5, 4000, 100*20) --游戏里面5小时, 睡100秒
-	actor:addAiTaskEatGrass(6)
-	actor:addAiTaskEatLeaf(6,50, 200)  --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
-	actor:addAITaskEatFlower(6, 50, 200) --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
 end
 
 --野生北极熊
@@ -2196,10 +1569,6 @@ function F3412_SetAi(actor)
 	actor:addAiTaskLookIdle(5, 60) --左右看看
 	actor:addAiTaskWatchClosest(6, 600) --看附近玩家
 	actor:addAiTaskBeg(7, 12524, 600) --喜欢食物
-	actor:addAiTaskSleep(5, 4000, 100*20) --游戏里面5小时, 睡100秒
-	actor:addAiTaskEatGrass(6)
-	actor:addAiTaskEatLeaf(6,50, 200)  --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
-	actor:addAITaskEatFlower(6, 50, 200) --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
 end
 function F3412_Interact(mob, player)
 	return TameAnimal_Interact(mob, player, 12524, 3405, 20);
@@ -2224,10 +1593,6 @@ function F3413_SetAi(actor)
 	actor:addAiTaskLookIdle(6, 60) --左右看看
 	actor:addAiTaskWatchClosest(7, 1800) --看附近玩家
 	actor:addAiTaskBeg(8, 12543, 600) --喜欢食物
-	actor:addAiTaskSleep(5, 4000, 100*20) --游戏里面5小时, 睡100秒
-	actor:addAiTaskEatGrass(6)
-	actor:addAiTaskEatLeaf(6,50, 200)  --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
-	actor:addAITaskEatFlower(6, 50, 200) --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
 end
 
 function F3413_Interact(mob, player)
@@ -2245,10 +1610,6 @@ function F3411_SetAi(actor)
 	actor:addAiTaskLookIdle(3, 60) --左右看看
 	actor:addAiTaskWatchClosest(4, 600) --看附近玩家
 	actor:addAiTaskBeg(7, 12508, 600) --喜欢食物
-	actor:addAiTaskEatGrass(6)
-	actor:addAiTaskEatLeaf(6,50, 200)  --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
-	actor:addAITaskEatFlower(6, 50, 200) --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
-	actor:addAiTaskSleep(5, 4000, 100*20) --游戏里面5小时, 睡100秒
 end
 
 function F3411_Interact(mob, player)
@@ -2270,10 +1631,6 @@ function F3820_SetAi(actor)
 	actor:addAiTaskWander(5, 1.0, 60)
 	actor:addAiTaskWatchClosest(5, 600)
 	actor:addAiTaskLookIdle(5, 60)
-	actor:addAiTaskSleep(5, 4000, 100*20) --游戏里面5小时, 睡100秒
-	actor:addAiTaskEatGrass(6)
-	actor:addAiTaskEatLeaf(6,50, 200)  --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
-	actor:addAITaskEatFlower(6, 50, 200) --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
 	
 end
 
@@ -2300,10 +1657,6 @@ function F3818_SetAi(actor)
 	actor:addAiTaskWander(4, 1.0, 60)
 	actor:addAiTaskWatchClosest(4, 600)
 	actor:addAiTaskLookIdle(4, 60)
-	actor:addAiTaskEatGrass(6)
-	actor:addAiTaskEatLeaf(6,50, 200)  --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
-	actor:addAITaskEatFlower(6, 50, 200) --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
-	actor:addAiTaskSleep(5, 4000, 100*20) --游戏里面5小时, 睡100秒
 end
 
 --小鸵鸟
@@ -2316,21 +1669,18 @@ function F3817_SetAi(actor)
 	actor:addAiTaskWander(5, 1.0, 60)
 	actor:addAiTaskWatchClosest(5, 600)
 	actor:addAiTaskLookIdle(5, 60)
-	actor:addAiTaskSleep(5, 4000, 100*20) --游戏里面5小时, 睡100秒
-	actor:addAiTaskEatGrass(6)
-	actor:addAiTaskEatLeaf(6,50, 200)  --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
-	actor:addAITaskEatFlower(6, 50, 200) --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
 end
 
 --化石龙初阶
 function F3430_SetAi(actor)
 	actor:setAvoidWater(true) --寻路避水
 	actor:addAiTaskSwimming(0) --游泳
-	actor:addAiTaskFollowDirection(1, 1.1)--寻找路径方块
-	actor:addAiTaskPanic(1, 1.2) --受伤逃跑
-	actor:addAiTaskTempt(2, 1.2, 11302, false)
-	actor:addAiTaskWatchClosest(3, 600) --看附近的玩家
-	actor:addAiTaskLookIdle(4, 60) --左右看看
+	actor:addAiTaskTargetHurtee(1, true) --受到伤害反击
+	actor:addAiLeapAtTarget(2, 50.0, 200, 500) --跳跃攻击
+	actor:addAiTaskAtk(3, 0, true, 1.2) --近战攻击
+	actor:addAiTaskTempt(4, 1.2, 11302, false)
+	actor:addAiTaskWatchClosest(5, 600) --看附近的玩家
+	actor:addAiTaskLookIdle(6, 60) --左右看看
 end
 
 --化石龙Ⅰ
@@ -2447,13 +1797,6 @@ function F3600_Interact(mob, player)
 	return false;
 end	
 
---巨型咕噜水母
-function F3601_SetAi(actor)
-	actor:addAiTaskRandSwim(2, 25);
-	actor:addAiTaskFearPlayer(2, 400, 2);
-	actor:addAiTaskFishBeg(1, -1, 800, false);
-	actor:addAiTaskTargetHurtee(1, true);
-end
 
 --深海鱼
 function F3602_SetAi(actor)
@@ -2479,13 +1822,6 @@ function F3602_Interact(mob, player)
  	--TameAnimal_Interact(mob, player, 12524, 3405, 20);
 	return false;
 end	
-
---乌贼
-function F3603_SetAi(actor)
-	actor:addAiTaskRandSwim(2, 100);
-	actor:addAiTaskFishAttack(1, true, 1.5);
-	actor:addAiTaskTargetHurtee(1, true)
-end
 
 --白色小鱼
 function F3604_SetAi(actor)
@@ -2866,46 +2202,6 @@ function F3850_Init(mob)
 	mob:setAvoidWater(false);
 end
 
---小乌贼
-function F3851_SetAi(actor)
-	actor:addAiTaskRandSwim(2, 25);
-end
-
-function F3851_Init(mob)
-	mob:setAvoidWater(false);
-end
-
---深海鱼苗
-function F3852_SetAi(actor)
-	actor:addAiTaskRandSwim(2, 25);
-end
-
-function F3852_Init(mob)
-	mob:setAvoidWater(false);
-end
-
---巨型咕噜水母幼崽
-function F3853_SetAi(actor)
-	actor:addAiTaskRandSwim(2, 25);
-end
-
-function F3853_Init(mob)
-	mob:setAvoidWater(false);
-end
-
---小型海盗船
-function F3225_SetAi(actor)
-    actor:addAiTaskRandSwim(2, 25);        -- 随机游泳，间隔2秒，范围25
-	actor:addAiTaskFollowDirection(1, 1.1)--寻找路径方块
-    actor:addAiTaskTargetHurtee(1, true) --被攻击后反击
-	actor:addAiTaskWander(4, 1.0, 60) --闲逛
-	actor:addAiTaskLookIdle(5, 60) --左右看看
-	actor:addAiTaskWatchClosest(6, 600) --看附近玩家
-    --actor:addAiTaskArrowAttack(4, 1.0, 80, 60, 1500, true)--最后一个参数是是否在追击玩家的过程中寻找障碍躲避
-    actor:addAiTaskWizardFly(5, 50, 16, 4, 2000);--第二个是多少个tick寻路一次，第三个是高度最高限制，第四个是高度最低限制，第五个范围限制
-	actor:addAiTaskProjectileAttack(4, 1.0, 80, 60, 1500,15071,1,0,1) --发射投射物（炸弹）
-end
-
 --陆行鸟1
 function F3439_SetAi(actor)
 	actor:setAvoidWater(true) --寻路避水
@@ -2933,12 +2229,226 @@ function F3441_SetAi(actor)
 	actor:addAiTaskLookIdle(4, 60) --左右看看
 end
 
+--猫咪坐骑1
+function F3454_SetAi(actor)
+	actor:setAvoidWater(true) --寻路避水
+	actor:addAiTaskSwimming(0) --游泳
+	actor:addAiTaskPanic(1, 1.2) --受伤逃跑
+	actor:addAiTaskWatchClosest(3, 600) --看附近的玩家
+	actor:addAiTaskLookIdle(4, 60) --左右看看
+end
+
+--猫咪坐骑2
+function F3455_SetAi(actor)
+	actor:setAvoidWater(true) --寻路避水
+	actor:addAiTaskSwimming(0) --游泳
+	actor:addAiTaskPanic(1, 1.2) --受伤逃跑
+	actor:addAiTaskWatchClosest(3, 600) --看附近的玩家
+	actor:addAiTaskLookIdle(4, 60) --左右看看
+end
+
+--猫咪坐骑3
+function F3456_SetAi(actor)
+	actor:setAvoidWater(true) --寻路避水
+	actor:addAiTaskSwimming(0) --游泳
+	actor:addAiTaskPanic(1, 1.2) --受伤逃跑
+	actor:addAiTaskWatchClosest(3, 600) --看附近的玩家
+	actor:addAiTaskLookIdle(4, 60) --左右看看
+end
+
+--天马坐骑1
+function F3457_SetAi(actor)
+	actor:setAvoidWater(true) --寻路避水
+	actor:addAiTaskSwimming(0) --游泳
+	actor:addAiTaskPanic(1, 1.2) --受伤逃跑
+	actor:addAiTaskWatchClosest(3, 600) --看附近的玩家
+	actor:addAiTaskLookIdle(4, 60) --左右看看
+end
+
+--天马坐骑2
+function F3458_SetAi(actor)
+	actor:setAvoidWater(true) --寻路避水
+	actor:addAiTaskSwimming(0) --游泳
+	actor:addAiTaskPanic(1, 1.2) --受伤逃跑
+	actor:addAiTaskWatchClosest(3, 600) --看附近的玩家
+	actor:addAiTaskLookIdle(4, 60) --左右看看
+end
+
+--天马坐骑3
+function F3459_SetAi(actor)
+	actor:setAvoidWater(true) --寻路避水
+	actor:addAiTaskSwimming(0) --游泳
+	actor:addAiTaskPanic(1, 1.2) --受伤逃跑
+	actor:addAiTaskWatchClosest(3, 600) --看附近的玩家
+	actor:addAiTaskLookIdle(4, 60) --左右看看
+end
+
+--仓鼠坐骑1
+function F3460_SetAi(actor)
+	actor:setAvoidWater(true) --寻路避水
+	actor:addAiTaskSwimming(0) --游泳
+	actor:addAiTaskPanic(1, 1.2) --受伤逃跑
+	actor:addAiTaskWatchClosest(3, 600) --看附近的玩家
+	actor:addAiTaskLookIdle(4, 60) --左右看看
+end
+
+--仓鼠坐骑2
+function F3461_SetAi(actor)
+	actor:setAvoidWater(true) --寻路避水
+	actor:addAiTaskSwimming(0) --游泳
+	actor:addAiTaskPanic(1, 1.2) --受伤逃跑
+	actor:addAiTaskWatchClosest(3, 600) --看附近的玩家
+	actor:addAiTaskLookIdle(4, 60) --左右看看
+end
+
+--仓鼠坐骑3
+function F3462_SetAi(actor)
+	actor:setAvoidWater(true) --寻路避水
+	actor:addAiTaskSwimming(0) --游泳
+	actor:addAiTaskPanic(1, 1.2) --受伤逃跑
+	actor:addAiTaskWatchClosest(3, 600) --看附近的玩家
+	actor:addAiTaskLookIdle(4, 60) --左右看看
+end
+
+--魔龙坐骑1
+function F3469_SetAi(actor)
+	actor:setAvoidWater(true) --寻路避水
+	actor:addAiTaskSwimming(0) --游泳
+	actor:addAiTaskPanic(1, 1.2) --受伤逃跑
+	actor:addAiTaskWatchClosest(3, 600) --看附近的玩家
+	actor:addAiTaskLookIdle(4, 60) --左右看看
+end
+
+--魔龙坐骑2
+function F3470_SetAi(actor)
+	actor:setAvoidWater(true) --寻路避水
+	actor:addAiTaskSwimming(0) --游泳
+	actor:addAiTaskPanic(1, 1.2) --受伤逃跑
+	actor:addAiTaskWatchClosest(3, 600) --看附近的玩家
+	actor:addAiTaskLookIdle(4, 60) --左右看看
+end
+
+--魔龙坐骑3
+function F3471_SetAi(actor)
+	actor:setAvoidWater(true) --寻路避水
+	actor:addAiTaskSwimming(0) --游泳
+	actor:addAiTaskPanic(1, 1.2) --受伤逃跑
+	actor:addAiTaskWatchClosest(3, 600) --看附近的玩家
+	actor:addAiTaskLookIdle(4, 60) --左右看看
+end
+
+--月亮坐骑1
+function F3478_SetAi(actor)
+	actor:setAvoidWater(true) --寻路避水
+	actor:addAiTaskSwimming(0) --游泳
+	actor:addAiTaskPanic(1, 1.2) --受伤逃跑
+	actor:addAiTaskWatchClosest(3, 600) --看附近的玩家
+	actor:addAiTaskLookIdle(4, 60) --左右看看
+end
+
+--月亮坐骑2
+function F3479_SetAi(actor)
+	actor:setAvoidWater(true) --寻路避水
+	actor:addAiTaskSwimming(0) --游泳
+	actor:addAiTaskPanic(1, 1.2) --受伤逃跑
+	actor:addAiTaskWatchClosest(3, 600) --看附近的玩家
+	actor:addAiTaskLookIdle(4, 60) --左右看看
+end
+
+--月亮坐骑3
+function F3480_SetAi(actor)
+	actor:setAvoidWater(true) --寻路避水
+	actor:addAiTaskSwimming(0) --游泳
+	actor:addAiTaskPanic(1, 1.2) --受伤逃跑
+	actor:addAiTaskWatchClosest(3, 600) --看附近的玩家
+	actor:addAiTaskLookIdle(4, 60) --左右看看
+end
+--圣诞坐骑1
+function F3483_SetAi(actor)
+	actor:setAvoidWater(true) --寻路避水
+	actor:addAiTaskSwimming(0) --游泳
+	actor:addAiTaskPanic(1, 1.2) --受伤逃跑
+	actor:addAiTaskWatchClosest(3, 600) --看附近的玩家
+	actor:addAiTaskLookIdle(4, 60) --左右看看
+end
+
+--圣诞坐骑2
+function F3484_SetAi(actor)
+	actor:setAvoidWater(true) --寻路避水
+	actor:addAiTaskSwimming(0) --游泳
+	actor:addAiTaskPanic(1, 1.2) --受伤逃跑
+	actor:addAiTaskWatchClosest(3, 600) --看附近的玩家
+	actor:addAiTaskLookIdle(4, 60) --左右看看
+end
+
+--圣诞坐骑3
+function F3485_SetAi(actor)
+	actor:setAvoidWater(true) --寻路避水
+	actor:addAiTaskSwimming(0) --游泳
+	actor:addAiTaskPanic(1, 1.2) --受伤逃跑
+	actor:addAiTaskWatchClosest(3, 600) --看附近的玩家
+	actor:addAiTaskLookIdle(4, 60) --左右看看
+end
+--缤纷幻想1
+function F3486_SetAi(actor)
+	actor:setAvoidWater(true) --寻路避水
+	actor:addAiTaskSwimming(0) --游泳
+	actor:addAiTaskPanic(1, 1.2) --受伤逃跑
+	actor:addAiTaskWatchClosest(3, 600) --看附近的玩家
+	actor:addAiTaskLookIdle(4, 60) --左右看看
+end
+--缤纷幻想2
+function F3487_SetAi(actor)
+	actor:setAvoidWater(true) --寻路避水
+	actor:addAiTaskSwimming(0) --游泳
+	actor:addAiTaskPanic(1, 1.2) --受伤逃跑
+	actor:addAiTaskWatchClosest(3, 600) --看附近的玩家
+	actor:addAiTaskLookIdle(4, 60) --左右看看
+end
+--福牛犇犇1
+function F3488_SetAi(actor)
+	actor:setAvoidWater(true) --寻路避水
+	actor:addAiTaskSwimming(0) --游泳
+	actor:addAiTaskPanic(1, 1.2) --受伤逃跑
+	actor:addAiTaskWatchClosest(3, 600) --看附近的玩家
+	actor:addAiTaskLookIdle(4, 60) --左右看看
+end
+--福牛犇犇2
+function F3489_SetAi(actor)
+	actor:setAvoidWater(true) --寻路避水
+	actor:addAiTaskSwimming(0) --游泳
+	actor:addAiTaskPanic(1, 1.2) --受伤逃跑
+	actor:addAiTaskWatchClosest(3, 600) --看附近的玩家
+	actor:addAiTaskLookIdle(4, 60) --左右看看
+end
+--巨鲸1
+function F3490_SetAi(actor)
+	actor:setAvoidWater(true) --寻路避水
+	actor:addAiTaskPanic(1, 1.2) --受伤逃跑
+	actor:addAiTaskWatchClosest(3, 600) --看附近的玩家
+	actor:addAiTaskLookIdle(4, 60) --左右看看
+end
+--巨鲸2
+function F3491_SetAi(actor)
+	actor:setAvoidWater(true) --寻路避水
+	actor:addAiTaskPanic(1, 1.2) --受伤逃跑
+	actor:addAiTaskWatchClosest(3, 600) --看附近的玩家
+	actor:addAiTaskLookIdle(4, 60) --左右看看
+end
+--巨鲸3
+function F3492_SetAi(actor)
+	actor:setAvoidWater(true) --寻路避水
+	actor:addAiTaskPanic(1, 1.2) --受伤逃跑
+	actor:addAiTaskWatchClosest(3, 600) --看附近的玩家
+	actor:addAiTaskLookIdle(4, 60) --左右看看
+end
 --野生熊猫
 function F3416_SetAi(actor)
 	--寻路是否要避水
 	actor:setAvoidWater(true)
 	--参数 优先级，设置了这个ai表示会游泳
 	actor:addAiTaskSwimming(1)
+	actor:setAiInvulnerableProb(1);--新增ai 1/1概率闪避
 	actor:addAiTaskFollowDirection(1, 1.1)--寻找路径方块
 	actor:addAiLeapAtTarget(3, 40.0, 200, 400)
 	actor:addAITaskSpecialAct(4, 300, 200, ACTORFLAG_AI_EAT)  ----发生概率，动作执行时间，动作类型
@@ -2948,10 +2458,6 @@ function F3416_SetAi(actor)
 	actor:addAiTaskWatchClosest(9, 600)	--看附近的玩家
 	actor:addAiTaskLookIdle(9)--左右看看
 	actor:addAITaskFearItem(0, 2, 12526, 600);
-	actor:addAiTaskEatGrass(6)
-	actor:addAiTaskEatLeaf(6,50, 200)  --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
-	actor:addAITaskEatFlower(6, 50, 200) --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
-	actor:addAiTaskSleep(5, 4000, 100*20) --游戏里面5小时, 睡100秒
 end
 
 function F3416_Interact(mob, player)
@@ -2985,10 +2491,6 @@ function F3417_SetAi(actor)
 	actor:addAiTaskLookIdle(9)
 	actor:showSkin('part1', true);
 	actor:addAITaskFearItem(0, 2, 12526, 600);
-	actor:addAiTaskSleep(5, 4000, 100*20) --游戏里面5小时, 睡100秒
-	actor:addAiTaskEatGrass(6)
-	actor:addAiTaskEatLeaf(6,50, 200)  --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
-	actor:addAITaskEatFlower(6, 50, 200) --后面那两个参数是每tick的执行概率，分别对应幼儿和成年
 	
 	--actor:showSkin('body01', true);
 end
@@ -3093,119 +2595,440 @@ function F3012_SetAi(actor)
 	actor:addAiTaskLookIdle(9)
 end
 
---圣诞商人
-function F3013_SetAi(actor)
-	actor:addAiTaskSwimming(0)
-	actor:addAiTaskPanic(1, 3.0) --恐慌
-	actor:addAiTaskWander(9, 1.0) --闲逛
-end
-
---元旦商人
-function F3014_SetAi(actor)
-	actor:addAiTaskSwimming(0)
-	actor:addAiTaskPanic(1, 3.0) --恐慌
-	actor:addAiTaskWander(9, 1.0) --闲逛
-end
-
---财神商人
-function F3015_SetAi(actor)
-	actor:addAiTaskSwimming(0)
-	actor:addAiTaskPanic(1, 3.0) --恐慌
-	actor:addAiTaskWander(9, 1.0) --闲逛
-end
-
---周年商人
-function F3016_SetAi(actor)
-	actor:addAiTaskSwimming(0)
-	actor:addAiTaskPanic(1, 3.0) --恐慌
-	actor:addAiTaskWander(9, 1.0) --闲逛
-end
-
---六一商人
-function F3017_SetAi(actor)
-	actor:addAiTaskSwimming(0)
-	actor:addAiTaskPanic(1, 3.0) --恐慌
-	actor:addAiTaskWander(9, 1.0) --闲逛
-end
-
 --宇宙商人
 function F3018_SetAi(actor)
     actor:setOxygenNeed(false) -- 是否需要氧气
-	actor:addAiTaskSwimming(0)
-	actor:addAiTaskPanic(1, 3.0) --恐慌
-	actor:addAiTaskWander(9, 1.0) --闲逛
-end
-
---铁匠
-function F3019_SetAi(actor)
 	actor:setAvoidWater(true)
 	actor:addAiTaskSwimming(0)
 	actor:addAiTaskPanic(1, 3.0) --恐慌
 	actor:addAiTaskWander(9, 1.0) --闲逛
-	actor:addAiTaskTempt(5, 1.0, 11209, false) --食物吸引
+	actor:addAiTaskTempt(5, 1.0, 12529, false) --食物吸引
 	actor:addAiTaskWatchClosest(9, 600)
 	actor:addAiTaskLookIdle(9)
 end
 
---图书管理员
-function F3020_SetAi(actor)
-	actor:setAvoidWater(true)
-	actor:addAiTaskSwimming(0)
-	actor:addAiTaskPanic(1, 3.0) --恐慌
-	actor:addAiTaskWander(9, 1.0) --闲逛
-	actor:addAiTaskTempt(5, 1.0, 11805, false) --食物吸引
-	actor:addAiTaskWatchClosest(9, 600)
-	actor:addAiTaskLookIdle(9)
+--爱心大使
+function F3021_GetInfo(testId)
+	---------可配置部分----------
+	--怪物ID
+	local id = 3021
+	--出生时间  
+	local spawnTime = 8        
+	--附属物ID 
+	local attachmentIds = {321,322}
+	--生存时间
+	local liveTime = 10 
+	------------------------------
+	local attachmentId = attachmentIds[math.random(2)]
+	return id,spawnTime,liveTime,attachmentId
 end
 
---牧师
 function F3021_SetAi(actor)
-	actor:setAvoidWater(true)
-	actor:addAiTaskSwimming(0)
-	actor:addAiTaskPanic(1, 3.0) --恐慌
-	actor:addAiTaskWander(9, 1.0) --闲逛
-	actor:addAiTaskWatchClosest(9, 600)
-	actor:addAiTaskLookIdle(9)
+	---------可配置部分----------
+	--食物吸引的AI是根据当前需求来动态获取的，不需要在此配置
+	------------------------------
 end
 
---屠夫
-function F3022_SetAi(actor)
-	actor:setAvoidWater(true)
-	actor:addAiTaskSwimming(0)
-	actor:addAiTaskPanic(1, 3.0) --恐慌
-	actor:addAiTaskWander(9, 1.0) --闲逛
-	actor:addAiTaskWatchClosest(9, 600)
-	actor:addAiTaskLookIdle(9)
+function F3021_GetInteractItemInfo()
+	---------可配置部分----------
+	local interactItemInfo = 
+	{	
+		--以下是需求物品
+		{id = 828,name = "舒适的床",num = 2,appearProbability = 12,awardArea = {"A","D"},awardAreaProbability = {100,100},animId = 0,itemType = 1},
+		{id = 12202,name = "皮胸甲",num = 2,appearProbability = 24,awardArea = {"A","D"},awardAreaProbability = {100,50},animId = 0,itemType = 1},
+		{id = 12543,name = "烤全鸡",num = 2,appearProbability = 36,awardArea = {"A","D"},awardAreaProbability = {100,50},animId = 0,itemType = 1},
+		{id = 12540,name = "长条麦包",num = 2,appearProbability = 48,awardArea = {"A","D"},awardAreaProbability = {100,50},animId = 0,itemType = 1},
+		{id = 820,name = "书柜",num = 1,appearProbability = 60,awardArea = {"B","D"},awardAreaProbability = {100,100},animId = 0,itemType = 1},
+		
+		{id = 1063,name = "蓝图工作台",num = 1,appearProbability = 68,awardArea = {"B","D"},awardAreaProbability = {100,100},animId = 0,itemType = 1},
+		{id = 13800,name = "过山车",num = 2,appearProbability = 76,awardArea = {"B","D"},awardAreaProbability = {100,50},animId = 0,itemType = 1},
+		{id = 844,name = "金弹簧",num = 1,appearProbability = 84,awardArea = {"B","D"},awardAreaProbability = {100,50},animId = 0,itemType = 1},
+		{id = 748,name = "萤火虫玻璃瓶",num = 3,appearProbability = 92,awardArea = {"B","D"},awardAreaProbability = {100,50},animId = 0,itemType = 1},
+		{id = 11204,name = "孔雀石",num = 1,appearProbability = 100,awardArea = {"B","D"},awardAreaProbability = {100,50},animId = 0,itemType = 1},
+		--以下是可交互物品
+		{id = 11311,name = "动物肥料",num = 1,appearProbability = 0,awardArea = {"E"},awardAreaProbability = {100},animId = 100158,itemType = 2},
+		{id = 12566,name = "坏掉的饺子",num = 1,appearProbability = 0,awardArea = {"E"},awardAreaProbability = {100},animId = 100158,itemType = 2},
+		{id = 11302,name = "兽骨",num = 1,appearProbability = 0,awardArea = {"F"},awardAreaProbability = {100},animId = 100168,itemType = 2},
+		{id = 12526,name = "奇怪的肘子",num = 1,appearProbability = 0,awardArea = {"F"},awardAreaProbability = {100},animId = 100168,itemType = 2},
+		{id = 12527,name = "蜘蛛腿",num = 1,appearProbability = 0,awardArea = {"F"},awardAreaProbability = {100},animId = 100168,itemType = 2},
+		{id = 12504,name = "蜂巢碎片",num = 1,appearProbability = 0,awardArea = {"G"},awardAreaProbability = {100},animId = 100131,itemType = 2},
+		{id = 12576,name = "泡泡糖",num = 1,appearProbability = 0,awardArea = {"G"},awardAreaProbability = {100},animId = 100131,itemType = 2},
+		{id = 12500,name = "野果",num = 1,appearProbability = 0,awardArea = {"G"},awardAreaProbability = {100},animId = 100131,itemType = 2},
+	}
+	------------------------------
+	return interactItemInfo
 end
 
---村民
-function F3023_SetAi(actor)
-	actor:setAvoidWater(true)
-	actor:addAiTaskSwimming(0)
-	actor:addAiTaskPanic(1, 3.0) --恐慌
-	actor:addAiTaskWander(9, 1.0) --闲逛
-	actor:addAiTaskWatchClosest(9, 600)
-	actor:addAiTaskLookIdle(9)
+function F3021_GetAwardItemInfo()
+	---------可配置部分----------
+	local awardItemInfo = 
+	{
+		A = 
+		{
+			{id = 300,name = "向阳花",num = 1,probability = 8},
+			{id = 301,name = "丁香花",num = 1,probability = 16},
+			{id = 302,name = "星辰花",num = 1,probability = 24},
+			{id = 303,name = "龙血花",num = 1,probability = 32},
+			{id = 304,name = "风信子",num = 1,probability = 40},
+			{id = 305,name = "龙爪草",num = 1,probability = 48},
+			{id = 306,name = "龙血树",num = 1,probability = 56},
+			{id = 311,name = "小白菊",num = 1,probability = 64},
+			{id = 312,name = "黄钟花",num = 1,probability = 72},
+			{id = 313,name = "野蔷薇",num = 1,probability = 80},
+	
+			{id = 666,name = "硬砂块",num = 8,probability = 85},
+			{id = 126,name = "魔古岩",num = 8,probability = 90},
+			{id = 12240,name = "小彩蛋",num = 10,probability = 95},
+			{id = 11810,name = "鞍",num = 1,probability = 100},
+		},
+		B = 
+		{
+			{id = 12550,name = "香溢麦包",num = 1,probability = 6},
+			{id = 12551,name = "香溢薯条",num = 1,probability = 12},
+			{id = 12552,name = "香溢方南瓜派",num = 1,probability = 18},
+			{id = 12553,name = "香溢饼干",num = 1,probability = 24},
+			{id = 12555,name = "香溢野萝卜",num = 1,probability = 30},
+			{id = 12556,name = "香溢西瓜汁",num = 1,probability = 36},
+			{id = 12557,name = "香溢水果拼盘",num = 1,probability = 42},
+			{id = 12558,name = "香溢烤鸡",num = 1,probability = 48},
+			{id = 12559,name = "香溢牛堡",num = 1,probability = 54},
+			{id = 12560,name = "香溢羊煲",num = 1,probability = 60},
+			{id = 12562,name = "香溢异味腿",num = 1,probability = 66},
+			
+			{id = 11315,name = "地心之眼",num = 1,probability = 72},
+			{id = 126,name = "魔古岩",num = 24,probability = 78},
+			{id = 12240,name = "小彩蛋",num = 24,probability = 84},
+			{id = 11203,name = "蓝钻石",num = 1,probability = 90},
+			{id = 550,name = "荧光晶块",num = 1,probability = 96},
+			{id = 12963,name = "星星礼盒",num = 1,probability = 100},
+		},
+		C = 
+		{
+			
+		},
+		D = 
+		{
+			{id = 11806,name = "信纸",num = 1,probability = 100},
+			
+
+		},
+		E = 
+		{
+			{id = 1003002,name = "变鸡（30s）",num = 1,probability = 14},
+			{id = 1004002,name = "变牛（30s）",num = 1,probability = 21},
+			{id = 1005002,name = "变羊（30s）",num = 1,probability = 55},
+			{id = 1006002,name = "变恶魔（30s）",num = 1,probability = 82},
+			{id = 1007002,name = "变猪（30s）",num = 1,probability = 94},
+			{id = 1008002,name = "变团子（30s）",num = 1,probability = 100},
+		},
+		F = 
+		{
+			{id = 38001,name = "反向（60s）",num = 1,probability = 14},
+			{id = 33001,name = "着火（1级4s）",num = 1,probability = 21},
+			{id = 8003,name = "迟缓（3级5s）",num = 3,probability = 55},
+			{id = 60001,name = "中毒（1级5s）",num = 1,probability = 82},
+			{id = 42002,name = "泡泡（2级15s）",num = 2,probability = 100},
+		},
+		G = 
+		{
+			{id = 6003,name = "跳高高（3级60s）",num = 3,probability = 14},
+			{id = 4003,name = "疾跑（3级180s）",num = 3,probability = 55},
+			{id = 14003,name = "挖掘幸运（3级60s）",num = 3,probability = 82},
+			{id = 3003,name = "生命恢复（3级45s）",num = 3,probability = 100},
+		},
+		
+	}
+	------------------------------
+	return awardItemInfo
 end
 
---村民萝莉
-function F3024_SetAi(actor)
-	actor:setAvoidWater(true)
-	actor:addAiTaskSwimming(0)
-	actor:addAiTaskPanic(1, 3.0) --恐慌
-	actor:addAiTaskWander(9, 1.0) --闲逛
-	actor:addAiTaskWatchClosest(9, 600)
-	actor:addAiTaskLookIdle(9)
+function F3021_Get_AES(isInteractable)
+	---------可配置部分----------
+	--需求物品交易时，爱心大使播放的动画
+	local animIds = {100155}
+	--需求物品交易时，播放的特效
+	local effect = "aixinrenwu"
+	--需求物品交易时，播放的音效
+	local sound = "npc.deal_succeed"
+	--交互外物品交易时，爱心大使播放的动画
+	local animIdEx = 100170
+	------------------------------
+
+	if isInteractable then 
+		local animId = animIds[math.random(1,#animIds)]
+		return animId,effect,sound
+	else
+		return animIdEx 
+	end 
 end
 
---村民小孩
-function F3025_SetAi(actor)
-	actor:setAvoidWater(true)
-	actor:addAiTaskSwimming(0)
-	actor:addAiTaskPanic(1, 3.0) --恐慌
-	actor:addAiTaskWander(9, 1.0) --闲逛
-	actor:addAiTaskWatchClosest(9, 600)
-	actor:addAiTaskLookIdle(9)
+F3021_CurNeedItemId = 0
+F3021_CurNeedItemCount = 0
+F3021_CurAnimId = 0
+function F3021_GetCurNeedItemId()
+	local interactItemInfo = F3021_GetInteractItemInfo()
+	--根据概率随机出当前应该需求哪个物品
+	local random = math.random(1,100)
+	local itemIndex = 0
+	for i = #interactItemInfo,1,-1 do 
+		if interactItemInfo[i].appearProbability ~= 0 then
+			if i > 1 then 
+				if random <= interactItemInfo[i].appearProbability and random > interactItemInfo[i - 1].appearProbability then 
+					itemIndex = i 
+					break 
+				end 
+			else
+				itemIndex = i 
+				break 
+			end 
+		end
+	end 
+	if interactItemInfo[itemIndex] then
+		F3021_CurNeedItemId = interactItemInfo[itemIndex].id 
+		F3021_CurNeedItemCount = 0 
+		return F3021_CurNeedItemId 
+	else
+		return 0
+	end 
+end
+
+function F3021_GetCurNeedItemIdWithOutRandom()
+	return F3021_CurNeedItemId
+end
+
+function F3021_SetCurNeedItemId(id)
+	F3021_CurNeedItemId = id
+end
+
+function F3021_SetCurNeedItemCount(count)
+	F3021_CurNeedItemCount = count
+end
+
+function F3021_GetCurNeedItemCount()
+	local maxCount = 0
+	local interactItemInfo = F3021_GetInteractItemInfo()
+	for i = 1,#interactItemInfo do 
+		if interactItemInfo[i].id == F3021_CurNeedItemId then
+			maxCount = interactItemInfo[i].num 
+			break 
+		end 
+	end 
+	return F3021_CurNeedItemCount,maxCount
+end
+
+function F3021_GetCurAnimId()
+	return F3021_CurAnimId
+end
+
+function F3021_Interact(mob, player)
+	--根据配置的概率随机到本次奖励中奖的奖区
+	local function getAwardAreaTable(singleItemInfo)
+		local awardAreaTable = {}
+
+		local singleItemAwardAreas = singleItemInfo.awardArea
+		local singleItemAwardProbability = singleItemInfo.awardAreaProbability
+		for i = 1,#singleItemAwardAreas do 
+			local aArea = singleItemAwardAreas[i]
+			local aAreaProbability = singleItemAwardProbability[i]
+			local randomArea = math.random(1,100)
+			if randomArea <= aAreaProbability then 
+				table.insert(awardAreaTable,aArea)
+			end 
+		end 
+
+		return awardAreaTable
+	end
+	--检查当前玩家交易过来的道具是不是可交互的
+	local function checkIsInteractable(itemId,awardAreaTable)
+		local isInteractable = false 
+		if itemId == F3021_CurNeedItemId then 
+			--是当前需要的道具，可交互
+			isInteractable = true 
+		else
+			--是当前不需要的道具
+			for i = 1,#awardAreaTable do 
+				local aArea = awardAreaTable[i]
+				if aArea == "E" or aArea == "F" or aArea == "G" then 
+					--产生的奖励在BUFF区，说明在交易范围内
+					isInteractable = true 
+					break 
+				end 
+			end 
+		end 
+		return isInteractable
+	end
+	--根据中奖的奖区随机获取对应的奖励
+	local function getAwardTable(awardAreaTable)
+		local awardTable = {}
+
+		for i = 1,#awardAreaTable do 
+			local awardItemInfo = F3021_GetAwardItemInfo()
+			local awardItemArray = awardItemInfo[awardAreaTable[i]]
+			--从奖区中随机出一个奖励
+			local randomAward = math.random(1,100)
+			local awardIndex = 0
+			for j = #awardItemArray,1,-1 do 
+				if awardItemArray[j].probability ~= 0 then
+					if j > 1 then 
+						if randomAward <= awardItemArray[j].probability and randomAward > awardItemArray[j - 1].probability then
+							awardIndex = j 
+							break   
+						end 
+					else
+						awardIndex = j
+						break  
+					end 
+				end 
+			end 
+			if awardIndex ~= 0 then 
+				local award = awardItemArray[awardIndex]
+				table.insert(awardTable,award)
+			end 
+		end 
+
+		return awardTable
+	end
+	--检查当前是不是BUFF奖励
+	local function checkIsBuffAward(singleItemInfo)
+		local isBuffAward = false
+		if singleItemInfo.itemType == 2 then 
+			isBuffAward = true 
+		end 
+		return isBuffAward
+	end
+	--与爱心大使交易获得道具类型的道具
+	local function interactItemAwardItem(awardTable)
+		local curCount,maxCount = F3021_GetCurNeedItemCount()
+		local shortcutNum = player:getCurShortcutItemNum()
+		local remainNum = maxCount - curCount 
+		local canUseNum = shortcutNum 
+		if shortcutNum > remainNum then 
+			canUseNum = remainNum
+		end 
+		curCount = curCount + canUseNum
+		if curCount == maxCount then 
+			print("滿足数量需求，获得奖励")
+			for i = 1,#awardTable do 
+				local finalAward = awardTable[i]
+				if finalAward.id == 11806 then 
+					--掉落爱心大使的信件，需要额外处理
+					local letterDataJson = F3021_GetLetterStr()
+					mob:dropSpecialLetterItem(finalAward.id,finalAward.num,letterDataJson)
+				else
+					--掉落普通道具
+					mob:dropItem(finalAward.id,finalAward.num)
+				end 
+			end 
+		end 
+		F3021_SetCurNeedItemCount(curCount)
+		F3021_Statistics(player)
+		player:shortcutItemAllUsed(canUseNum)
+		--播放动画，特效，音效
+		local animId,effect,sound = F3021_Get_AES(true)
+		mob:getBody():playAnimBySeqId(animId)
+		F3021_CurAnimId = animId
+		mob:playSound(sound, 1.0, 1.0)
+		mob:playBodyEffectByName("aixinrenwu")
+		return true
+	end
+	--与爱心大使交易获得BUFF类型的道具
+	local function interactBuffAwardItem(singleItemInfo,awardTable)
+		--使用手上道具
+		F3021_Statistics(player)
+		player:shortcutItemUsed(true)
+		--加BUFF
+		local finalAward = awardTable[1] --BUFF只会存在一个
+		local buffId = math.floor(finalAward.id / 1000)
+		player:getPlayerAttrib():addBuff(buffId, finalAward.num)
+		--播放动画
+		local animId = singleItemInfo.animId 
+		mob:getBody():playAnimBySeqId(animId)
+		F3021_CurAnimId = animId
+		return false
+	end
+	--与爱心大使交易它不需要的道具
+	local function interactNoNeedItem()
+		--播放动画
+		local animId = F3021_Get_AES(false)
+		mob:getBody():playAnimBySeqId(animId)
+		F3021_CurAnimId = animId
+		return false
+	end
+
+	--交互核心逻辑
+	local itemid = player:getCurToolID()
+	local interactItemInfo = F3021_GetInteractItemInfo()
+	local isInteractable = false
+	for i = 1,#interactItemInfo do 
+		if interactItemInfo[i].id == itemid then
+			--取到当前玩家交易过来的道具的配置信息
+			local awardAreaTable = getAwardAreaTable(interactItemInfo[i])
+			isInteractable = checkIsInteractable(itemid,awardAreaTable)
+			if isInteractable then 
+				local awardTable = getAwardTable(awardAreaTable)
+				local isBuffAward = checkIsBuffAward(interactItemInfo[i])
+				if not isBuffAward then
+					print("与爱心大使交易获得道具类型的道具")
+					return interactItemAwardItem(awardTable)
+				else
+					print("与爱心大使交易获得BUFF类型的道具")
+					return interactBuffAwardItem(interactItemInfo[i],awardTable)
+				end 
+			end 
+		end 
+	end 
+	if not isInteractable then 
+		print("与爱心大使交易它不需要的道具")
+		return interactNoNeedItem()
+	end 
+end	
+
+--愛心大使埋点
+function F3021_Statistics(player)
+	--玩家UIN
+	local playerUin = player:getUin()
+	--当前交易道具ID
+	local itemId = player:getCurToolID()
+	
+	statisticsGameEvent(60001,"%d",playerUin,"%d",itemId)
+end
+
+--获取爱心大使信纸内容
+function F3021_GetLetterStr()
+	---------可配置部分----------
+	local titles = {21562,21564,21566,21568,21570,21572,21574,21576,21578}
+	local contents = {21563,21565,21567,21569,21571,21573,21575,21577,21579}
+	local authorIds = {21583,21584,21585,21586,21587,21588,21589,21590,21590}
+	------------------------------
+	local randomIndex = math.random(1,9)
+	local title = GetS(titles[randomIndex])
+	local content = GetS(contents[randomIndex])
+	local authorName = GetS(authorIds[randomIndex])
+	local letterId = randomIndex
+	local letterData = 
+	{
+		title = title, 
+		context= content,
+		authorName = authorName,
+		letterId = letterId,
+	}
+	local letterDataJson = JSON:encode(letterData)
+	return letterDataJson
+end
+
+--获取爱心大使的魔力卷轴ID
+function F3021_GetEnchantIds()
+	local ids = {}
+	local enchantNum = DefMgr:getCurAccordEnchantsNum()
+	local randomTimes = math.random(1,5)
+	for i = 1,#randomTimes do 
+		local enchantId = math.random(1,enchantNum)
+		local enchantLevel = math.random(1,5)
+		local finalId = enchantId * 100 + enchantLevel
+		table.insert(ids,finalId) 
+	end 
+	local idsJson = JSON:encode(ids)
+	return idsJson
 end
 
 --神秘巫师
@@ -3231,7 +3054,6 @@ function F3103_SetAi(actor)
 	actor:addAiTaskWizardProjectileAttack(3, 1.4, 80, 60, 1500,15067,1,0,1) --发射投射物（重力结晶）
 	actor:addAiTaskWizardAttack(2, 0.2, 0, 0, 20, 60, 160, 46, 1, 15);--第2个参数开始是:吸过去速度, 掉血数值, 攻击范围(设置为0则读取可视范围), 定住Tick, 持续Tick, 反禁锢Tick, buffid, bufflevel, 概率
 	actor:addAiTaskWizardFly(4, 50, 16, 0, 1000);--第二个是多少个tick寻路一次，第三个是高度最高限制，第四个是高度最低限制，第五个范围限制
-	actor:addAiTaskTargetSpecificEntity(2, 3121, 10) --攻击生物（稻草人）
 end
 
 
@@ -3262,7 +3084,6 @@ function F3110_SetAi(actor)
 	actor:addAiTaskMakeTrouble(3, 800, 160, 1, 20, true)    -- 破坏工具箱
 	--actor:addAiTaskMakeTrouble(3, 801, 160, 1, 20, true)    -- 破坏箱子
 	actor:addAiTaskMakeTrouble(3, 802, 160, 1, 20, true)    -- 破坏熔炉
-	actor:addAiTaskTargetSpecificEntity(2, 3121, 10) --攻击生物（稻草人）
 end
 
 function F3110_Interact(mob, player)
@@ -3317,12 +3138,6 @@ function F3111_SetAi(actor)
 	actor:addAiTaskTargetHurtee(1, false) --自己被打反击
 	actor:addAiTaskTargetNearest(2, 0, true, 0.0)
 	actor:addAiTaskClosestDance(0, 30, 3, 2, 100*20, 2, 10*20) --交谈ai，计数搜索范围,总数,聚集的速度,结束后的cd时间,聚集时离中心点距离,持续的时间
-	
-	actor:addAiTaskMakeTrouble(3, 1045, 160, 1, 20, true)   -- 破坏氧气提炼装置
-	actor:addAiTaskMakeTrouble(3, 800, 160, 1, 20, true)    -- 破坏工具箱
-	--actor:addAiTaskMakeTrouble(3, 801, 160, 1, 20, true)    -- 破坏箱子
-	actor:addAiTaskMakeTrouble(3, 802, 160, 1, 20, true)    -- 破坏熔炉
-	actor:addAiTaskTargetSpecificEntity(2, 3121, 10) --攻击生物（稻草人）
 end
 
 function F3111_Interact(mob, player)
@@ -3378,12 +3193,6 @@ function F3112_SetAi(actor)
 	actor:addAiTaskTargetHurtee(1, false) --自己被打反击
 	actor:addAiTaskTargetNearest(2, 0, true, 0.0)
 	actor:addAiTaskClosestDance(0, 30, 3, 2, 100*20, 2, 10*20) --交谈ai，计数搜索范围,总数,聚集的速度,结束后的cd时间,聚集时离中心点距离,持续的时间
-	
-	actor:addAiTaskMakeTrouble(3, 1045, 160, 1, 20, true)   -- 破坏氧气提炼装置
-	actor:addAiTaskMakeTrouble(3, 800, 160, 1, 20, true)    -- 破坏工具箱
-	--actor:addAiTaskMakeTrouble(3, 801, 160, 1, 20, true)    -- 破坏箱子
-	actor:addAiTaskMakeTrouble(3, 802, 160, 1, 20, true)    -- 破坏熔炉
-	actor:addAiTaskTargetSpecificEntity(2, 3121, 10) --攻击生物（稻草人）
 end
 
 function F3112_Interact(mob, player)
@@ -3433,11 +3242,6 @@ function F3113_SetAi(actor)
 	actor:addAiTaskLookIdle(6)
 	actor:addAiTaskTargetHurtee(1, false) --自己被打反击
 	actor:addAiTaskTargetNearest(2, 0, true, 0.0)
-	actor:addAiTaskMakeTrouble(3, 1045, 160, 1, 20, true)   -- 破坏氧气提炼装置
-	actor:addAiTaskMakeTrouble(3, 800, 160, 1, 20, true)    -- 破坏工具箱
-	--actor:addAiTaskMakeTrouble(3, 801, 160, 1, 20, true)    -- 破坏箱子
-	actor:addAiTaskMakeTrouble(3, 802, 160, 1, 20, true)    -- 破坏熔炉
-	actor:addAiTaskTargetSpecificEntity(2, 3121, 10) --攻击生物（稻草人）
 end
 
 --神秘星球人BB
@@ -3453,11 +3257,6 @@ function F3114_SetAi(actor)
 	actor:addAiTaskLookIdle(6)
 	actor:addAiTaskTargetHurtee(1, false) --自己被打反击
 	actor:addAiTaskTargetNearest(2, 0, true, 0.0)
-	actor:addAiTaskMakeTrouble(3, 1045, 160, 1, 20, true)   -- 破坏氧气提炼装置
-	actor:addAiTaskMakeTrouble(3, 800, 160, 1, 20, true)    -- 破坏工具箱
-	--actor:addAiTaskMakeTrouble(3, 801, 160, 1, 20, true)    -- 破坏箱子
-	actor:addAiTaskMakeTrouble(3, 802, 160, 1, 20, true)    -- 破坏熔炉
-	actor:addAiTaskTargetSpecificEntity(2, 3121, 10) --攻击生物（稻草人）
 end
 
 --神秘星球人CC
@@ -3473,11 +3272,6 @@ function F3115_SetAi(actor)
 	actor:addAiTaskLookIdle(6)
 	actor:addAiTaskTargetHurtee(1, false) --自己被打反击
 	actor:addAiTaskTargetNearest(2, 0, true, 0.0)
-	actor:addAiTaskMakeTrouble(3, 1045, 160, 1, 20, true)   -- 破坏氧气提炼装置
-	actor:addAiTaskMakeTrouble(3, 800, 160, 1, 20, true)    -- 破坏工具箱
-	--actor:addAiTaskMakeTrouble(3, 801, 160, 1, 20, true)    -- 破坏箱子
-	actor:addAiTaskMakeTrouble(3, 802, 160, 1, 20, true)    -- 破坏熔炉
-	actor:addAiTaskTargetSpecificEntity(2, 3121, 10) --攻击生物（稻草人）
 end
 
 --神秘星球人AB
@@ -3493,11 +3287,6 @@ function F3116_SetAi(actor)
 	actor:addAiTaskLookIdle(6)
 	actor:addAiTaskTargetHurtee(1, false) --自己被打反击
 	actor:addAiTaskTargetNearest(2, 0, true, 0.0)
-	actor:addAiTaskMakeTrouble(3, 1045, 160, 1, 20, true)   -- 破坏氧气提炼装置
-	actor:addAiTaskMakeTrouble(3, 800, 160, 1, 20, true)    -- 破坏工具箱
-	--actor:addAiTaskMakeTrouble(3, 801, 160, 1, 20, true)    -- 破坏箱子
-	actor:addAiTaskMakeTrouble(3, 802, 160, 1, 20, true)    -- 破坏熔炉
-	actor:addAiTaskTargetSpecificEntity(2, 3121, 10) --攻击生物（稻草人）
 end
 
 --神秘星球人AC
@@ -3513,11 +3302,6 @@ function F3117_SetAi(actor)
 	actor:addAiTaskLookIdle(6)
 	actor:addAiTaskTargetHurtee(1, false) --自己被打反击
 	actor:addAiTaskTargetNearest(2, 0, true, 0.0)
-	actor:addAiTaskMakeTrouble(3, 1045, 160, 1, 20, true)   -- 破坏氧气提炼装置
-	actor:addAiTaskMakeTrouble(3, 800, 160, 1, 20, true)    -- 破坏工具箱
-	--actor:addAiTaskMakeTrouble(3, 801, 160, 1, 20, true)    -- 破坏箱子
-	actor:addAiTaskMakeTrouble(3, 802, 160, 1, 20, true)    -- 破坏熔炉
-	actor:addAiTaskTargetSpecificEntity(2, 3121, 10) --攻击生物（稻草人）
 end
 
 --神秘星球人BC
@@ -3532,23 +3316,7 @@ function F3118_SetAi(actor)
 	actor:addAiTaskWatchClosest(6, 800)
 	actor:addAiTaskLookIdle(6)
 	actor:addAiTaskTargetHurtee(1, false) --自己被打反击
-	actor:addAiTaskTargetNearest(2, 0, true, 0.0)actor:addAiTaskMakeTrouble(3, 1045, 160, 1, 20, true)   -- 破坏氧气提炼装置
-	actor:addAiTaskMakeTrouble(3, 800, 160, 1, 20, true)    -- 破坏工具箱
-	--actor:addAiTaskMakeTrouble(3, 801, 160, 1, 20, true)    -- 破坏箱子
-	actor:addAiTaskMakeTrouble(3, 802, 160, 1, 20, true)    -- 破坏熔炉
-	actor:addAiTaskTargetSpecificEntity(2, 3121, 10) --攻击生物（稻草人）
-end
-
---女巫
-function F3160_SetAi(actor)
-	actor:addAiTaskFollowDirection(1, 1.1)--寻找路径方块
-    actor:addAiTaskTargetHurtee(1, true) --被攻击后反击
-	actor:addAiTaskWander(4, 1.0, 60) --闲逛
-	actor:addAiTaskLookIdle(5, 60) --左右看看
-	actor:addAiTaskWatchClosest(6, 600) --看附近玩家
-    --actor:addAiTaskArrowAttack(4, 1.0, 80, 60, 1500, true)--最后一个参数是是否在追击玩家的过程中寻找障碍躲避
-    actor:addAiTaskWizardFly(5, 50, 16, 4, 2000);--第二个是多少个tick寻路一次，第三个是高度最高限制，第四个是高度最低限制，第五个范围限制
-	actor:addAiTaskProjectileAttack(4, 1.0, 80, 60, 1500,12755,1,0,1)
+	actor:addAiTaskTargetNearest(2, 0, true, 0.0)
 end
 
 --叮叮祖先(白)
@@ -3597,7 +3365,7 @@ end
 --二阶BOSS参数初始化
 function F3514_Init(actor)
 
-	actor:setHP(0.8); --BOSS血量低于百分比进入狂暴状态
+	actor:setHP(0.5); --BOSS血量低于百分比进入狂暴状态
 	--actor:setDistance(1000, 500); --第一个参数是进入远程攻击的距离, 第二个参数是进入空中攻击的玩家离地高度
 	--actor:setProjectile(1, 1, 1); --第一个参数是COMBO攻击第一次投掷物数量, 第二个参数是COMBO攻击第二次投掷物数量, 第三个参数是岩石海啸投掷物数量
 
@@ -3612,46 +3380,616 @@ function F3514_Init(actor)
 	actor:setTotem(24, 64); --第一个参数是图腾随机位置最小距离, 第二个参数是图腾随机位置最大距离
 end
 
-function F3074_SetAi(actor)
-    -- ===== 基础移动/行为（保留）=====
-    actor:addAiTaskFollowDirection(1, 1.1)
-    actor:addAiTaskTargetHurtee(1, true)
-    actor:addAiTaskWander(4, 1.0, 60)
-    actor:addAiTaskLookIdle(5, 60)
-    actor:addAiTaskWatchClosest(6, 600)
+function FCustomActor_SetAi(actor)
+	actor:setCanFly(true)
+	actor:addAiTaskSwimming(0)
+	actor:addAiTaskFollowDirection(1, 1.1)--寻找路径方块
+	actor:addAiTaskTargetHurtee(2, true) --自己被打反击
+	actor:addAiTaskAtk(3, 0, true, 1.0) --近战攻击
+	
 
-    -- pri prob item_id qty range speed distance hchk hexp
-    actor:addAIPickupItem(2,20,200,1,2300,5,200,0,0)
+	--actor:addAiMate(2, 1.0)
+	--引诱，参数  优先级，速度因子，种子id，是否会被角色移动惊吓
+	actor:addAiTaskTempt(3, 1.0, 1020, false)
+	actor:addAiTaskWander(8, 1.0)
+	actor:addAiTaskWatchClosest(9, 600)
+	actor:addAiTaskLookIdle(10)
+end
 
-    -- pri prob craft_id craft_time hchk hexp
-    --actor:addAICraftItem(2,20,2,3,0,0)
+--修改野人名字
+function MobModifyWildmanName(objId)
+	--GetInst("UIManager"):Open("ModifyName", {objId = objId})
+end
 
-    -- pri prob range block_id speed distance hchk hexp
-    --actor:addAIDigBlock(2,20,2400,200,5,400,0,0)
+local eqname = {"head" ,"breast","leg","shoe","back","hand"}
+local proname = { "base" ,"pro","eq" }
 
-    -- pri prob item_id qty range ctype speed hchk distance ? hexp
-    actor:addAIStoreItem(2,20,200,1,800,0,1,0,200,0,0)   -- 存
-    actor:addAITakeItem(2,20,11001,1,800,0,1,0,200,0,0)  -- 取
-    
-    -- priority, prob, what_time, how_long, sleep_blockid, range, speed
-    --actor:addAINpcSleep(2, 20, 20, 8, 828, 800, 1)
-    actor:addAINpcSleep(1, 20, 12, 8, 828, 1, 80000)
+-- 获取野人显示子模型名称
+function getMobSubModeName(mob, slot, level)
+	local strname = ""
+	if slot < 1 and slot > 6 then return "" end
+
+	local equipid = mob:getEquipItem(slot - 1);
+	local profess = AIFunctionMgr:getProfession(mob)
+	local hairid = AIFunctionMgr:getHairId(mob)
+	if (equipid ~= 0 or level > 0) and slot < 5 then -- 装备
+		local mobtool = DefMgr:getToolDef(equipid);
+		strname = string.format("%s_%s_%d", eqname[slot], proname[3], (level > 0 and level or mobtool.Level))
+	elseif profess ~= 0 and (slot == 1 or slot == 5) then -- 职业
+		strname = string.format("%s_%s_%d", eqname[slot], proname[2], profess);
+	else
+		if slot == 1 then
+			strname = string.format("%s_%s_%d", eqname[slot], proname[1], ((mob:getDefID() == 3200 or mob:getDefID() == 3202 ) and hairid or  hairid + 3)); -- 头发索引 [3200]->[1,3] [3201]->[4,6]
+		else
+			strname = string.format("%s_%s_%d", eqname[slot], proname[1], (mob:getDefID() == 3202 and 3 or (mob:getDefID() == 3200 and 1 or 2)));
+		end
+	end
+
+	return strname
+end
+
+-- 野人初始化形象
+function MobModleinit(mob)
+	local num = {[1] = 6,[2] = 5,[3] = 5 ,[4] = 5,[5] = 5,[6] = 2}
+	--初始模型都是显示的
+	for i = 1, 6 do
+		for j =1 ,3 do
+			for k =1 , num[i] do
+				mob:showSkin(string.format("%s_%s_%d", eqname[i],proname[j],k),false)  -- 隐藏所有子模
+			end
+		end
+	end
+
+	for i =1, 6 do
+		mob:showSkin(getMobSubModeName(mob,i,0),true)  -- 隐藏所有子模
+	end
+
+end
+
+function MobCloth(mob ,player)
+	local mobid = mob:getDefID()
+	local itemid = not player and 0 or player:getCurToolID()
+	if mobid == 3200 or mobid == 3201 or mobid == 3202 then
+		if itemid ~= 0 then
+			if itemid == ITEM_SHEARS then
+				-- 剪头发
+				AIFunctionMgr:hairCut(mob,math.random(1,3))
+				return
+			end
+			-- 换装备
+			local mobtool = DefMgr:getToolDef(itemid)
+			mob:showSkin(getMobSubModeName(mob,mobtool.Type-7,0) , false)
+			mob:addInitEquip(mobtool.Type - 8,itemid)
+		end
+	end
+end
+
+--随机发型
+function setRandHair(mob)
+	AIFunctionMgr:setRandHair(mob, 0)
+end
+
+--随机发型颜色
+function setRandHairColor(mob)
+	local rnd = math.random(1, 15)
+	local cor = math.random(0, 15)
+	AIFunctionMgr:setHairColor(mob, GetColorFromBlockInfo(600+rnd,cor))
+end
+
+--驯服后的野人
+function F3200_SetAi(actor)
+	actor:setCanPassClosedWoodenDoors(true)
+	-- actor:addAiTaskSwimming(1)
+	-- actor:addAiTaskFollowDirection(1, 1.1)--寻找路径方块
+	-- actor:addAiTaskPanic(1, 3.25,0.0001)
+	-- actor:addAiTaskAtk(2, 0, false, 1.0)
+	-- actor:addAiTaskMoveTowardsRestriction(4, 1.0)
+	-- actor:addAiTaskWander(6, 1.0)
+	actor:addAiTaskWatchClosest(7, 800)
+	-- actor:addAiTaskLookIdle(10, 60) --左右看看
+end
+
+--野人3200初始化
+function F3200_Init(mob)
+	MobModleinit(mob)
+	--随机发型
+	setRandHair(mob)
+	--随机发型颜色
+	setRandHairColor(mob)
+end
+
+function F3200_Interact(mob, player)
+	local itemid = player:getCurToolID()
+	local curblockid, userdata = Color2BlockInfo(mob:getColor(), 600)
+
+	if itemid>=11501 and itemid<=11515 and curblockid-600 ~= itemid-11500 then
+		return true
+	end
+
+	return false
+end
+
+--野人3201初始化
+function F3201_Init(mob)
+	MobModleinit(mob)
+	--随机发型
+	setRandHair(mob)
+	--随机发型颜色
+	setRandHairColor(mob)
+end
+
+function F3201_Interact(mob, player)
+	local itemid = player:getCurToolID()
+
+	local curblockid, userdata = Color2BlockInfo(mob:getColor(), 600)
+
+	if itemid>=11501 and itemid<=11515 and curblockid-600 ~= itemid-11500 then
+
+		return true
+	end
+
+	return false
+end
+
+--野人3202初始化
+function F3202_Init(mob)
+	MobModleinit(mob)
+	--随机发型
+	setRandHair(mob)
+	--随机发型颜色
+	setRandHairColor(mob)
+end
+
+function F3202_Interact(mob, player)
+	local itemid = player:getCurToolID()
+
+	local curblockid, userdata = Color2BlockInfo(mob:getColor(), 600)
+
+	if itemid>=11501 and itemid<=11515 and curblockid-600 ~= itemid-11500 then
+
+		return true
+	end
+
+	return false
+end
+
+--野人纪念包裹
+function F3203_Interact(mob,player)
+	if mob then 
+		local bagContainer = mob:getBags()
+		if bagContainer then  
+			for i = 0,mob:getDef().BagNum - 1 do
+				local grid = bagContainer:index2Grid(i)
+				if grid then 
+					local itemId = grid:getItemID()
+					if itemId and itemId > 0 then
+						local itemCount = grid:getNum()
+						if itemId == 11806 then 
+							local data = grid:getUserDataInt();
+							local nameData = grid:getUserdataStr();
+							if data then
+								local letterDataJson = F3203_GetLetterStr(mob,data, nameData)
+								mob:dropSpecialLetterItem(itemId,itemCount,letterDataJson)
+								grid:clear();
+							end
+						else
+						--	mob:dropItem(itemId,itemCount)
+						end 
+					end 
+				end 
+			end 
+		end
+		mob:dropBagsAll();
+		mob:kill();
+	end 
+	return true
+end
+
+--获取野人信纸内容
+function F3203_GetLetterStr(mob,reasonType, mobName)
+	--标题（可配置）
+	local titles = {35001,35002,35003}    
+	--内容1（可配置）   
+	local contents1 = {35011,35012,35013}
+	--内容2（可配置）
+	local contents2 = {35021,35022,35023}
+	--饥饿提示（可配置）
+	local contents3 = {35031,35032,35033}
+	--疲劳提示（可配置）
+	local contents4 = {35041,35042,35043}
+
+	local letterDataJson = ""
+	local player = mob:getTamedOwner()
+	if player then 
+		local randomIndex = math.random(1,9)
+		local title = GetS(titles[math.random(1,#titles)],player:getNickname())
+		local content = ""
+		local content1 = GetS(contents1[math.random(1,#contents1)])
+		local content2 = GetS(contents2[math.random(1,#contents2)])
+		local content3 = GetS(contents3[math.random(1,#contents3)])
+		local content4 = GetS(contents4[math.random(1,#contents4)])
+		if reasonType == 1 then 
+			--吃不饱
+			content = content1 .. content2 .. "\r" .. content3
+		else
+			--睡不好
+			content = content1 .. content2 .. "\r" .. content4
+		end 
+		local authorName = mobName
+		local letterData = 
+		{
+			title = title, 
+			context = content,
+			authorName = authorName,
+			canSave  = 0,
+		}
+		letterDataJson = JSON:encode(letterData)
+	end 
+	return letterDataJson
+end
+
+--野生熊猫
+function F3416_SetAi(actor)
+	--寻路是否要避水
+	actor:setAvoidWater(true)
+	--参数 优先级，设置了这个ai表示会游泳
+	actor:addAiTaskSwimming(1)
+	actor:setAiInvulnerableProb(1);--新增ai 1/1概率闪避
+	actor:addAiTaskFollowDirection(1, 1.1)--寻找路径方块
+	actor:addAiLeapAtTarget(3, 40.0, 200, 400)
+	actor:addAITaskSpecialAct(4, 300, 200, ACTORFLAG_AI_EAT)  ----发生概率，动作执行时间，动作类型
+	actor:addAiTaskBeg(7, 251, 800)	--参数 优先级，喜欢的食物，距离
+	actor:addAiTaskTempt(5, 1.0, 251, false) --食物吸引
+	actor:addAiTaskWander(8, 1.0)
+	actor:addAiTaskWatchClosest(9, 600)	--看附近的玩家
+	actor:addAiTaskLookIdle(9)--左右看看
+	actor:addAITaskFearItem(0, 2, 12526, 600);
+end
+
+function F3416_Interact(mob, player)
+	local itemid = player:getCurToolID()
+	if itemid == 12526 then
+		mob:addAITaskDissolvedByItem(0, 2, 30) 
+		return true;
+	else
+		return TameAnimal_Interact(mob, player, 251, 3417, 30);  --驯服物品 驯服后变成的生物 概率
+	end
+end
+
+--纪念包裹AI
+function F3203_SetAi(actor)
+	actor:setAiInvulnerableProb(1);--新增ai 1/1概率闪避
+end
 
 
-    actor:addBagsItem(11031,1)     -- 木锄头
-    actor:addBagsItem(11400,64)    -- 种子
-    -- pri prob range block_id item_id speed distance hchk hexp
-    actor:addAIPlant(2,20,800,100,11031,1,200,0,0)  -- 翻地:草方块
-    actor:addAIPlant(2,20,800,101,11031,1,200,0,0)  -- 翻地:泥土
-    actor:addAIPlant(2,20,800,102,11400,1,200,0,0)  -- 播种:耕地
+--- F3870_Init 猴子
+-- @param mob 
+function F3870_Init(mob)
+	if math.random(0,1000) < 100 then
+		local itemid = RandomUseSpecialItem(3870)
+		if itemid > 0 then
+			mob:addInitEquip(5, itemid)
+		end
+	end
+end
 
-    --进食前提:property.food_reduce>0 + 背包有食物
-    --actor:addBagsItem(12502,16)
-    -- EatFood: pri prob how_long hungry_check onlyone_food food_id
-    --actor:addAIEatFood(2,20,5,100,1,12502)   -- hungry_check 填100别填0
-    -- Hunger:  pri prob hungry_check how_long onlyone_food food_id
-    --actor:addAIHunger(3,20,30,5.0,1,12502)
-    actor:addAIGather(10, 100, 700, 200, 1.5, 3, 1, 5, 100)
+local bananaId = 11599
+local starBananaId = 11600
 
-    ClientCurGame:sendChat("AI set done")
+function F3870_SetAi(actor)
+	actor:setAvoidWater(true)
+	actor:addAIThief(2, 1.3, 400)
+	actor:addAIBananaFan(1, 1.0, 200)
+	actor:addAiTaskLookIdle(9)
+	actor:addAiTaskTargetHurtee(2, true)
+	actor:addAiTaskAtk(3, 0, true, 1.3) --近战攻击
+	actor:addAiTaskWander(7, 1.0, 120, true)
+	actor:addAIClimbTree(1, 1.0, 200)
+end
+
+function F3870_AttackEntityAsMob(mob, actor)
+	mob:setFlagBit(ACTORFLAG_AI_ESCAPE, true)
+	AIFunctionMgr:stealItem(actor, mob)
+	return true;
+end
+
+local function ReportMonkeyTamedResult(tamed)
+	if not AccountManager then 
+		return
+	end 
+	local worldDesc = AccountManager:getCurWorldDesc()
+	if not worldDesc then 
+		return
+	end 
+	
+	local mapid    = 0
+	if worldDesc.fromowid > 0 then 
+		mapid = worldDesc.fromowid
+	else
+		mapid = worldDesc.worldid
+	end
+	local isOwnMap = 0--是否自己的地图 （1自己的地图 0别人的地图）
+	if AccountManager:getMultiPlayer() == 0 or IsRoomOwner() then
+		if worldDesc.realowneruin == AccountManager:getUin() then
+			isOwnMap = 1
+		end 
+	end 
+	local mapType  = 0--地图类型（冒险0 创造1 极限冒险2 创造转生存3 编辑4 编辑转玩法5 高级冒险6）
+	mapType   = worldDesc.worldtype
+	--游戏模式 （单机""single"" 联机""multi"" ）
+	local gameMode  = AccountManager:getMultiPlayer() > 0 and "multi" or "single"
+	local gameLabel = 7 --label 1=冒险, 2=创造, 3=对战, 4=电路, 5=解密, 6=跑酷, 7=其它"
+	gameLabel = worldDesc.gameLabel 
+	local monsterid = 3870 --猴子
+	-- 3驯服成功 4失败
+	local behavior  = 4
+	if tamed then 
+		behavior = 3
+	end 
+	local eventid  = 1109
+	statisticsGameEventNew(eventid,tostring(mapid),tostring(isOwnMap),tostring(mapType),gameMode,tostring(gameLabel),tostring(monsterid),tostring(behavior))
+end
+
+function F3870_Interact(mob, player)
+	local itemid = player:getCurToolID()
+	if mob:getCurToolID() ~= 0 then
+		if mob:GetMotionType() == IDLE or mob:GetMotionType() == BANANAFAN then
+			if starBananaId == itemid then
+				AIFunctionMgr:discardEquipItem(mob, 5)
+				player:shortcutItemUsed()
+				mob:getBody():playAnim(SEQ_MOBEAT)
+			else
+				return false
+			end
+		else
+			return false
+		end
+	end
+
+	local tamed = false
+	if bananaId == itemid then
+		tamed = TameAnimal_Interact(mob, player, itemid, 3871, 7);
+		ReportMonkeyTamedResult(tamed)
+	elseif starBananaId == itemid then
+		tamed = TameAnimal_Interact(mob, player, itemid, 3871, 3);
+		ReportMonkeyTamedResult(tamed)
+	else
+		ReportMonkeyTamedResult(false)
+		return false
+	end
+
+	if not tamed then
+		local foodDef = DefMgr:getFoodDef(itemid)
+		if foodDef then
+			mob:getAttrib():addHP(foodDef.HealAmount)
+		end
+	end
+	return true
+end
+
+
+function F3871_Init(mob)
+end
+
+local whistleID = 12580
+function F3871_Interact(mob, player)
+	local itemId = player:getCurToolID()
+	if bananaId == itemId  or starBananaId == itemId then
+		AIFunctionMgr:rotateFaceToActor(mob, player)
+		mob:getBody():playAnim(SEQ_THANKS)
+		player:shortcutItemUsed()
+		return true
+	--[[elseif whistleID == itemId then
+		if  mob:getTamedOwnerID() == player:getUin()  then
+			if (player:getFlagBit(16) == false and not mob:getAIToppleOver()) or mob:getAIToppleOver() then
+				mob:setAIToppleOver(not mob:getAIToppleOver())
+			end
+			return true
+		end	]]
+	end
+	if  mob:getTamedOwnerID() == player:getUin() then
+		local param =  {mobID = mob:getObjId(), ownerID = player:getUin()}
+		player:InteractMobPack("MobInteractBackpack", JSON:encode(param), mob:getObjId())
+		return true
+	end
+	return false
+end
+
+function F3871_SetAi(actor)
+	actor:showSkin('part1', true);
+	actor:addAITaskSitbyItem(0, 2)
+	actor:addAiTaskSwimming(1)
+	actor:addAiTaskFollowOwner(6, 2.0, 1000,200)
+	actor:addAIBananaFanTamed(7, 1.0, 100)
+	actor:addAiTaskLookIdle(9)
+	actor:addAiTaskTargetOnwnerHurtee(3)
+	actor:addAiTaskTargetOnwnerHurter(3)
+end
+
+--豹子
+function F3872_SetAi(actor)
+	actor:addAiTaskSwimming(1)
+	actor:addAiTaskFollowDirection(1, 1.1)--寻找路径方块
+	actor:addAiTaskBreakDoor(1)
+	actor:addAiTaskPanic(1, 3.25,0.0001)
+	--actor:addAIJumpAttack(1, 1, 5, 1000003, 1.3, 20, 5)
+	--actor:addAiTaskAtk(2, 0, false, 1.0)
+	actor:addAILeopardAtk(2, false, 1, 5, 1000003, 1.3, 3.0, 20)
+	actor:addAiTaskMoveTowardsRestriction(4, 1.0)
+	actor:addAiTaskWander(6, 1.0)
+	actor:addAiTaskWatchClosest(7, 800)
+	actor:addAiTaskLookIdle(7)
+	actor:addAiTaskTargetHurtee(1, true)
+	actor:addAiTaskTargetNearest(2, 0, true, 0.0)
+
+	actor:addAIWarning(1, 2, 200, 20);--警戒
+end
+
+--毒素野人祭司
+function F3873_SetAi(actor)
+	actor:setSunHurt(true)
+
+	actor:addAiTaskTargetHurtee(1, false) --自己被打反击
+	actor:addAiTaskTargetNearest(2, 0, true, 0.0)
+	--actor:addAiTaskTargetHurtee(1, true)
+	--actor:addAiTaskWizardAttack(2, 1.5, 46, 1);--第3个是攻击附带buffID
+    actor:setOxygenNeed(false) -- 是否需要氧气
+	actor:addAiTaskWizardProjectileAttack(3, 1.4, 80, 60, 1500,11589,1,0,1) --发射投射物（重力结晶）
+	--actor:addAiTaskProjectileAttack(3, 1.0, 80, 60, 1500,11590,1,0,1)
+	--actor:addAiTaskWizardAttack(2, 0.2, 0, 0, 20, 60, 160, 46, 1, 15);--第2个参数开始是:吸过去速度, 掉血数值, 攻击范围(设置为0则读取可视范围), 定住Tick, 持续Tick, 反禁锢Tick, buffid, bufflevel, 概率
+	actor:addAiTaskWizardFly(4, 50, 16, 0, 1000);--第二个是多少个tick寻路一次，第三个是高度最高限制，第四个是高度最低限制，第五个范围限制
+end
+
+--治疗野人祭司
+function F3874_SetAi(actor)
+	actor:setSunHurt(true)
+
+	--actor:addAIEvade(1, 2.0, 10, 3)
+	actor:addAiTaskTargetHurtee(1, false) --自己被打反击
+	actor:addAiTaskTargetNearest(2, 0, true, 0.0)
+	--actor:addAiTaskTargetHurtee(1, true)
+	--actor:addAiTaskWizardAttack(2, 1.5, 46, 1);--第3个是攻击附带buffID
+    actor:setOxygenNeed(false) -- 是否需要氧气
+	actor:addAiTaskWizardProjectileAttack(3, 1.4, 80, 60, 1500,11590,1,0,1) --发射投射物（重力结晶）
+	--actor:addAiTaskProjectileAttack(3, 1.0, 80, 60, 1500,11590,1,0,1)
+	--actor:addAiTaskWizardAttack(2, 0.2, 0, 0, 20, 60, 160, 46, 1, 15);--第2个参数开始是:吸过去速度, 掉血数值, 攻击范围(设置为0则读取可视范围), 定住Tick, 持续Tick, 反禁锢Tick, buffid, bufflevel, 概率
+	actor:addAiTaskWizardFly(4, 50, 16, 0, 1000);--第二个是多少个tick寻路一次，第三个是高度最高限制，第四个是高度最低限制，第五个范围限制
+end
+
+--雷电野人祭司
+function F3875_SetAi(actor)
+	actor:setSunHurt(true)
+	--actor:addAIEvade(1, 2.0, 10, 3)
+	actor:addAiTaskTargetHurtee(1, false) --自己被打反击
+	actor:addAiTaskTargetNearest(2, 0, true, 0.0)
+	--actor:addAiTaskTargetHurtee(1, true)
+	--actor:addAiTaskWizardAttack(2, 1.5, 46, 1);--第3个是攻击附带buffID
+    actor:setOxygenNeed(false) -- 是否需要氧气
+	actor:addAiTaskWizardProjectileAttack(3, 1.4, 80, 60, 1500,11588,1,0,1) --发射投射物（重力结晶）
+	--actor:addAiTaskProjectileAttack(3, 1.0, 80, 60, 1500,11590,1,0,1)
+	--actor:addAiTaskWizardAttack(2, 0.2, 0, 0, 20, 60, 160, 46, 1, 15);--第2个参数开始是:吸过去速度, 掉血数值, 攻击范围(设置为0则读取可视范围), 定住Tick, 持续Tick, 反禁锢Tick, buffid, bufflevel, 概率
+	actor:addAiTaskWizardFly(4, 50, 16, 0, 1000);--第二个是多少个tick寻路一次，第三个是高度最高限制，第四个是高度最低限制，第五个范围限制
+end
+
+--火焰野人祭司
+function F3876_SetAi(actor)
+	actor:setSunHurt(true)
+	--actor:addAIEvade(1, 2.0, 10, 3)
+	actor:addAiTaskTargetHurtee(1, false) --自己被打反击
+	actor:addAiTaskTargetNearest(2, 0, true, 0.0)
+	--actor:addAiTaskTargetHurtee(1, true)
+	--actor:addAiTaskWizardAttack(2, 1.5, 46, 1);--第3个是攻击附带buffID
+    actor:setOxygenNeed(false) -- 是否需要氧气
+	actor:addAiTaskWizardProjectileAttack(3, 1.4, 80, 60, 1500,11587,1,0,1) --发射投射物（重力结晶）
+	--actor:addAiTaskProjectileAttack(3, 1.0, 80, 60, 1500,11590,1,0,1)
+	--actor:addAiTaskWizardAttack(2, 0.2, 0, 0, 20, 60, 160, 46, 1, 15);--第2个参数开始是:吸过去速度, 掉血数值, 攻击范围(设置为0则读取可视范围), 定住Tick, 持续Tick, 反禁锢Tick, buffid, bufflevel, 概率
+	actor:addAiTaskWizardFly(4, 50, 16, 0, 1000);--第二个是多少个tick寻路一次，第三个是高度最高限制，第四个是高度最低限制，第五个范围限制
+end
+
+--野人祭司
+function F3877_SetAi(actor)
+	actor:setSunHurt(true)
+	--actor:addAIEvade(1, 2.0, 10, 3)
+	actor:addAiTaskTargetHurtee(1, false) --自己被打反击
+	actor:addAiTaskTargetNearest(2, 0, true, 0.0)
+	--actor:addAiTaskTargetHurtee(1, true)
+	--actor:addAiTaskWizardAttack(2, 1.5, 46, 1);--第3个是攻击附带buffID
+    actor:setOxygenNeed(false) -- 是否需要氧气
+	actor:addAiTaskWizardProjectileAttack(3, 1.4, 80, 60, 1500,11586,1,0,1) --发射投射物（重力结晶）
+	--actor:addAiTaskProjectileAttack(3, 1.0, 80, 60, 1500,11590,1,0,1)
+	--actor:addAiTaskWizardAttack(2, 0.2, 0, 0, 20, 60, 160, 46, 1, 15);--第2个参数开始是:吸过去速度, 掉血数值, 攻击范围(设置为0则读取可视范围), 定住Tick, 持续Tick, 反禁锢Tick, buffid, bufflevel, 概率
+	actor:addAiTaskWizardFly(4, 50, 16, 0, 1000);--第二个是多少个tick寻路一次，第三个是高度最高限制，第四个是高度最低限制，第五个范围限制
+end
+
+--宠物
+--新写的ai
+function F10001_SetAi(actor)
+	--寻路是否要避水
+	--[[
+	对应的动作id
+	//tolua_begin
+	enum
+	{
+	SEQ_STAND = 0,
+	SEQ_WALK,
+	SEQ_ATTACK,
+	SEQ_DIE,
+	SEQ_JUMP,
+	SEQ_IDLEACTION,
+	SEQ_IDLEACTION2,
+	SEQ_BEHIT,
+	SEQ_LAYDOWN,
+	SEQ_SITDOWN,
+	]]--
+	actor:addIdleAnimal(114, 220)--添加休闲动作
+	actor:addIdleAnimal(115, 220)--添加坐下动作
+	actor:addIdleAnimal(116, 220)--添加趴着动作
+	actor:addIdleAnimal(117, 220)--添加开心动作
+	actor:setAvoidWater(true)
+	--参数 优先级，设置了这个ai表示会游泳
+	actor:addAiTaskSwimming(1)
+	--宠物跟随主人
+	actor:addAiTaskPetFollowOwner(1, 1.8, 200)
+	--当没有主人的时候四处游荡
+	actor:addAiTaskPetWander(7, 1.0)
+
+	--随机盯着近处的人看
+	actor:addAiTaskWatchClosest(9, 600)
+	--随机到处看看
+	actor:addAiTaskLookIdle(9)
+end
+function F10002_SetAi(actor)
+	F10001_SetAi(actor)
+end
+function F10003_SetAi(actor)
+	F10001_SetAi(actor)
+end
+function F10004_SetAi(actor)
+	F10001_SetAi(actor)
+end
+function F10005_SetAi(actor)
+	F10001_SetAi(actor)
+end
+function F10006_SetAi(actor)
+	F10001_SetAi(actor)
+end
+function F10007_SetAi(actor)
+	F10001_SetAi(actor)
+end
+function F10008_SetAi(actor)
+	F10001_SetAi(actor)
+end
+function F10009_SetAi(actor)
+	F10001_SetAi(actor)
+end
+function F10010_SetAi(actor)
+	F10001_SetAi(actor)
+end
+function F10011_SetAi(actor)
+	F10001_SetAi(actor)
+end
+function F10012_SetAi(actor)
+	F10001_SetAi(actor)
+end
+
+--家园牧场生物ai，牧场生物id不定，这里就不单独用monsterid来命名了
+function FHomeRanch_SetAi(actor)
+	actor:addIdleAnimal(114, 140)--添加休闲动作
+	actor:addIdleAnimal(117, 140)--添加开心动作
+	actor:setAvoidWater(true)
+	actor:addAIHomeRankWander(7, 1.0, 40)
+
+	actor:addAiTaskWatchClosest(9, 400)
+	actor:addAiTaskLookIdle(9)
+end
+--家园NPC ai
+function FHomeNpc_SetAi(actor,npcType,moveX,moveZ,scope)
+	if actor:getMonsterDef() and actor:getMonsterDef().ID == GetBusinessManInfoNpcId() then
+		if CurWorld:isGameMakerMode() then	-- 编辑模式
+			standReportEvent("601", "MINI_MY_HOMELAND_EDIT_MAP", "MysteriousBusinessman", "view")
+		elseif CurWorld:isGameMakerRunMode() then	--玩法模式
+			standReportEvent("6", "MINI_MY_HOMELAND_CONTAINER", "MysteriousBusinessman", "view")
+		end
+	end
+	actor:addAIPosWander(2,moveX,moveZ,scope,1.1,50)
 end
