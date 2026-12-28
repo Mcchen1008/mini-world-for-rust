@@ -62,6 +62,8 @@ pub enum Object {
     Rect { left: f32, top: f32, right: f32, bottom: f32 },
     /// A backpack grid by index.
     Grid(i32),
+    /// A `LuaWebSocket` by index into `ClientCSMgr::ws`.
+    WebSocket(usize),
     ConstAtLua,
     /// Singleton of a class without dedicated state (stubs only).
     Class(&'static str),
@@ -129,6 +131,68 @@ impl HandleStore {
     }
 }
 
+/// Chunk preparation around a centre: the entry loading screen drains the
+/// queue and reports progress; afterwards the queue is refilled around the
+/// player as it moves, so the renderer never generates a chunk mid-frame.
+#[derive(Clone, Debug, Default)]
+pub struct TerrainLoader {
+    /// `(cx, cz)` still to prepare, nearest first.
+    pub queue: std::collections::VecDeque<(i32, i32)>,
+    pub total: usize,
+    pub done: usize,
+    /// Radius (in chunks) kept prepared around the centre.
+    pub radius: i32,
+    /// Chunks farther than this are dropped from memory when clean.
+    pub unload_radius: i32,
+    /// `true` from entering a world until the queue first empties; progress
+    /// goes to the scripts as `GE_LOAD_PROGRESS`, then `-2` hides the screen.
+    pub loading_screen: bool,
+    /// Last progress value reported (events are only posted on change).
+    pub reported: i32,
+    /// Centre chunk of the last refill.
+    pub centre: (i32, i32),
+}
+
+impl TerrainLoader {
+    /// Chunks within `radius` of `(cx, cz)`, nearest first (ring order).
+    pub fn ring(cx: i32, cz: i32, radius: i32) -> Vec<(i32, i32)> {
+        let mut v: Vec<(i32, i32, i32)> = Vec::new();
+        for dx in -radius..=radius {
+            for dz in -radius..=radius {
+                v.push((dx * dx + dz * dz, cx + dx, cz + dz));
+            }
+        }
+        v.sort();
+        v.into_iter().map(|(_, x, z)| (x, z)).collect()
+    }
+
+    /// Start the entry loading screen around the spawn chunk.
+    pub fn begin(&mut self, cx: i32, cz: i32, radius: i32) {
+        self.radius = radius;
+        self.unload_radius = radius + 3;
+        self.centre = (cx, cz);
+        self.queue.clear();
+        self.queue.extend(Self::ring(cx, cz, radius));
+        self.total = self.queue.len();
+        self.done = 0;
+        self.loading_screen = true;
+        self.reported = -1;
+    }
+
+    /// Queue the chunks within `radius` of `(cx, cz)` that are not queued yet.
+    pub fn refill(&mut self, cx: i32, cz: i32, missing: impl Fn(i32, i32) -> bool) {
+        self.centre = (cx, cz);
+        let queued: std::collections::HashSet<(i32, i32)> = self.queue.iter().copied().collect();
+        let fresh: Vec<(i32, i32)> = Self::ring(cx, cz, self.radius).into_iter().filter(|c| !queued.contains(c) && missing(c.0, c.1)).collect();
+        self.queue.extend(fresh);
+    }
+
+    /// Next chunk to prepare, if any.
+    pub fn next(&mut self) -> Option<(i32, i32)> {
+        self.queue.pop_front()
+    }
+}
+
 /// Statistics of native API usage (how much of the catalog is exercised).
 #[derive(Clone, Debug, Default)]
 pub struct EngineStats {
@@ -139,6 +203,11 @@ pub struct EngineStats {
     pub ui_handlers: u64,
     pub frames: u64,
 }
+
+/// Chunks prepared around the spawn while the loading screen is up.
+const TERRAIN_LOAD_RADIUS: i32 = 3;
+/// Chunks generated per tick (each is ~1 ms; the budget keeps frames smooth).
+const TERRAIN_CHUNKS_PER_TICK: usize = 6;
 
 /// `Ogre::Engine`.
 pub struct Engine {
@@ -157,6 +226,14 @@ pub struct Engine {
     pub cs: ClientCsmgr,
     pub ow_world: ClientOwWorld,
     pub http: HttpMgr,
+    /// Chunk preparation around the player (entry loading screen + streaming).
+    pub terrain: TerrainLoader,
+    /// Network workers (HTTP, web sockets, UDP).
+    pub net: crate::ogre::net::NetService,
+    /// Datagrams received on the UDP links since the last drain.
+    pub udp_inbox: Vec<(i32, std::net::SocketAddr, Vec<u8>)>,
+    /// Local address of every bound UDP link.
+    pub udp_locals: HashMap<i32, std::net::SocketAddr>,
     pub account: ClientAccountMgr,
     pub permits: PermitsManager,
     pub record: RecordPkgManager,
@@ -177,6 +254,8 @@ pub struct Engine {
     /// (seconds, milliseconds) since start — passed to `__init__`/`__tick__`.
     pub time: (i64, i64),
     pub time_secs: f64,
+    /// World pass state (block / skin texture caches, walk animation clock).
+    pub world_renderer: crate::ogre::render::world::WorldRenderer,
     pub headless: bool,
     pub paused: bool,
     pub running: bool,
@@ -235,6 +314,12 @@ impl Engine {
         let generator = ChunkGenerator::for_map_id(&defs, crate::game::map_id::GROUND, 1, &terrgen);
         let world = World::new(crate::game::world::WorldDesc::default(), generator);
         let mut manager = ClientManager::with_platform(crate::game::manager::PLATFORM_LINUXPC, !headless);
+        // MINIWORLD_NETWORK=1: report a live network to the scripts. Off by
+        // default — with no server to answer, the scripts' requests would wait
+        // for callbacks that never come instead of taking their offline branches.
+        if std::env::var_os("MINIWORLD_NETWORK").is_some() {
+            manager.net_state = crate::game::manager::NetState::Wifi;
+        }
         manager.settings = root.config.settings.clone();
         // the original client runs in normal mode in every host; `MINIWORLD_CLIENT_MODE=api`
     // selects the embedding mode, in which the script services skip their UI
@@ -273,6 +358,10 @@ impl Engine {
             cs: ClientCsmgr::new(),
             ow_world: ClientOwWorld::new(),
             http: HttpMgr::new(),
+            terrain: TerrainLoader::default(),
+            net: crate::ogre::net::NetService::new(),
+            udp_inbox: Vec::new(),
+            udp_locals: HashMap::new(),
             account: ClientAccountMgr::new(),
             permits: PermitsManager::new(),
             record: RecordPkgManager::new(),
@@ -291,6 +380,7 @@ impl Engine {
             stats: EngineStats::default(),
             time: (0, 0),
             time_secs: 0.0,
+            world_renderer: crate::ogre::render::world::WorldRenderer::new(),
             save_tick: 0,
             stdio_root: data.to_string_lossy().into_owned(),
             url: String::new(),
@@ -326,6 +416,217 @@ impl Engine {
     /// Asset read (source dirs first, then the data dir).
     pub fn read_asset(&mut self, path: &str) -> Option<Vec<u8>> {
         self.fs.read_bytes(path)
+    }
+
+    /// Prepare a few queued chunks per tick, report loading progress while
+    /// the loading screen is up, and keep the ring around the player filled
+    /// (dropping clean chunks that were left far behind).
+    pub fn pump_terrain(&mut self) {
+        if self.game.stage != crate::game::game::Stage::Survive {
+            return;
+        }
+        // the player's chunk moves the ring with it
+        if self.manager.cur_tick % 10 == 1 {
+            if let Some(p) = self.actors.main_player() {
+                let (cx, cz) = ((p.pos.x / 100.0).floor() as i32 / 16, (p.pos.z / 100.0).floor() as i32 / 16);
+                if (cx, cz) != self.terrain.centre || self.terrain.queue.is_empty() {
+                    self.terrain.refill(cx, cz, |x, z| self.world.chunk(x, z).is_none());
+                }
+                // far behind and saved: release the memory
+                let unload = self.terrain.unload_radius;
+                let far: Vec<(i32, i32)> = self.world.chunks.keys().copied().filter(|(x, z)| (x - cx).abs().max((z - cz).abs()) > unload).collect();
+                for (x, z) in far {
+                    self.world.unload_chunk(x, z);
+                }
+            }
+        }
+        for _ in 0..TERRAIN_CHUNKS_PER_TICK {
+            let Some((cx, cz)) = self.terrain.next() else { break };
+            self.world.ensure_chunk(cx, cz, &self.defs);
+            self.terrain.done += 1;
+        }
+        if self.terrain.loading_screen && self.terrain.total > 0 {
+            let progress = ((self.terrain.done.min(self.terrain.total) * 100) / self.terrain.total) as i32;
+            if self.terrain.queue.is_empty() {
+                self.terrain.loading_screen = false;
+                self.terrain.reported = -2;
+                if let Some(id) = crate::game::event::event_id("GE_LOAD_PROGRESS") {
+                    self.post_event(id, vec![("loadprogress".to_string(), crate::game::event::EventValue::Table(vec![("progress".to_string(), crate::game::event::EventValue::Int(-2))]))]);
+                }
+            } else if progress != self.terrain.reported {
+                self.terrain.reported = progress;
+                if let Some(id) = crate::game::event::event_id("GE_LOAD_PROGRESS") {
+                    self.post_event(id, vec![("loadprogress".to_string(), crate::game::event::EventValue::Table(vec![("progress".to_string(), crate::game::event::EventValue::Int(progress as i64))]))]);
+                }
+            }
+        }
+    }
+
+    // ---- network --------------------------------------------------------------
+    /// `HttpDownloader:downloadHttpFile(url, file)`: starts the transfer on
+    /// the network workers; progress and completion arrive through
+    /// [`Self::poll_network`].
+    pub fn http_download(&mut self, url: &str, file: &str) -> i32 {
+        let id = self.http.next_id;
+        self.http.next_id += 1;
+        self.http.transfers.push(crate::game::net::Transfer { id, url: url.to_string(), file: file.to_string(), received: 0, total: 0, done: false, failed: false, content: Vec::new() });
+        self.http.file_name = file.to_string();
+        self.net.request_http(id, "GET", url, Vec::new(), Vec::new());
+        id
+    }
+
+    /// `HttpDownloader:httpPost(url, body)`: a POST with a form body.
+    pub fn http_post(&mut self, url: &str, body: &str) -> i32 {
+        let id = self.http.next_id;
+        self.http.next_id += 1;
+        self.http.transfers.push(crate::game::net::Transfer { id, url: url.to_string(), file: String::new(), received: 0, total: 0, done: false, failed: false, content: Vec::new() });
+        self.net.request_http(id, "POST", url, vec![("Content-Type".to_string(), "application/x-www-form-urlencoded".to_string())], body.as_bytes().to_vec());
+        id
+    }
+
+    /// `LuaWebSocket:open` on socket `idx` of `ClientCSMgr::ws`.
+    pub fn ws_open(&mut self, idx: usize) -> bool {
+        let Some(ws) = self.cs.ws.get_mut(idx) else { return false };
+        if ws.state == crate::game::net::WS_CONNECTING || ws.state == crate::game::net::WS_OPEN {
+            return true;
+        }
+        ws.state = crate::game::net::WS_CONNECTING;
+        ws.last_error.clear();
+        self.net.ws_open(idx as i32, &ws.url)
+    }
+
+    pub fn ws_send(&mut self, idx: usize, text: &str) -> bool {
+        let Some(ws) = self.cs.ws.get_mut(idx) else { return false };
+        if ws.state != crate::game::net::WS_OPEN {
+            return false;
+        }
+        ws.sent.push(text.to_string());
+        self.net.ws_send(idx as i32, text)
+    }
+
+    pub fn ws_close(&mut self, idx: usize) {
+        if let Some(ws) = self.cs.ws.get_mut(idx) {
+            ws.state = crate::game::net::WS_CLOSED;
+        }
+        self.net.ws_close(idx as i32);
+    }
+
+    /// Move worker events into the managers and post the script events and
+    /// callbacks; called once per frame before the script tick.
+    pub fn poll_network(&mut self) {
+        use crate::game::event::EventValue as V;
+        use crate::game::net::{WS_CLOSED, WS_FAILED, WS_OPEN};
+        use crate::ogre::net::NetEvent;
+        for ev in self.net.drain() {
+            match ev {
+                NetEvent::HttpProgress { id, received, total } => {
+                    let mut progress = None;
+                    if let Some(t) = self.http.transfers.iter_mut().find(|t| t.id == id) {
+                        t.received = received;
+                        t.total = total;
+                        progress = Some(t.progress());
+                    }
+                    if let Some(p) = progress {
+                        self.post_http_progress(id, p);
+                    }
+                }
+                NetEvent::HttpDone { id, status, body, .. } => {
+                    let mut outcome = None;
+                    if let Some(t) = self.http.transfers.iter_mut().find(|t| t.id == id) {
+                        t.received = body.len() as u64;
+                        t.total = body.len() as u64;
+                        t.done = true;
+                        t.failed = status >= 400;
+                        t.content = body.clone();
+                        if !t.file.is_empty() {
+                            if let Err(e) = self.fs.write_bytes(&t.file, &body) {
+                                self.root.logger.warn("Net", format!("http {id}: cannot write {}: {e}", t.file));
+                            }
+                        }
+                        outcome = Some((t.progress(), t.failed));
+                    }
+                    if let Some((p, failed)) = outcome {
+                        if !failed {
+                            self.post_http_progress(id, p);
+                        }
+                    }
+                }
+                NetEvent::HttpError { id, message } => {
+                    if let Some(t) = self.http.transfers.iter_mut().find(|t| t.id == id) {
+                        t.failed = true;
+                        t.done = true;
+                    }
+                    self.root.logger.warn("Net", format!("http {id}: {message}"));
+                }
+                NetEvent::WsOpen { id } => {
+                    let idx = usize::try_from(id).unwrap_or(usize::MAX);
+                    if let Some(ws) = self.cs.ws.get_mut(idx) {
+                        ws.state = WS_OPEN;
+                    }
+                    self.ws_state_callback(idx, WS_OPEN);
+                    if let Some(eid) = crate::game::event::event_id("GE_TCPSOCKET_CONNECTED") {
+                        self.post_event(eid, vec![("tcpsocket".to_string(), V::Table(vec![("socket_id".to_string(), V::Int(id as i64))]))]);
+                    }
+                }
+                NetEvent::WsMessage { id, text, binary } => {
+                    let idx = usize::try_from(id).unwrap_or(usize::MAX);
+                    let mut callback = None;
+                    if let Some(ws) = self.cs.ws.get_mut(idx) {
+                        ws.received.push(text.clone());
+                        if !ws.callback.is_empty() {
+                            callback = Some((ws.handle, ws.callback.clone()));
+                        }
+                    }
+                    if let Some((h, name)) = callback {
+                        self.queue_call(&name, vec![crate::ogre::script_vm::PendingValue::Handle(h), crate::ogre::script_vm::PendingValue::Str(text.clone()), crate::ogre::script_vm::PendingValue::Int(binary as i64)]);
+                    }
+                    if let Some(eid) = crate::game::event::event_id("GE_TCPSOCKET_RECVMSG") {
+                        self.post_event(eid, vec![("tcpsocket".to_string(), V::Table(vec![("socket_id".to_string(), V::Int(id as i64)), ("msg".to_string(), V::Str(text))]))]);
+                    }
+                }
+                NetEvent::WsClosed { id, code } => {
+                    let idx = usize::try_from(id).unwrap_or(usize::MAX);
+                    // 1006 follows every `WsError`: the socket stays "failed"
+                    let state = if code == 1006 { WS_FAILED } else { WS_CLOSED };
+                    if let Some(ws) = self.cs.ws.get_mut(idx) {
+                        ws.state = state;
+                    }
+                    // the failure was already reported by `WsError`
+                    if code != 1006 {
+                        self.ws_state_callback(idx, state);
+                    }
+                }
+                NetEvent::WsError { id, message } => {
+                    let idx = usize::try_from(id).unwrap_or(usize::MAX);
+                    if let Some(ws) = self.cs.ws.get_mut(idx) {
+                        ws.state = WS_FAILED;
+                        ws.last_error = message.clone();
+                    }
+                    self.root.logger.warn("Net", format!("websocket {id}: {message}"));
+                    self.ws_state_callback(idx, WS_FAILED);
+                }
+                NetEvent::UdpBound { id, local } => {
+                    self.udp_locals.insert(id, local);
+                }
+                NetEvent::UdpReceived { id, from, data } => self.udp_inbox.push((id, from, data)),
+                NetEvent::UdpError { id, message } => self.root.logger.warn("Net", format!("udp {id}: {message}")),
+            }
+        }
+    }
+
+    fn post_http_progress(&mut self, id: i32, progress: i32) {
+        use crate::game::event::EventValue as V;
+        if let Some(eid) = crate::game::event::event_id("GE_HTTP_DOWNLOAD_PROGRESS") {
+            self.post_event(eid, vec![("httpprogress".to_string(), V::Table(vec![("progress".to_string(), V::Int(progress as i64)), ("task_id".to_string(), V::Int(id as i64)), ("user_data".to_string(), V::Int(0))]))]);
+        }
+    }
+
+    /// `OnWebSocketStateChangeCallback(socket, state)` when the script registered one.
+    fn ws_state_callback(&mut self, idx: usize, state: i32) {
+        let callback = self.cs.ws.get(idx).filter(|ws| !ws.state_callback.is_empty()).map(|ws| (ws.handle, ws.state_callback.clone()));
+        if let Some((h, name)) = callback {
+            self.queue_call(&name, vec![crate::ogre::script_vm::PendingValue::Handle(h), crate::ogre::script_vm::PendingValue::Int(state as i64)]);
+        }
     }
 
     /// Queue a Lua call to run once the engine is no longer borrowed.
@@ -466,18 +767,21 @@ impl Engine {
         self.switch_stage("SurviveGame");
         // world saves live in the original's directory layout; existing
         // regions around the spawn replace generated chunks
+        // saved regions replace the generated chunks around the spawn
         let save_dir = format!("worlds/w{}", desc.owid);
-        let (px, pz) = (self.actors.main_player, 0i32);
-        let _ = px;
-        for cx in -2..=2 {
-            for cz in -2..=2 {
-                self.world.load_region_file(&mut self.fs, &save_dir, cx, cz);
-            }
+        let spawn = self.world.chunk_proper_spawn_pos(0, 0, &self.defs);
+        let spawn_chunk = (spawn.x.div_euclid(16), spawn.z.div_euclid(16));
+        for (cx, cz) in TerrainLoader::ring(spawn_chunk.0, spawn_chunk.1, 2) {
+            self.world.load_region_file(&mut self.fs, &save_dir, cx, cz);
         }
+        // the loading screen now follows the real work: the chunks around the
+        // spawn are prepared a few per tick (`pump_terrain`), progress 0..100
+        // goes to the scripts, and -2 ("done, hide") is posted when the queue
+        // empties
+        self.terrain.begin(spawn_chunk.0, spawn_chunk.1, TERRAIN_LOAD_RADIUS);
         use crate::game::event::EventValue as V;
-        // hide the loading screen (progress -2 = "done, hide")
         if let Some(id) = crate::game::event::event_id("GE_LOAD_PROGRESS") {
-            self.post_event(id, vec![("loadprogress".to_string(), V::Table(vec![("progress".to_string(), V::Int(-2))]))]);
+            self.post_event(id, vec![("loadprogress".to_string(), V::Table(vec![("progress".to_string(), V::Int(0))]))]);
         }
         if let Some(id) = crate::game::event::event_id("GIE_ENTER_WORLD") {
             self.post_event(id, vec![("enterworld".to_string(), V::Table(vec![("mapid".to_string(), V::Int(desc.map_id as i64))]))]);
@@ -497,7 +801,6 @@ impl Engine {
         // demo interactive props straight ahead of the spawn view (yaw 0
         // looks along +z): a crafting table and two chests, so there is
         // always something clickable to open a GUI
-        let spawn = self.world.chunk_proper_spawn_pos(0, 0, &self.defs);
         for (dx, dz, id) in [(0i32, 3i32, 800i32), (0, 3, 800), (0, 4, 801), (1, 4, 801)] {
             let (x, z) = (spawn.x + dx, spawn.z + dz);
             let surface = self.world.surface_y(x, z, &self.defs);
@@ -545,6 +848,8 @@ impl Engine {
         self.manager.frame_count += 1;
         self.manager.cur_tick += 1;
         self.manager.partial_tick = ((self.time_secs * 20.0) % 1.0) as f32;
+        self.poll_network();
+        self.pump_terrain();
         self.sound.pump();
         self.cutscenes.tick((dt * 1000.0) as i64);
         self.player.tick_cooldowns(1);
@@ -630,8 +935,16 @@ impl Engine {
         let mut canvas = Canvas::new(w, h);
         if self.game.stage == crate::game::game::Stage::Survive {
             canvas.begin_depth(w, h);
-            let player = self.actors.main_player().map(|a| (a.pos, a.yaw));
-            crate::ogre::render::world::draw(&mut self.world, &self.camera, &self.defs, &mut canvas, player);
+            let player = self.actors.main_player().map(|a| crate::ogre::render::world::PlayerPose {
+                pos: a.pos,
+                yaw: a.yaw,
+                pitch: self.camera.pitch,
+                moving: a.has_flag(crate::game::actor::flag::RUN),
+                // `is_on_ground` is only maintained by the movement step, so
+                // before the first step (spawn) the fall speed decides
+                airborne: !a.is_on_ground() && self.player.fall_speed != 0.0,
+            });
+            self.world_renderer.draw(&self.world, &self.camera, &self.defs, &mut canvas, &mut self.fs, &mut self.root.textures, self.time_secs, player);
             canvas.end_depth();
         } else {
             canvas.clear(Color::BLACK);
@@ -728,6 +1041,7 @@ pub type RecordNode = CameraNode;
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::game::event::GameEvent;
 
     fn engine(tag: &str) -> (Engine, std::path::PathBuf) {
         let assets = Path::new(env!("CARGO_MANIFEST_DIR")).join("assets");
@@ -821,5 +1135,129 @@ mod tests {
         assert!(e.ui.frame_count() >= 2);
         e.term();
         let _ = std::fs::remove_dir_all(&data);
+    }
+
+    /// Nested body field: `httpprogress.progress`.
+    fn body_field<'a>(ev: &'a GameEvent, outer: &str, inner: &str) -> Option<&'a EventValue> {
+        let table = |v: &'a EventValue| match v {
+            EventValue::Table(pairs) => Some(pairs),
+            _ => None,
+        };
+        table(ev.field(outer)?)?.iter().find(|(k, _)| k == inner).map(|(_, v)| v)
+    }
+
+    #[test]
+    fn http_download_through_the_transport() {
+        let (mut e, _data) = engine("http");
+        let server = crate::ogre::http_test_support::serve(|req| {
+            assert!(req.starts_with("GET /hello HTTP/1.1"), "{req}");
+            "HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhello".into()
+        });
+        let id = e.http_download(&format!("http://127.0.0.1:{}/hello", server.port()), "");
+        assert_eq!(e.http.progress_of(id), 0);
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        let mut saw_100 = false;
+        while std::time::Instant::now() < deadline {
+            e.poll_network();
+            let mut http_events = Vec::new();
+            let mut rest = std::collections::VecDeque::new();
+            for ev in e.events.drain_all() {
+                if ev.name == "GE_HTTP_DOWNLOAD_PROGRESS" { http_events.push(ev) } else { rest.push_back(ev) }
+            }
+            e.events.queue = rest;
+            for ev in &http_events {
+                let progress = body_field(ev, "httpprogress", "progress").map(|v| v.as_i64());
+                let task = body_field(ev, "httpprogress", "task_id").map(|v| v.as_i64());
+                assert_eq!(task, Some(id as i64));
+                if progress == Some(100) {
+                    saw_100 = true;
+                }
+            }
+            if saw_100 && e.http.content_str(id) == "hello" {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        server.join();
+        assert_eq!(e.http.content_str(id), "hello");
+        assert_eq!(e.http.progress_of(id), 100);
+        assert!(saw_100, "completion event");
+
+        // an unreachable host fails the task; no completion is ever reported
+        // a port that was bound a moment ago and is free again: nothing listens on it
+        let dead = { let probe = std::net::TcpListener::bind("127.0.0.1:0").unwrap(); probe.local_addr().unwrap().port() };
+        let id2 = e.http_download(&format!("http://127.0.0.1:{dead}/"), "");
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(8);
+        while std::time::Instant::now() < deadline && e.http.progress_of(id2) != -1 {
+            e.poll_network();
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        let reported: Vec<i64> = e
+            .events
+            .drain_all()
+            .into_iter()
+            .filter(|ev: &GameEvent| ev.name == "GE_HTTP_DOWNLOAD_PROGRESS")
+            .filter_map(|ev: GameEvent| body_field(&ev, "httpprogress", "task_id").map(|v| v.as_i64()))
+            .collect();
+        assert_eq!(e.http.progress_of(id2), -1, "failed task");
+        assert!(!reported.contains(&(id2 as i64)), "no event for a failed task: {reported:?}");
+    }
+
+    fn load_progress_events(e: &mut Engine) -> Vec<i64> {
+        e.events.drain_all().into_iter().filter(|ev| ev.name == "GE_LOAD_PROGRESS").filter_map(|ev| body_field(&ev, "loadprogress", "progress").map(|v| v.as_i64())).collect()
+    }
+
+    #[test]
+    fn terrain_loader_reports_progress_then_hides() {
+        let (mut e, _data) = engine("terrain");
+        e.enter_world(&crate::game::world::WorldDesc::default());
+        assert_eq!(e.game.stage, crate::game::game::Stage::Survive);
+        assert!(e.terrain.loading_screen);
+        assert_eq!(e.terrain.total, 49, "7x7 chunks around the spawn");
+        assert_eq!(load_progress_events(&mut e), vec![0], "the screen starts at 0");
+        let mut seen = Vec::new();
+        for _ in 0..20 {
+            e.pump_terrain();
+            seen.extend(load_progress_events(&mut e));
+        }
+        assert!(!e.terrain.loading_screen, "queue drained");
+        assert!(e.terrain.queue.is_empty());
+        assert_eq!(seen.last(), Some(&-2), "hide event last: {seen:?}");
+        assert!(seen.iter().filter(|p| **p >= 0 && **p < 100).all(|p| seen.iter().filter(|q| **q >= 0 && **q < 100).collect::<Vec<_>>().windows(2).all(|w| w[0] <= w[1])), "monotonic: {seen:?}");
+        assert!(e.world.chunk(3, 3).is_some() && e.world.chunk(-3, -3).is_some(), "whole ring prepared");
+        assert!(e.world.chunk(4, 0).is_none(), "outside the ring stays unloaded");
+    }
+
+    #[test]
+    fn terrain_streaming_follows_the_player_and_frees_far_chunks() {
+        let (mut e, _data) = engine("stream");
+        e.enter_world(&crate::game::world::WorldDesc::default());
+        for _ in 0..20 {
+            e.pump_terrain();
+        }
+        assert!(e.terrain.loading_screen == false);
+        let spawn_chunk = e.terrain.centre;
+        // one saved-area chunk is edited: it must survive unloading
+        e.world.set_block_all(0, 100, 0, 104, 0, &e.defs);
+        // move the player 20 chunks away (+x)
+        let target = (spawn_chunk.0 + 20, spawn_chunk.1);
+        if let Some(p) = e.actors.main_player_mut() {
+            p.pos.x = (target.0 * 16 * 100 + 800) as f32;
+        }
+        e.manager.cur_tick = 1; // the refill branch runs on tick % 10 == 1
+        e.pump_terrain();
+        assert!(e.terrain.queue.len() > 30, "new ring queued: {}", e.terrain.queue.len());
+        for _ in 0..40 {
+            e.manager.cur_tick += 1;
+            e.pump_terrain();
+        }
+        assert!(e.terrain.queue.is_empty());
+        assert!(e.world.chunk(target.0, target.1).is_some(), "arrived ring prepared");
+        // next refill tick drops the clean chunks left behind, keeps the dirty one
+        e.manager.cur_tick = 11;
+        e.pump_terrain();
+        assert!(e.world.chunk(spawn_chunk.0 - 3, spawn_chunk.1).is_none(), "far clean chunk unloaded");
+        assert!(e.world.chunk(0, 0).is_some(), "dirty chunk kept: {:?}", e.world.dirty_chunk_list());
+        let _ = e.world.is_dirty(0, 0);
     }
 }

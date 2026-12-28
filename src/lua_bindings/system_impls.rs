@@ -777,11 +777,28 @@ fn cs(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
             e.cs.world_record = false;
             Ok(Some(Vec::new()))
         }
-        "openLuaWebSocket" => integer(e.cs.open_websocket(&a.str(0)) as i64),
-        "closeLuaWebSocket" => {
-            e.cs.close_websockets();
-            Ok(Some(Vec::new()))
+        // returns the `LuaWebSocket` object itself (the scripts call
+        // `s:setLuaCallback` / `CSMgr:closeLuaWebSocket(s)` on it)
+        "openLuaWebSocket" => {
+            let idx = e.cs.open_websocket(&a.str(0));
+            let h = e.alloc("LuaWebSocket", Object::WebSocket(idx));
+            e.cs.ws[idx].handle = h;
+            one(handle_value(lua, h)?)
         }
+        "closeLuaWebSocket" => match a.handle(0) {
+            Some(h) => {
+                if let Some(Object::WebSocket(idx)) = e.object(h).cloned() {
+                    e.ws_close(idx);
+                }
+                Ok(Some(Vec::new()))
+            }
+            None => {
+                for idx in 0..e.cs.ws.len() {
+                    e.ws_close(idx);
+                }
+                Ok(Some(Vec::new()))
+            }
+        },
         "onSwitchAccountSucceed" | "beforeSwitchAccount" | "getWorldType" => Ok(None),
         _ => Ok(None),
     }
@@ -826,23 +843,58 @@ fn ow_world(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
 
 fn http(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
     match m {
-        "downloadHttpFile" | "downloadHttpFileHttps" => integer(e.http.download(&a.str(0), &a.str(1))),
+        // both go through the same worker; `https://` reports "no TLS" as a
+        // failed task, which the scripts treat like an unreachable host
+        "downloadHttpFile" | "downloadHttpFileHttps" => integer(e.http_download(&a.str(0), &a.str(1))),
         "getDownloadHttpProgress" => integer(e.http.progress_of(a.i32(0))),
         "getHttpContentSize" => integer(e.http.content_size(a.i32(0))),
         "getHttpContentStr" => string(lua, &e.http.content_str(a.i32(0))),
         "getFileName" => string(lua, &e.http.file_name),
-        "httpPost" | "rpc" | "report" | "reportPost" => string(lua, &e.http.post(&a.str(0))),
+        "httpPost" => integer(e.http_post(&a.str(0), &a.str(1))),
+        "rpc" | "report" | "reportPost" => string(lua, &e.http.post(&a.str(0))),
         _ => Ok(None),
     }
 }
 
-fn websocket(lua: &Lua, e: &mut Engine, this: Option<u64>, m: &str, _a: &Args) -> Out {
-    let _ = (lua, e, this);
+fn websocket(lua: &Lua, e: &mut Engine, this: Option<u64>, m: &str, a: &Args) -> Out {
+    use crate::game::net::{WS_CLOSED, WS_OPEN};
+    let idx = this.and_then(|h| e.object(h).cloned()).and_then(|o| match o {
+        Object::WebSocket(i) => Some(i),
+        _ => None,
+    });
+    let Some(idx) = idx else {
+        return match m {
+            "open" | "send" => boolean(false),
+            "getState" => integer(WS_CLOSED),
+            _ => Ok(None),
+        };
+    };
     match m {
-        "open" => boolean(false),
-        "getState" => integer(crate::game::net::WS_FAILED),
-        "send" => boolean(false),
-        "close" | "setLuaCallback" | "setLuaStateCallback" | "tick" => Ok(None),
+        "open" => boolean(e.ws_open(idx)),
+        "getState" => integer(e.cs.ws.get(idx).map(|w| w.state).unwrap_or(WS_CLOSED)),
+        "send" => boolean(e.ws_send(idx, &a.str(0))),
+        "close" => {
+            e.ws_close(idx);
+            Ok(None)
+        }
+        // both take the name of a global function
+        "setLuaCallback" => {
+            if let Some(w) = e.cs.ws.get_mut(idx) {
+                w.callback = a.str(0);
+            }
+            Ok(None)
+        }
+        "setLuaStateCallback" => {
+            if let Some(w) = e.cs.ws.get_mut(idx) {
+                w.state_callback = a.str(0);
+            }
+            Ok(None)
+        }
+        // the engine pumps every socket once per frame
+        "tick" => {
+            let _ = (lua, WS_OPEN);
+            Ok(None)
+        }
         _ => Ok(None),
     }
 }

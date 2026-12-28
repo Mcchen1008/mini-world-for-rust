@@ -37,8 +37,9 @@ pub const LEAVES: i32 = 218;
 pub struct Decoration {
     pub name: String,
     pub block: i32,
-    /// Attempts per chunk = column value / 100.
-    pub attempts: i32,
+    /// Attempts per chunk = column value / 100 (a column is decorated with
+    /// probability attempts / 256, so a chunk sees about `attempts` of them).
+    pub attempts: f32,
     /// Grows in water instead of on the surface.
     pub in_water: bool,
 }
@@ -189,7 +190,7 @@ impl ChunkGenerator {
                         decorations.push(Decoration {
                             name: name.to_string(),
                             block,
-                            attempts: v,
+                            attempts: v as f32 / 100.0,
                             in_water: ["seaplant", "reeds", "duckweed", "waterlily", "corals"].iter().any(|k| lower.contains(k)),
                         });
                     }
@@ -439,7 +440,7 @@ impl ChunkGenerator {
                 let biome = self.biome_at(wx, wz);
                 let h = heights[x as usize][z as usize];
                 for d in &biome.decorations {
-                    if d.attempts <= 0 || hash01(wx, wz, self.seed ^ 0xD3C0 ^ (d.block as u32)) >= d.attempts as f64 / 256.0 {
+                    if d.attempts <= 0.0 || hash01(wx, wz, self.seed ^ 0xD3C0 ^ (d.block as u32)) >= d.attempts as f64 / 256.0 {
                         continue;
                     }
                     if d.in_water {

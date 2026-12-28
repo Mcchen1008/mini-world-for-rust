@@ -11,8 +11,11 @@ pub mod csv;
 pub mod engine;
 pub mod filesystem;
 pub mod input;
+#[cfg(test)]
+pub mod http_test_support;
 pub mod log;
 pub mod math;
+pub mod net;
 pub mod render;
 pub mod resource;
 pub mod root;

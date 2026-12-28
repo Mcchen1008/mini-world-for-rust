@@ -21,7 +21,8 @@ miniworld-engine/
     ├── lib.rs              库入口（Engine / ScriptVm / App）
     ├── main.rs             可执行文件 miniworld（命令行）
     ├── ogre/               核心层  app / engine / root / timer / input / log / filesystem / resource
-    │                       xml / csv / sound / thread / math / render / script_vm
+    │                       xml / csv / sound / thread / math / render(+ texture) / script_vm
+    │                       net/  (HTTP/1.1、RFC 6455 WebSocket、UDP、protobuf 线格式的传输层)
     ├── game/               游戏层  def / world / actor / player / item / event / game / manager
     │                       camera / ui / net / account / permits / record / snapshot
     ├── lua_bindings/       tolua++ 绑定  catalog / mod / values / game_impls / system_impls / ui_impls
@@ -39,7 +40,7 @@ miniworld-engine/
 | Ogre 渲染（GLES2）、`Ogre::FontManager`        | `ogre::render`（tiny-skia 软件光栅）、ab_glyph       |
 | FMOD Designer（`Ogre::SoundSystem`）           | `ogre::sound`（软件混音器，可插拔后端/解码器）      |
 | PhysX 3.4（`Ogre::PhysXManager`）             | 体素碰撞 `game::world::physics`（`MoveCollide` 语义）|
-| RakNet / protobuf（`GameNetManager` …）       | `game::net`（数据结构与会话状态，**无传输层**）     |
+| RakNet / protobuf（`GameNetManager` …）            | `game::net`（会话状态机）+ `ogre::net`（HTTP / WebSocket / UDP 传输、protobuf 线格式；**RakNet 帧格式未移植**） |
 | tolua++ `ClientToLuaM` / `UITolua`            | `lua_bindings::catalog` + `*_impls`                 |
 | Lua 5.1 + rvm（LuaJIT）                       | mlua 0.10 + 内置编译的 LuaJIT（`ogre::script_vm`）  |
 | `Java_*` JNI 宿主（AppPlayBaseActivity）      | `platform` + `ogre::app`                             |
@@ -78,6 +79,7 @@ Xvfb :99 -screen 0 1280x720x24 & DISPLAY=:99 ./target/release/miniworld --frames
 | `--keys KEY:FROM-TO` | （可重复）在帧区间内按住某键（`w` `space` `up`…，移动测试用） |
 | `--lua CODE` | （可重复）启动后执行一段 Lua，返回值打印为 `lua> …`，用于调试 |
 | `--lua-after CODE` | （可重复）帧循环结束后执行一段 Lua（检查运行后的状态） |
+| `--lua-at F:CODE` | （可重复）第 F 帧开始时执行一段 Lua（结果打印为 `lua[F]> …`，测试联网回调等异步流程用） |
 | `--assets DIR` / `--data DIR` | 资源根目录 / 可写数据目录（默认 `./assets` / `./data`，或环境变量 `MINIWORLD_ASSETS` / `MINIWORLD_DATA`）|
 | `--size WxH` / `--max-fps N` | 渲染尺寸（默认 1280x720，即 `iworld.cfg` 的窗口）/ 帧率上限（默认 30）|
 | `--quiet` / `--quit-on-esc` | 只输出警告 / Esc 关闭窗口 |
@@ -92,6 +94,7 @@ Xvfb :99 -screen 0 1280x720x24 & DISPLAY=:99 ./target/release/miniworld --frames
 | `MW_PCALL_DEBUG` | 打印每一次失败的 `pcall` 及出错位置的调用栈 |
 | `MINIWORLD_CLIENT_MODE=api` | 以“api 模式”（`ClientMgr:mode()` 为 0，脚本服务走嵌入式路径）启动；默认是普通客户端模式（1） |
 | `MINIWORLD_LUA_JIT=1` | 打开 LuaJIT 编译器（默认关闭：计数钩子不会在 JIT 轨迹里触发，关闭后指令预算看门狗才生效）|
+| `MINIWORLD_NETWORK=1` | 向脚本报告"网络可用"（`ClientMgr:getNetworkState()` 返回 1）。默认不设置：没有服务器应答时，脚本的请求会等待永不到来的回调，而不是走离线分支 |
 
 headless 与带 `--frames` 的窗口运行结束时输出：统计行（帧数、阶段、Lua 调用/错误数、已加载包、内存、UI 帧数、存根调用）、
 `boot:`、最近的 Lua 错误、启动错误，以及 **`stubs:`** ——被调用但没有实现的目录成员及次数。
@@ -124,12 +127,79 @@ miniworld --frames 300 \
 
 ![游戏内](docs/screenshot_game.png)
 
-进入世界后的 PC 布局：快捷栏、指南针、功能按钮，以及出生点前方作为可交互物的合成台和箱子
-（玩家角色是移植版用方块拼的占位模型：原版渲染的是骨骼动画模型，这部分渲染器尚未移植）。
+进入世界后的 PC 布局：快捷栏、指南针、功能按钮，以及出生点前方作为可交互物的合成台和箱子。
+方块使用原版贴图，水是半透明的水纹动画，天空有渐变、云层和太阳；玩家仍是方块人（原版的骨骼模型格式
+`.omod` 未移植），但各面采样原版皮肤图集（带眼睛的脸），走路时摆臂摆腿。
 
 在 Xvfb 虚拟显示上的真窗口模式（winit + softbuffer，脚本点击与按键与真实输入走同一条
 `InputManager` 路径）实测通过；X11 下需要 `libxkbcommon-x11` 与 `libxcb-xkb`（Debian 的
 `libxkbcommon-x11-0`、`libxcb-xkb1` 两个包）。
+
+### 网络传输层（`ogre::net`）
+
+* **模型**：套接字都是阻塞的，所以没有一只套接字活在帧线程上——每个 HTTP 请求 / WebSocket / UDP 链路各占一个工作线程，
+  引擎只和它们交换消息（`NetCommand` 进、`NetEvent` 出），`Engine::poll_network` 每帧排空一次事件。连不上的主机只会让一个
+  工作线程等满它的连接超时（5 s），不会卡住一帧。
+* **HTTP/1.1**（`net::http`）：`http://` 的 GET / POST，正文按 `Content-Length`、`Transfer-Encoding: chunked` 或读到连接关闭；
+  每 32 KB 或 120 ms 报一次进度。`https://` 明确报错（本构建没有 TLS）。
+* **WebSocket**（`net::websocket`）：RFC 6455 客户端——握手（含 `Sec-WebSocket-Accept` 校验，内置 SHA-1）、客户端帧掩码、
+  ping/pong、close 帧；`wss://` 同样报错。
+* **UDP**（`net::udp`）：绑定 / 收发的数据报链路，是 RakNet 之下的传输原语；**RakNet 的帧格式（离线握手、确认、可靠层、加密）未实现**，
+  所以游戏的控制服会话（`onLogin`、房间、`requestEnterGame`）仍然没有可对话的服务器。
+* **protobuf**（`net::protobuf`）：线格式编解码（varint / zigzag / fixed / 嵌套 / packed / 未知字段保留）和手工声明的消息结构
+  （`MessageDesc` / `FieldDesc`，含文本格式）。资源里的 `proto_*.meta` 是加密的（密钥在原版二进制里），无法从中恢复描述符。
+* **接到脚本层**：
+  * `HttpDownloader:downloadHttpFile / downloadHttpFileHttps / httpPost` 真的发请求；进度以 `GE_HTTP_DOWNLOAD_PROGRESS`
+    （`httpprogress.progress / task_id`）投递，完成后 `getHttpContentSize / getHttpContentStr` 能取到正文，带文件名的下载写进数据目录。
+    失败的任务进度为 -1，**不会**投递 100（脚本只把 100 当完成）。
+  * `CSMgr:openLuaWebSocket(url)` 返回 `LuaWebSocket` 对象，`open / send / close / getState` 走真实连接；
+    `setLuaCallback(name)` / `setLuaStateCallback(name)` 登记的全局函数在数据到达（`name(socket, data, isbin)`）和状态变化
+    （`name(socket, state)`）时被调用。
+  * 网络状态默认"无网络"，脚本据此走离线分支；`MINIWORLD_NETWORK=1` 打开（见上表）。
+* **验证**：单元测试用回环服务器跑 HTTP 三种正文、POST、进度、连接失败、WebSocket 握手 / 回显 / 关闭 / 拒绝、UDP 回显、
+  protobuf 往返（`cargo test --lib net`）；引擎级测试 `http_download_through_the_transport` 验证事件与失败路径。
+  真机流程：先起本地 HTTP + WebSocket mock 服务（`python3 -I scripts/mock_servers.py`，在 z.ai 项目工作区），再运行
+
+  ```
+  MINIWORLD_NETWORK=1 miniworld --frames 150 --click 20:640,485 \
+    --lua-at "60:DL_ID = HttpDownloader:downloadHttpFile('http://127.0.0.1:8765/raw', nil, nil, nil, 0)" \
+    --lua-at "80:return HttpDownloader:getHttpContentStr(DL_ID)"            -- lua[80]> hello \
+    --lua-at "60:ns_http.func.rpc('http://127.0.0.1:8765/table', function(ret) Log('rpc ok='..ret.ok) end, 0, 0)" \
+    --lua-at "60:S = CSMgr:openLuaWebSocket('ws://127.0.0.1:8766/echo'); S:setLuaCallback('MY_CB'); S:open()" \
+    --lua-at "80:S:send('hello game')"                                     -- 回调收到 HELLO GAME
+  ```
+
+### 地形加载
+
+* **进世界的加载阶段**：`Engine::enter_world` 先读出生点周围的存档区域，然后把出生点所在区块周围 `TERRAIN_LOAD_RADIUS`（3）圈
+  的区块排进 `TerrainLoader` 的队列（由近到远），每帧最多准备 `TERRAIN_CHUNKS_PER_TICK`（6）个；期间向脚本投递
+  `GE_LOAD_PROGRESS`（0..100 的真实进度），队列清空时投递 -2 隐藏加载界面（原来是一进世界就直接投 -2）。
+* **随玩家流动**：游戏中每 10 tick 以玩家所在区块为中心补齐缺失的区块；离玩家超过 `radius + 3` 个区块且没有未保存修改的区块会从
+  内存中卸载（需要时重新生成或从存档读回），所以探索不会让内存无限增长。
+* **渲染器不再按需生成区块**：`render::world::draw` 只画已经准备好的区块，生成永远发生在加载器的帧预算内。
+* 测试：`terrain_loader_reports_progress_then_hides`（进度单调、-2 收尾、整圈就位）、
+  `terrain_streaming_follows_the_player_and_frees_far_chunks`（跟随、卸载、脏区块保留）。
+
+### 渲染（方块贴图 / 水 / 天空 / 玩家）
+
+* **方块贴图**：按 `blockdef.csv` 的 `Texture1`/`Texture2` 加载 `assets/blocks/<名>.png`；存在 `<名>_top.png` /
+  `<名>_side.png` 时分别用于顶面和侧面（草块、果木），`Texture2` 是侧面与底面（耕地的侧面是泥土），草块底面用泥土。
+  贴图组 `2` 为镂空（树叶，alpha < 128 的像素不写深度）；贴图组 `2` 且不可碰撞的方块（草丛、花、作物）画成两个对角面片而不是立方体。
+  UV 顺序照 `blockgeom.xml` 的 `cube` 模型，贴图不会镜像。
+* **动画贴图条**：宽高成整数比的竖条贴图按帧采样（`water_still.png` 是 64×2560 = 40 帧，`water_flow.png` 16 帧），
+  以 7 帧/秒随游戏时钟推进。
+* **水**：半透明（不透明度 0.72），水面在方块的 14/16 高度，由远到近绘制在所有实体面之后混合。
+* **天空**：渐变 + 方块状云层（确定性值噪声，64×64 单元瓦片、每单元 8 格、随时间漂移、地平线附近淡出）+ 太阳
+  （`sky/sun.png`，固定世界方向投影，带光晕），先于地形绘制。
+* **玩家**：`entity/player/player12/body.png` 为底，把 `face.png` 中较暗的像素（眼睛、眉毛、嘴）叠上去合成皮肤图集；
+  头 / 身 / 臂 / 腿各面采样图集对应区域，躯干与腿分别着色为上衣和长裤；行走时手臂与腿绕关节交替摆动并轻微起伏，
+  腾空时双臂上举，待机时手臂轻微摆动，头部随相机俯仰转动。腾空判定用 `PlayerControl::fall_speed`
+  （出生后尚未移动时 `is_on_ground` 为 false，不能单独用它）。
+* **光栅器**：`Canvas::textured_quad_d` 做透视校正的贴图四边形（`1/z`、`u/z`、`v/z` 随屏幕坐标线性插值），
+  每个三角形按自身的屏幕/贴图尺寸比选择 mip 级（`render::texture::Tex` 的 mip 链，最近邻采样）；
+  实体面由近到远绘制，被遮挡的像素在深度测试时即被剔除、不采样贴图。
+* 离屏自检：`cargo test --release --lib offscreen_scene -- --ignored` 在沙地水塘边渲染玩家的背面（行走）与正面，
+  输出 `/tmp/render/world_scene_{back,front}.png`。
 
 ### 音频系统
 
@@ -148,6 +218,9 @@ miniworld --frames 300 \
 | 大厅帧时间 | ~65 ms | **~21 ms** | **3.0×** |
 | 游戏内帧时间 | ~97 ms | **~30 ms** | **3.2×** |
 | 脚本访问原生成员（`obj:method()`） | 3.1 µs | **0.38 µs** | **8×** |
+
+上表是纯色渲染时的数字。改为贴图渲染后，游戏内 `render` 阶段在 Xvfb 沙箱里约 **68 ms/帧**（中位数，纯色时约 20 ms）：
+主要开销是每像素一次贴图采样与透视校正插值；大厅不受影响（约 19 ms）。
 
 优化点：布局两轮收敛 + 借出表免克隆（启动 93% 的时间在布局的全表克隆上）、`create_region` 不再扫全表
 （每个 RichText O(全部 region)）、增量布局（大厅每帧只重算脏帧子树，原来每帧全量 2 遍 34751 帧）、
@@ -194,6 +267,15 @@ miniworld --frames 300 \
 * 报告工具：`MW_PROFILE` 现在还输出"按成员统计的原生调用次数"和"按耗时排序的 UI 处理函数"；
   运行结束打印全部不同的 Lua 错误及次数（之前只看得到最后 25 条）。
 
+### 贴图渲染阶段修掉的问题（2026-12-28）
+
+* **地表装饰密度**：`Decoration` 的注释写明"每区块尝试次数 = 列值 / 100"，但代码直接把列值当尝试次数，
+  `biomedef.csv` 里权重 300 的 `ChunkJar737` 在平原每一格都生成——旧截图里出生点周围那片青色"湖"其实是一地罐子。
+  现在按注释的语义换算（浮点，保留小于 100 的权重），平原上每区块约 3 个罐子、30 丛草、几朵花。
+* **三角形深度插值错位**：边函数 `edge(p,a,b)` 是顶点 c 的重心权重（`ab`/`bc`/`ca` 分别对应 c/a/b），
+  `fill_tri_impl` 却把它和顶点 a 的深度配对；贴图光栅器沿用同一错位后贴图沿对角线剪切。现在属性按 (c, a, b) 顺序配对，
+  `fill_tri_impl` 的深度也一并改正。
+
 ### 这一阶段修掉/补上的问题
 
 * **启动加载 O(n²)**：`create_region` 每创建一个 region 就全量 `layout()` 一次，91 个界面 XML、
@@ -231,11 +313,11 @@ miniworld --frames 300 \
 
 **未实现或替代实现**（调用时按成员记入 `stubs:`，返回 nil，不中断脚本）：
 
-* **网络传输**：RakNet / protobuf / HTTP 均未移植，所有 `request*`/登录/热更新/房间请求或被拒绝或只更新本地状态。登录与进入世界走离线路径（见上），多人/联机大厅不可用。
+* **游戏协议**：HTTP / WebSocket / UDP 的传输层已有（见"网络传输层"），但 RakNet 的帧格式与加密、服务器地址（原版服务器早已下线）、protobuf 消息定义（`proto_*.meta` 加密）都没有，所以登录 / 房间 / 联机 / 热更新这些 `request*` 仍然只更新本地状态或走离线分支；登录与进入世界走离线路径（见上），多人/联机大厅不可用。TLS（`https://` / `wss://`）也未接入。
 * **存档字节级兼容**：目录结构和读写流程已按原版（见"存档"），但 `.r` 载荷是本移植的 `MWR1` 容器，
   与原版客户端的加密载荷不互通（需要原版二进制里的密钥）；`wdesc.fb` 只读不写。
-* **原生加载阶段**：由宿主投递 `GE_LOAD_PROGRESS(-1)` 代替；实际的资源后台加载没有重建。
-* **视觉效果**：粒子/背景特效（`addBackgroundEffect`、`playEffect`）、UV 动画（`SetUVAnimation`）、3D 模型/动画（`Ogre::ModelView`、`attachUIModelView`）、着色器（`shadercache_ogl.dat` 的密钥未知）。
+* **原生加载阶段**：进世界的地形加载已是真实进度（见"地形加载"）；原版的资源后台加载线程（模型、贴图预载）没有重建，启动阶段仍由宿主投递 `GE_LOAD_PROGRESS(-1)`。
+* **视觉效果**：粒子/背景特效（`addBackgroundEffect`、`playEffect`）、UV 动画（`SetUVAnimation`）、3D 骨骼模型/动画（`Ogre::ModelView`、`attachUIModelView`，玩家仍是采样皮肤图集的方块人）、着色器（`shadercache_ogl.dat` 的密钥未知）、光照（`getBlockLightValue` 等有 API 无画面效果）、雾与阴影。方块贴图、水、天空与玩家皮肤/行走动画已实现（见"渲染"一节）。
 * **音频输出设备**：Vorbis 解码与混音已完成（见"音频系统"），但桌面窗口只是把混音结果写成 WAV，
   还没有接 ALSA/PulseAudio 后端；3D 模型、粒子、UV 动画等特效对应的音效触发点也随特效一起缺失。
 * **贴图格式**：PNG、JPEG 原生解码；WEBP、KTX/PVR/DDS（Android 版的 GPU 压缩纹理）显示为品红占位图。自带资源里已经没有这类文件（KTX 已全部解码为同名 PNG，见下面的“资源清理”）。

@@ -395,6 +395,19 @@ impl World {
     pub fn mark_all_clean(&mut self) {
         self.dirty_chunks.clear();
     }
+    /// Whether the chunk has unsaved changes.
+    pub fn is_dirty(&self, cx: i32, cz: i32) -> bool {
+        self.dirty_chunks.contains(&(cx, cz))
+    }
+    /// Drop a chunk from memory (it is regenerated or reloaded from the save
+    /// when needed). Dirty chunks are kept: their changes are only in memory.
+    pub fn unload_chunk(&mut self, cx: i32, cz: i32) -> bool {
+        if self.is_dirty(cx, cz) || !self.chunks.contains_key(&(cx, cz)) {
+            return false;
+        }
+        self.chunks.remove(&(cx, cz));
+        true
+    }
     /// Write modified chunks to `<dir>/region`; returns chunks written.
     pub fn save_dirty(&mut self, fs: &mut FileSystem, dir: &str) -> usize {
         let dirty = std::mem::take(&mut self.dirty_chunks);

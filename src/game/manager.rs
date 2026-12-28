@@ -123,6 +123,8 @@ impl Default for ClientManager {
             partial_tick: 0.0,
             cur_tick: 0,
             cur_map_id: 0,
+            // the host layer reports the device's connectivity; `Engine::new`
+            // raises it when MINIWORLD_NETWORK asks for a live network
             net_state: NetState::None,
             net_ipv6: false,
             download_stop: false,

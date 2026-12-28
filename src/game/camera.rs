@@ -111,6 +111,16 @@ impl CameraBasis {
         let ndc_y = d.dot(self.up) / (z * self.tan_y);
         ((ndc_x * 0.5 + 0.5) * width as f32, (0.5 - ndc_y * 0.5) * height as f32, z)
     }
+
+    /// View direction through window pixel `(px, py)` — the inverse of
+    /// `project`, used for anything drawn by intersecting a world plane
+    /// (cloud layer) instead of projecting geometry.
+    pub fn dir_at(&self, px: f32, py: f32, width: u32, height: u32) -> Vec3 {
+        let aspect = width as f32 / height.max(1) as f32;
+        let ndc_x = (px / width.max(1) as f32 - 0.5) * 2.0;
+        let ndc_y = (0.5 - py / height.max(1) as f32) * 2.0;
+        self.fwd + self.right * (ndc_x * self.tan_x * aspect) + self.up * (ndc_y * self.tan_y)
+    }
 }
 
 /// The game camera.

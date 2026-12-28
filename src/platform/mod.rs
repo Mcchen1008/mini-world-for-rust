@@ -117,6 +117,8 @@ pub struct Automation {
     pub lua_after: Vec<String>,
     /// Scripted key holds (`--keys w:200-260`).
     pub keys: Vec<KeyHold>,
+    /// Lua snippets run when a frame begins (`--lua-at F:CODE`).
+    pub lua_at: Vec<(u64, String)>,
     pub frames_dir: PathBuf,
     /// The frame at which the scripted clicks fire.
     pub click_frame: u64,
@@ -126,7 +128,7 @@ pub struct Automation {
 
 impl Default for Automation {
     fn default() -> Self {
-        Automation { stop_frame: None, clicks: Vec::new(), screenshot: None, shot_every: 0, lua: Vec::new(), lua_after: Vec::new(), keys: Vec::new(), frames_dir: PathBuf::from("data/frames"), click_frame: 20, saved: Vec::new(), clicked: false }
+        Automation { stop_frame: None, clicks: Vec::new(), screenshot: None, shot_every: 0, lua: Vec::new(), lua_after: Vec::new(), keys: Vec::new(), lua_at: Vec::new(), frames_dir: PathBuf::from("data/frames"), click_frame: 20, saved: Vec::new(), clicked: false }
     }
 }
 
@@ -154,6 +156,11 @@ impl Automation {
     pub fn with_lua(mut self, lua: Vec<String>, lua_after: Vec<String>) -> Automation {
         self.lua = lua;
         self.lua_after = lua_after;
+        self
+    }
+    /// `--lua-at F:CODE`: run `CODE` when frame `F` begins (results go to stdout).
+    pub fn with_lua_at(mut self, lua_at: Vec<(u64, String)>) -> Automation {
+        self.lua_at = lua_at;
         self
     }
 
@@ -195,6 +202,14 @@ impl Automation {
         }
         for k in self.keys.iter().filter(|k| k.to == frame) {
             app.set_key(&k.key, false);
+        }
+        let snippets: Vec<String> = self.lua_at.iter().filter(|(f, _)| *f == frame).map(|(_, c)| c.clone()).collect();
+        for code in snippets {
+            match app.eval_lua(&code) {
+                Ok(values) if !values.is_empty() => println!("lua[{}]> {}", frame, values.join("\t")),
+                Ok(_) => {}
+                Err(e) => println!("lua[{frame}] error: {e}"),
+            }
         }
     }
 

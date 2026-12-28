@@ -3,10 +3,12 @@
 //! `HttpDownloadMgr`.
 //!
 //! The original linked RakNet (UDP), protobuf/flatbuffers message types and
-//! TCP web sockets. This rewrite has **no network transport**: every
-//! manager keeps the full state machine (requests, progress, results) and
-//! reports failure the way the original reported a dead server, so the Lua
-//! flow reaches the same "offline / retry" branches.
+//! TCP web sockets. HTTP downloads and web sockets run on the transport of
+//! [`crate::ogre::net`] (blocking workers, events pumped by
+//! `Engine::poll_network`); the control-server session itself (`onLogin`,
+//! rooms, `requestEnterGame`) still has no server to talk to — its RakNet
+//! framing and encryption are not ported — so those managers keep their state
+//! machines and report failure the way the original reported a dead server.
 
 use crate::game::event::EventValue;
 use crate::ogre::math::IVec3;
@@ -22,9 +24,13 @@ pub const WS_FAILED: i32 = 4;
 #[derive(Clone, Debug)]
 pub struct LuaWebSocket {
     pub url: String,
+    /// Engine object handle handed to the Lua callbacks (`0` = not published).
+    pub handle: u64,
     pub state: i32,
-    pub has_callback: bool,
-    pub has_state_callback: bool,
+    /// Names of the global functions registered with `setLuaCallback` /
+    /// `setLuaStateCallback` (empty = none).
+    pub callback: String,
+    pub state_callback: String,
     pub sent: Vec<String>,
     pub received: Vec<String>,
     pub last_error: String,
@@ -32,13 +38,14 @@ pub struct LuaWebSocket {
 
 impl LuaWebSocket {
     pub fn new(url: &str) -> LuaWebSocket {
-        LuaWebSocket { url: url.to_string(), state: WS_CLOSED, has_callback: false, has_state_callback: false, sent: Vec::new(), received: Vec::new(), last_error: String::new() }
+        LuaWebSocket { url: url.to_string(), handle: 0, state: WS_CLOSED, callback: String::new(), state_callback: String::new(), sent: Vec::new(), received: Vec::new(), last_error: String::new() }
     }
-    /// `open` — without a transport this fails like an unreachable host.
+    /// `open` — the engine starts the worker (`Engine::ws_open`); the state
+    /// moves to `WS_OPEN` / `WS_FAILED` when it reports back.
     pub fn open(&mut self) -> bool {
-        self.state = WS_FAILED;
-        self.last_error = "no network transport in this build".into();
-        false
+        self.state = WS_CONNECTING;
+        self.last_error.clear();
+        true
     }
     pub fn send(&mut self, text: &str) -> bool {
         if self.state != WS_OPEN {
@@ -66,7 +73,12 @@ pub struct Transfer {
 }
 
 impl Transfer {
+    /// Percent of the body received; `100` when complete, `-1` when the
+    /// transfer failed (the scripts only treat `100` as "complete").
     pub fn progress(&self) -> i32 {
+        if self.failed {
+            return -1;
+        }
         if self.total == 0 {
             return if self.done { 100 } else { 0 };
         }
@@ -101,7 +113,9 @@ impl Default for ClientCsmgr {
             password: String::new(),
             latitude: 0.0,
             longitude: 0.0,
-            servers: vec![("http".into(), "http://127.0.0.1".into()), ("map".into(), "http://127.0.0.1".into()), ("friend".into(), "http://127.0.0.1".into()), ("mail".into(), "http://127.0.0.1".into())],
+            // the scripts concatenate `getHttpServer() .. "miniw/..."` without a
+            // slash of their own, so the default keeps a trailing one
+            servers: vec![("http".into(), "http://127.0.0.1/".into()), ("map".into(), "http://127.0.0.1/".into()), ("friend".into(), "http://127.0.0.1/".into()), ("mail".into(), "http://127.0.0.1/".into())],
             resolved: std::collections::HashMap::new(),
             logged_in: false,
             world_record: false,
@@ -303,8 +317,8 @@ mod tests {
     fn websocket_states() {
         let mut ws = LuaWebSocket::new("ws://x");
         assert_eq!(ws.state, WS_CLOSED);
-        assert!(!ws.open());
-        assert_eq!(ws.state, WS_FAILED);
+        assert!(ws.open());
+        assert_eq!(ws.state, WS_CONNECTING);
         assert!(!ws.send("hi") && ws.sent.is_empty());
         ws.state = WS_OPEN;
         assert!(ws.send("hi") && ws.sent[0] == "hi");
@@ -357,7 +371,8 @@ mod tests {
         let a = h.download("http://a", "a.png");
         let b = h.download("http://b", "b.png");
         assert_eq!((a, b), (1, 2));
-        assert_eq!(h.progress_of(a), 0);
+        // the bare manager has no transport: its transfers are failed from the start
+        assert_eq!(h.progress_of(a), -1);
         assert_eq!(h.progress_of(9), -1);
         assert_eq!(h.content_size(a), 0);
         assert_eq!(h.content_str(b), "");

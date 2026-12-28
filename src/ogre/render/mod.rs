@@ -11,11 +11,13 @@
 //! * [`font`]          — TTF loading and cached glyph rasterisation
 
 pub mod font;
+pub mod texture;
 pub mod world;
 
 use std::sync::Arc;
 
 use crate::ogre::math::{Color, Vec2};
+use texture::Tex;
 
 pub use font::FontManager;
 
@@ -391,6 +393,124 @@ impl Canvas {
         self.fill_tri(p[0], p[2], p[3], color);
     }
 
+    /// Perspective-correct textured quad with a depth test. `uv` is the
+    /// texture coordinate of every corner (`v = 0` is the top row of the
+    /// image), `shade` multiplies the texel colour and `alpha` the texel
+    /// alpha. With `cutout` texels below half alpha are discarded (leaves,
+    /// plants) and nothing is written for them; otherwise texels blend over
+    /// what is already there (water). Falls back to a flat `shade` quad when
+    /// no depth buffer is active.
+    pub fn textured_quad_d(&mut self, p: [Vec2; 4], z: [f32; 4], uv: [[f32; 2]; 4], tex: &Tex, shade: Color, alpha: f32, cutout: bool) {
+        if self.depth.is_none() {
+            self.fill_quad(p, shade);
+            return;
+        }
+        let shade = [shade.r, shade.g, shade.b];
+        // each triangle picks its own mip level: on a floor quad seen at a
+        // grazing angle the far half is much more minified than the near half
+        self.textured_tri_impl(p[0], p[1], p[2], [z[0], z[1], z[2]], [uv[0], uv[1], uv[2]], tex, shade, alpha, cutout);
+        self.textured_tri_impl(p[0], p[2], p[3], [z[0], z[2], z[3]], [uv[0], uv[2], uv[3]], tex, shade, alpha, cutout);
+    }
+
+    /// Textured triangle: the edge-function walk of `fill_tri_impl` with
+    /// `1/z`, `u/z` and `v/z` interpolated alongside depth (they are linear
+    /// in screen space, so the sampled `u`, `v` come out perspective-correct).
+    #[allow(clippy::too_many_arguments)]
+    fn textured_tri_impl(&mut self, a: Vec2, b: Vec2, c: Vec2, z: [f32; 3], uv: [[f32; 2]; 3], tex: &Tex, shade: [f32; 3], alpha: f32, cutout: bool) {
+        if alpha <= 0.0 {
+            return;
+        }
+        let lod = tex.lod_for(
+            a.x.max(b.x).max(c.x) - a.x.min(b.x).min(c.x),
+            a.y.max(b.y).max(c.y) - a.y.min(b.y).min(c.y),
+            uv[0][0].max(uv[1][0]).max(uv[2][0]) - uv[0][0].min(uv[1][0]).min(uv[2][0]),
+            uv[0][1].max(uv[1][1]).max(uv[2][1]) - uv[0][1].min(uv[1][1]).min(uv[2][1]),
+        );
+        let min_x = a.x.min(b.x).min(c.x).floor().max(0.0) as i32;
+        let max_x = a.x.max(b.x).max(c.x).ceil().min(self.width as f32 - 1.0) as i32;
+        let min_y = a.y.min(b.y).min(c.y).floor().max(0.0) as i32;
+        let max_y = a.y.max(b.y).max(c.y).ceil().min(self.height as f32 - 1.0) as i32;
+        if min_x > max_x || min_y > max_y {
+            return;
+        }
+        let clip = self.clip();
+        let (x0, y0) = (min_x.max(clip.x), min_y.max(clip.y));
+        let (x1, y1) = (max_x.min(clip.right() - 1), max_y.min(clip.bottom() - 1));
+        if x0 > x1 || y0 > y1 {
+            return;
+        }
+        let edge = |px: f32, py: f32, u: Vec2, v: Vec2| (px - u.x) * (v.y - u.y) - (py - u.y) * (v.x - u.x);
+        let area = edge(c.x, c.y, a, b);
+        if area.abs() < 1e-6 {
+            return;
+        }
+        let inv_area = 1.0 / area;
+        // barycentric weights integrate to `area`, so multiplying each
+        // attribute by inv_area here makes Σ w_i * attr_i the interpolated value.
+        // The edge functions are in edge order (ab, bc, ca), which is the weight
+        // of vertex (c, a, b): attributes are reordered to match.
+        let mut iz = [0.0f32; 3];
+        let mut uz = [0.0f32; 3];
+        let mut vz = [0.0f32; 3];
+        for (i, v) in [2usize, 0, 1].into_iter().enumerate() {
+            iz[i] = inv_area / z[v].max(1e-4);
+            uz[i] = uv[v][0] * iz[i];
+            vz[i] = uv[v][1] * iz[i];
+        }
+        let (d0x, d1x, d2x) = (b.y - a.y, c.y - b.y, a.y - c.y);
+        // per-pixel increments of the three attributes
+        let (zi0, zi1, zi2) = (d0x * iz[0], d1x * iz[1], d2x * iz[2]);
+        let (zu0, zu1, zu2) = (d0x * uz[0], d1x * uz[1], d2x * uz[2]);
+        let (zv0, zv1, zv2) = (d0x * vz[0], d1x * vz[1], d2x * vz[2]);
+        let a8 = alpha.clamp(0.0, 1.0);
+        for y in y0..=y1 {
+            let py = y as f32 + 0.5;
+            let (mut w0, mut w1, mut w2) = (
+                edge(x0 as f32 + 0.5, py, a, b),
+                edge(x0 as f32 + 0.5, py, b, c),
+                edge(x0 as f32 + 0.5, py, c, a),
+            );
+            let (mut iz0, mut iz1, mut iz2) = (w0 * iz[0], w1 * iz[1], w2 * iz[2]);
+            let (mut u0, mut u1, mut u2) = (w0 * uz[0], w1 * uz[1], w2 * uz[2]);
+            let (mut v0, mut v1, mut v2) = (w0 * vz[0], w1 * vz[1], w2 * vz[2]);
+            for x in x0..=x1 {
+                let inside = if area < 0.0 { w0 <= 0.0 && w1 <= 0.0 && w2 <= 0.0 } else { w0 >= 0.0 && w1 >= 0.0 && w2 >= 0.0 };
+                if inside {
+                    let inv_z = iz0 + iz1 + iz2;
+                    let zp = 1.0 / inv_z;
+                    let idx = y as usize * self.width as usize + x as usize;
+                    if zp < self.depth.as_ref().unwrap()[idx] {
+                        let t = tex.sample((u0 + u1 + u2) * zp, (v0 + v1 + v2) * zp, lod);
+                        if !cutout || t[3] >= 128 {
+                            let ta = if cutout { a8 } else { a8 * t[3] as f32 * (1.0 / 255.0) };
+                            self.blend_pixel(
+                                idx * 4,
+                                (t[0] as f32 * shade[0]) as u32,
+                                (t[1] as f32 * shade[1]) as u32,
+                                (t[2] as f32 * shade[2]) as u32,
+                                (ta * 255.0) as u32,
+                            );
+                            self.depth.as_mut().unwrap()[idx] = zp;
+                        }
+                    }
+                }
+                w0 += d0x;
+                w1 += d1x;
+                w2 += d2x;
+                iz0 += zi0;
+                iz1 += zi1;
+                iz2 += zi2;
+                u0 += zu0;
+                u1 += zu1;
+                u2 += zu2;
+                v0 += zv0;
+                v1 += zv1;
+                v2 += zv2;
+            }
+        }
+        self.draw_calls += 1;
+    }
+
     /// Fill a triangle (flat colour, no anti-aliasing) clipped to the canvas.
     pub fn fill_tri(&mut self, a: Vec2, b: Vec2, c: Vec2, color: Color) {
         self.fill_tri_impl(a, b, c, [0.0; 3], color, false);
@@ -444,7 +564,8 @@ impl Canvas {
                 if inside {
                     let idx = y as usize * self.width as usize + x as usize;
                     if use_depth {
-                        let zpix = (z[0] * w0 + z[1] * w1 + z[2] * w2) * inv_area;
+                        // edge order (ab, bc, ca) is the weight of vertex (c, a, b)
+                        let zpix = (z[2] * w0 + z[0] * w1 + z[1] * w2) * inv_area;
                         let buf = self.depth.as_mut().unwrap();
                         if zpix >= buf[idx] {
                             w0 += d0x;
