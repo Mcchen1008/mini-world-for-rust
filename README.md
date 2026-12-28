@@ -354,6 +354,7 @@ miniworld --frames 300 \
 **下一步**：扩展 `tools/elf_tools.py` 支持 ELF64 后跟踪 `addEncryptSubPath` 的全部调用链恢复密钥表，
 或在 qemu-aarch64 里直接调 `FileManager::openFile` 提取明文。解密器落地后只需在
 `Ogre::FileSystem::open` 挂一个解密钩子（按子路径选密钥），脚本层无需改动。
+本次下载/分析的过程工具收录在 `tools/apk_fetch/`（CDN 签名机制与绕过方法说明）。
 
 ### 本版本已随资源更新的引擎适配
 
