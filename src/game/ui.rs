@@ -154,11 +154,15 @@ pub struct Texture {
     pub draw_type: String,
     pub stretch_edge: bool,
     pub slices: Vec<Slice>,
+    /// `SetAngle` (degrees, clockwise), `MirrorVertically` / `MirrorHorizontally`.
+    pub angle: f32,
+    pub mirror_h: bool,
+    pub mirror_v: bool,
 }
 
 impl Default for Texture {
     fn default() -> Self {
-        Texture { file: String::new(), uvname: String::new(), sub: None, color: Color::WHITE, alpha: 1.0, draw_type: String::new(), stretch_edge: false, slices: Vec::new() }
+        Texture { file: String::new(), uvname: String::new(), sub: None, color: Color::WHITE, alpha: 1.0, draw_type: String::new(), stretch_edge: false, slices: Vec::new(), angle: 0.0, mirror_h: false, mirror_v: false }
     }
 }
 
@@ -315,10 +319,40 @@ pub struct Backdrop {
     pub tile: bool,
 }
 
+/// State of a `ListViewFrame` (the table view of the 0.5x client). Cells are
+/// Lua-created frames (data source callbacks `<name>_numberOfCellsInTableView`,
+/// `<name>_tableCellSizeForIndex`, `<name>_tableCellAtIndex`), handed out by
+/// `view:dequeueCell()` and laid out in a grid by the engine.
+#[derive(Clone, Debug, Default)]
+pub struct ListState {
+    pub columns: u32,
+    pub inited: bool,
+    /// cell frame names by index
+    pub cells: Vec<Option<String>>,
+    /// unscrolled placement (x, y) of each cell, from `_tableCellSizeForIndex`
+    pub cell_pos: Vec<(f32, f32)>,
+    /// hidden cells that `dequeueCell` hands out again
+    pub recycled: Vec<String>,
+    /// counter behind the `uiidx` returned by `dequeueCell`
+    pub seq: u32,
+    pub offset_y: f32,
+    /// margins and cell pitch from `_tableCellSizeForIndex`
+    pub pad: (f32, f32),
+    pub pitch: (f32, f32),
+    /// `initData` asked for the data source to be read
+    pub reload: bool,
+    /// cell count reported by the data source
+    pub count: usize,
+    /// indexes whose cells were requested before they existed
+    pub pending: Vec<usize>,
+}
+
 #[derive(Clone, Debug)]
 pub struct UiFrame {
     pub id: FrameId,
     pub name: String,
+    /// set for `ListViewFrame`s
+    pub list: Option<ListState>,
     /// XML element name: `Frame`, `Button`, `EditBox`, `Slider`, …
     pub kind: String,
     pub parent: Option<FrameId>,
@@ -391,6 +425,7 @@ impl UiFrame {
             id,
             name: name.to_string(),
             kind: kind.to_string(),
+            list: None,
             parent,
             children: Vec::new(),
             regions: Vec::new(),
@@ -446,13 +481,16 @@ impl UiFrame {
         }
     }
     pub fn is_edit_box(&self) -> bool {
-        self.kind == "EditBox" || self.kind == "MultiEditBox"
+        matches!(self.kind.as_str(), "EditBox" | "MultiEditBox" | "SafeEditBox" | "SafeMultiEditBox")
     }
     pub fn is_button(&self) -> bool {
         self.kind == "Button" || self.scripts.contains_key("OnClick")
     }
     pub fn is_scroll_frame(&self) -> bool {
         self.kind == "ScrollFrame" || self.kind == "SlidingFrame"
+    }
+    pub fn is_list_view(&self) -> bool {
+        self.list.is_some()
     }
     pub fn handler(&self, name: &str) -> Option<&str> {
         self.scripts.get(name).map(String::as_str)
@@ -1204,6 +1242,26 @@ impl FrameManager {
         }
     }
 
+    /// `<Script file=…>` entries of a `<Ui>` document, without touching any
+    /// frame (`ClientMgr:parseLuaFileInXml` — the handlers are loaded before the
+    /// frames are created on demand by `parseUIInXml`).
+    pub fn xml_scripts(fs: &mut FileSystem, path: &str) -> Result<Vec<String>, String> {
+        let Some(bytes) = fs.read_bytes(path) else {
+            return Err(format!("ui xml not found: {}", path));
+        };
+        let text = crate::ogre::xml::strip_hash_comment_lines(&crate::util::text::decode_text(&bytes));
+        let root = XmlNode::parse_str(&text).map_err(|e| format!("{}: {:?}", path, e))?;
+        let mut scripts = Vec::new();
+        for child in &root.children {
+            if child.name == "Script" {
+                if let Some(f) = child.attr("file") {
+                    scripts.push(f.trim().to_string());
+                }
+            }
+        }
+        Ok(scripts)
+    }
+
     /// Parse a `<Ui>` document.
     pub fn load_xml(&mut self, fs: &mut FileSystem, path: &str) -> Result<UiLoad, String> {
         let t0 = std::time::Instant::now();
@@ -1211,10 +1269,11 @@ impl FrameManager {
             return Err(format!("ui xml not found: {}", path));
         };
         self.file = path.to_string();
-        let text = crate::util::text::decode_text(&bytes);
+        let text = crate::ogre::xml::strip_hash_comment_lines(&crate::util::text::decode_text(&bytes));
         let root = XmlNode::parse_str(&text).map_err(|e| format!("{}: {:?}", path, e))?;
         let mut load = UiLoad::default();
-        if root.name != "Ui" {
+        // some 0.53.15 files are written `<UI>` (`ingame_announcement.xml`)
+        if !root.name.eq_ignore_ascii_case("Ui") {
             return Err(format!("{}: root element is <{}>, expected <Ui>", path, root.name));
         }
         collect_virtual(&root, &mut self.templates);
@@ -1247,6 +1306,20 @@ impl FrameManager {
         self.structure_dirty = true;
         crate::ogre::app::trace(&format!("ui xml: {} parse+inst {:?}", path, t0.elapsed() - t_parse));
         Ok(load)
+    }
+
+    /// `UIFrameMgr:CreateFrameByTemplate(kind, name, template, parent)`: a
+    /// frame of the `virtual="true"` template `template` (0.53.15 editors
+    /// build slot grids this way). `parent` is a frame name (`""` = root).
+    pub fn create_from_template(&mut self, kind: &str, name: &str, template: &str, parent: &str) -> Option<FrameId> {
+        if !self.templates.contains_key(template) || name.is_empty() || self.find(name).is_some() {
+            return None;
+        }
+        let parent = if parent.is_empty() { self.root() } else { self.find(parent).unwrap_or_else(|| self.root()) };
+        let mut node = XmlNode::new(kind);
+        node.set_attr("name", name);
+        node.set_attr("inherits", template);
+        self.instantiate(&node, parent).first().copied()
     }
 
     /// Create the frame tree of an element (applying `inherits`).
@@ -1287,7 +1360,7 @@ impl FrameManager {
                 frame.slider_step = node_ref.attr_f32("valueStep", 1.0);
                 frame.slider_vertical = node_ref.attr_or("orientation", "horizontal").to_ascii_lowercase().starts_with('v');
             }
-            "EditBox" | "MultiEditBox" => {
+            "EditBox" | "MultiEditBox" | "SafeEditBox" | "SafeMultiEditBox" => {
                 frame.max_chars = node_ref.attr("letters").and_then(|v| v.parse().ok()).unwrap_or(0);
                 frame.password = node_ref.attr("editMethod") == Some("password");
                 frame.text = node_ref.attr_or("text", "").to_string();
@@ -1296,6 +1369,10 @@ impl FrameManager {
                 if let Some(c) = node_ref.attr("cursorColor").map(parse_color_str) {
                     frame.text_color = c;
                 }
+            }
+            "ListViewFrame" => {
+                frame.list = Some(ListState { columns: 1, ..Default::default() });
+                frame.clipped = true;
             }
             "SlidingFrame" => {
                 frame.sliding_x = node_ref.attr_bool("slidingX", false);
@@ -1440,12 +1517,33 @@ impl FrameManager {
     /// element's attributes overriding; owned `<Size>`/`<Anchors>`/`<Backdrop>`
     /// replace the template's, other children are appended.
     fn merge_template(&self, node: &XmlNode, region: bool) -> Option<XmlNode> {
+        self.merge_template_depth(node, region, 0)
+    }
+
+    /// A template may itself inherit another one (`RoleattrTabBtnTemplate` →
+    /// `TemplateTabBtn2` in 0.53.15); the chain is resolved up to `depth`
+    /// levels so the frame gets the base's size and layers too.
+    fn merge_template_depth(&self, node: &XmlNode, region: bool, depth: u8) -> Option<XmlNode> {
         let tpl = node.attr("inherits")?;
-        let base = if region { self.templates.get(tpl) } else { self.templates.get(tpl) }?;
-        let mut merged = base.clone();
+        let base = self.templates.get(tpl)?;
+        let base = if depth < 8 && base.attr("inherits").is_some() { self.merge_template_depth(base, region, depth + 1)? } else { base.clone() };
+        let mut merged = base;
         for (k, v) in &node.attrs {
             if k == "inherits" {
                 continue;
+            }
+            // an absolute size replaces the base's relative one and vice
+            // versa (`TemplateMainFrame2 rel_x="1"` + `<Frame abs_x="1075"
+            // abs_y="677">` is 1075x677, not 1075 + parent width)
+            let replaces = match k.as_str() {
+                "abs_x" => Some("rel_x"),
+                "abs_y" => Some("rel_y"),
+                "rel_x" => Some("abs_x"),
+                "rel_y" => Some("abs_y"),
+                _ => None,
+            };
+            if let Some(r) = replaces {
+                merged.attrs.retain(|(ek, _)| ek != r);
             }
             match merged.attrs.iter_mut().find(|(ek, _)| ek == k) {
                 Some(e) => e.1 = v.clone(),
@@ -1675,8 +1773,16 @@ impl FrameManager {
                         if sliced && t.draw_type == "height" {
                             return self.draw_height_slices(&img, t, src, dst, canvas, a);
                         }
-                        if t.stretch_edge || t.color != Color::WHITE {
-                            canvas.draw_image_tinted(&img, dst, t.color, a);
+                        if t.angle != 0.0 {
+                            canvas.draw_image_rotated(&img, Some(src), dst, t.angle, a);
+                        } else if t.stretch_edge || t.color != Color::WHITE {
+                            let mut tinted = img.clone();
+                            if t.mirror_h || t.mirror_v {
+                                tinted = std::sync::Arc::new(flipped_sub(&img, src, t.mirror_h, t.mirror_v));
+                            }
+                            canvas.draw_image_tinted(&tinted, dst, t.color, a);
+                        } else if t.mirror_h || t.mirror_v {
+                            canvas.draw_image_fx(&img, Some(src), dst, a, t.mirror_h, t.mirror_v);
                         } else {
                             canvas.draw_image(&img, Some(src), dst, a);
                         }
@@ -1762,6 +1868,80 @@ impl FrameManager {
             draw(sy, bottom_h, dst.h - bottom_h, bottom_h);
         }
         n
+    }
+
+    /// Lists with work for the Lua data source: `(frame, reload?, indexes)`.
+    pub fn list_requests(&mut self) -> Vec<(FrameId, bool, Vec<usize>)> {
+        let mut out = Vec::new();
+        for f in &mut self.frames {
+            if let Some(l) = &mut f.list {
+                if l.reload || !l.pending.is_empty() {
+                    let pending = std::mem::take(&mut l.pending);
+                    out.push((f.id, l.reload, pending));
+                }
+            }
+        }
+        out
+    }
+
+    /// The data source asked for a reload: read the cell count and queue
+    /// every index (the cells are then created by `list_cell_loaded`).
+    pub fn list_reloaded(&mut self, id: FrameId, count: usize) {
+        if let Some(l) = self.frames.iter_mut().find(|f| f.id == id).and_then(|f| f.list.as_mut()) {
+            l.reload = false;
+            l.count = count;
+            l.pending.extend(0..count);
+        }
+    }
+
+    /// Record the cell the data source returned for `idx` and place it.
+    /// `size` is the data source's `(x, y, w, h)` for the cell: x / y are the
+    /// offsets inside the list (x already includes the column), rows are
+    /// stacked by `h` (the callbacks return the same y for every row).
+    pub fn list_cell_loaded(&mut self, id: FrameId, idx: usize, cell: Option<FrameId>, size: Option<(f32, f32, f32, f32)>) {
+        let Some(cell) = cell else { return };
+        let name = self.frame(cell).map(|f| f.name.clone());
+        let Some(name) = name else { return };
+        let mut placement = None;
+        if let Some(l) = self.frames.iter_mut().find(|f| f.id == id).and_then(|f| f.list.as_mut()) {
+            if l.cells.len() <= idx {
+                l.cells.resize(idx + 1, None);
+                l.cell_pos.resize(idx + 1, (0.0, 0.0));
+            }
+            l.cells[idx] = Some(name);
+            let row = (idx as u32 / l.columns.max(1)) as f32;
+            let (x, y) = size.map(|(x, y, _, h)| (x, y + row * h)).unwrap_or((0.0, row * l.pitch.1));
+            l.cell_pos[idx] = (x, y);
+            placement = Some((x, y - l.offset_y));
+        }
+        if let (Some((x, y)), Some(f)) = (placement, self.frame_mut(cell)) {
+            f.anchors = vec![Anchor { point: "topleft".into(), relative_to: "$parent".into(), relative_point: "topleft".into(), x, y }];
+            f.rect_dirty = true;
+        }
+        self.layout_dirty = true;
+    }
+
+    /// Apply the scroll offset of a list to its cells.
+    pub fn list_set_offset(&mut self, id: FrameId, offset_y: f32) {
+        let mut moves = Vec::new();
+        if let Some(l) = self.frames.iter().find(|f| f.id == id).and_then(|f| f.list.as_ref()) {
+            for (idx, name) in l.cells.iter().enumerate() {
+                if let Some(name) = name {
+                    let (x, y) = l.cell_pos.get(idx).copied().unwrap_or((0.0, 0.0));
+                    moves.push((name.clone(), x, y - offset_y));
+                }
+            }
+        }
+        if let Some(l) = self.frames.iter_mut().find(|f| f.id == id).and_then(|f| f.list.as_mut()) {
+            l.offset_y = offset_y;
+        }
+        for (name, x, y) in moves {
+            if let Some(f) = self.frames.iter_mut().find(|f| *f.name == name) {
+                f.anchors = vec![Anchor { point: "topleft".into(), relative_to: "$parent".into(), relative_point: "topleft".into(), x, y }];
+                f.rect_dirty = true;
+            }
+        }
+        self.layout_dirty = true;
     }
 
     fn missing(&mut self, name: &str) -> u64 {
@@ -2139,6 +2319,20 @@ fn collect_virtual(node: &XmlNode, out: &mut HashMap<String, XmlNode>) {
     }
 }
 
+/// A copy of the sub-rectangle of `img`, mirrored as requested (for the
+/// tinted draw path, which takes a whole image).
+fn flipped_sub(img: &crate::ogre::resource::Image, src: IntRect, flip_x: bool, flip_y: bool) -> crate::ogre::resource::Image {
+    let mut out = crate::ogre::resource::Image::new(src.w.max(1) as u32, src.h.max(1) as u32, [0, 0, 0, 0]);
+    for y in 0..src.h {
+        for x in 0..src.w {
+            let sx = if flip_x { src.right() - 1 - x } else { src.x + x };
+            let sy = if flip_y { src.bottom() - 1 - y } else { src.y + y };
+            out.set_pixel(x as u32, y as u32, img.pixel(sx as u32, sy as u32));
+        }
+    }
+    out
+}
+
 /// `color="A0000000`"` (AARRGGBB) or `"FF0000"` (RRGGBB).
 pub fn parse_color_str(v: &str) -> Color {
     let hex = v.trim().trim_start_matches('#');
@@ -2245,6 +2439,18 @@ impl FrameManager {
             }
         }
         (Some(id), calls)
+    }
+    /// `button:OnMouseUp()` from a script (the original's `press_btn`): the
+    /// release of a pushed, enabled button runs its `OnMouseUp` / `OnClick`.
+    pub fn release_calls(&mut self, id: FrameId) -> Vec<UiCall> {
+        let Some(f) = self.frame(id) else { return Vec::new() };
+        if !f.pushed || !f.is_button() || !f.enabled {
+            return Vec::new();
+        }
+        let button = vec![UiArg::Str("LeftButton".to_string()), UiArg::Str(String::new())];
+        let mut calls = call_of(f, "OnMouseUp", button.clone()).into_iter().collect::<Vec<_>>();
+        calls.extend(call_of(f, "OnClick", button));
+        calls
     }
     /// Text typed into the current edit box.
     pub fn typed_calls(&mut self, text: &str) -> Vec<UiCall> {

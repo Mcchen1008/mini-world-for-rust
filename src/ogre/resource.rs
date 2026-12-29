@@ -176,6 +176,122 @@ pub fn decode_png(bytes: &[u8]) -> Result<Image, png::DecodingError> {
 
 /// Magenta/black checker marked with the format name; used for undecodable
 /// textures so missing art is obvious rather than invisible.
+/// KTX1 container of the Android build (12-byte identifier, 13 × u32 header
+/// in the endianness marker's order, key/value data, then per mip level a u32
+/// `imageSize` and the payload padded to 4 bytes). Only the ETC1 RGB format
+/// the game ships (`GL_ETC1_RGB8_OES`) is decoded; mip level 0 is used.
+pub fn decode_ktx(bytes: &[u8]) -> Result<Image, String> {
+    const MAGIC: &[u8; 12] = b"\xabKTX 11\xbb\r\n\x1a\n";
+    if bytes.len() < 68 || bytes[0..12] != *MAGIC {
+        return Err("not a KTX1 file".into());
+    }
+    let big = bytes[12..16] == [0x04, 0x03, 0x02, 0x01];
+    let u32at = |off: usize| -> u32 {
+        let b: [u8; 4] = bytes[off..off + 4].try_into().unwrap();
+        if big { u32::from_be_bytes(b) } else { u32::from_le_bytes(b) }
+    };
+    let (gl_format, internal, w, h) = (u32at(24), u32at(28), u32at(36), u32at(40));
+    let kv = u32at(60) as usize;
+    let mut off = 64 + kv;
+    let size = u32at(off) as usize;
+    off += 4;
+    let data = bytes.get(off..off + size).ok_or("KTX: truncated image data")?;
+    const GL_ETC1_RGB8_OES: u32 = 0x8D64;
+    if gl_format != 0 || internal != GL_ETC1_RGB8_OES {
+        return Err(format!("KTX: unsupported format {internal:#x}"));
+    }
+    if w == 0 || h == 0 {
+        return Err("KTX: empty image".into());
+    }
+    // non-multiple-of-4 sizes are padded to whole blocks (only mip 0 is used)
+    if data.len() < ((w + 3) / 4 * ((h + 3) / 4) * 8) as usize {
+        return Err(format!("KTX: {w}x{h} ETC1 needs more data than {}", data.len()));
+    }
+    Ok(decode_etc1(data, w, h))
+}
+
+/// ETC1 block decoding: 4×4 pixel blocks of 8 bytes. The layout below was
+/// verified bit by bit against a reference decoder on the game's atlases
+/// (the shipped blocks use the ETC2-style 4-bit "individual" colours):
+///
+/// ```text
+/// bytes 0..2   : B, G, R — differential (bit 1 of byte 3): base1 = bits 3-7
+///                (5 bits), delta = bits 0-2 (signed 3 bits); individual:
+///                colour1 = high nibble, colour2 = low nibble (4 bits)
+/// byte 3       : bit 0 flip, bit 1 diff, bits 2-4 table of subblock 2,
+///                bits 5-7 table of subblock 1
+/// bytes 4..7   : pixel indices as one big-endian u32: pixel (x, y) takes bit
+///                4x+y of the upper half (bytes 4, 5) = high index bit and of
+///                the lower half (bytes 6, 7) = low index bit; index
+///                0/1/2/3 → +a, +b, -a, -b of the table
+/// subblocks    : flip = 0 → left / right columns, flip = 1 → top / bottom rows
+/// ```
+pub fn decode_etc1(data: &[u8], w: u32, h: u32) -> Image {
+    const MODIFIERS: [[i32; 4]; 8] = [[2, 8, -2, -8], [5, 17, -5, -17], [9, 29, -9, -29], [13, 42, -13, -42], [18, 60, -18, -60], [24, 80, -24, -80], [33, 106, -33, -106], [47, 183, -47, -183]];
+    let (bw, bh) = (((w + 3) / 4) as usize, ((h + 3) / 4) as usize);
+    let mut rgba = vec![0u8; (w * h * 4) as usize];
+    let expand5 = |x: i32| (x << 3) | (x >> 2);
+    let signed3 = |v: i32| if v & 4 != 0 { v - 8 } else { v };
+    for by in 0..bh {
+        for bx in 0..bw {
+            let Some(blk) = data.get((by * bw + bx) * 8..(by * bw + bx) * 8 + 8) else { break };
+            let flags = blk[3];
+            let flip = flags & 1 != 0;
+            let diff = flags & 2 != 0;
+            let (cw2, cw1) = ((flags >> 2) & 7, (flags >> 5) & 7);
+            // colours of the two subblocks as [R, G, B]
+            let (mut c1, mut c2): ([i32; 3], [i32; 3]) = ([0; 3], [0; 3]);
+            if diff {
+                let mut base1 = [0i32; 3];
+                let mut base2 = [0i32; 3];
+                for (ch, byte) in (0..3).zip([blk[2], blk[1], blk[0]]) {
+                    let b1 = (byte >> 3) as i32;
+                    base1[ch] = expand5(b1);
+                    base2[ch] = expand5((b1 + signed3((byte & 7) as i32)).clamp(0, 31));
+                }
+                c1 = base1;
+                c2 = base2;
+            } else {
+                for (ch, byte) in (0..3).zip([blk[2], blk[1], blk[0]]) {
+                    c1[ch] = (byte >> 4) as i32 * 17;
+                    c2[ch] = (byte & 15) as i32 * 17;
+                }
+            }
+            let _ = (&mut c1, &mut c2);
+            let indices = u32::from_be_bytes([blk[4], blk[5], blk[6], blk[7]]);
+            for py in 0..4usize {
+                for px in 0..4usize {
+                    let i = 4 * px + py;
+                    let index = ((((indices >> (16 + i)) & 1) << 1) | ((indices >> i) & 1)) as usize;
+                    let sub1 = if flip { py < 2 } else { px < 2 };
+                    let (base, table) = if sub1 { (c1, cw1) } else { (c2, cw2) };
+                    let m = MODIFIERS[table as usize][index];
+                    let (x, y) = ((bx * 4 + px) as u32, (by * 4 + py) as u32);
+                    if x >= w || y >= h {
+                        continue;
+                    }
+                    let o = ((y * w + x) * 4) as usize;
+                    for ch in 0..3 {
+                        rgba[o + ch] = (base[ch] + m).clamp(0, 255) as u8;
+                    }
+                    rgba[o + 3] = 255;
+                }
+            }
+        }
+    }
+    Image::from_rgba(w, h, rgba)
+}
+
+/// Copy the red channel of `mask` into the alpha of `img` (`x_alpha.ktx`).
+pub fn merge_alpha_mask(img: &mut Image, mask: &Image) {
+    if img.width != mask.width || img.height != mask.height {
+        return;
+    }
+    for (p, m) in img.rgba.chunks_exact_mut(4).zip(mask.rgba.chunks_exact(4)) {
+        p[3] = m[0];
+    }
+}
+
 pub fn placeholder(w: u32, h: u32) -> Image {
     let mut img = Image::new(w, h, [255, 0, 255, 255]);
     for y in 0..h {
@@ -254,8 +370,20 @@ impl TextureCache {
             _ => {}
         }
         self.misses += 1;
-        let stream = fs.open(&key)?;
-        let img = self.decode_stream(&key, stream)?;
+        let stream = open_texture(fs, &key)?;
+        let img_source = stream.name.clone();
+        let mut img = self.decode_stream(&key, stream)?;
+        // ETC1 has no alpha: the Android build stores it as a second ETC1
+        // texture `x_alpha.ktx` (grey levels = alpha), merged here
+        let lower = img_source.to_ascii_lowercase();
+        if lower.ends_with(".ktx") && !lower.ends_with("_alpha.ktx") {
+            let alpha_key = format!("{}_alpha.ktx", &img_source[..img_source.len() - 4]);
+            if let Some(alpha) = fs.open(&alpha_key) {
+                if let Ok(mask) = decode_ktx(alpha.bytes()) {
+                    merge_alpha_mask(&mut img, &mask);
+                }
+            }
+        }
         Some(self.insert(key, img))
     }
 
@@ -267,13 +395,8 @@ impl TextureCache {
     }
 
     fn decode_stream(&mut self, key: &str, stream: DataStream) -> Option<Image> {
-        let head: Vec<u8> = stream.bytes().iter().take(16).cloned().collect();
-        let format = detect_format(key, &head);
-        let decoded = match format {
-            ImageFormat::Png => decode_png(stream.bytes()).ok(),
-            ImageFormat::Jpg => decode_jpeg(stream.bytes()).ok(),
-            ImageFormat::Webp | ImageFormat::Ktx | ImageFormat::Pvr | ImageFormat::Dds | ImageFormat::Unknown => None,
-        };
+        // the format comes from the file actually read (may be the `.ktx` twin)
+        let (format, decoded) = decode_image(&stream.name, stream.bytes());
         let is_placeholder = decoded.is_none();
         let img = decoded.unwrap_or_else(|| placeholder(64, 64));
         self.info.insert(key.to_string(), TextureInfo { name: key.to_string(), format: format.clone(), placeholder: is_placeholder });
@@ -295,13 +418,14 @@ impl TextureCache {
         if self.loading.iter().any(|(k, _)| *k == key) {
             return shared_cell();
         }
-        let bytes = fs.read_bytes(&key).unwrap_or_default();
+        let bytes = open_texture(fs, &key).map(|s| s.read_all()).unwrap_or_default();
+        let source = key.clone();
         let tag = key.clone();
         let cell = shared_cell::<Arc<Image>>();
         let cell2 = cell.clone();
         if let Some(pool) = self.decode_pool.as_mut() {
             let id = pool.submit(TaskKind::DecodeImage, &key, move || {
-                let img = decode_png(&bytes).map(Arc::new).ok();
+                let img = decode_image(&source, &bytes).1.map(Arc::new);
                 *cell2.lock() = img.clone();
                 TaskResult { id: TaskId(0), tag, ok: img.is_some(), data: None, message: String::new() }
             });
@@ -342,6 +466,36 @@ impl TextureCache {
 
 pub fn normalize(name: &str) -> String {
     crate::util::text::normalize_path(name)
+}
+
+/// Open a texture for `key`; when the `.png` is absent but a sibling `.ktx`
+/// exists, that one is read instead (0.53.15 ships the UI atlases as ETC1 KTX
+/// while the XMLs still name the `.png`). The stream's `name` is the file
+/// actually read.
+fn open_texture(fs: &mut FileSystem, key: &str) -> Option<DataStream> {
+    if let Some(stream) = fs.open(key) {
+        return Some(stream);
+    }
+    if key.to_ascii_lowercase().ends_with(".png") {
+        let ktx = format!("{}.ktx", &key[..key.len() - 4]);
+        if let Some(stream) = fs.open(&ktx) {
+            return Some(stream);
+        }
+    }
+    None
+}
+
+/// Decode by content format (png / jpg / KTX-ETC1); `None` for anything else.
+fn decode_image(name: &str, bytes: &[u8]) -> (ImageFormat, Option<Image>) {
+    let head: Vec<u8> = bytes.iter().take(16).cloned().collect();
+    let format = detect_format(name, &head);
+    let decoded = match format {
+        ImageFormat::Png => decode_png(bytes).ok(),
+        ImageFormat::Jpg => decode_jpeg(bytes).ok(),
+        ImageFormat::Ktx => decode_ktx(bytes).ok(),
+        ImageFormat::Webp | ImageFormat::Pvr | ImageFormat::Dds | ImageFormat::Unknown => None,
+    };
+    (format, decoded)
 }
 
 /// `Ogre::PixelUtil` conversions used by the renderer.
@@ -445,6 +599,50 @@ mod tests {
         }
         assert!(cell.lock().is_some());
         std::fs::remove_dir_all(&base).unwrap();
+    }
+
+    fn fnv1a(bytes: &[u8]) -> u64 {
+        bytes.iter().fold(0xcbf29ce484222325u64, |h, b| (h ^ *b as u64).wrapping_mul(0x100000001b3))
+    }
+
+    /// One real block of `battlepass.ktx` (block 104, 1; individual colours,
+    /// flip, tables 6 / 3) and the pixels the reference decoder produces for it.
+    #[test]
+    fn etc1_block_matches_reference() {
+        let blk = [0x8f, 0x49, 0x26, 0xcd, 0xdd, 0x91, 0x5d, 0x15];
+        let img = decode_etc1(&blk, 4, 4);
+        let expect = [
+            [[0, 0, 30], [0, 0, 30], [0, 0, 30], [0, 0, 30]],
+            [[67, 101, 169], [67, 101, 169], [67, 101, 169], [67, 101, 169]],
+            [[144, 195, 255], [115, 166, 255], [60, 111, 213], [60, 111, 213]],
+            [[115, 166, 255], [89, 140, 242], [60, 111, 213], [89, 140, 242]],
+        ];
+        for y in 0..4 {
+            for x in 0..4 {
+                let px = img.pixel(x as u32, y as u32);
+                assert_eq!(&px[..3], &expect[y][x][..], "pixel ({x},{y})");
+                assert_eq!(px[3], 255);
+            }
+        }
+    }
+
+    /// Whole shipped atlases (0.53.15: ETC1 KTX behind the `d8` obfuscation)
+    /// must decode to exactly what the reference decoder (`texture2ddecoder
+    /// decode_etc1`) produces; the hashes are FNV-1a over the RGBA output.
+    #[test]
+    fn etc1_atlases_match_reference() {
+        let cases = [
+            ("ui/mobile/texture0/battlepass.ktx", 512, 512, 0x919d_b553_a4a0_8149u64),
+            ("ui/mobile/texture2/common.ktx", 1024, 1024, 0x85b9_9d65_bf4e_3e27u64),
+            ("ui/mobile/texture2/common_alpha.ktx", 1024, 1024, 0xaa26_6b40_9723_56d2u64),
+        ];
+        let mut fs = FileSystem::new(std::path::PathBuf::from("assets"), std::path::PathBuf::from("data"));
+        for (name, w, h, hash) in cases {
+            let data = fs.open(name).unwrap().read_all();
+            let img = decode_ktx(&data).unwrap_or_else(|e| panic!("{name}: {e}"));
+            assert_eq!((img.width, img.height), (w, h), "{name}");
+            assert_eq!(fnv1a(&img.rgba), hash, "{name}");
+        }
     }
 
     #[test]

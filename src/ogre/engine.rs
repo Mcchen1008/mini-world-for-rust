@@ -247,6 +247,16 @@ pub struct Engine {
     pub input: InputManager,
     pub objects: HandleStore,
     pub pending: Rc<PMutex<Vec<PendingCall>>>,
+    /// XML documents whose `<Script file>` entries Lua asked to load
+    /// (`ClientMgr:parseLuaFileInXml`); run by [`crate::ogre::app::App::drain`].
+    pub pending_xml: Vec<String>,
+    /// UI handlers to run on the next drain (script-triggered button clicks)
+    pub pending_ui_calls: Vec<crate::game::ui::UiCall>,
+    /// Frames created by `ClientMgr:parseUIInXml`: the XML is parsed and the
+    /// frames exist before the call returns (the scripts look them up right
+    /// away), while their `<Script>` files and `OnLoad` handlers need the VM,
+    /// which is busy inside the binding — they run at the next drain.
+    pub pending_onload: Vec<(String, crate::game::ui::UiLoad)>,
     /// Native calls per (module, member); only counted when `MW_PROFILE` is set.
     pub impl_counts: std::collections::HashMap<(String, String), u64>,
     pub stub_counts: HashMap<(String, String), u32>,
@@ -375,6 +385,9 @@ impl Engine {
             input: InputManager::new(),
             objects,
             pending: Rc::new(PMutex::new(Vec::new())),
+            pending_xml: Vec::new(),
+            pending_ui_calls: Vec::new(),
+            pending_onload: Vec::new(),
             stub_counts: HashMap::new(),
             impl_counts: HashMap::new(),
             stats: EngineStats::default(),
@@ -647,7 +660,20 @@ impl Engine {
 
     /// `GameEventQue::postXxx`: queue the event, notify `__event__` and
     /// registered UI frames when the host drains the queue.
-    pub fn post_event(&mut self, id: i32, body: Vec<(String, EventValue)>) {
+    pub fn post_event(&mut self, id: i32, mut body: Vec<(String, EventValue)>) {
+        // the native always carries `backpack.grid_index` (-1 = every grid);
+        // script-side posts of the event may omit it
+        if id == 1 {
+            for (name, value) in &mut body {
+                if name == "backpack" {
+                    if let EventValue::Table(pairs) = value {
+                        if !pairs.iter().any(|(k, _)| k == "grid_index") {
+                            pairs.push(("grid_index".into(), EventValue::Int(-1)));
+                        }
+                    }
+                }
+            }
+        }
         self.stats.events_posted += 1;
         let ev = self.events.post(id, body, self.time_secs);
         self.queue_call("__event__", vec![PendingValue::Int(ev.id as i64), PendingValue::Str(ev.name.clone())]);
@@ -670,7 +696,7 @@ impl Engine {
     }
     /// Frame kinds that are tolua classes of their own (anything else is a
     /// plain `Frame`).
-    pub const UI_FRAME_KINDS: &[&str] = &["Frame", "Button", "CheckButton", "EditBox", "ScrollFrame", "SlidingFrame", "Slider", "ProgressBar", "Model", "SimpleHTML", "StatusBar", "Cooldown", "GameTooltip", "MessageFrame", "ScrollingMessageFrame", "ColorSelect", "DressUpModel"];
+    pub const UI_FRAME_KINDS: &[&str] = &["Frame", "Button", "CheckButton", "EditBox", "MultiEditBox", "SafeEditBox", "SafeMultiEditBox", "ScrollFrame", "ListViewFrame", "SlidingFrame", "Slider", "ProgressBar", "Model", "SimpleHTML", "StatusBar", "Cooldown", "GameTooltip", "MessageFrame", "ScrollingMessageFrame", "ColorSelect", "DressUpModel"];
 
     /// tolua class of a handle: UI frames / regions are classified by their
     /// encoded handle and kind, everything else by its object row.
@@ -801,7 +827,15 @@ impl Engine {
         // demo interactive props straight ahead of the spawn view (yaw 0
         // looks along +z): a crafting table and two chests, so there is
         // always something clickable to open a GUI
-        for (dx, dz, id) in [(0i32, 3i32, 800i32), (0, 3, 800), (0, 4, 801), (1, 4, 801)] {
+        // (0.53.15's loading flow requests the world entry several times —
+        // create, then enter, then "game resumed" — so the props must not
+        // stack up on every entry)
+        let probe = self.world.surface_y(spawn.x, spawn.z + 3, &self.defs);
+        let already_placed = self.world.get_block_id(spawn.x, probe, spawn.z + 3, &self.defs) == 800;
+        for (dx, dz, id) in [(0i32, 3i32, 800i32), (0, 4, 801), (1, 4, 801)] {
+            if already_placed {
+                break;
+            }
             let (x, z) = (spawn.x + dx, spawn.z + dz);
             let surface = self.world.surface_y(x, z, &self.defs);
             let pos = crate::ogre::math::IVec3::new(x, surface + 1, z);

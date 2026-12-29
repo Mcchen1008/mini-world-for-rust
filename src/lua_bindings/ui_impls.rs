@@ -59,6 +59,41 @@ fn region_of(e: &Engine, this: Option<u64>) -> Option<crate::game::ui::RegionId>
     })
 }
 
+/// Texture / font members the scripts call on the *frame* that owns the
+/// region (`frame:SetTexUV`, `frame:SetTextColor`).
+fn frame_member_region(e: &Engine, f: crate::game::ui::FrameId, m: &str) -> Option<crate::game::ui::RegionId> {
+    let want_texture = matches!(
+        m,
+        "SetTexture" | "SetTextureHuires" | "SetTextureHuiresXml" | "SetFaceTexture" | "SetFaceTexture2" | "SetTexUV" | "SetTexRelUV" | "SetFaceTexUV" | "SetFaceTexRelUV"
+            | "SetAngle" | "GetAngle" | "MirrorVertically" | "MirrorHorizontally" | "SetModAlpha" | "GetTextureHuires" | "ChangeTexUVWidth" | "SetTextureMainlandOrOverseas"
+    );
+    let want_font = matches!(m, "SetTextColor" | "SetFontType" | "GetTextExtentWidth" | "GetTextExtentHeight" | "SetShadowColor" | "GetLineHeight");
+    if !want_texture && !want_font {
+        return None;
+    }
+    let is_tex = |r: &&crate::game::ui::Region| matches!(r.kind, crate::game::ui::RegionKind::Texture(_));
+    let is_font = |r: &&crate::game::ui::Region| matches!(r.kind, crate::game::ui::RegionKind::FontString(_));
+    let regions = &e.ui.regions;
+    let pick = |pred: &dyn Fn(&&crate::game::ui::Region) -> bool| {
+        regions.iter().filter(|r| r.owner == f).filter(pred).min_by_key(|r| (r.layer, r.id)).map(|r| r.id)
+    };
+    if want_texture {
+        pick(&is_tex)
+    } else {
+        pick(&is_font)
+    }
+}
+
+/// Set the mirror flags of a texture region.
+fn mirror(e: &mut Engine, r: crate::game::ui::RegionId, h: bool, v: bool) {
+    if let Some(r) = e.ui.region_mut(r) {
+        if let crate::game::ui::RegionKind::Texture(t) = &mut r.kind {
+            t.mirror_h = h;
+            t.mirror_v = v;
+        }
+    }
+}
+
 /// Entry point of the group.
 pub fn call(lua: &Lua, e: &mut Engine, module: &str, member: &str, this: Option<&Value>, args: &Args) -> Out {
     let this_h = this.and_then(ScriptVm::take_handle);
@@ -94,7 +129,14 @@ pub fn call(lua: &Lua, e: &mut Engine, module: &str, member: &str, this: Option<
                     None => Ok(None),
                 },
                 "Button" => button(lua, e, this_h, member, args),
-                "EditBox" | "MultiEditBox" => match edit_box(lua, e, this_h, member, args) {
+                "ListViewFrame" => match list_view(lua, e, this_h, member, args) {
+                    Ok(None) => match frame_of(e, this_h) {
+                        Some(f) => frame_generic(lua, e, f, member, args),
+                        None => Ok(None),
+                    },
+                    other => other,
+                },
+                "EditBox" | "MultiEditBox" | "SafeEditBox" | "SafeMultiEditBox" => match edit_box(lua, e, this_h, member, args) {
                     Ok(None) => match frame_of(e, this_h) {
                         Some(f) => frame_generic(lua, e, f, member, args),
                         None => Ok(None),
@@ -121,9 +163,12 @@ fn frame_manager(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
         e.ui.find(&name).map(|id| handles::frame(id)).or_else(|| e.ui.find_region(&name).map(|id| handles::region(id)))
     };
     match m {
+        // the global must be set before the call returns: the scripts read
+        // `ToGlobal_TmpVar` right after the call (`GetUIFrame`)
         "SetLayoutFrameToGlobal" => match named(e) {
             Some(h) => {
-                e.set_lua_global("ToGlobal_TmpVar", super::values::handle_event(h));
+                let v = super::handle_value(lua, h)?;
+                lua.globals().set("ToGlobal_TmpVar", v)?;
                 boolean(true)
             }
             None => boolean(false),
@@ -138,6 +183,14 @@ fn frame_manager(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
             Some(id) => handle(lua, e, handles::frame(id)),
             None => one(Value::Nil),
         },
+        // `CreateFrameByTemplate(kind, name, template, parent)` (0.53.15)
+        "CreateFrameByTemplate" => {
+            let (kind, frame_name, template, parent) = (a.str(0), a.str(1), a.str(2), a.str(3));
+            match e.ui.create_from_template(&kind, &frame_name, &template, &parent) {
+                Some(id) => handle(lua, e, handles::frame(id)),
+                None => one(Value::Nil),
+            }
+        }
         "FindTexture" | "FindFontString" => match e.ui.find_region(&name) {
             Some(id) => handle(lua, e, handles::region(id)),
             None => one(Value::Nil),
@@ -197,7 +250,7 @@ fn this_opt(a: &Args) -> Option<u64> {
 }
 
 impl Engine {
-    fn queue_show_hide(&mut self, id: crate::game::ui::FrameId) {
+    pub(crate) fn queue_show_hide(&mut self, id: crate::game::ui::FrameId) {
         self.queue_call("__ui_showhide__", vec![crate::ogre::script_vm::PendingValue::Int(id as i64)]);
     }
 }
@@ -220,12 +273,21 @@ fn root(lua: &Lua, e: &mut Engine, this: Option<u64>, m: &str, a: &Args) -> Out 
         if let Some(v) = frame(lua, e, this, m, a)? {
             return Ok(Some(v));
         }
+        // In the original every UI object derives from the texture/font
+        // types, so `icon:SetTexUV(..)` / `name:SetTextColor(..)` also work
+        // on the frame that carries the region: forward to that region.
+        if let Some(r) = frame_member_region(e, f, m) {
+            if let Some(v) = region_call(lua, e, r, m, a)? {
+                return Ok(Some(v));
+            }
+        }
         let kind = e.ui.frame(f).map(|x| x.kind.as_str()).unwrap_or("");
         let specific = match kind {
             "Button" | "CheckButton" => button(lua, e, this, m, a),
-            "EditBox" | "MultiEditBox" => edit_box(lua, e, this, m, a),
+            "EditBox" | "MultiEditBox" | "SafeEditBox" | "SafeMultiEditBox" => edit_box(lua, e, this, m, a),
             "ScrollFrame" | "SlidingFrame" => scroll_frame(lua, e, this, m, a),
             "Slider" | "ProgressBar" => slider(lua, e, this, m, a),
+            "ListViewFrame" => list_view(lua, e, this, m, a),
             _ => Ok(None),
         };
         if let Some(v) = specific? {
@@ -304,6 +366,15 @@ fn root(lua: &Lua, e: &mut Engine, this: Option<u64>, m: &str, a: &Args) -> Out 
         "isInVisibleArea" => boolean(true),
         "GetCurrentDialogFrame" => Ok(None),
         "ChangeCursorState" | "SetCurrentCursor" | "UIBeginDrag" | "UIEndDrag" | "closePopWin" | "pushUnCloseWin" | "playUISound" | "replaceFaceString" | "updateHeadBindingFrame" | "addChangedFrames" | "CopyToMemory" | "UIIsInDragState" => Ok(None),
+        // a texture / font member on a UI object that carries no such region
+        // (typically the `EmptyFrame` standing in for a control that only
+        // exists in the hot-update XMLs): nothing to change, not a stub
+        "SetTextColor" | "SetFontType" | "SetShadowColor" | "SetTexUV" | "SetTexRelUV" | "SetFaceTexUV" | "SetFaceTexRelUV" | "SetTextureHuires"
+        | "SetTextureHuiresXml" | "SetTexture" | "SetFaceTexture" | "SetFaceTexture2" | "SetAngle" | "SetModAlpha" | "GetTextureHuires" | "SetTextureMainlandOrOverseas"
+            if this.is_some() =>
+        {
+            Ok(Some(Vec::new()))
+        }
         _ => Ok(None),
     }
 }
@@ -421,10 +492,47 @@ fn region_call(lua: &Lua, e: &mut Engine, r: crate::game::ui::RegionId, m: &str,
         }
         "SetTexture" | "SetFaceTexture" => set_texture(e, r, &a.str(0), ""),
         "SetTextureHuires" | "SetTextureHuiresXml" | "SetFaceTexture2" => set_texture(e, r, &a.str(0), &a.str(1)),
+        // region variant of the mainland / overseas art: whichever file exists
+        "SetTextureMainlandOrOverseas" => {
+            let (mainland, overseas) = (a.str(0), a.str(1));
+            let pick = if mainland.is_empty() { None } else { e.fs.exists(&mainland).then(|| mainland.clone()) }
+                .or_else(|| if overseas.is_empty() { None } else { e.fs.exists(&overseas).then(|| overseas.clone()) });
+            match pick {
+                Some(path) => {
+                    set_texture(e, r, &path, "")?;
+                    one(Value::Boolean(true))
+                }
+                None => one(Value::Boolean(false)),
+            }
+        }
         "GetTextureHuires" => match &e.ui.region(r).map(|r| &r.kind) {
             Some(RegionKind::Texture(t)) => string(lua, &t.file),
             _ => Ok(None),
         },
+        // 0.53.15 texture transforms: rotation about the centre (degrees,
+        // clockwise), mirroring, and the `SetModAlpha` flag (no visible
+        // effect in the original's 2D UI either)
+        "SetAngle" => {
+            if let Some(r) = e.ui.region_mut(r) {
+                if let crate::game::ui::RegionKind::Texture(t) = &mut r.kind {
+                    t.angle = a.f32(0);
+                }
+            }
+            Ok(Some(Vec::new()))
+        }
+        "GetAngle" => floats(vec![match e.ui.region(r).map(|r| &r.kind) {
+            Some(crate::game::ui::RegionKind::Texture(t)) => t.angle,
+            _ => 0.0,
+        }]),
+        "MirrorVertically" => {
+            mirror(e, r, false, true);
+            Ok(Some(Vec::new()))
+        }
+        "MirrorHorizontally" => {
+            mirror(e, r, true, false);
+            Ok(Some(Vec::new()))
+        }
+        "SetModAlpha" => Ok(Some(Vec::new())),
         "SetTexUV" | "SetTexRelUV" | "SetFaceTexUV" | "SetFaceTexRelUV" => {
             // either four numbers (a raw uv rect) or a sprite name that is
             // resolved in the texture's atlas, like `uvname` attributes
@@ -445,8 +553,11 @@ fn region_call(lua: &Lua, e: &mut Engine, r: crate::game::ui::RegionId, m: &str,
                 Ok(Some(Vec::new()))
             } else {
                 let (x, y, w, h) = (a.f32(0), a.f32(1), a.f32(2), a.f32(3));
+                // a zero-sized rect (`getItemIcon` for a whole texture) means
+                // "the whole image", not an empty source rectangle
+                let sub = (w > 0.0 && h > 0.0).then_some((x, y, w, h));
                 if let Some(RegionKind::Texture(t)) = e.ui.region_mut(r).map(|r| &mut r.kind) {
-                    t.sub = Some((x, y, w, h));
+                    t.sub = sub;
                 }
                 Ok(Some(Vec::new()))
             }
@@ -543,11 +654,14 @@ fn region_call(lua: &Lua, e: &mut Engine, r: crate::game::ui::RegionId, m: &str,
         }
         "GetWidth" => integer(e.ui.region(r).map(|x| x.rect.w).unwrap_or(0)),
         "GetHeight" => integer(e.ui.region(r).map(|x| x.rect.h).unwrap_or(0)),
+        "GetRelWidth" | "getRelWidth" => integer(e.ui.region(r).map(|x| x.rect.w).unwrap_or(0)),
+        "GetRelHeight" | "getRelHeight" => integer(e.ui.region(r).map(|x| x.rect.h).unwrap_or(0)),
         "GetLeft" => integer(e.ui.region(r).map(|x| x.rect.x).unwrap_or(0)),
         "GetTop" => integer(e.ui.region(r).map(|x| x.rect.y).unwrap_or(0)),
         "GetRight" => integer(e.ui.region(r).map(|x| x.rect.right()).unwrap_or(0)),
         "GetBottom" => integer(e.ui.region(r).map(|x| x.rect.bottom()).unwrap_or(0)),
-        "GetParent" | "GetParentFrame" => match e.ui.region(r).map(|x| x.owner) {
+        "GetParent" => string(lua, &e.ui.region(r).map(|x| x.owner).and_then(|p| e.ui.frame(p).map(|pf| pf.name.clone())).unwrap_or_default()),
+        "GetParentFrame" => match e.ui.region(r).map(|x| x.owner) {
             Some(p) => handle(lua, e, handles::frame(p)),
             None => Ok(None),
         },
@@ -648,18 +762,21 @@ fn frame_generic(lua: &Lua, e: &mut Engine, f: crate::game::ui::FrameId, m: &str
         }
         "GetWidth" => integer(e.ui.frame(f).map(|x| x.rect.w).unwrap_or(0)),
         "GetHeight" => integer(e.ui.frame(f).map(|x| x.rect.h).unwrap_or(0)),
+        // `RelWidth/Height` (the size relative to the parent) = the laid-out size
+        "GetRelWidth" | "getRelWidth" => integer(e.ui.frame(f).map(|x| x.rect.w).unwrap_or(0)),
+        "GetRelHeight" | "getRelHeight" => integer(e.ui.frame(f).map(|x| x.rect.h).unwrap_or(0)),
         "GetLeft" => integer(e.ui.frame(f).map(|x| x.rect.x).unwrap_or(0)),
         "GetTop" => integer(e.ui.frame(f).map(|x| x.rect.y).unwrap_or(0)),
         "GetRight" => integer(e.ui.frame(f).map(|x| x.rect.right()).unwrap_or(0)),
         "GetBottom" => integer(e.ui.frame(f).map(|x| x.rect.bottom()).unwrap_or(0)),
-        "GetRealLeft" | "GetRealTop" | "GetRealRight" | "GetRealBottom" | "GetRealWidth" | "GetRealHeight" => {
+        "GetRealLeft" | "GetRealTop" | "GetRealRight" | "GetRealBottom" | "GetRealWidth" | "GetRealHeight" | "GetRealWidth2" | "GetRealHeight2" => {
             let r = e.ui.frame(f).map(|x| x.rect).unwrap_or_default();
             integer(match m {
                 "GetRealLeft" => r.x,
                 "GetRealTop" => r.y,
                 "GetRealRight" => r.right(),
                 "GetRealBottom" => r.bottom(),
-                "GetRealWidth" => r.w,
+                "GetRealWidth" | "GetRealWidth2" => r.w,
                 _ => r.h,
             })
         }
@@ -773,7 +890,10 @@ fn frame_generic(lua: &Lua, e: &mut Engine, f: crate::game::ui::FrameId, m: &str
             e.ui.layout_dirty = true;
             Ok(Some(Vec::new()))
         }
-        "GetParent" | "GetParentFrame" => match e.ui.frame(f).and_then(|x| x.parent) {
+        // `GetParent()` is the parent's *name* in the scripts
+        // (`this:GetParent().."Bar"`); the object is `GetParentFrame()`
+        "GetParent" => string(lua, &e.ui.frame(f).and_then(|x| x.parent).and_then(|p| e.ui.frame(p).map(|pf| pf.name.clone())).unwrap_or_default()),
+        "GetParentFrame" => match e.ui.frame(f).and_then(|x| x.parent) {
             Some(p) => handle(lua, e, handles::frame(p)),
             None => Ok(None),
         },
@@ -803,6 +923,8 @@ fn frame_generic(lua: &Lua, e: &mut Engine, f: crate::game::ui::FrameId, m: &str
         }
         "GetAlpha" => floats(vec![e.ui.frame(f).map(|x| x.alpha).unwrap_or(1.0)]),
         "SetAngle" | "GetAngle" => Ok(None),
+        // tooltip texture of a help box (shown by the native tooltip system)
+        "setTipsTex" => Ok(Some(Vec::new())),
         // sensitive-word filtering of a label (the word list came from the
         // account server; the flag is accepted, the text shows as set)
         "Setfilterstring" | "setFilterString" => Ok(Some(Vec::new())),
@@ -968,9 +1090,13 @@ fn button(_lua: &Lua, e: &mut Engine, this: Option<u64>, m: &str, a: &Args) -> O
                 "OnMouseUp" => false,
                 _ => a.bool(0),
             };
+            // releasing a pushed button from a script (`press_btn`) fires
+            // its handlers like a real click: decide before clearing the flag
+            let calls = if m == "OnMouseUp" { e.ui.release_calls(f) } else { Vec::new() };
             if let Some(x) = e.ui.frame_mut(f) {
                 x.pushed = on;
             }
+            e.pending_ui_calls.extend(calls);
             Ok(Some(Vec::new()))
         }
         "GetPushedState" => boolean(e.ui.frame(f).map(|x| x.pushed).unwrap_or(false)),
@@ -982,6 +1108,143 @@ fn button(_lua: &Lua, e: &mut Engine, this: Option<u64>, m: &str, a: &Args) -> O
 }
 
 /// `EditBox` methods.
+/// `ListViewFrame`: a table view whose cells come from the Lua data source
+/// (`<name>_tableCellAtIndex(view, idx)`). The callbacks run Lua, so they are
+/// issued by the engine's drain (`FrameManager::list_requests`), not here:
+/// `cellAtIndex` records the request and answers `nil` until the cell exists.
+fn list_view(lua: &Lua, e: &mut Engine, this: Option<u64>, m: &str, a: &Args) -> Out {
+    let Some(f) = frame_of(e, this) else { return Ok(None) };
+    if e.ui.frame(f).is_some_and(|x| x.list.is_none()) {
+        return Ok(None);
+    }
+    match m {
+        "initData" => {
+            // (width, height, padding, columns [, flag])
+            let (w, h) = (a.f32(0), a.f32(1));
+            let columns = a.f32(3).max(1.0) as u32;
+            if let Some(x) = e.ui.frame_mut(f) {
+                x.size = crate::game::ui::Size::fixed(w.max(0.0), h.max(0.0));
+                if let Some(l) = x.list.as_mut() {
+                    l.columns = columns;
+                    l.inited = true;
+                    l.cells.clear();
+                    l.pending.clear();
+                    l.reload = true;
+                }
+            }
+            e.ui.layout_dirty = true;
+            Ok(Some(Vec::new()))
+        }
+        "dequeueCell" => {
+            let (recycled, idx) = e
+                .ui
+                .frame_mut(f)
+                .and_then(|x| x.list.as_mut())
+                .map(|l| {
+                    let n = l.seq;
+                    l.seq = l.seq.wrapping_add(1);
+                    (l.recycled.pop(), n)
+                })
+                .unwrap_or((None, 0));
+            match recycled {
+                Some(name) => {
+                    let cell = e.ui.find(&name);
+                    let mut out = Vec::new();
+                    let v = cell.and_then(|cell| handle(lua, e, handles::frame(cell)).ok().flatten()).and_then(|v| v.into_iter().next()).unwrap_or(Value::Nil);
+                    out.push(v);
+                    out.push(super::number(idx as f64));
+                    Ok(Some(out))
+                }
+                None => Ok(Some(vec![Value::Nil, super::number(idx as f64)])),
+            }
+        }
+        "cellAtIndex" | "getDirCellAtIndex" => {
+            let idx = usize::try_from(a.int(0)).unwrap_or(usize::MAX);
+            let (name, known, in_range) = {
+                let Some(l) = e.ui.frame(f).and_then(|x| x.list.as_ref()) else { return Ok(None) };
+                (l.cells.get(idx).cloned().flatten(), idx < l.cells.len(), idx < l.count)
+            };
+            // beyond the data source's count there is no cell (as in the
+            // original); the Lua callback must not run for it
+            if !known && in_range {
+                if let Some(l) = e.ui.frame_mut(f).and_then(|x| x.list.as_mut()) {
+                    if !l.pending.contains(&idx) {
+                        l.pending.push(idx);
+                    }
+                }
+            }
+            match name.and_then(|n| e.ui.find(&n)) {
+                Some(cell) => handle(lua, e, handles::frame(cell)),
+                None => one(Value::Nil),
+            }
+        }
+        "updateCellAtIndex" => {
+            let idx = usize::try_from(a.int(0)).unwrap_or(usize::MAX);
+            // the data source gets the existing cell back through dequeueCell
+            if let Some(l) = e.ui.frame_mut(f).and_then(|x| x.list.as_mut()) {
+                if let Some(Some(name)) = l.cells.get(idx).cloned() {
+                    l.cells[idx] = None;
+                    l.recycled.push(name);
+                }
+                if !l.pending.contains(&idx) {
+                    l.pending.push(idx);
+                }
+            }
+            Ok(Some(Vec::new()))
+        }
+        "removeCellAtIndex" => {
+            let idx = usize::try_from(a.int(0)).unwrap_or(usize::MAX);
+            if let Some(l) = e.ui.frame_mut(f).and_then(|x| x.list.as_mut()) {
+                if idx < l.cells.len() {
+                    l.cells.remove(idx);
+                }
+            }
+            Ok(Some(Vec::new()))
+        }
+        "insertCellAtIndex" => {
+            let idx = usize::try_from(a.int(0)).unwrap_or(usize::MAX);
+            if let Some(l) = e.ui.frame_mut(f).and_then(|x| x.list.as_mut()) {
+                if idx <= l.cells.len() {
+                    l.cells.insert(idx, None);
+                }
+                l.pending.push(idx);
+            }
+            Ok(Some(Vec::new()))
+        }
+        "setCurOffsetY" => {
+            let y = a.f32(0);
+            e.ui.list_set_offset(f, y);
+            Ok(Some(Vec::new()))
+        }
+        "getCurOffsetY" => floats(vec![e.ui.frame(f).and_then(|x| x.list.as_ref()).map(|l| l.offset_y).unwrap_or(0.0)]),
+        "setPaddingY" => {
+            let y = a.f32(0);
+            if let Some(l) = e.ui.frame_mut(f).and_then(|x| x.list.as_mut()) {
+                l.pad.1 = y;
+            }
+            Ok(Some(Vec::new()))
+        }
+        "scrollTo" => {
+            let y = a.f32(a.values().len().saturating_sub(1));
+            e.ui.list_set_offset(f, y);
+            Ok(Some(Vec::new()))
+        }
+        "scrollToTop" => {
+            e.ui.list_set_offset(f, 0.0);
+            Ok(Some(Vec::new()))
+        }
+        "scrollToBottom" => {
+            let bottom = e.ui.frame(f).and_then(|x| x.list.as_ref()).map(|l| (l.cells.len() as u32 / l.columns.max(1)) as f32 * l.pitch.1).unwrap_or(0.0);
+            e.ui.list_set_offset(f, bottom);
+            Ok(Some(Vec::new()))
+        }
+        // touch handling of the list itself, paging: not simulated
+        "setDealMsg" | "setDirection" | "TileLayout" | "setBounceable" | "setTouchEnabled" => Ok(Some(Vec::new())),
+        "GetCurPageIndex" => integer(0),
+        _ => Ok(None),
+    }
+}
+
 fn edit_box(lua: &Lua, e: &mut Engine, this: Option<u64>, m: &str, a: &Args) -> Out {
     let Some(f) = frame_of(e, this) else { return Ok(None) };
     match m {

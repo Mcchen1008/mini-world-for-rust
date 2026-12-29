@@ -84,7 +84,9 @@ pub fn call(lua: &Lua, e: &mut Engine, module: &str, member: &str, this: Option<
             // `CurMainPlayer` (the `PlayerControl` singleton) is `Object::Player`;
             // the other singletons of these classes (`MainPlayerAttrib` →
             // `Object::Class("PlayerAttrib")`) address the main player too
-            _ if matches!(module, "PlayerControl" | "ClientPlayer" | "ActorAttrib" | "LivingAttrib" | "PlayerAttrib") && matches!(obj, None | Some(Object::Player) | Some(Object::Class(_))) => player(lua, e, module, member, args),
+            // (`getPosition` and the other actor members resolve through the
+            // base chain to `ClientActor`, so that path is accepted too)
+            _ if matches!(module, "PlayerControl" | "ClientPlayer" | "ClientActor" | "ActorAttrib" | "LivingAttrib" | "PlayerAttrib") && matches!(obj, None | Some(Object::Player) | Some(Object::Class(_))) => player(lua, e, module, member, args),
             _ => match managers(lua, e, this_h, module, member, args) {
                 Ok(None) => value_methods(lua, e, this_h, member, args),
                 other => other,
@@ -98,6 +100,10 @@ pub fn call(lua: &Lua, e: &mut Engine, module: &str, member: &str, this: Option<
 fn world(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
     let (x, y, z) = (a.i32(0), a.i32(1), a.i32(2));
     match m {
+        // the map maker tool mode is not simulated
+        "isGameMakerToolMode" => boolean(false),
+        // the custom player model (an imported model uuid): none
+        "getCustomModel" => one(Value::String(lua.create_string("")?)),
         "getBlockID" => integer(e.world.get_block_id(x, y, z, &e.defs)),
         "getBlockData" => integer(e.world.get_block_data(x, y, z, &e.defs)),
         "setBlockAll" => boolean(e.world.set_block_all(x, y, z, a.i32(3), a.i32(4), &e.defs)),
@@ -244,6 +250,9 @@ fn defs(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
         // original returned true only for blacklisted input, and an empty
         // name was always fine)
         "checkFilterString" => boolean(false),
+        // no physics material table in this build
+        "getPhysicsMaterialDefNum" => integer(0),
+        "getPhysicsMaterialDef" | "getPhysicsMaterialDefByIndex" => Ok(Some(Vec::new())),
         "isNpcTrade" => boolean(e.defs.table("npctradedef").map(|t| t.exists(id)).unwrap_or(false)),
         "getCurAccordEnchantDef" => match e.accord_enchants.first().map(|(i, _)| *i) {
             Some(eid) => def_row(lua, e, "EnchantDef", eid),
@@ -412,6 +421,8 @@ fn with_container(e: &mut Engine, h: Option<u64>, f: impl FnOnce(&mut Engine, IV
 fn event_que(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
     match m {
         "getCurEvent" => handle(lua, e, "GameEvent", Object::Class("GameEvent")),
+        // Lua-to-Lua notification of the lobby entry: no receiver offline
+        "postEnterMiniLobbyFrame" => Ok(Some(Vec::new())),
         "postSimpleEvent" => {
             let name = a.str(0);
             match event_id(&name) {
@@ -688,6 +699,15 @@ fn player(lua: &Lua, e: &mut Engine, module: &str, m: &str, a: &Args) -> Out {
         "getBlockY" => integer(block.y),
         "getBlockZ" => integer(block.z),
         "getPosition" => floats(vec![pos.x, pos.y, pos.z]),
+        // no mounts / vehicles are simulated: no horse / vehicle object (the
+        // scripts test them for truthiness) and mount type `MOUNT_NOT`
+        "getDrivingVehicle" | "getRidingHorse" => one(Value::Nil),
+        "getSkinID" => integer(e.account.data.skin),
+        // no shape shift (skin transform) state is simulated
+        "isShapeShift" => boolean(false),
+        "isVehicleController" => boolean(false),
+        "isGameMakerToolMode" => boolean(false),
+        "getMountType" => integer(0),
         "getPlayerYaw" => floats(vec![e.actors.main_player().map(|x| x.yaw).unwrap_or(0.0)]),
         "getCurToolID" => integer(e.player.cur_item),
         "getCurItemSkillID" => integer(e.player.skill_id),
@@ -878,7 +898,7 @@ fn player(lua: &Lua, e: &mut Engine, module: &str, m: &str, a: &Args) -> Out {
         "gainItems" | "gainItemsByIndex" => {
             let (id, n) = (a.i32(0), a.i32(1).max(1));
             e.backpack.add_item(id, n, stack_max(e, id));
-            e.post_event(1, vec![("backpack".into(), EventValue::Table(vec![("itemnum".into(), EventValue::Int(n as i64))]))]);
+            e.post_event(1, vec![("backpack".into(), EventValue::Table(vec![("itemnum".into(), EventValue::Int(n as i64)), ("grid_index".into(), EventValue::Int(-1))]))]);
             Ok(Some(Vec::new()))
         }
         "getSkillCD" | "getTotalSkillCD" => integer(e.player.skill_cooldown(a.i32(0))),
@@ -902,6 +922,12 @@ fn player(lua: &Lua, e: &mut Engine, module: &str, m: &str, a: &Args) -> Out {
 /// `MainPlayerAttrib`/`PlayerAttrib` without an actor: the controller state.
 fn player_attrib(e: &mut Engine, m: &str, a: &Args) -> Out {
     match m {
+        // the player level / experience system is not simulated
+        "getCurLevelExp" | "getCurExp" | "getLevelExp" => integer(0),
+        // armour points: no equipment is simulated
+        "getArmorPointLua" | "getArmorPoint" => integer(0),
+        "getCurLevel" => integer(1),
+        "getMaxLevel" => integer(1),
         "getHP" => integer(e.player.attrib.hp),
         "getMaxHP" => integer(e.player.attrib.max_hp),
         "addHP" => {
@@ -1022,6 +1048,10 @@ fn brief(lua: &Lua, p: &PlayerBriefInfo) -> Out {
 
 fn world_manager(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
     match m {
+        // worlds are not downloaded from a server offline: no source world id
+        "getFromWorldID" => integer(0),
+        // the per-world base settings (level mode etc.) are not modelled
+        "getBaseSettingManager" => one(Value::Nil),
         "getScriptVar" => floats(vec![e.script_vars[clamp_slot(a.i32(0))] as f32]),
         "setScriptVar" => {
             e.script_vars[clamp_slot(a.i32(0))] = a.f64(1);
@@ -1139,7 +1169,12 @@ fn managers(lua: &Lua, e: &mut Engine, this: Option<u64>, module: &str, m: &str,
         other => other,
     };
     match class {
+        // the 3D preview bodies (avatar head, chat share models) are not
+        // rendered offline: hand out an `ActorBody` object whose members are
+        // no-ops so the loading flows complete
+        "UIActorBodyMgr" if m.starts_with("get") || m.starts_with("new") => handle(lua, e, "ActorBody", Object::Class("ActorBody")),
         "RecordPkgManager" => match m {
+            "isRecordVideo" => boolean(false),
             "setCameraPos" => integer(e.record.set_camera_pos(a.f32(0), a.f32(1), a.f32(2), a.f32(3), a.f32(4))),
             "getCameraNum" => integer(e.record.get_camera_num()),
             "getCharacterNum" => integer(e.record.get_character_num()),
@@ -1212,6 +1247,8 @@ fn managers(lua: &Lua, e: &mut Engine, this: Option<u64>, module: &str, m: &str,
             _ => Ok(None),
         },
         "DebugDataMgr" => match m {
+            // physics debug overlay of the original renderer: nothing to draw
+            "setRenderInfoPhysx" | "setRenderInfoPhysX" => Ok(Some(Vec::new())),
             "getCameraFov" => floats(vec![e.camera.config.fov]),
             "pause" => {
                 e.debug.pause();
@@ -1331,12 +1368,24 @@ fn managers(lua: &Lua, e: &mut Engine, this: Option<u64>, module: &str, m: &str,
             }
             _ => Ok(None),
         },
+        // the mod editor reads the same definition tables as `DefMgr`
+        // (`ModEditorMgr:getMonsterDefById` …); unknown members stay stubs
+        // the create-world page asks for a temporary map mod and keeps its
+        // uuid in the map's mod list; offline that is a fixed placeholder
+        "ModEditorManager" if m == "requestCreateTempMapMod" => boolean(true),
+        "ModEditorManager" if m == "getCurrentEditModUuid" => one(Value::String(lua.create_string("offline-default-map-mod")?)),
+        "ModEditorManager" if m.starts_with("get") && m.contains("Def") => defs(lua, e, m, a),
         "ModManager" => match m {
+            // the user mod folder is scanned at startup: nothing to do offline
+            "checkUserModDir" => boolean(false),
             "getAllModCount" | "getMapModCount" => integer(e.mods.count()),
             "foreignBlockId2InnerId" | "foreignItemId2InnerId" | "foreignCraftingId2InnerId" | "foreignFurnaceId2InnerId" | "foreignActorId2InnerId" | "foreignNpcPlotId2InnerId" | "foreignNpcTaskId2InnerId" => {
                 let kind = m.trim_start_matches("foreign").trim_end_matches("Id2InnerId").to_ascii_lowercase();
                 integer(e.mods.foreign_to_inner(&kind, a.i32(0)))
             }
+            // only items of a mod (ids from `USER_MOD_NEWID_BASE` on) have a
+            // mod definition; base game ids answer nil (`def.ModDescInfo`)
+            "tryGetBlockDef" | "tryGetItemDef" if a.i32(0) < 100_000 => one(Value::Nil),
             "tryGetBlockDef" | "tryGetItemDef" => {
                 let class = if m == "tryGetBlockDef" { "BlockDef" } else { "ItemDef" };
                 match e.defs.id_by_index(def_table_of_class(class).unwrap_or("itemdef"), a.i32(0)) {
@@ -1540,6 +1589,17 @@ pub fn value_methods(lua: &Lua, e: &mut Engine, this: Option<u64>, m: &str, a: &
             _ => Ok(None),
         },
         Some(Object::IntArray(_)) => int_array(lua, e, this, m, a),
+        // `ItemDef:getClassificationTypeNum()` / `(i)`: the item's creative
+        // backpack sub categories, stored as `[11,13]` in the csv column
+        Some(Object::DefRow { table, id }) if m == "getClassificationTypeNum" || m == "getClassificationType" => {
+            let raw = e.defs.table(table).map(|t| t.get(id, "ClassificationType").trim().trim_matches(['[', ']']).to_string()).unwrap_or_default();
+            let types: Vec<i32> = raw.split(',').filter_map(|v| v.trim().parse().ok()).collect();
+            if m == "getClassificationTypeNum" {
+                integer(types.len())
+            } else {
+                integer(types.get(usize::try_from(a.i32(0)).unwrap_or(usize::MAX)).copied().unwrap_or(0))
+            }
+        }
         _ => Ok(None),
     }
 }

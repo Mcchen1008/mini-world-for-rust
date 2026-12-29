@@ -148,7 +148,8 @@ impl DefTable {
         }
     }
 
-    fn column(&self, property: &str) -> Option<usize> {
+    /// Column index of a Lua/CSV property name, if the table has it.
+    pub fn column(&self, property: &str) -> Option<usize> {
         if let Some(c) = self.csv.column_index(property) {
             return Some(c);
         }
@@ -568,7 +569,10 @@ mod tests {
         let mut fs = FileSystem::new(root, std::env::temp_dir().join("mw-def-data"));
         let mut dm = DefManager::new();
         let n = dm.load_all(&mut fs);
-        assert_eq!(n, TABLES.len(), "tables loaded: {} (missing: {:?})", n, dm.missing_tables());
+        // `filterstring.csv` is empty in every pack (the client ships the
+        // chat filter by hot update); everything else must load
+        assert_eq!(n, TABLES.len() - 1, "tables loaded: {} (missing: {:?})", n, dm.missing_tables());
+        assert_eq!(dm.missing_tables(), &["csvdef/autogen/filterstring.csv"]);
         let grass = dm.block(100).unwrap();
         assert_eq!(grass.en_name, "GrassCube");
         assert_eq!(grass.move_collide, 1);

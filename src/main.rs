@@ -174,7 +174,8 @@ pub fn report(app: &App, info: &RunInfo, started: Instant) {
     println!("{}", app.summary());
     println!("boot: {} toc entries, {} ui files, {} boot errors, {} ms", info.toc, info.ui_files, info.errors.len(), info.boot_ms);
     println!("lua: {}", app.vm.borrow().stats_line());
-    let recent = app.vm.borrow().recent_errors(25);
+    let recent_n = std::env::var("MW_RECENT").ok().and_then(|v| v.parse::<usize>().ok()).filter(|n| *n > 0).unwrap_or(25);
+    let recent = app.vm.borrow().recent_errors(recent_n);
     println!("recent lua errors ({}):", recent.len());
     for e in recent.iter().rev() {
         println!("  {}", e);

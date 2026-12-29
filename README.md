@@ -1,4 +1,4 @@
-# miniworld-engine — 迷你世界 (MiniWorld) 0.30.0 游戏引擎的 Rust 重写
+# miniworld-engine — 迷你世界 (MiniWorld) 游戏引擎的 Rust 重写（资源 0.53.15，兼容 0.30.0）
 
 原版客户端是一个原生 C++ 引擎（`libAppPlayJNI.so`，核心命名空间 `Ogre`，游戏类在全局命名空间），
 由约 26 万行 Lua 游戏逻辑驱动。本工程用 Rust 重新实现了同一套引擎架构：
@@ -56,8 +56,8 @@ miniworld-engine/
 cd miniworld-engine
 cargo build --release
 
-# 无窗口启动：执行完整脚本栈、跑 400 帧、点击“进入游戏”并截图
-./target/release/miniworld --headless --frames 400 --click 640,485 --screenshot /tmp/login.png
+# 无窗口启动：执行完整脚本栈、跑 400 帧、关闭欢迎页并点击“进入游戏”进大厅，截图
+./target/release/miniworld --headless --frames 200 --click 20:800,467 --click 50:667,540 --screenshot /tmp/lobby.png
 
 # 桌面窗口（需要 X11 或 Wayland 的显示服务器）
 ./target/release/miniworld
@@ -92,6 +92,8 @@ Xvfb :99 -screen 0 1280x720x24 & DISPLAY=:99 ./target/release/miniworld --frames
 | `MW_PROFILE` | 每帧各阶段耗时（tick / `__tick__` / drain / ui_update / render）|
 | `MW_DUMP_UI` | 结束时打印可见 UI 树（frame / region 的矩形、文本、字体）|
 | `MW_PCALL_DEBUG` | 打印每一次失败的 `pcall` 及出错位置的调用栈 |
+| `MW_RECENT=N` | 结束时列出的"最近 Lua 错误"条数（默认 25；排查长尾错误时调大） |
+| `MW_ERRTRACE=1` | 打印 `__index` / 原生调用出错时 Rust 一侧的原因 |
 | `MINIWORLD_CLIENT_MODE=api` | 以“api 模式”（`ClientMgr:mode()` 为 0，脚本服务走嵌入式路径）启动；默认是普通客户端模式（1） |
 | `MINIWORLD_LUA_JIT=1` | 打开 LuaJIT 编译器（默认关闭：计数钩子不会在 JIT 轨迹里触发，关闭后指令预算看门狗才生效）|
 | `MINIWORLD_NETWORK=1` | 向脚本报告"网络可用"（`ClientMgr:getNetworkState()` 返回 1）。默认不设置：没有服务器应答时，脚本的请求会等待永不到来的回调，而不是走离线分支 |
@@ -108,26 +110,35 @@ LuaJIT 按原版带有 FFI 库（自带脚本的 `debugger.lua` 启动时 `requi
 
 桌面窗口在 Xvfb 虚拟显示上的截图（PC 布局，热更新检查完成后、未点击）。
 
-### 可以完整跑通的用户流程（qazwsx 移植版）
+### 可以完整跑通的用户流程（0.53.15 资源）
 
-离线直进大厅 → 创建世界 → 进入世界 → WASD 移动 → 挖方块/点交互物 → 自动存档：
+启动 → 欢迎页 → 登录 → 大厅 → 存档页 → 创建世界 → 进入世界 → 背包 / 创造物品列表 → 自动存档，
+全程 **0 个启动错误、0 个 Lua 错误**（1280x720）：
 
 ```
-miniworld --frames 300 \
-  --click 20:640,485     # 点击进入游戏（离线登录，直接进大厅）
-  --click 90:293,553     # 大厅“开始游戏”→ 单人地图页
-  --click 130:161,650    # “创建新世界”→ 世界设置对话框
-  --click 175:392,476    # 选择“创造模式”（生存模式默认，挖掘仅创造模式可用）
-  --click 180:627,644    # “开始游戏”→ 生成世界、进入 SurviveGame（HUD、快捷栏出现）
-  --keys  w:200-235      # WASD 移动（位置随按键变化）
-  --click 215:700,330    # 点击出生点前方的箱子 → 打开“储物箱”GUI
-  --click 220:900,450    # 挖掉点击处的方块（附带挖掘音效）
+miniworld --frames 420 \
+  --click 20:800,467     # 首次启动的欢迎页：“取消”
+  --click 50:667,540     # 登录页“进入游戏”（离线登录，直接进大厅）
+  --click 90:258,400     # 大厅“开始游戏”面板 → 存档页（ListViewFrame 列表）
+  --click 130:811,657    # “创建新地图” → “选择游戏模式”
+  --click 170:910,330    # 选择“创造模式”
+  --click 210:700,622    # “开始游戏” → 生成世界、进入 SurviveGame（快捷栏、指南针、功能按钮）
+  --lua-at 300:'PlayMainFrameBackpackBtn_OnClick()'   # 打开角色/背包窗口（页签、装备槽、背包格子）
+  --keys  w:320-350      # WASD 移动
   --screenshot out.png
 ```
 
+![大厅](docs/screenshot_lobby.png)
+
+0.53.15 的大厅：开始游戏 / 联机大厅 / 迷你工坊 / 我的家园 四个面板、顶部信息栏、底部商店/好友栏。
+ETC1 图集按原样解码渲染；“无法连接网络。”是脚本在没有服务器时的正常提示。
+
 ![游戏内](docs/screenshot_game.png)
 
-进入世界后的 PC 布局：快捷栏、指南针、功能按钮，以及出生点前方作为可交互物的合成台和箱子。
+进入世界后的布局：快捷栏、指南针、设置/截图/录像/聊天/飞行按钮，以及出生点前方作为可交互物的合成台和箱子。
+角色/背包窗口（“角色 / 合成 / 附魔”页签、装备槽、背包格子）和创造模式的物品列表
+（`ListViewFrame` 网格，按作物/工具/杂物/方块与子类筛选）均可打开；物品图标来自 `blocks/`、`items/`
+和 `ui/itemexticons/` 的原版贴图，`iconNNNN` 一类的图标属于热更新图集，基础包里没有，显示为空格子。
 方块使用原版贴图，水是半透明的水纹动画，天空有渐变、云层和太阳；玩家仍是方块人（原版的骨骼模型格式
 `.omod` 未移植），但各面采样原版皮肤图集（带眼睛的脸），走路时摆臂摆腿。
 
@@ -303,9 +314,10 @@ miniworld --frames 300 \
 * 启动顺序与原版一致：`luascript/script.toc` → `__init__(sec, msec)` → `ui/mobile/game_start.toc`
   → `ui/mobile/game_main.toc`（大厅与游戏 HUD 的界面定义）→ `ClientMgr:gotoGame("MainMenuStage")`。
 * 登录界面渲染：JPEG 背景、图集与 PNG 图标、GBK/UTF-8 中文文本、PC 与手机两种布局。
-* 134 个单元测试通过（`cargo test`）：CSV/定义表、事件队列、世界生成、区块解码、物理、UI 布局/事件（含原版布局方言：
+* 159 个单元测试通过（`cargo test --release --lib`）：CSV/定义表、事件队列、世界生成、区块解码、物理、UI 布局/事件（含原版布局方言：
   标签上的尺寸属性、`id` 即 client id、无锚点容器、九宫格）、
-  脚本 VM、文件系统、渲染、字体、xxtea/md5、**Vorbis 解码（按钮音 + 主题曲）** 等。
+  脚本 VM、文件系统（资源解密的真实样本向量、贴图目录回退）、渲染、字体、xxtea/md5、
+  **Vorbis 解码（按钮音 + 主题曲）**、**ETC1 解码与参考实现逐位一致（单块向量 + 三张完整图集的哈希）** 等。
 
 ## 已实现 / 未实现（如实说明）
 
@@ -317,50 +329,74 @@ miniworld --frames 300 \
 * **存档字节级兼容**：目录结构和读写流程已按原版（见"存档"），但 `.r` 载荷是本移植的 `MWR1` 容器，
   与原版客户端的加密载荷不互通（需要原版二进制里的密钥）；`wdesc.fb` 只读不写。
 * **原生加载阶段**：进世界的地形加载已是真实进度（见"地形加载"）；原版的资源后台加载线程（模型、贴图预载）没有重建，启动阶段仍由宿主投递 `GE_LOAD_PROGRESS(-1)`。
-* **视觉效果**：粒子/背景特效（`addBackgroundEffect`、`playEffect`）、UV 动画（`SetUVAnimation`）、3D 骨骼模型/动画（`Ogre::ModelView`、`attachUIModelView`，玩家仍是采样皮肤图集的方块人）、着色器（`shadercache_ogl.dat` 的密钥未知）、光照（`getBlockLightValue` 等有 API 无画面效果）、雾与阴影。方块贴图、水、天空与玩家皮肤/行走动画已实现（见"渲染"一节）。
+* **热更新内容**：0.53.15 的基础包是热更新之前的版本，一部分界面控件、贴图（如存档列表的部分底图、`iconNNNN` 物品图标图集）、
+  常量和全局函数只存在于热更新服务器下发的文件里。`assets/ui/mobile/offline_patch.lua` 为这些缺口提供离线替身
+  （缺失控件落到 `EmptyFrame`、热更新专用的全局表用"自动表"顶替、个别函数换成离线安全版本），脚本本身不改。
+* **视觉效果**：粒子/背景特效（`addBackgroundEffect`、`playEffect`）、UV 动画（`SetUVAnimation`）、3D 骨骼模型/动画（`Ogre::ModelView`、`attachUIModelView`，玩家仍是采样皮肤图集的方块人；界面里的 3D 角色预览同样为空）、着色器（`shadercache_ogl.dat` 的密钥未知）、光照（`getBlockLightValue` 等有 API 无画面效果）、雾与阴影。方块贴图、水、天空与玩家皮肤/行走动画已实现（见"渲染"一节）。
 * **音频输出设备**：Vorbis 解码与混音已完成（见"音频系统"），但桌面窗口只是把混音结果写成 WAV，
   还没有接 ALSA/PulseAudio 后端；3D 模型、粒子、UV 动画等特效对应的音效触发点也随特效一起缺失。
-* **贴图格式**：PNG、JPEG 原生解码；WEBP、KTX/PVR/DDS（Android 版的 GPU 压缩纹理）显示为品红占位图。自带资源里已经没有这类文件（KTX 已全部解码为同名 PNG，见下面的“资源清理”）。
+* **贴图格式**：PNG、JPEG 原生解码；KTX1 容器里的 **ETC1** 在引擎里直接解码（0.53.15 的 4,242 张 UI 图集都是这种格式，
+`x_alpha.ktx` 的红色通道作为 alpha 合并；解码器与参考实现逐位一致，见 `ogre::resource::decode_etc1`）；
+XML 里写的 `x.png` 不存在时自动改读同名的 `x.ktx`，`ui/mobile/textureN/` 各画质目录之间也互相回退。
+WEBP / PVR / DDS 仍显示为品红占位图。
 * **目录的完整性**：目录由原二进制 `tolua_*_open` 注册函数的符号化跟踪重建，少数成员跟踪不到（已手工补上脚本会调用的 `LayoutFrame.GetScale/SetScale`、`ClientGame.setOperateUI`、`ClientAccountMgr.requestEnterGame(ByOpenstring)` 等）；若脚本调用仍缺的成员，会得到 `attempt to call method 'X' (a nil value)` 并记入 `recent lua errors`。
 * **平台 SDK**：广告、支付、统计、分享、语音等 SDK 调用均为空操作。
 
 **原版脚本自带的问题**（不是移植缺陷）：`login.xml` 的 `OnLoad` 调用了资源里任何地方都没有定义的 `ImageCarouselFrame_OnLoad`，原版同样会报这个错。
 
-## 资源版本 0.53.15（2026-12-29 更新，进行中）
+## 资源版本 0.53.15（2026-12-29 更新）
 
 `assets/` 已整体替换为 0.53.15 正式版的资源（APK：394,805,363 字节，md5 `8534b270b7ab473d11c285e05884bb6c`，
 提取时剔除了广告/加固 SDK 的附件：`adx_*`、`uniplayad_*`、`gdt_plugin`、`bdxadsdk.jar`、`libjiagu*`、
 `libshellx*`、`libwbsafeedit*`、`39285EFA.dex`、`com.tencent.open.config.json`、混淆名目录 `0OO00l111l1l`）。
-新版本 APK 不再包含 `overseas_res/`、`terrgen.xml`、`texpacker.xml`、`video/`；新增了 `blueprint/`、
-`materials/`、`server_lua/`、`custommodel_equip/` 等目录。0.30.0 的旧资源在 git 历史（`8c979ad`）里。
+新版本 APK 不再包含 `overseas_res/`、`texpacker.xml`、`video/`；新增了 `blueprint/`、`materials/`、
+`server_lua/`、`custommodel_equip/` 等目录。0.30.0 的旧资源在 git 历史（`8c979ad`）里。
+`terrgen.xml`（岩层/矿物分布）和 `csvdef/random_names.csv` 在新版本里由热更新下发，基础包没有，
+仓库里保留的是 0.30.0 的同名文件。
 
-仓库根目录新增 **`libAppPlayJNI.so`**（0.53.15 的原版引擎，ELF64 aarch64，43 MB）——它是恢复新版
-原生 API 目录和解密脚本的依据。注意 `tools/elf_tools.py` 目前只支持 ELF32（旧引擎），需要扩展。
+仓库根目录的 **`libAppPlayJNI.so`** 是 0.53.15 的原版引擎（ELF64 aarch64，43 MB）——恢复原生 API 目录、
+资源格式和解密逻辑的依据；`tools/elf64_*.py` 是分析它用的 ELF64 反汇编/交叉引用脚本。
 
-### 新版资源的加密（当前阻塞点）
+### 资源混淆（`Ogre::confuse`）与解密
 
-0.53.15 的 **全部 Lua 脚本是加密的**（旧版 0.30.0 是明文；XML/TOC/CSV 仍是明文）：
+0.53.15 的 Lua / XML / CSV 文本和 KTX / OGG / OMOD 二进制都经过原版 `Ogre::confuse` 混淆。
+静态分析 `Ogre::RawFileUpdatePkg::openFile`（0x164df70）→ `Ogre::UnConfuse`（0x165143c）→ `Ogre::confuse`（0x16505e4）
+得到完整格式——`data[i] ^= KEY[i & 15]`，16 字节密钥是 `.rodata` 0x2294800 处的常量
+`d6 02 08 00 f4 fe ff 3f 01 00 00 00 d0 ca 01 00`，密钥下标在 8 字节文件头之后重新从 0 开始：
 
-* 文件头：`ff d9 ff d7` + 4 字节（不是文件长度），之后是密文。
-* 反汇编 `Ogre::FileManager::checkFileEncrypt(Ogre::DataStream*, std::string const&)`（0x164265c）：
-  按**文件名**在密钥表（`FileManager+0x70` 的 vector）里匹配条目，命中后对数据做 **16 字节循环 XOR**
-  （`data[i] ^= key[i & 15]`，密钥指针来自条目+8）。
-* 密钥通过 `Ogre::FileManager::addEncryptSubPath(std::string const&, char*)`（0x1644534）按**子路径**注册，
-  运行时调用（`ModManager::parseMod` 内有调用点），即不同目录/来源用不同密钥。
-* 已用统计法恢复出密钥前两字节 `83 b3`（1307/1321 个文件明文以 `--` 开头的先验一致）。
-* `assets/o0oooOO0ooOo.dat`（混淆文件名，144 字节）解析出 6 条 "8 字节 id + 16 字节密钥" 记录
-  （id：`07GI0`、`SMZ40/41/42`、`S9KG0`、`XNC3S`），已逐一试解——不是直接可用的密钥。
+| 文件头 | 载荷 | 用在 |
+|---|---|---|
+| `ff d9 ff d7` + 大端 4 字节原始长度 | KEY 异或后的 **zlib** 流 | lua / xml / csv / txt |
+| `ff d9 ff d8` + 大端 4 字节 `limit` | 前 `limit` 字节异或（`limit` 为 0 或超出长度则整个载荷），其余明文 | ktx（只混淆 64 字节的 KTX 头）/ ogg / omod |
+| `ff d9 ff d9` | 整个载荷异或 | 少量文件 |
 
-**下一步**：扩展 `tools/elf_tools.py` 支持 ELF64 后跟踪 `addEncryptSubPath` 的全部调用链恢复密钥表，
-或在 qemu-aarch64 里直接调 `FileManager::openFile` 提取明文。解密器落地后只需在
-`Ogre::FileSystem::open` 挂一个解密钩子（按子路径选密钥），脚本层无需改动。
-本次下载/分析的过程工具收录在 `tools/apk_fetch/`（CDN 签名机制与绕过方法说明）。
+* `tools/unconfuse.py <assets_dir>`：独立的解密脚本。仓库里的 **1,897 个文本资源已就地解密为明文**
+  （1,306 lua、444 xml、144 csv、2 txt、1 bak），可以直接阅读和搜索；二进制资源保持混淆状态。
+* 引擎侧 `ogre::filesystem::confuse` 实现了同一套解密（`FileSystem::open` 对数据目录、包和源目录读到的每个文件
+  自动执行，没有文件头的明文原样返回），所以二进制资源无需预处理，0.30.0 的明文资源也照常工作。
+  同一模块还提供 `confine_text` / `confine_binary` 用于生成测试向量。
+* 之前怀疑的 `Ogre::FileManager::checkFileEncrypt`（按子路径的 16 字节异或密钥表，`addEncryptSubPath` 只被
+  `ModManager::parseMod` 调用）是 **插件包** 的加密，与主资源无关。
 
-### 本版本已随资源更新的引擎适配
+### 本版本随之做的引擎适配
 
-* CSV 定义表加载正常（新表 56 张，2 张旧表名已不存在，按缺表容错）。
-* `game_start.toc` / `game_main.toc` 名称未变，启动顺序兼容；新目录按原版容错跳过。
-* 0.30.0 时代记录的完整可玩流程与性能数据见 git 历史（`130aa21` 之前的版本）。
+* **启动顺序**：0.53.15 打开了 `EnableDynamicLoadFile`——界面在首次用到时才由 `UIManager:InitXmlPathList` →
+  `ClientMgr:parseLuaFileInXml` / `parseUIInXml` 动态加载；`game_enterLobby.toc` 在 `game_main.toc` 之前加载。
+  每个 toc 分两遍加载（先全部 Lua 与 `<Script>`，再实例化 XML、跑 `OnLoad`），因为界面之间存在前向引用。
+* **新控件**：`ListViewFrame`（表格视图：单元格由 Lua 数据源 `<名>_numberOfCellsInTableView` / `_tableCellSizeForIndex` /
+  `_tableCellAtIndex` 创建，`dequeueCell` 回收复用，按列数排成网格，可滚动、裁剪）、`SafeEditBox` / `SafeMultiEditBox`
+  （带过滤的输入框，按 EditBox 处理）。模板支持多层 `inherits` 链；节点写明 `abs_x/abs_y` 时覆盖模板的 `rel_x/rel_y`。
+* **贴图**：KTX/ETC1 解码与 alpha 合并、`.png → .ktx` 回退、`ui/mobile/texture0..5/` 画质目录之间的文件回退
+  （XML 引用 `texture2/`，基础包把文件分散在各个目录里）、`SetTextureMainlandOrOverseas`、`SetTexUV(0,0,0,0)` 表示整张图。
+* **脚本层的 Lua 5.1 兼容**：`math.mod`。
+* **脚本驱动的按钮点击**：`button:OnMouseUp()`（原版 `press_btn`）会像真实点击一样触发 `OnMouseUp` / `OnClick`。
+* **补齐的原生成员**（0.53 脚本新用到，之前目录里没有）：`CurMainPlayer` 的 `getSkinID` / `getMountType` /
+  `getDrivingVehicle` / `isShapeShift` / `isVehicleController` / `isGameMakerToolMode`、`WorldMgr:getFromWorldID` /
+  `getBaseSettingManager`、`AccountManager` 的头像框与皮肤坑位系列、`ClientMgr:IsDevBuild` / `getMobileType` /
+  `getRoomHostType`、`ModEditorMgr:requestCreateTempMapMod`、`ItemDef:getClassificationType(N)`、
+  `PlayerAttrib` 的等级/经验/护甲读取、`RecordPkgMgr:isRecordVideo`、`UIActorBodyManager` 的预览模型获取等；
+  `WorldDesc` 记录的 `open` 按脚本语义改为数字（0 = 未分享）。
+* CSV 定义表：56 张可加载（`random_names` 保留自 0.30.0；`filterstring.csv` 在各版本里都是空文件）。
 
 ## 资源清理
 
@@ -377,11 +413,9 @@ miniworld --frames 300 \
 | `ui/mobile/texture/bigtex_comm/theme.webp` | 1 | `theme.png` 的有损 webp 副本；`gFunc_openWebp` 是空实现，引擎不会去加载它 |
 | `GCloudVoice/config.json` | 1 | 腾讯语音 SDK 按安卓机型调音量的配置 |
 
-**GPU 压缩纹理**：APK 里共有 75 个 KTX（全部是 KTX1 容器里的 ETC1，带 mipmap），`tools/ktx_to_png.py` 全部解码成功，
-转换规则是同名替换：`x.ktx → x.png`，`x_alpha.ktx → x_alpha.png`（ETC1 没有透明通道，安卓版把 alpha 单独存成一张灰度图，
-和 PC 版 `foo.png` + `foo_alpha.png` 的约定一致）。其中 74 个在旧目录 `改ui前texture/` 里，已随目录删除；
-剩下 1 个 `login_bg.ktx` 已有同名 `login_bg.png`，保留无损的 PNG。现在 `assets/` 里不再有 KTX / WEBP / PVR / DDS。
-以后（例如热更新资源里）再遇到 KTX，用 `python3 -I tools/ktx_to_png.py --replace <目录>` 转换。
+**GPU 压缩纹理**：0.30.0 的资源里只有 75 个 KTX，当时用 `tools/ktx_to_png.py` 全部转成了同名 PNG。
+0.53.15 的 UI 图集则是清一色的 TexturePacker XML + ETC1 KTX（4,242 个 `x.ktx` / `x_alpha.ktx`，XML 里仍写 `x.png`），
+这些文件**保持原样**：引擎直接解码 ETC1 并合并 alpha（见"贴图格式"），`ktx_to_png.py` 只在需要把某张图集导出成 PNG 时使用。
 
 以下文件看起来可疑，但无法确认无用，所以**没有动**：
 
@@ -394,11 +428,14 @@ miniworld --frames 300 \
 
 ## tools/
 
-只读地分析原二进制 / 资源的 Python 脚本（把 `.so` 当作数据，从不执行）；只有 `ktx_to_png.py` 会写文件（输出 PNG，`--replace` 时删除源 KTX）：
+只读地分析原二进制 / 资源的 Python 脚本（把 `.so` 当作数据，从不执行）；会写文件的只有 `ktx_to_png.py`（输出 PNG，`--replace` 时删除源 KTX）、
+`gen_gbk_table.py`（生成 `src/util/gbk_table.rs`）和 `unconfuse.py`（就地解密，`--dry-run` 只列出）：
 
 | 脚本 | 作用 |
 |---|---|
 | `elf_tools.py` | ELF32 读取、字符串导出、`luaL_Reg` 表恢复 |
+| `elf64_disasm.py` / `elf64_callers.py` / `elf64_imm_scan.py` / `elf64_strrefs.py` | 分析 0.53.15 的 ELF64 引擎库（capstone）：反汇编函数、查调用者、扫描立即数、查字符串引用 |
+| `unconfuse.py` | 解密 `Ogre::confuse` 混淆的资源文件（见"资源混淆"）|
 | `tolua_trace.py` | 符号化跟踪 `tolua_XXX_open`，重建注册序列（需 capstone）|
 | `gen_catalog.py` | 由跟踪结果生成 `src/lua_bindings/catalog.rs` 与 `docs/lua_api_catalog.txt` |
 | `symbol_map.py` | 导出并反修饰 `libAppPlayJNI.so` 的符号，建立类 → 方法映射 |

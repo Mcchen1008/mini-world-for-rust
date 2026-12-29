@@ -192,6 +192,8 @@ pub struct ClientAccountMgr {
     pub role_model: i32,
     pub role_skin: i32,
     pub role_icon: i32,
+    /// Avatar head frame (a shop decoration; `AccountManager:setHeadFrameId`).
+    pub head_frame_id: i32,
     pub hot_rooms: Vec<RoomDesc>,
     pub rooms: Vec<RoomDesc>,
     pub buddies: Vec<BuddyInfo>,
@@ -227,6 +229,7 @@ impl Default for ClientAccountMgr {
             role_model: 1,
             role_skin: 0,
             role_icon: 1,
+            head_frame_id: 0,
             hot_rooms: Vec::new(),
             rooms: Vec::new(),
             buddies: Vec::new(),

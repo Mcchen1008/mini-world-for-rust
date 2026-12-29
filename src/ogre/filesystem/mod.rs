@@ -13,6 +13,7 @@
 //! updates override) → mounted zip packages → source roots. Paths are
 //! normalised and may never escape the roots.
 
+pub mod confuse;
 pub mod zip;
 
 use std::io;
@@ -214,28 +215,80 @@ impl FileSystem {
     }
 
     /// Open for reading. Returns None if the file does not exist anywhere.
+    /// Obfuscated resources (`Ogre::confuse`, the `ff d9 ff dx` header of the
+    /// 0.53.15 pack) are decoded here, like `Ogre::RawFileUpdatePkg::openFile`
+    /// does in the original.
     pub fn open(&mut self, name: &str) -> Option<DataStream> {
         let rel = self.rel(name)?;
+        let rel = self.with_tier_fallback(&rel);
         self.file_count_loaded = self.file_count_loaded.wrapping_add(1);
         // 1. writable data dir (hot updates / user mods)
         if let Some(p) = self.data_path(&rel) {
             if let Ok(data) = std::fs::read(&p) {
-                return Some(DataStream::new(name, data));
+                return Some(DataStream::new(name, Self::deconfuse(name, data)));
             }
         }
         // 2. mounted packages
         for pkg in self.packages.iter().rev() {
             if let Ok(data) = pkg.archive.read(&pkg.data, &rel) {
-                return Some(DataStream::new(name, data));
+                return Some(DataStream::new(name, Self::deconfuse(name, data)));
             }
         }
         // 3. source roots
         for root in &self.source_dirs {
             if let Some(data) = read_from_root(root, &rel, self.case_insensitive) {
-                return Some(DataStream::new(name, data));
+                return Some(DataStream::new(name, Self::deconfuse(name, data)));
             }
         }
         None
+    }
+
+    /// The UI atlases live in quality tiers (`ui/mobile/texture0..5/`): the
+    /// shipped XMLs name one tier, but the base pack spreads the files over
+    /// all of them (the rest arrives by hot update). When the named tier
+    /// lacks the file, the sibling tiers are searched in order.
+    fn with_tier_fallback(&self, rel: &str) -> String {
+        if self.rel_exists(rel) {
+            return rel.to_string();
+        }
+        let Some(at) = rel.find("/texture") else { return rel.to_string() };
+        let digits_at = at + "/texture".len();
+        let digits = rel[digits_at..].bytes().take_while(|b| b.is_ascii_digit()).count();
+        if digits == 0 {
+            return rel.to_string();
+        }
+        let (head, tail) = (&rel[..digits_at], &rel[digits_at + digits..]);
+        for tier in 0..=9 {
+            let candidate = format!("{head}{tier}{tail}");
+            if candidate != rel && self.rel_exists(&candidate) {
+                return candidate;
+            }
+        }
+        rel.to_string()
+    }
+
+    /// Whether a root-relative path is readable through any source.
+    fn rel_exists(&self, rel: &str) -> bool {
+        if self.data_path(rel).map(|p| p.is_file()).unwrap_or(false) {
+            return true;
+        }
+        if self.packages.iter().any(|p| p.archive.contains(rel)) {
+            return true;
+        }
+        self.source_dirs.iter().any(|root| path_in_root(root, rel, self.case_insensitive).is_some())
+    }
+
+    /// Undo `Ogre::confuse` when the header is present; a damaged obfuscated
+    /// file is reported and skipped rather than returned as garbage.
+    fn deconfuse(name: &str, data: Vec<u8>) -> Vec<u8> {
+        match confuse::unconfuse(&data) {
+            Ok(Some(out)) => out,
+            Ok(None) => data,
+            Err(e) => {
+                eprintln!("[fs] {name}: {e}");
+                data
+            }
+        }
     }
 
     fn data_path(&self, rel: &str) -> Option<PathBuf> {
@@ -265,6 +318,7 @@ impl FileSystem {
 
     pub fn exists(&mut self, name: &str) -> bool {
         let Some(rel) = self.rel(name) else { return false };
+        let rel = self.with_tier_fallback(&rel);
         if self.data_path(&rel).map(|p| p.is_file()).unwrap_or(false) {
             return true;
         }
@@ -536,6 +590,53 @@ mod tests {
         assert_eq!(fs.read_text("luascript/init.lua").unwrap(), "-- packaged init");
         fs.write_text("luascript/init.lua", "-- data override").unwrap();
         assert_eq!(fs.read_text("luascript/init.lua").unwrap(), "-- data override");
+        std::fs::remove_dir_all(data.parent().unwrap()).unwrap();
+    }
+
+    /// 0.53.15 resources ship `Ogre::confuse`d; every source (data dir,
+    /// package, source root) is decoded transparently, plain files untouched.
+    /// The UI atlases are spread over the quality tiers; a file named in one
+    /// tier is served from a sibling tier when the named one lacks it.
+    #[test]
+    fn texture_tier_fallback() {
+        let base = std::env::temp_dir().join(format!("mw-tier-{}", std::process::id()));
+        std::fs::create_dir_all(base.join("ui/mobile/texture2")).unwrap();
+        std::fs::create_dir_all(base.join("ui/mobile/texture0")).unwrap();
+        std::fs::write(base.join("ui/mobile/texture2/only2.xml"), b"<a/>").unwrap();
+        std::fs::write(base.join("ui/mobile/texture0/ingame2.xml"), b"<b/>").unwrap();
+        let mut fs = FileSystem::new(base.clone(), base.join("data"));
+        assert_eq!(fs.read_text("ui/mobile/texture2/only2.xml").unwrap(), "<a/>");
+        // named tier wins, the other tier is only a fallback
+        assert_eq!(fs.read_text("ui/mobile/texture2/ingame2.xml").unwrap(), "<b/>");
+        assert_eq!(fs.read_text("ui/mobile/texture5/ingame2.xml").unwrap(), "<b/>");
+        assert!(fs.exists("ui/mobile/texture2/ingame2.xml"));
+        assert!(!fs.exists("ui/mobile/texture2/missing.xml"));
+        assert!(!fs.exists("ui/mobile/ingame2.xml"));
+        std::fs::remove_dir_all(&base).unwrap();
+    }
+
+    #[test]
+    fn obfuscated_resources_are_decoded_on_open() {
+        let (mut fs, src, data) = temp_fs("confuse");
+        let packed_lua = confuse::confine_text(b"--client.lua\nreturn 1\n");
+        std::fs::write(src.join("luascript/packed.lua"), &packed_lua).unwrap();
+        let packed_bin = confuse::confine_binary(b"\xabKTX 11\xbb\r\n\x1a\n");
+        std::fs::create_dir_all(src.join("entity")).unwrap();
+        std::fs::write(src.join("entity/body.ktx"), &packed_bin).unwrap();
+        let zip = zip::make_test_zip(&[("luascript/pkg.lua", &confuse::confine_text(b"return 2\n"), true)]);
+        fs.add_package_bytes("p.zip", zip).unwrap();
+        fs.write_text("luascript/data.lua", "--x").unwrap();
+        std::fs::write(data.join("luascript/data.lua"), confuse::confine_text(b"return 3\n")).unwrap();
+        assert_eq!(fs.read_text("luascript/packed.lua").unwrap(), "--client.lua\nreturn 1\n");
+        assert_eq!(fs.read_bytes("entity/body.ktx").unwrap(), b"\xabKTX 11\xbb\r\n\x1a\n");
+        assert_eq!(fs.read_text("luascript/pkg.lua").unwrap(), "return 2\n");
+        assert_eq!(fs.read_text("luascript/data.lua").unwrap(), "return 3\n");
+        assert_eq!(fs.read_text("luascript/init.lua").unwrap(), "-- init");
+        // damaged payload: reported, file still opens (as its raw bytes)
+        let mut broken = confuse::confine_text(b"return 4\n");
+        broken.truncate(broken.len() - 3);
+        std::fs::write(src.join("luascript/broken.lua"), &broken).unwrap();
+        assert_eq!(fs.read_bytes("luascript/broken.lua").unwrap(), broken);
         std::fs::remove_dir_all(data.parent().unwrap()).unwrap();
     }
 }

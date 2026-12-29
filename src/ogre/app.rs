@@ -31,6 +31,10 @@ pub const UI_TOC: &str = "ui/mobile/game_start.toc";
 /// original host loaded them behind the boot loading screen, before the
 /// login reply could arrive.
 pub const MAIN_UI_TOC: &str = "ui/mobile/game_main.toc";
+/// Shared lobby UI of 0.53.15 (`messagebox`, `emptyframe`, templates,
+/// `uicommon`, `minilobby`, `SearchMgr.lua` …), loaded by the original host
+/// before `game_main.toc`; its files are repeated in the main list.
+pub const ENTER_LOBBY_TOC: &str = "ui/mobile/game_enterLobby.toc";
 
 /// The host application.
 pub struct App {
@@ -43,12 +47,23 @@ pub struct App {
     pub quit: bool,
     pub quit_on_esc: bool,
     pub boot_errors: Vec<String>,
+    /// XML documents already turned into frames (the lobby and main lists
+    /// share files; a second `LoadUIFromXml` of the same file is a no-op).
+    pub loaded_xml: std::collections::HashSet<String>,
     pub toc_entries: usize,
     pub ui_files: Vec<String>,
     pub screenshot_requests: Vec<PathBuf>,
     pub last_png: Option<Vec<u8>>,
     assets: PathBuf,
     data: PathBuf,
+}
+
+/// A queued XML job of the drain loop.
+enum Job {
+    /// `parseUIInXml`: scripts + `OnLoad` of already created frames.
+    Onload((String, ui::UiLoad)),
+    /// `parseLuaFileInXml`: `<Script file>` entries only.
+    Scripts(String),
 }
 
 /// Progress tracing to stderr when `MW_TRACE` is set in the environment.
@@ -79,6 +94,7 @@ impl App {
             quit: false,
             quit_on_esc: false,
             boot_errors: Vec::new(),
+            loaded_xml: std::collections::HashSet::new(),
             toc_entries: 0,
             ui_files: Vec::new(),
             screenshot_requests: Vec::new(),
@@ -127,8 +143,18 @@ impl App {
             }
         }
         self.drain();
+        // The 0.53.15 scripts resolve missing frames (`GetUIFrame`) to the
+        // shared `EmptyFrame` placeholder; it is listed in `game_main.toc`
+        // but the login screen's `OnLoad` already needs it, so it comes first.
+        trace("boot: ui/mobile/emptyframe.xml");
+        if let Err(e) = self.load_ui_xml("ui/mobile/emptyframe.xml") {
+            self.boot_errors.push(e);
+        }
         trace(&format!("boot: {UI_TOC}"));
-        let n = self.load_toc(UI_TOC, true)?;
+        // scripts before frames here as well: `LoginFrame_OnLoad` ends with
+        // `GetInst("UIManager"):InitXmlPathList()`, and `GetInst` is defined
+        // by `UIManager.lua`, which the list places after `login.xml`
+        let n = self.load_tocs_two_pass(&[UI_TOC])?;
         self.toc_entries += n;
         trace("boot: tocs done");
         self.drain();
@@ -150,13 +176,84 @@ impl App {
             }
         }
         self.drain();
-        trace(&format!("boot: {MAIN_UI_TOC}"));
-        let n = self.load_toc(MAIN_UI_TOC, true)?;
+        trace(&format!("boot: {ENTER_LOBBY_TOC} + {MAIN_UI_TOC}"));
+        let n = self.load_tocs_two_pass(&[ENTER_LOBBY_TOC, MAIN_UI_TOC])?;
         self.toc_entries += n;
         self.drain();
         // one layout per toc instead of one per XML file
         self.engine.borrow_mut().ui.layout();
         Ok(self.toc_entries)
+    }
+
+    /// Execute `.toc` lists in two passes: every `.lua` entry and the
+    /// `<Script file>` of every `.xml` first, then the XML documents with
+    /// their frames and `OnLoad`. The 0.53.15 main list references handlers
+    /// defined later in the list (`playmain.xml` → `VehicleTipsFrame_OnLoad`
+    /// in `vehicleassembly.lua`, `SearchMgr.lua`), which only works in this
+    /// order — the dynamic loader of the original prepares scripts the same
+    /// way (`parseLuaFileInXml` before `parseUIInXml`).
+    fn load_tocs_two_pass(&mut self, tocs: &[&str]) -> Result<usize, String> {
+        let mut scripts = Vec::new();
+        let mut xmls = Vec::new();
+        for toc in tocs {
+            let text = self.engine.borrow_mut().fs.read_text(toc);
+            let Some(text) = text else { return Err(format!("toc not found: {}", toc)) };
+            for raw in text.lines() {
+                let line = raw.trim().trim_start_matches('\u{feff}');
+                if line.is_empty() || line.starts_with('#') {
+                    continue;
+                }
+                match crate::util::text::extension(line).to_ascii_lowercase().as_str() {
+                    "lua" => scripts.push(line.to_string()),
+                    "xml" => xmls.push(line.to_string()),
+                    other => trace(&format!("toc entry {line} skipped (type '{other}')")),
+                }
+            }
+        }
+        let mut count = 0;
+        for path in scripts {
+            trace(&format!("toc script: {}", path));
+            match self.load_lua(&path) {
+                Ok(_) => count += 1,
+                Err(e) => self.boot_errors.push(format!("{}: {}", path, e)),
+            }
+            self.drain();
+        }
+        for path in &xmls {
+            match self.xml_scripts_of(path) {
+                Ok(list) => scripts = list,
+                Err(e) => {
+                    trace(&format!("toc entry {} skipped ({})", path, e));
+                    scripts = Vec::new();
+                }
+            }
+            for script in scripts.drain(..) {
+                if let Err(e) = self.load_lua(&script) {
+                    self.boot_errors.push(format!("{}: {}", script, e));
+                }
+            }
+        }
+        for path in xmls {
+            trace(&format!("toc: {}", path));
+            match self.load_ui_xml(&path) {
+                Ok(()) => count += 1,
+                Err(e) if e.starts_with("ui xml not found:") || e.contains("no root element") => {
+                    trace(&format!("toc entry {} skipped ({})", path, e))
+                }
+                Err(e) => self.boot_errors.push(e),
+            }
+            self.drain();
+        }
+        Ok(count)
+    }
+
+    /// `<Script file>` entries of an XML document (see `load_xml_scripts`).
+    fn xml_scripts_of(&mut self, path: &str) -> Result<Vec<String>, String> {
+        let mut e = self.engine.borrow_mut();
+        let mut fs = std::mem::take(&mut e.fs);
+        let r = ui::FrameManager::xml_scripts(&mut fs, path);
+        e.fs = fs;
+        r
     }
 
     /// Execute a `.toc` list. `ui` = `.xml` entries create frames. The
@@ -185,6 +282,12 @@ impl App {
                 }
                 "xml" if ui => match self.load_ui_xml(&path) {
                     Ok(()) => count += 1,
+                    // the shipped lists name files that are not in the pack
+                    // (`AREngine.xml`) and empty placeholders
+                    // (`realnameauth.xml`); the original client skips both
+                    Err(e) if e.starts_with("ui xml not found:") || e.contains("no root element") => {
+                        trace(&format!("toc entry {} skipped ({})", path, e))
+                    }
                     Err(e) => self.boot_errors.push(e),
                 },
                 // The shipped `game_main.toc` lists `ui/mobile/furnaceOxy.xm`
@@ -210,35 +313,160 @@ impl App {
 
     /// Create the frames of a UI XML and run its scripts / `OnLoad` handlers.
     fn load_ui_xml(&mut self, path: &str) -> Result<(), String> {
-        let t0 = std::time::Instant::now();
-        let load = {
-            let mut e = self.engine.borrow_mut();
-            let mut fs = std::mem::take(&mut e.fs);
-            let r = e.ui.load_xml(&mut fs, path);
-            e.fs = fs;
-            r
-        }?;
-        let t_xml = t0.elapsed();
+        if !self.loaded_xml.insert(path.to_string()) {
+            return Ok(());
+        }
+        let load = self.parse_ui_xml(path)?;
+        self.finish_ui_xml(path, load, true);
+        self.drain();
+        Ok(())
+    }
+
+    /// Parse + instantiate the frames of a `<Ui>` document (no Lua).
+    fn parse_ui_xml(&mut self, path: &str) -> Result<ui::UiLoad, String> {
+        let mut e = self.engine.borrow_mut();
+        let mut fs = std::mem::take(&mut e.fs);
+        let r = e.ui.load_xml(&mut fs, path);
+        e.fs = fs;
+        r
+    }
+
+    /// `<Script file>` entries, then the frames' `OnLoad` handlers.
+    /// `boot` puts script failures into the boot report instead of the Lua
+    /// error statistics.
+    fn finish_ui_xml(&mut self, path: &str, load: ui::UiLoad, boot: bool) {
         self.ui_files.push(path.to_string());
-        // `<Script file>` first so the handlers' functions exist
         for script in &load.scripts {
             if let Err(e) = self.load_lua(script) {
-                self.boot_errors.push(format!("{}: {}", script, e));
+                if boot {
+                    self.boot_errors.push(format!("{}: {}", script, e));
+                } else {
+                    self.vm.borrow_mut().record_error(format!("{}: {}", script, e));
+                }
             }
         }
         let calls = self.engine.borrow().ui.load_calls(&load.frames);
         let mut vm = self.vm.borrow_mut();
         ui::run_calls(&mut vm, calls);
-        drop(vm);
-        self.drain();
-        trace(&format!("ui file {} frames: onload {:?}", load.frames.len(), t0.elapsed() - t_xml));
+        trace(&format!("ui file {} frames: onload {} ({} scripts)", path, load.frames.len(), load.scripts.len()));
+    }
+
+    /// `<Script file>` entries only (`ClientMgr:parseLuaFileInXml`).
+    fn load_xml_scripts(&mut self, path: &str) -> Result<(), String> {
+        let scripts = {
+            let mut e = self.engine.borrow_mut();
+            let mut fs = std::mem::take(&mut e.fs);
+            let r = ui::FrameManager::xml_scripts(&mut fs, path);
+            e.fs = fs;
+            r
+        }?;
+        for script in scripts {
+            if let Err(e) = self.load_lua(&script) {
+                self.vm.borrow_mut().record_error(format!("{}: {}", script, e));
+            }
+        }
         Ok(())
     }
 
     /// Run every queued Lua call (events, globals, UI notifications) until
     /// the queue is empty. Never called while the engine is borrowed.
+    /// Run the Lua data source of a `ListViewFrame`: the cell count after
+    /// `initData`, then one `tableCellAtIndex` call per requested index (the
+    /// callback builds the cell through `dequeueCell` + `CreateFrameByTemplate`
+    /// and fills its content). Needs the engine released, hence the drain.
+    fn load_list_cells(&mut self) {
+        fn ints(r: Option<mlua::MultiValue>) -> Vec<f64> {
+            r.map(|r| {
+                r.into_iter()
+                    .filter_map(|v| match v {
+                        mlua::Value::Integer(i) => Some(i as f64),
+                        mlua::Value::Number(n) => Some(n),
+                        _ => None,
+                    })
+                    .collect()
+            })
+            .unwrap_or_default()
+        }
+        loop {
+            let requests = self.engine.borrow_mut().ui.list_requests();
+            if requests.is_empty() {
+                return;
+            }
+            for (frame, reload, indexes) in requests {
+                let name = self.engine.borrow().ui.frame(frame).map(|f| f.name.clone()).unwrap_or_default();
+                if name.is_empty() {
+                    continue;
+                }
+                let this = self.vm.borrow().handle_value(crate::game::ui::handles::frame(frame)).ok();
+                let this_v = this.clone().unwrap_or(mlua::Value::Nil);
+                if reload {
+                    let count = {
+                        let mut vm = self.vm.borrow_mut();
+                        ints(vm.call_global_if_present(&format!("{name}_numberOfCellsInTableView"), mlua::MultiValue::from_vec(vec![this_v])))
+                            .first()
+                            .copied()
+                            .unwrap_or(0.0)
+                            .max(0.0) as usize
+                    };
+                    self.engine.borrow_mut().ui.list_reloaded(frame, count);
+                    continue;
+                }
+                for idx in indexes {
+                    let size = {
+                        let mut vm = self.vm.borrow_mut();
+                        let n = ints(vm.call_global_if_present(&format!("{name}_tableCellSizeForIndex"), mlua::MultiValue::from_vec(vec![this_v.clone(), mlua::Value::Integer(idx as i64)])));
+                        (n.len() >= 4).then(|| (n[0] as f32, n[1] as f32, n[2] as f32, n[3] as f32))
+                    };
+                    let cell = {
+                        let mut vm = self.vm.borrow_mut();
+                        vm.call_global_if_present(&format!("{name}_tableCellAtIndex"), mlua::MultiValue::from_vec(vec![this_v.clone(), mlua::Value::Integer(idx as i64)]))
+                            .and_then(|r| r.into_iter().next())
+                            .and_then(|v| crate::ogre::script_vm::ScriptVm::take_handle(&v))
+                            .and_then(|h| crate::game::ui::handles::frame_of(h))
+                    };
+                    self.engine.borrow_mut().ui.list_cell_loaded(frame, idx, cell, size);
+                    if let Some(cell) = cell {
+                        let mut e = self.engine.borrow_mut();
+                        e.ui.show(cell, true);
+                        e.queue_show_hide(cell);
+                    }
+                }
+            }
+        }
+    }
+
     pub fn drain(&mut self) {
         for _ in 0..500 {
+            self.load_list_cells();
+            let ui_calls: Vec<ui::UiCall> = std::mem::take(&mut self.engine.borrow_mut().pending_ui_calls);
+            if !ui_calls.is_empty() {
+                let mut vm = self.vm.borrow_mut();
+                ui::run_calls(&mut vm, ui_calls);
+            }
+            // XML documents requested by the scripts (`parseUIInXml` /
+            // `parseLuaFileInXml`) before the events they may raise
+            loop {
+                let more = {
+                    let mut e = self.engine.borrow_mut();
+                    let job = if let Some(job) = e.pending_onload.pop() { Some(Job::Onload(job)) } else { e.pending_xml.pop().map(Job::Scripts) };
+                    job
+                };
+                let Some(job) = more else { break };
+                match job {
+                    Job::Onload((path, load)) => self.finish_ui_xml(&path, load, false),
+                    Job::Scripts(path) => {
+                        if let Err(e) = self.load_xml_scripts(&path) {
+                            // the shipped path lists name files that are not in
+                            // the pack and empty placeholders: not script errors
+                            if e.starts_with("ui xml not found:") || e.contains("no root element") {
+                                trace(&format!("parseLuaFileInXml {path} skipped ({e})"));
+                            } else {
+                                self.vm.borrow_mut().record_error(format!("parseLuaFileInXml {path}: {e}"));
+                            }
+                        }
+                    }
+                }
+            }
             let events: Vec<GameEvent> = self.engine.borrow_mut().events.drain_all();
             // one event at a time: the handlers read the body through
             // `GameEventQue:getCurEvent()`, which must be the event being

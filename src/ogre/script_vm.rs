@@ -816,6 +816,8 @@ impl ScriptVm {
             if getglobal == nil then function getglobal(n) return _G[n] end end
             if setglobal == nil then function setglobal(n, v) _G[n] = v return v end end
             if not math.toboolean then math.toboolean = function(v) return v ~= 0 and v ~= false and v ~= nil end end
+            -- Lua 5.1's `math.mod` (0.53.15's backpack grid uses it)
+            if not math.mod then math.mod = function(a, b) return a - math.floor(a / b) * b end end
             if not table.tostring then table.tostring = tostring end
             if not table.getn then table.getn = function(t) return #t end end
             if not table.empty then table.empty = function(t) return next(t) == nil end end

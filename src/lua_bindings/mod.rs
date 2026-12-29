@@ -37,6 +37,7 @@ pub const SINGLETONS: &[(&str, &str)] = &[
     ("ClientBackpack", "BackPack"),
     ("ClientMgr", "ClientManager"),
     ("DefMgr", "DefManager"),
+    ("CustomModelMgr", "CustomModelMgr"),
     ("GameEventQue", "GameEventQue"),
     ("ClientCurGame", "ClientGame"),
     ("AccountManager", "ClientAccountMgr"),
@@ -241,7 +242,12 @@ fn install_handle_metatable(lua: &mlua::Lua, method_cache: mlua::RegistryKey) ->
         let Some(k) = key_name(&k) else { return Ok(Value::Nil) };
         let class = handle_class(lua, ud)?;
         let cache = lua.registry_value::<Table>(&method_cache).ok();
-        resolve(lua, &class, &k, Some(Value::LightUserData(ud)), cache.as_ref()).map_err(as_lua_error)
+        resolve(lua, &class, &k, Some(Value::LightUserData(ud)), cache.as_ref()).map_err(|e| {
+            if std::env::var_os("MW_ERRTRACE").is_some() {
+                eprintln!("[__index] {class}.{k}: {e:?}");
+            }
+            as_lua_error(e)
+        })
     })?)?;
     mt.raw_set("__newindex", lua.create_function(|lua, (ud, k, v): (LightUserData, Value, Value)| {
         let Some(k) = key_name(&k) else { return Ok(()) };
@@ -389,10 +395,9 @@ pub fn resolve(lua: &mlua::Lua, class: &str, key: &str, this: Option<Value>, met
             Ok(number(v))
         }
         Some((_, name, MemberKind::Var)) => var_get(lua, class, name, this),
-        Some((_, name, MemberKind::Array)) => {
-            note_stub(lua, class, name);
-            Ok(Value::Table(lua.create_table()?))
-        }
+        // `tolua_array` members (`GameRuleDef.OptionID`) are indexed as
+        // tables; this build carries no rule options, so the table is empty
+        Some((_, _, MemberKind::Array)) => Ok(Value::Table(lua.create_table()?)),
         None => Ok(Value::Nil),
     }
 }
@@ -505,7 +510,12 @@ fn method_closure(lua: &mlua::Lua, m: &'static BindingModule, name: &'static str
                 _ => {}
             }
         }
-        dispatch(lua, path, name, this, Args::new(MultiValue::from_vec(v))).map_err(as_lua_error)
+        dispatch(lua, path, name, this, Args::new(MultiValue::from_vec(v))).map_err(|e| {
+            if std::env::var_os("MW_ERRTRACE").is_some() {
+                eprintln!("[call] {path}.{name}: {e:?}");
+            }
+            as_lua_error(e)
+        })
     })?))
 }
 
@@ -658,6 +668,24 @@ pub fn var_set(lua: &mlua::Lua, class: &str, member: &str, this: Option<Value>, 
 /// A column of a `csvdef` row (numbers as numbers, booleans as booleans).
 pub fn def_var(lua: &mlua::Lua, e: &mut Engine, table: &'static str, id: i32, column: &str) -> R<Value> {
     let Some(t) = e.defs.table(table) else { return Ok(Value::Nil) };
+    // numeric flags the 0.5x scripts read but the shipped (pre-hot-update)
+    // csv does not carry yet: the native struct member is 0
+    const LATE_NUMERIC_COLUMNS: &[(&str, &str)] = &[
+        ("roleskindef", "ChangeType"),
+        // item rows: members the original computed natively (flags, copies)
+        ("itemdef", "CoolDown"),
+        ("itemdef", "CopyID"),
+        ("itemdef", "Crc"),
+        ("itemdef", "ForeignId2Key"),
+        ("itemdef", "IsDefFood"),
+        ("itemdef", "IsDefGun"),
+        ("itemdef", "IsDefProjectile"),
+        ("itemdef", "IsDefTool"),
+        ("itemdef", "SkillID"),
+    ];
+    if t.column(column).is_none() && LATE_NUMERIC_COLUMNS.contains(&(table, column)) {
+        return Ok(Value::Integer(0));
+    }
     let raw = t.get(id, column).trim().to_string();
     let value = if raw.is_empty() {
         // an empty cell of a numeric column is 0 (the native rows were

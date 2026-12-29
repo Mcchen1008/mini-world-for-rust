@@ -12,6 +12,7 @@ ui/mobile/tools/ModelRotatorFactory.lua
 ui/mobile/tools/TimerFactory.lua
 ui/mobile/http.lua
 ui/mobile/hotfix.lua
+ui/mobile/offline_patch.lua
 ui/mobile/ad_logic.lua
 
 ui/mobile/cursor.xml

@@ -33,6 +33,20 @@ impl fmt::Display for XmlError {
 
 impl std::error::Error for XmlError {}
 
+/// Drop the TOC-style `##comment` lines some shipped UI documents carry
+/// (`AccountBind.xml`: `##账号绑定&解绑`); the original reader skips them
+/// like in a `.toc` file.
+pub fn strip_hash_comment_lines(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for line in text.split_inclusive('\n') {
+        if line.trim_start().starts_with('#') {
+            continue;
+        }
+        out.push_str(line);
+    }
+    out
+}
+
 impl XmlNode {
     pub fn new(name: &str) -> XmlNode {
         XmlNode { name: name.to_string(), attrs: Vec::new(), children: Vec::new(), text: String::new() }
@@ -82,6 +96,7 @@ impl XmlNode {
     pub fn parse_str(text: &str) -> Result<XmlNode, XmlError> {
         XmlNode::parse(text.as_bytes())
     }
+
 
 
     pub fn attr(&self, name: &str) -> Option<&str> {

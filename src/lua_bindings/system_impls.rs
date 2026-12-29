@@ -60,11 +60,19 @@ pub(crate) fn world_desc_record(lua: &Lua, e: &Engine, d: &crate::game::world::W
     t.raw_set("owneruin", e.account.data.uin)?;
     t.raw_set("realowneruin", e.account.data.uin)?;
     t.raw_set("fromowid", 0)?;
-    t.raw_set("open", true)?;
+    // `open` is numeric in the scripts (`worldInfo.open > 0` / `== 2`): the
+    // share state of the map; 0 = not shared
+    t.raw_set("open", 0)?;
+    // 2 冒险 / 3 创造 / 0 开发者 (see the game_open statistics in lobby.lua)
+    let game_label = match d.game_mode {
+        crate::game::world::GameMode::Creative => 3,
+        crate::game::world::GameMode::Survive => 2,
+        _ => 0,
+    };
     t.raw_set("openpushtype", 0)?;
     t.raw_set("openpushprocess", 0)?;
     t.raw_set("logintime", 0)?;
-    t.raw_set("gameLabel", 0)?;
+    t.raw_set("gameLabel", game_label)?;
     t.raw_set("isOnlineBackup", false)?;
     t.raw_set("memo", "")?;
     t.raw_set("ownernick", e.account.data.nick.as_str())?;
@@ -246,6 +254,41 @@ fn client_manager(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
             }
             boolean(ok)
         }
+        // dynamic UI loading of 0.53.15 (`EnableDynamicLoadFile`): the XML
+        // documents are parsed on demand; loading runs Lua, so it is queued
+        // and executed by `App::drain` once the VM is released
+        "parseUIInXml" => {
+            let path = a.str(0);
+            if !path.is_empty() {
+                // frames synchronously (a `getglobal` follows at once), the
+                // handlers at the next drain — see `Engine::pending_onload`
+                let mut fs = std::mem::take(&mut e.fs);
+                let r = e.ui.load_xml(&mut fs, &path);
+                e.fs = fs;
+                match r {
+                    Ok(load) => e.pending_onload.push((path, load)),
+                    Err(err) => e.log().error("ui", format!("parseUIInXml {path}: {err}")),
+                }
+            }
+            Ok(Some(Vec::new()))
+        }
+        "parseLuaFileInXml" => {
+            let path = a.str(0);
+            if !path.is_empty() {
+                e.pending_xml.push(path);
+            }
+            Ok(Some(Vec::new()))
+        }
+        // device id of the (retired) statistics endpoints and the educational
+        // edition flag: a stable offline id, never the "lite" edition
+        "getDeviceID" => one(Value::String(lua.create_string("offline-device")?)),
+        "isEducationLiteGame" => boolean(false),
+        // the release build: no development-only reporting / tooling
+        "IsDevBuild" | "isDevBuild" => boolean(false),
+        // the asset pack is the Android channel (2)
+        "getMobileType" => integer(2),
+        // no room server offline (`ROOM_SERVER_NONE`)
+        "getRoomHostType" => integer(0),
         "setAccount" => {
             let (uin, nick) = (a.int(0), a.str(1));
             e.account.data.uin = uin;
@@ -314,9 +357,32 @@ fn client_manager(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
         // no icon: an empty grid draws its slot background only (`ui2.png` is
         // a sprite sheet — without a sub-rectangle the whole sheet showed up)
         "getNullItemIcon" => string(lua, ""),
+        // `getItemIcon(id, u, v, w, h, r, g, b)` → (texture, uv…): the item's
+        // `Icon` cell names the art — `[name` a block texture, `%liconN` an
+        // extra icon sheet, a plain name an item texture. `iconNNNN` ids
+        // belong to the hot-update icon atlas, which the base pack lacks
+        // (the texture then resolves to the placeholder).
         "getItemIcon" | "getRealItemIcon" => {
             let icon = e.defs.item(a.i32(0)).map(|d| d.icon).filter(|s| !s.is_empty()).unwrap_or_default();
-            string(lua, &icon)
+            let path = if let Some(name) = icon.strip_prefix('[') {
+                format!("blocks/{name}.png")
+            } else if let Some(n) = icon.strip_prefix("%licon") {
+                format!("ui/itemexticons/{n}.png")
+            } else if icon.is_empty() {
+                String::new()
+            } else {
+                format!("items/{icon}.png")
+            };
+            Ok(Some(vec![
+                Value::String(lua.create_string(path.as_bytes())?),
+                Value::Number(0.0),
+                Value::Number(0.0),
+                Value::Number(0.0),
+                Value::Number(0.0),
+                Value::Number(255.0),
+                Value::Number(255.0),
+                Value::Number(255.0),
+            ]))
         }
         "getStatistics" | "setStatistics" => {
             let key = a.str(0);
@@ -570,6 +636,23 @@ fn account(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
             acc.cur_record_button = a.i32(0);
             Ok(Some(Vec::new()))
         }
+        // avatar decorations (head frames): recorded, nothing is drawn
+        "setHeadFrameId" => {
+            acc.head_frame_id = a.i32(0);
+            Ok(Some(Vec::new()))
+        }
+        // custom skin seats (a shop feature): none in use offline
+        "avatar_seat_current" => integer(0),
+        "avatar_seat_info" => integer(0),
+        "avatar_seat_list" | "avatar_free_seat_list" => {
+            let t = lua.create_table()?;
+            Ok(Some(vec![Value::Integer(0), Value::Table(t)]))
+        }
+        "avatar_seat_cfg" => one(Value::Table(lua.create_table()?)),
+        // account age (days since first login): the offline account is new
+        "get_active_days" => integer(1),
+        // every skin of the shipped table is usable offline
+        "skin_can_show" => boolean(true),
         "isAttentionWorld" => boolean(acc.is_attention_world(a.int(0))),
         "isInMyWorld" => boolean(acc.is_in_my_world(a.int(0))),
         "createNewbieWorld" => {
@@ -743,6 +826,9 @@ fn account_data(_lua: &Lua, e: &mut Engine, this: Option<u64>, m: &str, a: &Args
 
 fn cs(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
     match m {
+        // sign-check salt of the (retired) HTTP file servers; offline there
+        // is nothing to check against
+        "getHttpCheckStringServer" => one(Value::String(lua.create_string("")?)),
         "getDeviceID" => string(lua, &e.cs.device_id),
         "getOpenString" => string(lua, &e.cs.open_string),
         "getPasswd" => string(lua, &e.cs.password),

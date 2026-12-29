@@ -268,6 +268,12 @@ impl Canvas {
     /// Blit an RGBA8 image. `src` is a texel rectangle (or the whole image),
     /// `dst` the destination rectangle; nearest-neighbour scaling.
     pub fn draw_image(&mut self, img: &crate::ogre::resource::Image, src: Option<IntRect>, dst: IntRect, alpha: f32) {
+        self.draw_image_fx(img, src, dst, alpha, false, false);
+    }
+
+    /// `draw_image` with optional mirroring (`Texture:MirrorVertically` /
+    /// `MirrorHorizontally`); the sub-rectangle is mirrored in place.
+    pub fn draw_image_fx(&mut self, img: &crate::ogre::resource::Image, src: Option<IntRect>, dst: IntRect, alpha: f32, flip_x: bool, flip_y: bool) {
         let clip = self.clip();
         let vis = dst.intersect(&clip);
         if vis.is_empty() || alpha <= 0.0 {
@@ -284,10 +290,64 @@ impl Canvas {
         let a8 = (alpha.clamp(0.0, 1.0) * 255.0) as u32;
         let stride = self.width as usize * 4;
         for y in vis.y..vis.bottom() {
-            let sy = (s.y + ((y - dst.y) as f32 * scale_y) as i32).clamp(s.y, s.y + s.h - 1);
+            let mut sy = (s.y + ((y - dst.y) as f32 * scale_y) as i32).clamp(s.y, s.y + s.h - 1);
+            if flip_y {
+                sy = s.y + s.h - 1 - (sy - s.y);
+            }
             let row = (y as usize) * stride;
             for x in vis.x..vis.right() {
-                let sx = (s.x + ((x - dst.x) as f32 * scale_x) as i32).clamp(s.x, s.x + s.w - 1);
+                let mut sx = (s.x + ((x - dst.x) as f32 * scale_x) as i32).clamp(s.x, s.x + s.w - 1);
+                if flip_x {
+                    sx = s.x + s.w - 1 - (sx - s.x);
+                }
+                let si = ((sy * sw + sx) * 4) as usize;
+                let p = &img.rgba[si..si + 4];
+                let a = (p[3] as u32 * a8 + 127) / 255;
+                self.blend_pixel(row + x as usize * 4, p[0] as u32, p[1] as u32, p[2] as u32, a);
+            }
+        }
+        self.draw_calls += 1;
+    }
+
+    /// Draw a sub-rectangle rotated about the centre of `dst`
+    /// (`Texture:SetAngle`, degrees, clockwise). Nearest-neighbour inverse
+    /// mapping over the rotated bounding box.
+    pub fn draw_image_rotated(&mut self, img: &crate::ogre::resource::Image, src: Option<IntRect>, dst: IntRect, angle_deg: f32, alpha: f32) {
+        let clip = self.clip();
+        if dst.is_empty() || alpha <= 0.0 {
+            return;
+        }
+        let (sw, sh) = (img.width as i32, img.height as i32);
+        let s = src.unwrap_or(IntRect::new(0, 0, sw, sh)).intersect(&IntRect::new(0, 0, sw, sh));
+        if s.is_empty() {
+            return;
+        }
+        let (cx, cy) = (dst.x as f32 + dst.w as f32 * 0.5, dst.y as f32 + dst.h as f32 * 0.5);
+        let (hw, hh) = (dst.w as f32 * 0.5, dst.h as f32 * 0.5);
+        let theta = angle_deg.to_radians();
+        let (sin, cos) = theta.sin_cos();
+        // bounding box of the rotated rectangle
+        let bw = (hw * cos.abs() + hh * sin.abs()).ceil() as i32;
+        let bh = (hw * sin.abs() + hh * cos.abs()).ceil() as i32;
+        let box_ = IntRect::new((cx - bw as f32).floor() as i32, (cy - bh as f32).floor() as i32, bw * 2, bh * 2);
+        let vis = box_.intersect(&clip);
+        if vis.is_empty() {
+            return;
+        }
+        let a8 = (alpha.clamp(0.0, 1.0) * 255.0) as u32;
+        let stride = self.width as usize * 4;
+        for y in vis.y..vis.bottom() {
+            let row = (y as usize) * stride;
+            for x in vis.x..vis.right() {
+                // inverse rotation of the destination pixel around the centre
+                let (dx, dy) = (x as f32 + 0.5 - cx, y as f32 + 0.5 - cy);
+                let ux = dx * cos + dy * sin;
+                let uy = -dx * sin + dy * cos;
+                if ux < -hw || ux >= hw || uy < -hh || uy >= hh {
+                    continue;
+                }
+                let sx = (s.x + ((ux + hw) / dst.w.max(1) as f32 * s.w as f32) as i32).clamp(s.x, s.x + s.w - 1);
+                let sy = (s.y + ((uy + hh) / dst.h.max(1) as f32 * s.h as f32) as i32).clamp(s.y, s.y + s.h - 1);
                 let si = ((sy * sw + sx) * 4) as usize;
                 let p = &img.rgba[si..si + 4];
                 let a = (p[3] as u32 * a8 + 127) / 255;
@@ -346,19 +406,7 @@ impl Canvas {
 
     /// Horizontal / vertical flip helper for `UVType="mirror"`.
     pub fn draw_image_flipped(&mut self, img: &crate::ogre::resource::Image, dst: IntRect, flip_x: bool, flip_y: bool, alpha: f32) {
-        if !flip_x && !flip_y {
-            self.draw_image(img, None, dst, alpha);
-            return;
-        }
-        let mut flipped = img.clone();
-        for y in 0..img.height {
-            for x in 0..img.width {
-                let sx = if flip_x { img.width - 1 - x } else { x };
-                let sy = if flip_y { img.height - 1 - y } else { y };
-                flipped.set_pixel(x, y, img.pixel(sx, sy));
-            }
-        }
-        self.draw_image(&flipped, None, dst, alpha);
+        self.draw_image_fx(img, None, dst, alpha, flip_x, flip_y);
     }
 
     /// Enable the depth buffer for the world pass (cleared to +inf).

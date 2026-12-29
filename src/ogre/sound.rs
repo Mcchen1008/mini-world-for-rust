@@ -574,7 +574,13 @@ mod tests {
     }
     #[test]
     fn decodes_vorbis() {
-        let bytes = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/assets/sounds/ui/button/button_click.ogg")).unwrap();
+        // the shipped files carry the `Ogre::confuse` wrapper: open them the
+        // way the engine does
+        let mut fs = crate::ogre::filesystem::FileSystem::new(
+            std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets"),
+            std::env::temp_dir().join("mw-ogg-data"),
+        );
+        let bytes = fs.read_bytes("sounds/ui/button/button_click.ogg").expect("button_click.ogg");
         assert!(bytes.starts_with(b"OggS"));
         let pcm = OggVorbisDecoder::decode(&bytes).expect("click decodes");
         assert!(pcm.sample_rate >= 8000, "rate {}", pcm.sample_rate);
