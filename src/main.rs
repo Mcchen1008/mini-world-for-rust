@@ -261,7 +261,15 @@ fn dump_ui(app: &App) {
                 continue;
             }
             let desc = match &reg.kind {
-                miniworld_engine::game::ui::RegionKind::Texture(t) => format!("Texture {} {} sub {:?} color {:?} alpha {}", t.file, t.uvname, t.sub, t.color.to_rgba8(), t.alpha),
+                miniworld_engine::game::ui::RegionKind::Texture(t) => {
+                    let anim = match (t.anim, e.ui.uv_anim_state(reg.id)) {
+                        (Some((rows, cols)), Some(an)) => format!(" anim {rows}x{cols} running interval {} loop {}", an.interval_ms, an.is_loop),
+                        (Some((rows, cols)), None) => format!(" anim {rows}x{cols} stopped"),
+                        (None, _) => String::new(),
+                    };
+                    let uv = if t.uv_type.is_none() { String::new() } else { format!(" uvtype {:?}", t.uv_type) };
+                    format!("Texture {} {} sub {:?} color {:?} alpha {}{}{}", t.file, t.uvname, t.sub, t.color.to_rgba8(), t.alpha, anim, uv)
+                }
                 miniworld_engine::game::ui::RegionKind::FontString(fs) => {
                     let resolved = e.ui.resolve_text(&fs.text, &e.defs).into_owned();
                     let chars = resolved.chars().count();

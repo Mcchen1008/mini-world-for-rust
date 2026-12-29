@@ -206,13 +206,29 @@ pub fn ret(v: Vec<Value>) -> MultiValue {
 }
 
 /// `Ogre::ColourValue(r, g, b, a)` — numbers 0..1 or a table `{r=,g=,b=,a=}`.
+///
+/// The client's UI API passes 0-255 integers (`SetTextColor(255, 109, 37)`,
+/// 616 of its 617 calls), so components above 1 are read as 0-255; a value
+/// set that stays within 0..1 is taken literally.
 pub fn colour_arg(args: &Args, i: usize) -> Color {
-    if let Some(Value::Table(t)) = args.get(i) {
+    let mut alpha_given = true;
+    let (r, g, b, mut a) = if let Some(Value::Table(t)) = args.get(i) {
         let g = |k: &str| t.get::<Option<f64>>(k).ok().flatten().unwrap_or(0.0);
         let a = t.get::<Option<f64>>("a").ok().flatten().unwrap_or(1.0);
-        return Color::new(g("r") as f32, g("g") as f32, g("b") as f32, a as f32);
+        alpha_given = t.get::<Option<f64>>("a").ok().flatten().is_some();
+        (g("r") as f32, g("g") as f32, g("b") as f32, a as f32)
+    } else {
+        alpha_given = args.get(i + 3).is_some();
+        (args.f32(i), args.f32(i + 1), args.f32(i + 2), if args.get(i + 3).is_none() { 1.0 } else { args.f32(i + 3) })
+    };
+    if r > 1.0 || g > 1.0 || b > 1.0 || a > 1.0 {
+        if !alpha_given {
+            a = 255.0;
+        }
+        Color::new(r / 255.0, g / 255.0, b / 255.0, a / 255.0)
+    } else {
+        Color::new(r, g, b, a)
     }
-    Color::new(args.f32(i), args.f32(i + 1), args.f32(i + 2), if args.get(i + 3).is_none() { 1.0 } else { args.f32(i + 3) })
 }
 
 /// A table field as number / string.
@@ -327,7 +343,14 @@ mod tests {
         t.raw_set("g", "7").unwrap();
         let a = Args::new(mlua::MultiValue::from_vec(vec![Value::Table(t.clone())]));
         let c = colour_arg(&a, 0);
-        assert_eq!((c.r, c.g, c.b, c.a), (255.0, 7.0, 0.0, 1.0));
+        // 0-255 components are normalised; an omitted alpha stays opaque
+        assert_eq!((c.r, c.g, c.b, c.a), (1.0, 7.0 / 255.0, 0.0, 1.0));
+        let a = Args::new(mlua::MultiValue::from_vec(vec![Value::Integer(255), Value::Integer(109), Value::Integer(37)]));
+        assert_eq!(colour_arg(&a, 0).to_rgba8(), [255, 109, 37, 255], "SetTextColor(255, 109, 37)");
+        let a = Args::new(mlua::MultiValue::from_vec(vec![Value::Integer(0), Value::Integer(0), Value::Integer(0), Value::Integer(128)]));
+        assert_eq!(colour_arg(&a, 0).to_rgba8(), [0, 0, 0, 128]);
+        let a = Args::new(mlua::MultiValue::from_vec(vec![Value::Number(1.0), Value::Number(0.5), Value::Number(0.25), Value::Number(1.0)]));
+        assert_eq!(colour_arg(&a, 0).to_rgba8(), [255, 128, 64, 255], "0..1 floats are taken literally");
         assert_eq!(table_num(&t, "r"), 255.0);
         assert_eq!(table_str(&t, "g"), "7");
         assert_eq!(table_num(&t, "zz"), 0.0);

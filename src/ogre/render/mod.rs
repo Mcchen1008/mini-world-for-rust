@@ -129,12 +129,15 @@ pub struct Canvas {
     pub pixels: Vec<u8>, // straight RGBA8
     clip: Vec<IntRect>,
     draw_calls: u32,
+    /// Additive blending (`Texture alphamode="add"`): lit pixels are added
+    /// to the background instead of replacing it.
+    additive: bool,
 }
 
 impl Canvas {
     pub fn new(width: u32, height: u32) -> Canvas {
         let (w, h) = (width.max(1), height.max(1));
-        Canvas { width: w, height: h, pixels: vec![0; (w * h * 4) as usize], depth: None, clip: vec![IntRect::new(0, 0, w as i32, h as i32)], draw_calls: 0 }
+        Canvas { width: w, height: h, pixels: vec![0; (w * h * 4) as usize], depth: None, clip: vec![IntRect::new(0, 0, w as i32, h as i32)], draw_calls: 0, additive: false }
     }
 
     pub fn resize(&mut self, width: u32, height: u32) {
@@ -173,12 +176,32 @@ impl Canvas {
         self.clip.truncate(1);
     }
 
+    /// Switch additive blending on / off for the following draws.
+    pub fn set_additive(&mut self, on: bool) {
+        self.additive = on;
+    }
+
     #[inline]
     fn blend_pixel(&mut self, i: usize, r: u32, g: u32, b: u32, a: u32) {
         if a == 0 {
             return;
         }
         let d = &mut self.pixels[i..i + 4];
+        if self.additive {
+            // add in premultiplied space (each channel clamped to the summed
+            // alpha), then store straight alpha again
+            let da = d[3] as u32;
+            let pa = (a + da).min(255);
+            let limit = pa * 255;
+            let pr = (r * a + d[0] as u32 * da).min(limit);
+            let pg = (g * a + d[1] as u32 * da).min(limit);
+            let pb = (b * a + d[2] as u32 * da).min(limit);
+            d[0] = (pr / pa) as u8;
+            d[1] = (pg / pa) as u8;
+            d[2] = (pb / pa) as u8;
+            d[3] = pa as u8;
+            return;
+        }
         if a >= 255 {
             d[0] = r as u8;
             d[1] = g as u8;
@@ -304,6 +327,66 @@ impl Canvas {
                 let p = &img.rgba[si..si + 4];
                 let a = (p[3] as u32 * a8 + 127) / 255;
                 self.blend_pixel(row + x as usize * 4, p[0] as u32, p[1] as u32, p[2] as u32, a);
+            }
+        }
+        self.draw_calls += 1;
+    }
+
+    /// Draw the texel rectangle `src` of `img` into `dst` with the sprite
+    /// transforms of the UI: mirroring (`flip_x` / `flip_y`), `rot90` quarter
+    /// turns clockwise and a colour tint, sampled per destination pixel (no
+    /// intermediate copy). The rectangle is transformed as a whole, so a
+    /// turned sprite fills `dst` the same way the original engine's UV types
+    /// do.
+    pub fn draw_image_xf(&mut self, img: &crate::ogre::resource::Image, src: IntRect, dst: IntRect, alpha: f32, flip_x: bool, flip_y: bool, rot90: u8, tint: Option<Color>) {
+        let clip = self.clip();
+        let vis = dst.intersect(&clip);
+        if vis.is_empty() || dst.is_empty() || alpha <= 0.0 {
+            return;
+        }
+        let (sw, sh) = (img.width as i32, img.height as i32);
+        let s = src.intersect(&IntRect::new(0, 0, sw, sh));
+        if s.is_empty() {
+            return;
+        }
+        if !flip_x && !flip_y && rot90 == 0 {
+            match tint {
+                None => return self.draw_image(img, Some(s), dst, alpha),
+                Some(c) if c == Color::WHITE => return self.draw_image(img, Some(s), dst, alpha * c.a),
+                _ => {}
+            }
+        }
+        let [tr, tg, tb, ta] = tint.map(|c| c.to_rgba8()).unwrap_or([255, 255, 255, 255]);
+        let a8 = (alpha.clamp(0.0, 1.0) * (ta as f32 / 255.0) * 255.0) as u32;
+        let (fw, fh) = (s.w.max(1) as f32, s.h.max(1) as f32);
+        let (dw, dh) = (dst.w.max(1) as f32, dst.h.max(1) as f32);
+        let stride = self.width as usize * 4;
+        for y in vis.y..vis.bottom() {
+            let v = ((y - dst.y) as f32 + 0.5) / dh;
+            let row = (y as usize) * stride;
+            for x in vis.x..vis.right() {
+                let u = ((x - dst.x) as f32 + 0.5) / dw;
+                // inverse of: mirror the sprite, then turn it clockwise
+                let (mut su, mut sv) = match rot90 & 3 {
+                    0 => (u, v),
+                    1 => (v, 1.0 - u),
+                    2 => (1.0 - u, 1.0 - v),
+                    _ => (1.0 - v, u),
+                };
+                if flip_x {
+                    su = 1.0 - su;
+                }
+                if flip_y {
+                    sv = 1.0 - sv;
+                }
+                let sx = (s.x as f32 + su * fw).clamp(s.x as f32, (s.right() - 1) as f32) as usize;
+                let sy = (s.y as f32 + sv * fh).clamp(s.y as f32, (s.bottom() - 1) as f32) as usize;
+                let p = &img.rgba[(sy * sw as usize + sx) * 4..][..4];
+                let a = (p[3] as u32 * a8 + 127) / 255;
+                let r = (p[0] as u32 * tr as u32 + 127) / 255;
+                let g = (p[1] as u32 * tg as u32 + 127) / 255;
+                let b = (p[2] as u32 * tb as u32 + 127) / 255;
+                self.blend_pixel(row + x as usize * 4, r, g, b, a);
             }
         }
         self.draw_calls += 1;

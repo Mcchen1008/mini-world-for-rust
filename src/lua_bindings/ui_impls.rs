@@ -66,6 +66,7 @@ fn frame_member_region(e: &Engine, f: crate::game::ui::FrameId, m: &str) -> Opti
         m,
         "SetTexture" | "SetTextureHuires" | "SetTextureHuiresXml" | "SetFaceTexture" | "SetFaceTexture2" | "SetTexUV" | "SetTexRelUV" | "SetFaceTexUV" | "SetFaceTexRelUV"
             | "SetAngle" | "GetAngle" | "MirrorVertically" | "MirrorHorizontally" | "SetModAlpha" | "GetTextureHuires" | "ChangeTexUVWidth" | "SetTextureMainlandOrOverseas"
+            | "SetUVAnimation" | "StopUVAnim" | "setUvType" | "SetUvType"
     );
     let want_font = matches!(m, "SetTextColor" | "SetFontType" | "GetTextExtentWidth" | "GetTextExtentHeight" | "SetShadowColor" | "GetLineHeight");
     if !want_texture && !want_font {
@@ -371,6 +372,7 @@ fn root(lua: &Lua, e: &mut Engine, this: Option<u64>, m: &str, a: &Args) -> Out 
         // exists in the hot-update XMLs): nothing to change, not a stub
         "SetTextColor" | "SetFontType" | "SetShadowColor" | "SetTexUV" | "SetTexRelUV" | "SetFaceTexUV" | "SetFaceTexRelUV" | "SetTextureHuires"
         | "SetTextureHuiresXml" | "SetTexture" | "SetFaceTexture" | "SetFaceTexture2" | "SetAngle" | "SetModAlpha" | "GetTextureHuires" | "SetTextureMainlandOrOverseas"
+        | "SetUVAnimation" | "StopUVAnim" | "setUvType" | "SetUvType"
             if this.is_some() =>
         {
             Ok(Some(Vec::new()))
@@ -532,6 +534,32 @@ fn region_call(lua: &Lua, e: &mut Engine, r: crate::game::ui::RegionId, m: &str,
             mirror(e, r, true, false);
             Ok(Some(Vec::new()))
         }
+        // `SetUVAnimation(interval_ms, loop)` steps a `<UVAnimation texrows
+        // texcols>` image through its frames; `StopUVAnim` shows the first
+        // frame again. Without it the animated icons (button glows, finger
+        // hints, coin effects) stayed on a single frame.
+        "SetUVAnimation" => {
+            e.ui.set_uv_animation(r, a.f32(0).max(0.0) as u32, a.bool(1));
+            Ok(Some(Vec::new()))
+        }
+        "StopUVAnim" => {
+            e.ui.stop_uv_animation(r);
+            Ok(Some(Vec::new()))
+        }
+        // `setUvType(0..5)`: 0 plain, 1 turn 90°, 2 turn 180°, 3 turn 270°,
+        // 4 mirror left/right, 5 mirror top/bottom (the `UVType` attribute
+        // names the same transforms)
+        "setUvType" | "SetUvType" => {
+            let v = match a.values().first() {
+                Some(Value::Integer(i)) => i.to_string(),
+                _ => a.str(0),
+            };
+            let ty = crate::game::ui::UvType::parse(&v).unwrap_or_default();
+            if let Some(RegionKind::Texture(t)) = e.ui.region_mut(r).map(|r| &mut r.kind) {
+                t.uv_type = ty;
+            }
+            Ok(Some(Vec::new()))
+        }
         "SetModAlpha" => Ok(Some(Vec::new())),
         "SetTexUV" | "SetTexRelUV" | "SetFaceTexUV" | "SetFaceTexRelUV" => {
             // either four numbers (a raw uv rect) or a sprite name that is
@@ -544,10 +572,25 @@ fn region_call(lua: &Lua, e: &mut Engine, r: crate::game::ui::RegionId, m: &str,
                 });
                 if let Some(file) = file {
                     let fs = &mut e.fs;
-                    let sub = e.ui.atlas(fs, &file).and_then(|at| at.sprite(&name).map(|(x, y, w, h)| Some((x, y, w, h)))).flatten();
+                    // sprite lookup with the theme-tier → common-skin fallback;
+                    // the texture then uses the atlas that has the sprite
+                    let hit = e.ui.atlas_sprite(fs, &file, &name);
+                    let is_atlas = e.ui.atlas(fs, &file).is_some();
+                    let sub = match &hit {
+                        Some((_, _, rect)) => Some(*rect),
+                        // a sprite the atlas does not have anywhere: draw
+                        // nothing (the whole atlas used to be squeezed into
+                        // the icon's rectangle)
+                        None if is_atlas && !name.is_empty() => Some((0.0, 0.0, 0.0, 0.0)),
+                        None => None,
+                    };
+                    let used = hit.map(|(xml, _, _)| xml);
                     if let Some(RegionKind::Texture(t)) = e.ui.region_mut(r).map(|r| &mut r.kind) {
                         t.uvname = name;
                         t.sub = sub;
+                        if let Some(xml) = used.filter(|x| *x != file) {
+                            t.file = xml;
+                        }
                     }
                 }
                 Ok(Some(Vec::new()))

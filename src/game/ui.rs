@@ -158,12 +158,82 @@ pub struct Texture {
     pub angle: f32,
     pub mirror_h: bool,
     pub mirror_v: bool,
+    /// `UVType="mirroeu|mirroev|turn90|turn180|turn270"` / `setUvType(0..5)`:
+    /// how the sprite is placed in its rectangle.
+    pub uv_type: UvType,
+    /// `<UVAnimation texrows="R" texcols="C"/>`: the image is a frame grid.
+    pub anim: Option<(u32, u32)>,
+    /// `alphamode="add"`: glow effects add to the background.
+    pub additive: bool,
+    /// `<NineSquare ox oy tilew tileh>`: a 9-slice board whose corner tiles
+    /// are `tilew` x `tileh` texels at `(ox, oy)` in the sprite (expanded at
+    /// draw time, when the sprite rectangle is known).
+    pub nine: Option<(f32, f32, f32, f32)>,
 }
 
 impl Default for Texture {
     fn default() -> Self {
-        Texture { file: String::new(), uvname: String::new(), sub: None, color: Color::WHITE, alpha: 1.0, draw_type: String::new(), stretch_edge: false, slices: Vec::new(), angle: 0.0, mirror_h: false, mirror_v: false }
+        Texture { file: String::new(), uvname: String::new(), sub: None, color: Color::WHITE, alpha: 1.0, draw_type: String::new(), stretch_edge: false, slices: Vec::new(), angle: 0.0, mirror_h: false, mirror_v: false, uv_type: UvType::None, anim: None, additive: false, nine: None }
     }
+}
+
+/// Sprite placement (`Texture UVType`). `MirrorU` flips the U axis (left ↔
+/// right), `MirrorV` the V axis (top ↔ bottom); `Turn*` rotate clockwise.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum UvType {
+    #[default]
+    None,
+    Turn90,
+    Turn180,
+    Turn270,
+    MirrorU,
+    MirrorV,
+}
+
+impl UvType {
+    /// The `UVType` attribute of the UI XML.
+    pub fn parse(v: &str) -> Option<UvType> {
+        Some(match v.trim().to_ascii_lowercase().as_str() {
+            "" | "none" | "0" => UvType::None,
+            "turn90" | "1" => UvType::Turn90,
+            "turn180" | "turn-180" | "2" => UvType::Turn180,
+            "turn270" | "3" => UvType::Turn270,
+            "mirroeu" | "4" => UvType::MirrorU,
+            "mirroev" | "5" => UvType::MirrorV,
+            _ => return None,
+        })
+    }
+
+    /// Clockwise quarter turns.
+    fn quarter_turns(self) -> u8 {
+        match self {
+            UvType::Turn90 => 1,
+            UvType::Turn180 => 2,
+            UvType::Turn270 => 3,
+            _ => 0,
+        }
+    }
+
+    pub fn is_none(self) -> bool {
+        self == UvType::None
+    }
+
+    fn flips(self) -> (bool, bool) {
+        match self {
+            UvType::MirrorU => (true, false),
+            UvType::MirrorV => (false, true),
+            _ => (false, false),
+        }
+    }
+}
+
+/// A running `SetUVAnimation(interval, loop)`: the frame is derived from the
+/// wall clock, so no per-frame bookkeeping is needed.
+#[derive(Clone, Copy, Debug)]
+pub struct UvAnim {
+    pub start: std::time::Instant,
+    pub interval_ms: u32,
+    pub is_loop: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -577,6 +647,8 @@ pub struct FrameManager {
     dirty_frames: Vec<FrameId>,
     pub stats: UiStats,
     pub errors: Vec<String>,
+    /// Running UV animations by texture region (`SetUVAnimation`).
+    uv_anim: HashMap<RegionId, UvAnim>,
     pub file: String,
     pending_scripts: Vec<String>,
 }
@@ -605,6 +677,7 @@ impl FrameManager {
             dirty_frames: Vec::new(),
             stats: UiStats::default(),
             errors: Vec::new(),
+            uv_anim: HashMap::new(),
             file: String::new(),
             pending_scripts: Vec::new(),
         };
@@ -1166,6 +1239,16 @@ impl FrameManager {
     /// grid) and `<Height>` (top / centre / bottom band).
     fn parse_slices(tex: &mut Texture, node: &XmlNode) {
         for center in node.children.iter().filter(|c| matches!(c.name.as_str(), "Center" | "NineSquare" | "Height")) {
+            // `<NineSquare ox="0" oy="0" tilew="10" tileh="10"/>`: the tile
+            // size is in the attributes (the usual form in `uitemplate.xml`);
+            // the slices are laid out once the sprite rectangle is known
+            if center.name == "NineSquare" && center.children.is_empty() && (center.has_attr("tilew") || center.has_attr("tileh")) {
+                let tile_w = center.attr_f32("tilew", center.attr_f32("tileh", 1.0)).max(1.0);
+                let tile_h = center.attr_f32("tileh", center.attr_f32("tilew", 1.0)).max(1.0);
+                let (ox, oy) = offset_of(center);
+                tex.nine = Some((center.attr_f32("ox", ox), center.attr_f32("oy", oy), tile_w, tile_h));
+                continue;
+            }
             for child in &center.children {
                 if matches!(child.name.as_str(), "Offset" | "Size" | "OffSet") {
                     continue;
@@ -1186,7 +1269,17 @@ impl FrameManager {
                 "stretchedge" => t.stretch_edge = v == "true",
                 "alpha" => t.alpha = v.parse().unwrap_or(1.0),
                 "color" => t.color = parse_color_str(v),
+                "UVType" => t.uv_type = UvType::parse(v).unwrap_or_default(),
+                "alphamode" => t.additive = v.trim().eq_ignore_ascii_case("add"),
                 _ => {}
+            }
+        }
+        // `<UVAnimation texrows="4" texcols="4"/>`: the image holds a grid of
+        // frames stepped by `SetUVAnimation`.
+        if let Some(anim) = node.first_child("UVAnimation") {
+            let (rows, cols) = (anim.attr_f32("texrows", 1.0).max(1.0) as u32, anim.attr_f32("texcols", 1.0).max(1.0) as u32);
+            if rows > 1 || cols > 1 {
+                t.anim = Some((rows, cols));
             }
         }
         let (x, y, w, h) = (node.attr_f32("x", 0.0), node.attr_f32("y", 0.0), node.attr_f32("w", 0.0), node.attr_f32("h", 0.0));
@@ -1604,6 +1697,48 @@ impl FrameManager {
         parsed
     }
 
+    /// The other quality tiers of a `ui/mobile/textureN/…` path, in tier
+    /// order (the common skin `texture0` first; see `UI皮肤文件夹说明.txt`).
+    fn tier_siblings(xml: &str) -> Vec<String> {
+        let mut out = Vec::new();
+        let Some(at) = xml.find("/texture") else { return out };
+        let digits_at = at + "/texture".len();
+        let digits = xml[digits_at..].bytes().take_while(|b| b.is_ascii_digit()).count();
+        if digits == 0 {
+            return out;
+        }
+        let (head, tail) = (&xml[..digits_at], &xml[digits_at + digits..]);
+        for tier in 0..=9 {
+            let candidate = format!("{head}{tier}{tail}");
+            if candidate != xml {
+                out.push(candidate);
+            }
+        }
+        out
+    }
+
+    /// Sprite `uvname` of the atlas `xml`, as `(atlas used, image, rect)`.
+    /// The scripts name the theme tier (`texture2`), but the base pack only
+    /// keeps that theme's overrides there and the rest of the sprites in the
+    /// common skin `texture0`: when the named atlas lacks the sprite, the
+    /// same-named atlas of the other tiers is searched. Without this about
+    /// half of all icon references (2753 of 4920) had no sprite.
+    pub fn atlas_sprite(&mut self, fs: &mut FileSystem, xml: &str, uvname: &str) -> Option<(String, String, (f32, f32, f32, f32))> {
+        if let Some(a) = self.atlas(fs, xml) {
+            if let Some(sub) = a.sprite(uvname) {
+                return Some((xml.to_string(), a.image.clone(), sub));
+            }
+        }
+        for other in Self::tier_siblings(xml) {
+            if let Some(a) = self.atlas(fs, &other) {
+                if let Some(sub) = a.sprite(uvname) {
+                    return Some((other, a.image.clone(), sub));
+                }
+            }
+        }
+        None
+    }
+
     /// Resolve a texture to (image resource, source rect in texels).
     pub fn resolve_texture(&mut self, fs: &mut FileSystem, t: &Texture) -> Option<(String, Option<(f32, f32, f32, f32)>)> {
         if t.file.is_empty() {
@@ -1611,14 +1746,51 @@ impl FrameManager {
         }
         let lower = t.file.to_ascii_lowercase();
         if lower.ends_with(".xml") || lower.ends_with(".txt") {
-            let a = self.atlas(fs, &t.file)?;
             if t.uvname.is_empty() {
-                return Some((a.image.clone(), t.sub.filter(|(_, _, w, h)| *w > 0.0 && *h > 0.0).or(Some((0.0, 0.0, a.width, a.height)))));
+                // An atlas without a sprite name only has something to show
+                // when the element carries explicit `x y w h` texels; the
+                // scripts fill the name in later (`SetTexUV`). Drawing the
+                // whole atlas here squeezed a 1024² sheet into the icon.
+                let a = self.atlas(fs, &t.file)?;
+                return t.sub.filter(|(_, _, w, h)| *w > 0.0 && *h > 0.0).map(|sub| (a.image.clone(), Some(sub)));
             }
-            let sub = a.sprite(&t.uvname)?;
-            return Some((a.image.clone(), Some(sub)));
+            let (_, image, sub) = self.atlas_sprite(fs, &t.file, &t.uvname)?;
+            return Some((image, Some(sub)));
         }
         Some((t.file.clone(), t.sub))
+    }
+
+    /// Start / restart a UV animation on texture region `r` (`SetUVAnimation`).
+    pub fn set_uv_animation(&mut self, r: RegionId, interval_ms: u32, is_loop: bool) {
+        self.uv_anim.insert(r, UvAnim { start: std::time::Instant::now(), interval_ms, is_loop });
+    }
+
+    /// Stop it (the first frame is shown again).
+    pub fn stop_uv_animation(&mut self, r: RegionId) {
+        self.uv_anim.remove(&r);
+    }
+
+    /// The running animation of region `r`, if any (UI dump).
+    pub fn uv_anim_state(&self, r: RegionId) -> Option<UvAnim> {
+        self.uv_anim.get(&r).copied()
+    }
+
+    /// The texel rectangle of the current frame of `t` inside `src`: a
+    /// `<UVAnimation texrows texcols>` image is a row-major grid of frames.
+    fn uv_frame(&self, r: RegionId, t: &Texture, src: IntRect) -> IntRect {
+        let Some((rows, cols)) = t.anim else { return src };
+        let (rows, cols) = (rows.max(1), cols.max(1));
+        let mut frame = 0u32;
+        if let Some(an) = self.uv_anim.get(&r) {
+            let total = rows * cols;
+            if an.interval_ms > 0 {
+                let step = (an.start.elapsed().as_millis() / an.interval_ms as u128) as u32;
+                frame = if an.is_loop { step % total.max(1) } else { step.min(total.saturating_sub(1)) };
+            }
+        }
+        let (fw, fh) = (src.w / cols as i32, src.h / rows as i32);
+        let (cx, cy) = ((frame % cols) as i32, (frame / cols) as i32);
+        IntRect::new(src.x + cx * fw, src.y + cy * fh, fw, fh)
     }
 
     /// Load a font by `fonttype` name.
@@ -1766,26 +1938,32 @@ impl FrameManager {
                         if src.is_empty() {
                             return 0;
                         }
+                        // 9-slice boards: `<NineSquare ox oy tilew tileh>` (tile
+                        // size in the attributes) or explicit `Topleft`-style
+                        // slices. Corners keep their size, edges and centre stretch.
+                        let nine = t.nine.or_else(|| t.slices.iter().find(|s| s.name.eq_ignore_ascii_case("topleft") && s.w > 0.0 && s.h > 0.0).map(|c| (c.offset_x, c.offset_y, c.w, c.h)));
+                        let nine_draw = t.nine.is_some() || matches!(t.draw_type.as_str(), "ninesquare" | "ninesquare_center");
+                        if let Some(grid) = nine.filter(|_| nine_draw) {
+                            return self.draw_nine_square(&img, src, dst, canvas, a, grid, scale);
+                        }
                         let sliced = t.slices.iter().any(|s| s.w > 0.0 && s.h > 0.0);
-                        if sliced && matches!(t.draw_type.as_str(), "center" | "ninesquare") {
+                        if sliced && matches!(t.draw_type.as_str(), "center" | "ninesquare" | "ninesquare_center") {
                             return self.draw_nine_slice(&img, t, src, dst, canvas, a);
                         }
                         if sliced && t.draw_type == "height" {
                             return self.draw_height_slices(&img, t, src, dst, canvas, a);
                         }
+                        // UV animation: the running frame of the grid
+                        let src = self.uv_frame(r, t, src);
+                        let (fx, fy) = t.uv_type.flips();
+                        let tint = (t.stretch_edge || t.color != Color::WHITE).then_some(t.color);
+                        canvas.set_additive(t.additive);
                         if t.angle != 0.0 {
                             canvas.draw_image_rotated(&img, Some(src), dst, t.angle, a);
-                        } else if t.stretch_edge || t.color != Color::WHITE {
-                            let mut tinted = img.clone();
-                            if t.mirror_h || t.mirror_v {
-                                tinted = std::sync::Arc::new(flipped_sub(&img, src, t.mirror_h, t.mirror_v));
-                            }
-                            canvas.draw_image_tinted(&tinted, dst, t.color, a);
-                        } else if t.mirror_h || t.mirror_v {
-                            canvas.draw_image_fx(&img, Some(src), dst, a, t.mirror_h, t.mirror_v);
                         } else {
-                            canvas.draw_image(&img, Some(src), dst, a);
+                            canvas.draw_image_xf(&img, src, dst, a, t.mirror_h || fx, t.mirror_v || fy, t.uv_type.quarter_turns(), tint);
                         }
+                        canvas.set_additive(false);
                         1
                     }
                     None => {
@@ -1794,7 +1972,15 @@ impl FrameManager {
                         1
                     }
                 },
-                None => self.missing(&t.file),
+                None => {
+                    // an atlas whose sprite the scripts have not named yet
+                    // is blank, not missing
+                    let blank = t.uvname.is_empty() && (t.file.to_ascii_lowercase().ends_with(".xml") || t.file.to_ascii_lowercase().ends_with(".txt"));
+                    if !blank {
+                        self.missing(&t.file);
+                    }
+                    0
+                }
             },
             RegionKind::FontString(fs_) => {
                 let font = fs_.font.clone();
@@ -1811,9 +1997,56 @@ impl FrameManager {
         }
     }
 
-    /// `DrawType="center"`: corner/edge slices keep their size, the middle stretches.
+    /// A 9-slice board: `src` is the sprite, `(ox, oy)` the grid origin inside
+    /// it and `(tw, th)` the corner tiles in texels (scaled to the screen like
+    /// the layout). The four corners keep their size, the edges stretch along
+    /// their axis and the centre fills the rest. Drawn centre → edges →
+    /// corners so the corners are never covered by a stretched edge.
+    fn draw_nine_square(&self, img: &Image, src: IntRect, dst: IntRect, canvas: &mut Canvas, a: f32, grid: (f32, f32, f32, f32), scale: (f32, f32)) -> u64 {
+        let (ox, oy, tw, th) = grid;
+        let (gx, gy) = (src.x + ox as i32, src.y + oy as i32);
+        let (gw, gh) = (src.right() - gx, src.bottom() - gy);
+        if gw <= 0 || gh <= 0 || dst.is_empty() {
+            return 0;
+        }
+        // tiles stay inside the sprite and leave room for the opposite corner
+        let (tw, th) = ((tw * scale.0).round() as i32, (th * scale.1).round() as i32);
+        let tw = tw.clamp(1, (gw / 2).max(1)).min((dst.w / 2).max(1));
+        let th = th.clamp(1, (gh / 2).max(1)).min((dst.h / 2).max(1));
+        let (cw, ch) = ((dst.w - 2 * tw).max(0), (dst.h - 2 * th).max(0));
+        let (gcw, gch) = ((gw - 2 * tw).max(0), (gh - 2 * th).max(0));
+        let mut n = 0;
+        let mut piece = |s: IntRect, d: IntRect| {
+            if !s.is_empty() && !d.is_empty() {
+                canvas.draw_image(img, Some(s), d, a);
+                n += 1;
+            }
+        };
+        // centre
+        piece(IntRect::new(gx + tw, gy + th, gcw, gch), IntRect::new(dst.x + tw, dst.y + th, cw, ch));
+        // edges
+        piece(IntRect::new(gx + tw, gy, gcw, th), IntRect::new(dst.x + tw, dst.y, cw, th));
+        piece(IntRect::new(gx + tw, gy + gh - th, gcw, th), IntRect::new(dst.x + tw, dst.y + dst.h - th, cw, th));
+        piece(IntRect::new(gx, gy + th, tw, gch), IntRect::new(dst.x, dst.y + th, tw, ch));
+        piece(IntRect::new(gx + gw - tw, gy + th, tw, gch), IntRect::new(dst.x + dst.w - tw, dst.y + th, tw, ch));
+        // corners
+        piece(IntRect::new(gx, gy, tw, th), IntRect::new(dst.x, dst.y, tw, th));
+        piece(IntRect::new(gx + gw - tw, gy, tw, th), IntRect::new(dst.x + dst.w - tw, dst.y, tw, th));
+        piece(IntRect::new(gx, gy + gh - th, tw, th), IntRect::new(dst.x, dst.y + dst.h - th, tw, th));
+        piece(IntRect::new(gx + gw - tw, gy + gh - th, tw, th), IntRect::new(dst.x + dst.w - tw, dst.y + dst.h - th, tw, th));
+        n
+    }
+
+    /// `DrawType="center"` with explicit slices (`<Center><Left/><Center/><Right/>`
+    /// or a `Top` / `Bottom` pair): the edge slices keep their size, the middle
+    /// stretches. The centre is placed between the *edge* slices (a
+    /// `Left 45 / Center 91 / Right 46` button used to start its centre at
+    /// x = 91 and collapse it to a line).
     fn draw_nine_slice(&self, img: &Image, t: &Texture, src: IntRect, dst: IntRect, canvas: &mut Canvas, a: f32) -> u64 {
         let mut n = 0;
+        let size = |name: &str, w: bool| t.slices.iter().find(|s| s.name.eq_ignore_ascii_case(name)).map(|s| if w { s.w } else { s.h }).unwrap_or(0.0) as i32;
+        let (left_w, right_w) = (size("Left", true).min(dst.w / 2), size("Right", true).min(dst.w / 2));
+        let (top_h, bottom_h) = (size("Top", false).min(dst.h / 2), size("Bottom", false).min(dst.h / 2));
         for s in t.slices.iter().filter(|s| s.w > 0.0 && s.h > 0.0) {
             let part = IntRect::new(s.offset_x as i32 + src.x, s.offset_y as i32 + src.y, s.w as i32, s.h as i32).intersect(&IntRect::new(src.x, src.y, src.w, src.h));
             if part.is_empty() {
@@ -1822,11 +2055,11 @@ impl FrameManager {
             let (pw, ph) = (part.w.min(dst.w), part.h.min(dst.h));
             let place = |name: &str| -> Option<(i32, i32, i32, i32)> {
                 Some(match name {
-                    "Left" => (0, 0, pw, dst.h),
-                    "Center" => (pw, 0, (dst.w - 2 * pw).max(1), dst.h),
-                    "Right" => (dst.w - pw, 0, pw, dst.h),
-                    "Top" => (0, 0, dst.w, ph),
-                    "Bottom" => (0, dst.h - ph, dst.w, ph),
+                    "Left" => (0, top_h, pw, dst.h - top_h - bottom_h),
+                    "Center" => (left_w, top_h, (dst.w - left_w - right_w).max(1), (dst.h - top_h - bottom_h).max(1)),
+                    "Right" => (dst.w - pw, top_h, pw, dst.h - top_h - bottom_h),
+                    "Top" => (left_w, 0, (dst.w - left_w - right_w).max(1), ph),
+                    "Bottom" => (left_w, dst.h - ph, (dst.w - left_w - right_w).max(1), ph),
                     "Topleft" | "TopLeft" => (0, 0, pw, ph),
                     "Topright" | "TopRight" => (dst.w - pw, 0, pw, ph),
                     "Bottomleft" | "BottomLeft" => (0, dst.h - ph, pw, ph),
@@ -2317,20 +2550,6 @@ fn collect_virtual(node: &XmlNode, out: &mut HashMap<String, XmlNode>) {
     for c in &node.children {
         collect_virtual(c, out);
     }
-}
-
-/// A copy of the sub-rectangle of `img`, mirrored as requested (for the
-/// tinted draw path, which takes a whole image).
-fn flipped_sub(img: &crate::ogre::resource::Image, src: IntRect, flip_x: bool, flip_y: bool) -> crate::ogre::resource::Image {
-    let mut out = crate::ogre::resource::Image::new(src.w.max(1) as u32, src.h.max(1) as u32, [0, 0, 0, 0]);
-    for y in 0..src.h {
-        for x in 0..src.w {
-            let sx = if flip_x { src.right() - 1 - x } else { src.x + x };
-            let sy = if flip_y { src.bottom() - 1 - y } else { src.y + y };
-            out.set_pixel(x as u32, y as u32, img.pixel(sx as u32, sy as u32));
-        }
-    }
-    out
 }
 
 /// `color="A0000000`"` (AARRGGBB) or `"FF0000"` (RRGGBB).
@@ -3081,6 +3300,96 @@ mod tests {
         assert_eq!(pix(&canvas3, 2, 2), [255, 0, 0]);
         assert_eq!(pix(&canvas3, 97, 2), [255, 0, 0], "right slice keeps its place");
         assert!(m.frame(f).unwrap().regions.len() >= 4);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn atlas_tier_fallback_uv_types_and_animation() {
+        let (mut fs, dir) = temp_fs("tiers");
+        for tier in ["texture2", "texture0"] {
+            std::fs::create_dir_all(dir.join("ui/mobile").join(tier)).unwrap();
+        }
+        // the theme atlas keeps only that theme's overrides; the common skin
+        // (`texture0`) has the rest of the sprites
+        std::fs::write(dir.join("ui/mobile/texture2/icons.xml"), r#"<TextureAtlas imagePath="icons.png" width="8" height="8"><sprite n="theme" x="0" y="0" w="4" h="4"/></TextureAtlas>"#).unwrap();
+        std::fs::write(dir.join("ui/mobile/texture2/icons.png"), Image::new(8, 8, [0, 255, 0, 255]).to_png().unwrap()).unwrap();
+        std::fs::write(dir.join("ui/mobile/texture0/icons.xml"), r#"<TextureAtlas imagePath="icons.png" width="8" height="8"><sprite n="theme" x="0" y="0" w="4" h="4"/><sprite n="common" x="4" y="0" w="4" h="4"/></TextureAtlas>"#).unwrap();
+        std::fs::write(dir.join("ui/mobile/texture0/icons.png"), Image::new(8, 8, [255, 0, 0, 255]).to_png().unwrap()).unwrap();
+        let mut m = ui();
+        let (xml, image, _) = m.atlas_sprite(&mut fs, "ui/mobile/texture2/icons.xml", "theme").unwrap();
+        assert_eq!((xml.as_str(), image.as_str()), ("ui/mobile/texture2/icons.xml", "ui/mobile/texture2/icons.png"), "the theme's own sprite wins");
+        let (xml, image, sub) = m.atlas_sprite(&mut fs, "ui/mobile/texture2/icons.xml", "common.png").unwrap();
+        assert_eq!((xml.as_str(), image.as_str()), ("ui/mobile/texture0/icons.xml", "ui/mobile/texture0/icons.png"), "a sprite the theme lacks comes from the common skin");
+        assert_eq!(sub, (4.0, 0.0, 4.0, 4.0));
+        assert!(m.atlas_sprite(&mut fs, "ui/mobile/texture2/icons.xml", "nowhere").is_none());
+        let hit = m.resolve_texture(&mut fs, &Texture { file: "ui/mobile/texture2/icons.xml".into(), uvname: "common".into(), ..Default::default() }).unwrap();
+        assert_eq!(hit, ("ui/mobile/texture0/icons.png".to_string(), Some((4.0, 0.0, 4.0, 4.0))));
+        // an atlas without a sprite name is blank, not the whole sheet
+        let blank = Texture { file: "ui/mobile/texture2/icons.xml".into(), ..Default::default() };
+        assert!(m.resolve_texture(&mut fs, &blank).is_none());
+        let explicit = Texture { file: "ui/mobile/texture2/icons.xml".into(), sub: Some((0.0, 0.0, 4.0, 4.0)), ..Default::default() };
+        assert_eq!(m.resolve_texture(&mut fs, &explicit).unwrap().1, Some((0.0, 0.0, 4.0, 4.0)), "explicit texels still draw");
+        // UV types (attribute names and the `setUvType` numbers)
+        assert_eq!(UvType::parse("mirroeu"), Some(UvType::MirrorU));
+        assert_eq!(UvType::parse("MIRROEV"), Some(UvType::MirrorV));
+        assert_eq!(UvType::parse("turn90"), Some(UvType::Turn90));
+        assert_eq!(UvType::parse("turn-180"), Some(UvType::Turn180));
+        assert_eq!(UvType::parse("turn270"), Some(UvType::Turn270));
+        assert_eq!(UvType::parse("4"), Some(UvType::MirrorU));
+        assert_eq!(UvType::parse("5"), Some(UvType::MirrorV));
+        assert_eq!(UvType::parse("2"), Some(UvType::Turn180));
+        assert_eq!(UvType::parse("bogus"), None);
+        // `<UVAnimation texrows texcols>`, `UVType` and `alphamode` on the element
+        let node = XmlNode::parse_str(r#"<Texture name="x" file="ui/mobile/effect/a.png" UVType="mirroeu" alphamode="add"><UVAnimation texrows="2" texcols="4"/></Texture>"#).unwrap();
+        let t = FrameManager::parse_texture(&node);
+        assert_eq!(t.anim, Some((2, 4)));
+        assert_eq!(t.uv_type, UvType::MirrorU);
+        assert!(t.additive);
+        // the frame grid is row-major over the sprite; nothing runs before
+        // `SetUVAnimation`
+        let sheet = IntRect::new(8, 8, 40, 16);
+        let tex = Texture { anim: Some((2, 4)), ..Default::default() };
+        let f = m.create_frame("Frame", "F", None, 100.0, 100.0, 0.0, 0.0);
+        let r = m.create_region(f, "FAnim", RegionKind::Texture(tex.clone()));
+        assert_eq!(m.uv_frame(r, &tex, sheet), IntRect::new(8, 8, 10, 8));
+        m.set_uv_animation(r, 60, true);
+        std::thread::sleep(std::time::Duration::from_millis(150));
+        let now = m.uv_frame(r, &tex, sheet);
+        assert!(now != IntRect::new(8, 8, 10, 8), "the running animation left its first frame: {now:?}");
+        assert!(now.w == 10 && now.h == 8, "frames keep the grid cell size: {now:?}");
+        m.stop_uv_animation(r);
+        assert_eq!(m.uv_frame(r, &tex, sheet), IntRect::new(8, 8, 10, 8));
+        // transforms on a 2x2 image: R G / B W
+        let mut img = Image::new(2, 2, [0, 0, 0, 0]);
+        img.set_pixel(0, 0, [255, 0, 0, 255]);
+        img.set_pixel(1, 0, [0, 255, 0, 255]);
+        img.set_pixel(0, 1, [0, 0, 255, 255]);
+        img.set_pixel(1, 1, [255, 255, 255, 255]);
+        let mut c = Canvas::new(2, 2);
+        let draw = |c: &mut Canvas, fx: bool, fy: bool, rot: u8| {
+            c.clear(Color::new(0.0, 0.0, 0.0, 0.0));
+            c.draw_image_xf(&img, IntRect::new(0, 0, 2, 2), IntRect::new(0, 0, 2, 2), 1.0, fx, fy, rot, None);
+            let p = c.rgba8();
+            [[p[0], p[1], p[2]], [p[4], p[5], p[6]], [p[8], p[9], p[10]], [p[12], p[13], p[14]]]
+        };
+        let red = [255u8, 0, 0];
+        let green = [0, 255, 0];
+        let blue = [0, 0, 255];
+        let white = [255, 255, 255];
+        assert_eq!(draw(&mut c, false, false, 0), [red, green, blue, white]);
+        assert_eq!(draw(&mut c, true, false, 0), [green, red, white, blue], "mirror U");
+        assert_eq!(draw(&mut c, false, true, 0), [blue, white, red, green], "mirror V");
+        assert_eq!(draw(&mut c, false, false, 1), [blue, red, white, green], "turn 90 clockwise");
+        assert_eq!(draw(&mut c, false, false, 2), [white, blue, green, red], "turn 180");
+        assert_eq!(draw(&mut c, false, false, 3), [green, white, red, blue], "turn 270");
+        // additive blending adds to what is already there
+        c.clear(Color::new(0.0, 0.0, 1.0, 1.0));
+        c.set_additive(true);
+        c.draw_image_xf(&img, IntRect::new(0, 0, 1, 1), IntRect::new(0, 0, 1, 1), 1.0, false, false, 0, None);
+        c.set_additive(false);
+        assert_eq!(&c.rgba8()[..4], &[255, 0, 255, 255]);
+        c.draw_image_xf(&img, IntRect::new(0, 0, 1, 1), IntRect::new(0, 0, 1, 1), 1.0, false, false, 0, None);
+        assert_eq!(&c.rgba8()[..4], &[255, 0, 0, 255], "back to normal blending");
         let _ = std::fs::remove_dir_all(&dir);
     }
 
