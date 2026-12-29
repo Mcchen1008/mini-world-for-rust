@@ -215,7 +215,7 @@ pub fn decode_ktx(bytes: &[u8]) -> Result<Image, String> {
 /// (the shipped blocks use the ETC2-style 4-bit "individual" colours):
 ///
 /// ```text
-/// bytes 0..2   : B, G, R — differential (bit 1 of byte 3): base1 = bits 3-7
+/// bytes 0..2   : R, G, B — differential (bit 1 of byte 3): base1 = bits 3-7
 ///                (5 bits), delta = bits 0-2 (signed 3 bits); individual:
 ///                colour1 = high nibble, colour2 = low nibble (4 bits)
 /// byte 3       : bit 0 flip, bit 1 diff, bits 2-4 table of subblock 2,
@@ -226,6 +226,13 @@ pub fn decode_ktx(bytes: &[u8]) -> Result<Image, String> {
 ///                0/1/2/3 → +a, +b, -a, -b of the table
 /// subblocks    : flip = 0 → left / right columns, flip = 1 → top / bottom rows
 /// ```
+///
+/// The channel order is R, G, B (byte 0 = red). The reference decoder used to
+/// derive the layout (`texture2ddecoder`) returns its pixels as BGR, which
+/// was read as RGB: every UI atlas came out with red and blue exchanged
+/// (yellow buttons cyan, the Weibo icon blue, the QQ icon orange) and the
+/// whole UI had a blue cast. The shipped brand icons (`fx_wb`, `fx_qq`,
+/// `fx_fb`, `fx_qqkj`) are checked against their real colours in the tests.
 pub fn decode_etc1(data: &[u8], w: u32, h: u32) -> Image {
     const MODIFIERS: [[i32; 4]; 8] = [[2, 8, -2, -8], [5, 17, -5, -17], [9, 29, -9, -29], [13, 42, -13, -42], [18, 60, -18, -60], [24, 80, -24, -80], [33, 106, -33, -106], [47, 183, -47, -183]];
     let (bw, bh) = (((w + 3) / 4) as usize, ((h + 3) / 4) as usize);
@@ -244,7 +251,7 @@ pub fn decode_etc1(data: &[u8], w: u32, h: u32) -> Image {
             if diff {
                 let mut base1 = [0i32; 3];
                 let mut base2 = [0i32; 3];
-                for (ch, byte) in (0..3).zip([blk[2], blk[1], blk[0]]) {
+                for (ch, byte) in (0..3).zip([blk[0], blk[1], blk[2]]) {
                     let b1 = (byte >> 3) as i32;
                     base1[ch] = expand5(b1);
                     base2[ch] = expand5((b1 + signed3((byte & 7) as i32)).clamp(0, 31));
@@ -252,7 +259,7 @@ pub fn decode_etc1(data: &[u8], w: u32, h: u32) -> Image {
                 c1 = base1;
                 c2 = base2;
             } else {
-                for (ch, byte) in (0..3).zip([blk[2], blk[1], blk[0]]) {
+                for (ch, byte) in (0..3).zip([blk[0], blk[1], blk[2]]) {
                     c1[ch] = (byte >> 4) as i32 * 17;
                     c2[ch] = (byte & 15) as i32 * 17;
                 }
@@ -606,16 +613,17 @@ mod tests {
     }
 
     /// One real block of `battlepass.ktx` (block 104, 1; individual colours,
-    /// flip, tables 6 / 3) and the pixels the reference decoder produces for it.
+    /// flip, tables 6 / 3) and the pixels the reference decoder produces for it
+    /// (the reference prints BGR; the values here are RGB).
     #[test]
     fn etc1_block_matches_reference() {
         let blk = [0x8f, 0x49, 0x26, 0xcd, 0xdd, 0x91, 0x5d, 0x15];
         let img = decode_etc1(&blk, 4, 4);
         let expect = [
-            [[0, 0, 30], [0, 0, 30], [0, 0, 30], [0, 0, 30]],
-            [[67, 101, 169], [67, 101, 169], [67, 101, 169], [67, 101, 169]],
-            [[144, 195, 255], [115, 166, 255], [60, 111, 213], [60, 111, 213]],
-            [[115, 166, 255], [89, 140, 242], [60, 111, 213], [89, 140, 242]],
+            [[30, 0, 0], [30, 0, 0], [30, 0, 0], [30, 0, 0]],
+            [[169, 101, 67], [169, 101, 67], [169, 101, 67], [169, 101, 67]],
+            [[255, 195, 144], [255, 166, 115], [213, 111, 60], [213, 111, 60]],
+            [[255, 166, 115], [242, 140, 89], [213, 111, 60], [242, 140, 89]],
         ];
         for y in 0..4 {
             for x in 0..4 {
@@ -626,14 +634,54 @@ mod tests {
         }
     }
 
-    /// Whole shipped atlases (0.53.15: ETC1 KTX behind the `d8` obfuscation)
-    /// must decode to exactly what the reference decoder (`texture2ddecoder
-    /// decode_etc1`) produces; the hashes are FNV-1a over the RGBA output.
+    /// The share icons of `common.xml` are brand marks whose colours are
+    /// known (and shipped as PNG in the 0.30.0 pack): Weibo red, QQ blue,
+    /// WeChat green, QQ空间 orange. With the channels exchanged the whole UI
+    /// turned blue (yellow buttons cyan), so these guard the channel order.
     #[test]
-    fn etc1_atlases_match_reference() {
+    fn etc1_brand_icons_keep_their_colours() {
+        let mut fs = FileSystem::new(std::path::PathBuf::from("assets"), std::path::PathBuf::from("data"));
+        let color = decode_ktx(&fs.open("ui/mobile/texture0/common.ktx").unwrap().read_all()).unwrap();
+        let alpha = common_alpha(&mut fs);
+        // mean RGB of the opaque pixels of a sprite rectangle
+        let mean = |x0: u32, y0: u32, w: u32, h: u32| -> [u64; 3] {
+            let (mut sum, mut n) = ([0u64; 3], 0u64);
+            for y in y0..y0 + h {
+                for x in x0..x0 + w {
+                    if alpha.pixel(x, y)[0] > 200 {
+                        let p = color.pixel(x, y);
+                        for ch in 0..3 {
+                            sum[ch] += p[ch] as u64;
+                        }
+                        n += 1;
+                    }
+                }
+            }
+            sum.iter_mut().for_each(|s| *s /= n.max(1));
+            sum
+        };
+        let (r, g, b) = (0usize, 1usize, 2usize);
+        let weibo = mean(222, 464, 76, 76);
+        assert!(weibo[r] > weibo[b] + 60, "Weibo is red, got {weibo:?}");
+        let qq = mean(295, 549, 76, 76);
+        assert!(qq[b] > qq[r] + 40, "QQ is blue, got {qq:?}");
+        let wechat = mean(945, 527, 76, 76);
+        assert!(wechat[g] > wechat[r] + 40 && wechat[g] > wechat[b] + 20, "WeChat is green, got {wechat:?}");
+        let qzone = mean(397, 534, 76, 76);
+        assert!(qzone[r] > qzone[b] + 60, "QQ空间 is orange, got {qzone:?}");
+    }
+
+    fn common_alpha(fs: &mut FileSystem) -> Image {
+        decode_ktx(&fs.open("ui/mobile/texture0/common_alpha.ktx").unwrap().read_all()).unwrap()
+    }
+
+    /// Whole shipped atlases (0.53.15: ETC1 KTX behind the `d8` obfuscation)
+    /// decode to fixed images; the hashes are FNV-1a over the RGBA output.
+    #[test]
+    fn etc1_atlases_decode_stably() {
         let cases = [
-            ("ui/mobile/texture0/battlepass.ktx", 512, 512, 0x919d_b553_a4a0_8149u64),
-            ("ui/mobile/texture2/common.ktx", 1024, 1024, 0x85b9_9d65_bf4e_3e27u64),
+            ("ui/mobile/texture0/battlepass.ktx", 512, 512, 0xdf56_8cd2_5bb6_3125_u64),
+            ("ui/mobile/texture2/common.ktx", 1024, 1024, 0x11f7_4128_1351_8193_u64),
             ("ui/mobile/texture2/common_alpha.ktx", 1024, 1024, 0xaa26_6b40_9723_56d2u64),
         ];
         let mut fs = FileSystem::new(std::path::PathBuf::from("assets"), std::path::PathBuf::from("data"));
@@ -641,6 +689,7 @@ mod tests {
             let data = fs.open(name).unwrap().read_all();
             let img = decode_ktx(&data).unwrap_or_else(|e| panic!("{name}: {e}"));
             assert_eq!((img.width, img.height), (w, h), "{name}");
+            println!("{name}: {:#x}", fnv1a(&img.rgba));
             assert_eq!(fnv1a(&img.rgba), hash, "{name}");
         }
     }
