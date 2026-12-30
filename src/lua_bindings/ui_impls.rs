@@ -375,6 +375,16 @@ fn root(lua: &Lua, e: &mut Engine, this: Option<u64>, m: &str, a: &Args) -> Out 
         | "SetUVAnimation" | "StopUVAnim" | "setUvType" | "SetUvType"
             if this.is_some() =>
         {
+            // a frame without a texture region keeps the rotation itself
+            // (`Button:SetAngle` on a frame whose textures are child frames),
+            // `GetAngle` reads it back through `more_impls`
+            if m == "SetAngle" {
+                if let Some(f) = frame_of(e, this) {
+                    if let Some(x) = e.ui.frame_mut(f) {
+                        x.angle = a.f32(0);
+                    }
+                }
+            }
             Ok(Some(Vec::new()))
         }
         _ => Ok(None),

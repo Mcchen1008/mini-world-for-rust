@@ -302,6 +302,12 @@ pub struct Engine {
     pub h_player: u64,
     pub h_backpack: u64,
     pub h_player_attrib: u64,
+    /// `ClientMgr:WriteMemFile` / `ReadMemFile` store.
+    pub mem_files: HashMap<String, Vec<u8>>,
+    /// Client flags without a dedicated manager (see [`MiscState`]).
+    pub misc: MiscState,
+    /// Name of the effect last requested with `playEffect` (per target).
+    pub effects: Vec<(u64, String)>,
     pub h_camera_config: u64,
 }
 
@@ -418,6 +424,9 @@ impl Engine {
             h_backpack,
             h_player_attrib,
             h_camera_config,
+            mem_files: HashMap::new(),
+            misc: MiscState::default(),
+            effects: Vec::new(),
             root,
         }
     }
@@ -1067,6 +1076,33 @@ impl Engine {
             self.stats.stub_members
         )
     }
+}
+
+/// Client-side flags the scripts set through `ClientMgr` / `ClientCurGame`
+/// that have no dedicated manager.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct MiscState {
+    pub in_setting: bool,
+    pub in_modify_key: bool,
+    pub operate_ui_shown: bool,
+    pub click_effect_enabled: bool,
+    pub minimap_render_mode: i32,
+    pub ar_mode: bool,
+    pub share_enabled: bool,
+    pub starting_room: bool,
+    pub is_sdk_to_start_game: bool,
+    pub game_hotkey: i32,
+    pub clipboard: String,
+    pub nick_modify_cost: i32,
+    pub already_buy: std::collections::HashMap<String, i32>,
+    pub select_role_index: i32,
+    pub click_pos: (f32, f32),
+    pub download_stop: bool,
+    pub pay_extend: String,
+    pub statistics: Vec<String>,
+    /// `LuaInterface.io_open` handles: (text, read position).
+    pub io_files: HashMap<i64, (String, usize)>,
+    pub io_next: i64,
 }
 
 /// Public re-export of the camera node type for `RecordPkgManager` consumers.

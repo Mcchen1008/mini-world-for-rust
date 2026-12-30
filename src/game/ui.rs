@@ -417,6 +417,22 @@ pub struct ListState {
     pub pending: Vec<usize>,
 }
 
+/// Parameters the scripts set on a `<ModelView>` frame (3D actor preview).
+/// The preview itself is not rendered offline; the values are kept so that
+/// every `ModelView` member has a state to read back.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct ModelViewParams {
+    pub actor_pos: (f32, f32, f32),
+    pub look_at: (f32, f32, f32),
+    pub camera_pos: (f32, f32, f32),
+    pub width_fov: f32,
+    pub rotate_angle: f32,
+    pub scale: (f32, f32, f32),
+    pub anim: String,
+    pub effects: Vec<String>,
+    pub attached: Vec<u64>,
+}
+
 #[derive(Clone, Debug)]
 pub struct UiFrame {
     pub id: FrameId,
@@ -487,6 +503,12 @@ pub struct UiFrame {
     /// `setSlidingX`).
     pub sliding_x: bool,
     pub sliding_y: bool,
+    /// `<ModelView>` parameters (see [`ModelViewParams`]).
+    pub model: ModelViewParams,
+    /// `LineFrame` lines (`AddLine` / `clearLine`).
+    pub lines: Vec<(f32, f32, f32, f32, u32)>,
+    /// `Button:SetAngle` — rotation of the whole frame (degrees).
+    pub angle: f32,
 }
 
 impl UiFrame {
@@ -548,6 +570,9 @@ impl UiFrame {
             slide_plane: (0.0, 0.0),
             sliding_x: false,
             sliding_y: false,
+            model: ModelViewParams::default(),
+            lines: Vec::new(),
+            angle: 0.0,
         }
     }
     pub fn is_edit_box(&self) -> bool {

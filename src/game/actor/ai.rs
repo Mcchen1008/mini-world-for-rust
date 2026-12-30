@@ -66,11 +66,51 @@ pub struct AiState {
     pub forced: Option<AiTask>,
     /// Whether AI processing is enabled for the actor.
     pub enabled: bool,
+    /// Script-issued AI tasks (`addAiTask*`) in issue order; the behaviour
+    /// of each task is not simulated, the record keeps the state readable.
+    pub tasks: Vec<String>,
+    /// Mob state the scripts set through `ClientMob`.
+    pub mob: MobState,
+}
+
+/// `ClientMob` state set from Lua.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct MobState {
+    pub tamed: bool,
+    pub tamed_owner: i64,
+    pub adult: bool,
+    pub angry: bool,
+    pub sheared: bool,
+    pub panic: bool,
+    pub sitting: bool,
+    pub topple_over: bool,
+    pub growing_age: i32,
+    pub oxygen_need: bool,
+    pub oxygen: i32,
+    pub color: i32,
+    pub collar_color: i32,
+    pub milking_times: i32,
+    pub cur_tool: i32,
+    pub cur_tool_duration: i32,
+    pub interact_num: i32,
+    pub fire_immune: bool,
+    pub can_pick_up_loot: bool,
+    pub can_ride: bool,
+    pub ai_active: bool,
+    pub persistence: bool,
+    pub time_since_ignited: i32,
+    pub avoid_water: bool,
+    pub avoid_sun: bool,
+    pub avoid_cloud: bool,
+    pub path_hidden: bool,
+    pub sun_hurt: bool,
+    pub invulnerable_prob: f32,
+    pub team: i32,
 }
 
 impl Default for AiState {
     fn default() -> Self {
-        AiState { task: AiTask::Idle, timer: 20, home: Vec3::splat(0.0), dest: None, cooldown: 0, forced: None, enabled: true }
+        AiState { task: AiTask::Idle, timer: 20, home: Vec3::splat(0.0), dest: None, cooldown: 0, forced: None, enabled: true, tasks: Vec::new(), mob: MobState::default() }
     }
 }
 

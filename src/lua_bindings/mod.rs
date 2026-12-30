@@ -15,6 +15,7 @@
 
 pub mod catalog;
 mod game_impls;
+mod more_impls;
 mod system_impls;
 mod ui_impls;
 pub mod values;
@@ -398,7 +399,27 @@ pub fn resolve(lua: &mlua::Lua, class: &str, key: &str, this: Option<Value>, met
         // `tolua_array` members (`GameRuleDef.OptionID`) are indexed as
         // tables; this build carries no rule options, so the table is empty
         Some((_, _, MemberKind::Array)) => Ok(Value::Table(lua.create_table()?)),
-        None => Ok(Value::Nil),
+        None => {
+            // csv columns the catalog trace did not record (`BookSeriesDef.RewardNum`,
+            // `TaskDef.RewardID`): a def row answers with the column of its table
+            if let Some((table, id)) = def_row_of(lua, this.as_ref(), key) {
+                let mut e = script_vm::engine(lua)?;
+                return def_var(lua, &mut e, table, id, key);
+            }
+            Ok(Value::Nil)
+        }
+    }
+}
+
+/// The csv table and row of a `*Def` object handle, when the table carries a
+/// column named `like` — used for members the catalog trace missed.
+fn def_row_of(lua: &mlua::Lua, this: Option<&Value>, key: &str) -> Option<(&'static str, i32)> {
+    let h = this.and_then(ScriptVm::take_handle)?;
+    let cell = script_vm::engine_cell(lua).ok()?;
+    let e = cell.borrow();
+    match e.object(h) {
+        Some(Object::DefRow { table, id }) if e.defs.table(*table).is_some_and(|t| t.column(key).is_some()) => Some((*table, *id)),
+        _ => None,
     }
 }
 
@@ -572,6 +593,9 @@ fn call_native(lua: &mlua::Lua, e: &mut Engine, module: &str, member: &str, this
         outcome = ui_impls::call(lua, e, module, member, this, args);
     }
     if outcome.is_ok_and_none() {
+        outcome = more_impls::call(lua, e, module, member, this, args);
+    }
+    if outcome.is_ok_and_none() {
         e.stub(module, member, args.len());
     }
     outcome
@@ -592,7 +616,7 @@ fn construct_object(e: &mut Engine, class: &str, args: &Args) -> Option<Object> 
         "Ogre::Vector3" => Some(Object::Vec3(crate::ogre::math::Vec3::new(args.f32(0), args.f32(1), args.f32(2)))),
         "Ogre::ColourValue" | "LuaColorRGBA" => Some(Object::Colour(values::colour_arg(args, 0))),
         "ScriptIntArray" => Some(Object::IntArray(Vec::new())),
-        "tagRect_ToLua" => Some(Object::Class("tagRect_ToLua")),
+        "tagRect_ToLua" => Some(Object::Rect { left: 0.0, top: 0.0, right: 0.0, bottom: 0.0 }),
         "CameraNodeLua" => {
             let idx = e.record.camera_nodes.len();
             e.record.camera_nodes.push(crate::game::camera::CameraNode::default());
@@ -630,6 +654,9 @@ pub fn var_get(lua: &mlua::Lua, class: &str, member: &str, this: Option<Value>) 
     }
     if outcome.is_ok_and_none() {
         outcome = ui_impls::var_get(lua, &mut e, class, member, this_ref);
+    }
+    if outcome.is_ok_and_none() {
+        outcome = more_impls::var_get(lua, &mut e, class, member, this_ref);
     }
     match outcome {
         Ok(Some(v)) => Ok(v),
@@ -707,4 +734,124 @@ pub fn def_var(lua: &mlua::Lua, e: &mut Engine, table: &'static str, id: i32, co
         Value::String(lua.create_string(raw.as_bytes())?)
     };
     Ok(value)
+}
+
+#[cfg(test)]
+mod probe {
+    //! Coverage probe of the binding layer: calls every catalog member once
+    //! on a throwaway engine and lists the ones that fall through to
+    //! `Engine::stub`. `cargo test --release --lib probe -- --ignored --nocapture`
+    use super::*;
+    use crate::ogre::engine::{Engine, Object};
+    use crate::ogre::script_vm::{EngineCell, ScriptVm};
+    #[test]
+    #[ignore]
+    fn list_unimplemented_members() {
+        use crate::game::ui::RegionKind;
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets");
+        let data = std::env::temp_dir().join(format!("mw-probe-{}", std::process::id()));
+        let cell: EngineCell = std::rc::Rc::new(std::cell::RefCell::new(Engine::new(&assets, &data, true, true)));
+        let mut vm = ScriptVm::new().unwrap();
+        install(&mut vm, cell.clone()).unwrap();
+        let lua = &vm.lua;
+        let mut e = cell.borrow_mut();
+        let reg = Registry::get();
+        let mut classes: Vec<&'static str> = reg.modules.keys().copied().collect();
+        classes.sort();
+        let empty = Args::new(MultiValue::new());
+        let mut missing: Vec<String> = Vec::new();
+        let mut total = 0usize;
+        for class in classes {
+            if class == "(root)" {
+                continue;
+            }
+            // frame kinds are probed on a frame of that kind, the other
+            // frame-derived classes on a plain frame, regions on a region
+            // handle, data classes (`WorldDesc`, `BuddyInfo`, …) on a record
+            // table — the dispatcher needs the matching handle type
+            let this: Value = match class {
+                "World" => handle_value(lua, e.h_world).unwrap(),
+                "PlayerControl" => handle_value(lua, e.h_player).unwrap(),
+                "BackPack" => handle_value(lua, e.h_backpack).unwrap(),
+                "Ogre::Vector3" => handle_value(lua, e.alloc(class, Object::Vec3(crate::ogre::math::Vec3::new(0.0, 0.0, 0.0)))).unwrap(),
+                "Ogre::ColourValue" | "LuaColorRGBA" => handle_value(lua, e.alloc(class, Object::Colour(crate::ogre::math::Color::WHITE))).unwrap(),
+                "ScriptIntArray" => handle_value(lua, e.alloc(class, Object::IntArray(Vec::new()))).unwrap(),
+                "FontString" | "Texture" => {
+                    let owner = e.ui.create_frame("Frame", "ProbeOwner", None, 10.0, 10.0, 0.0, 0.0);
+                    let kind = if class == "Texture" { RegionKind::Texture(Default::default()) } else { RegionKind::FontString(Default::default()) };
+                    let r = e.ui.create_region(owner, "probe", kind);
+                    handle_value(lua, Engine::region_handle(r)).unwrap()
+                }
+                "HollowShade" | "DrawLineFrame" | "DoubleSlider" | "SlidingScaleFrame" | "RichText" | "CustomView" | "ModelView" | "FontInstance" | "ModelAngle" => {
+                    let f = e.ui.create_frame("Frame", "Probe", None, 10.0, 10.0, 0.0, 0.0);
+                    handle_value(lua, Engine::frame_handle(f)).unwrap()
+                }
+                _ if Engine::UI_FRAME_KINDS.contains(&class) => {
+                    let f = e.ui.create_frame(class, "Probe", None, 10.0, 10.0, 0.0, 0.0);
+                    handle_value(lua, Engine::frame_handle(f)).unwrap()
+                }
+                "LayoutFrame" | "UIObject" | "ListBox" | "IconBar" | "LineFrame" | "LineShape" => {
+                    let f = e.ui.create_frame("Frame", "Probe", None, 10.0, 10.0, 0.0, 0.0);
+                    handle_value(lua, Engine::frame_handle(f)).unwrap()
+                }
+                // actor classes are probed on a real spawned actor
+                _ if matches!(class, "ClientMob" | "ActorLiving" | "ClientActor" | "ActorAttrib" | "LivingAttrib" | "MobAttrib" | "PlayerAttrib" | "ActorHorse" | "ActorGiant" | "ActorHalfGiant" | "ActorBoss" | "ActorBuff" | "ActorContainerMob" | "ActorLocoMotion" | "ActorTrader" | "ActorVision" | "ClientPlayer" | "ActorBall" | "ActorBoat" | "ActorRocket" | "ActorTrainCar" | "ActorRiverLantern") => {
+                    let eng = &mut *e;
+                    let pos = crate::ogre::math::block_center(eng.world.chunk_proper_spawn_pos(0, 0, &eng.defs));
+                    let id = eng.actors.spawn_monster(1000, "probe", pos, &eng.defs);
+                    handle_value(lua, eng.alloc(class, Object::Actor(id))).unwrap()
+                }
+                _ if Registry::is_record_class(class) => Value::Table(new_record(lua, class).unwrap()),
+                "BackPackGrid" => handle_value(lua, e.alloc(class, Object::Grid(0))).unwrap(),
+                "WorldStorageBox" | "WorldContainer" | "ClientWorldContainer" | "BaseContainer" | "PackContainer" | "WorldStorageBoxPassword" => handle_value(lua, e.alloc(class, Object::Container(crate::ogre::math::IVec3::new(0, 0, 0)))).unwrap(),
+                "LuaWebSocket" => handle_value(lua, e.alloc(class, Object::WebSocket(0))).unwrap(),
+                _ => handle_value(lua, e.alloc(class, Object::Class(class))).unwrap(),
+            };
+            for m in reg.modules[class].iter() {
+                for (name, kind) in m.members() {
+                    if name == "new" || name == "new_local" {
+                        continue;
+                    }
+                    total += 1;
+                    let before = e.stub_counts.len();
+                    let owner = reg.lookup(class, name).map(|(m, _, _)| m.path).unwrap_or(class);
+                    let key = (owner.to_string(), name.to_string());
+                    let had = e.stub_counts.get(&key).copied();
+                    let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| match kind {
+                        MemberKind::Method => call_native(lua, &mut *e, owner, name, Some(&this), &empty).map(|_| ()),
+                        MemberKind::Var => var_get(lua, owner, name, Some(this.clone())).map(|_| ()),
+                        _ => Ok(()),
+                    }));
+                    let hit = match kind {
+                        MemberKind::Method | MemberKind::Var => e.stub_counts.get(&key).copied().unwrap_or(0) > had.unwrap_or(0) || (e.stub_counts.len() > before && e.stub_counts.contains_key(&key) && had.is_none()),
+                        _ => false,
+                    };
+                    if hit || r.is_err() {
+                        let why = if hit { "" } else { " (error)" };
+                        missing.push(format!("{}.{}{}", class, name, why));
+                    }
+                }
+            }
+        }
+        // root functions
+        for m in ALL_CLIENT.iter().chain(ALL_UI.iter()).filter(|m| m.path.is_empty()) {
+            for (name, kind) in m.members() {
+                if kind == MemberKind::Method {
+                    total += 1;
+                    let key = ("".to_string(), name.to_string());
+                    let had = e.stub_counts.get(&key).copied();
+                    let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| call_native(lua, &mut *e, "", name, None, &empty).map(|_| ())));
+                    let hit = e.stub_counts.get(&key).copied().unwrap_or(0) > had.unwrap_or(0);
+                    if hit || r.is_err() {
+                        missing.push(format!("(root).{}{}", name, if hit { "" } else { " (error)" }));
+                    }
+                }
+            }
+        }
+        println!("PROBE total={} missing={}", total, missing.len());
+        for m in &missing {
+            println!("PROBE-MISSING {}", m);
+        }
+        let _ = std::fs::remove_dir_all(&data);
+    }
 }

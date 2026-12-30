@@ -25,7 +25,7 @@ miniworld-engine/
     │                       net/  (HTTP/1.1、RFC 6455 WebSocket、UDP、protobuf 线格式的传输层)
     ├── game/               游戏层  def / world / actor / player / item / event / game / manager
     │                       camera / ui / net / account / permits / record / snapshot
-    ├── lua_bindings/       tolua++ 绑定  catalog / mod / values / game_impls / system_impls / ui_impls
+    ├── lua_bindings/       tolua++ 绑定  catalog / mod / values / game_impls / system_impls / ui_impls / more_impls
     ├── platform/           宿主    headless / desktop
     └── util/               text(GBK) / md5 / base64 / xxtea / rng
 ```
@@ -113,7 +113,7 @@ LuaJIT 按原版带有 FFI 库（自带脚本的 `debugger.lua` 启动时 `requi
 ### 可以完整跑通的用户流程（0.53.15 资源）
 
 启动 → 欢迎页 → 登录 → 大厅 → 存档页 → 创建世界 → 进入世界 → 背包 / 创造物品列表 → 自动存档，
-全程 **0 个启动错误、0 个 Lua 错误**（1280x720）：
+全程 **0 个启动错误、0 个 Lua 错误、0 个未实现的原生调用**（1280x720；2026-12-30 起，见"Lua API 补全"）：
 
 ```
 miniworld --frames 420 \
@@ -317,6 +317,55 @@ UI 图集精灵按"主题目录 → 公共皮肤 `texture0`"回退解析（见�
   都成了白色（616/617 处调用都是 0–255 写法）：选择游戏模式页的"冒险模式 / 创造模式"看不见。现在大于 1
   的分量按 0–255 换算，0..1 的浮点仍按原样。
 
+### Lua API 补全（2026-12-30，按目录逐成员核对）
+
+用新增的覆盖探针（`cargo test --release --lib probe -- --ignored --nocapture`，对目录里的每个成员在一次性引擎上
+调用一次，列出落到 `Engine::stub` 的成员）核对整个 tolua++ 目录，再与 1,322 个脚本的调用交叉比对
+（`tools/lua_api_coverage.py`），把脚本会调用的成员补齐：
+
+* **覆盖面**：目录共 5,041 个成员（不含构造函数）。补全前 1,465 个没有实现，其中 **928 个被脚本调用**；
+  补全后分别是 532 个和 89 个——剩余的几乎全是探针的假象（没有接收者的 `SetTextColor` 等根函数、在怪物句柄上
+  探测的 `ClientPlayer` 成员、以及在没有数据时本来就该返回 nil 的 getter：空的 `ListViewFrame`、没有节点的
+  `RecordPkgManager`、未打开的容器、未连接的 `LuaWebSocket`）。README 流程（登录 → 大厅 → 创建世界 → 进世界 → 背包）
+  结束时的 `stubs:` 从 **35 个成员 / 107 次调用**降到 **0**；大厅 47 个面板按钮与游戏内 20 个按钮的处理函数
+  （`tools/ui_stress_run.py`）全部 **0 个 Lua 错误、0 个桩**。
+* **新增 `src/lua_bindings/more_impls.rs`**（第四组分发，在前三组之后、桩之前）：
+  * `<ModelView>` 预览控件的方法（`setActorPosition`、`setCameraLookAt`、`setCameraWidthFov`、`setRotateAngle`、
+    `attachUIModelView`、`playActorAnim`、`addBackgroundEffect`…）：参数保存在 frame 上（`UiFrame::model`），
+    预览本身仍不渲染。
+  * `ClientMob` 的 100 多个 `addAiTask*` / `addAI*`：记录在 `ai::AiState::tasks` 上（可读回），**任务行为本身没有模拟**；
+    驯服、年龄、颜色、项圈、奶量、氧气、着火时间、免火、可骑乘等状态在 `ai::MobState`；`ActorHorse` / `ActorGiant` /
+    `ActorHalfGiant` / `ActorBall` / `ActorBoat` / `ActorRocket` / `ActorTrainCar` / `ActorRiverLantern` 的成员。
+  * `ModEditorManager` 的 `getXxxDefById` / `getXxxKey` 直接查已加载的 `csvdef` 表；编辑器的 `add*` / `copy*` /
+    `request*` 在离线下一律拒绝（返回 false / nil / 0）。`ModManager`、`CustomModelMgr` 同理。
+  * `ClientManager` 的统计（`statistics*`、`sendStatistics`…记录在 `Engine::misc.statistics`，不发送）、SDK 调用
+    （无 SDK，记日志的空操作）、`playSound2D` / `playStoreSound2D`（真正播放）、`gameExit`、`clickCopy`、
+    `WriteMemFile` / `ReadMemFile`、`GetPCDesktopDir` 等。
+  * `ClientAccountMgr`：`findWorldDesc` 返回账号自己世界的描述（含 `realowneruin` / `owneruin` / `gameLabel` 等
+    字段），房间、粉丝、评论、备份、下载等服务器请求走离线应答；`AccountData:getVipInfo` 返回 `VipInfo` 记录
+    （`vipLevel` / `vipType` / `vipExp`）。
+  * `ClientPlayer` / `PlayerControl` 的背包操作（`moveItem`、`swapItem`、`discardItem`、`mergeItem`、`revive`、
+    `getPointToScreen`、`closeContainer`、`showUI`…）；`BackPack:updateCraftContainer` 按配方填入合成格并返回材料种类数
+    （合成界面此前因返回 nil 报错）。
+  * `SurviveGame` / `ClientGame` / `MainMenuStage`：`getPlayerByUin`、`getPlayerBriefInfo`、`addmob`、`changePlayerTeam`、
+    `getGameStage`、`setInSetting`…；`GameEventQue:postGasTimer` / `postCurPlayerNum` / `postGameResume` 投递对应事件；
+    `CutScenesMgr:spawnNoAIMob`、`LuaInterface:dofile` / `io_open` / `io_line` / `io_close`、`RecordPkgManager` 的角色与
+    声音节点、`DebugDataMgr:getCameraInfo`、`WorldManager:resetRandSeed` 等。
+  * UI：`Slider` / `ScrollFrame:SetValueStep`、`SlidingFrame:resetOffsetPos` 与可移动距离、`Frame:SetBlendAlpha`、
+    `Button:SetAngle` / `GetAngle`（整块控件的旋转角保存在 `UiFrame::angle`）、`SetChecked`、`ClearPushState`、
+    `LayoutFrame:resizeRect` / `SetHeightEx`、`ScrollDown` 等滚动、`FrameManager:BringFrameAboveFrame`、
+    `UpdateLayout`、`SetDispPos` / `GetStartDispPos`、`LineFrame:AddLine` / `clearLine`。
+* **目录补漏**（原二进制的跟踪没有记录到）：`ClientGame:getMainPlayer` / `getMainPlayerAttrib`（基类的虚成员，
+  脚本在大厅里就对 `ClientCurGame` 调用）、UI 根的 `UpdateLayout` / `UIStartDrag` / `UIEndDrag`。
+* **`*Def` 行对象的列回退**：目录只记录了跟踪到的列，脚本却会读其它列（`BookSeriesDef.RewardNum`，图鉴界面此前
+  因 nil 报错）。现在目录里找不到的成员，如果该 def 表里有同名列，就按列返回。
+* **顺带修正**：`CurMainPlayer:getBody()` 在有模型时返回 `ActorBody` 对象、没有模型时返回 nil（原来一律返回字符串，
+  脚本随后对它调方法会出错）；`ClientActor` 的飞行 / 潜行 / 坐下状态对主玩家句柄（`Object::Player`、
+  `MainPlayerAttrib`）同样生效；`tagRect_ToLua:new_local()` 现在分配真正的矩形对象（`m_nLeft` 等属性可读写）。
+* **验证工具**：`tools/api_exercise.lua`（进世界后用真实参数逐组调用新绑定，`--lua-at 300:"$(cat tools/api_exercise.lua)"`
+  返回 `api-exercise: all ok`）、`tools/ui_stress_run.py`（按名字依次调用界面处理函数并统计错误与桩）、
+  `tools/lua_api_coverage.py`（探针结果与脚本调用交叉比对）。单元测试 161 个通过（探针测试默认 ignored）。
+
 ### 贴图渲染阶段修掉的问题（2026-12-28）
 
 * **地表装饰密度**：`Decoration` 的注释写明"每区块尝试次数 = 列值 / 100"，但代码直接把列值当尝试次数，
@@ -353,14 +402,15 @@ UI 图集精灵按"主题目录 → 公共皮肤 `texture0`"回退解析（见�
 * 启动顺序与原版一致：`luascript/script.toc` → `__init__(sec, msec)` → `ui/mobile/game_start.toc`
   → `ui/mobile/game_main.toc`（大厅与游戏 HUD 的界面定义）→ `ClientMgr:gotoGame("MainMenuStage")`。
 * 登录界面渲染：JPEG 背景、图集与 PNG 图标、GBK/UTF-8 中文文本、PC 与手机两种布局。
-* 159 个单元测试通过（`cargo test --release --lib`）：CSV/定义表、事件队列、世界生成、区块解码、物理、UI 布局/事件（含原版布局方言：
+* 161 个单元测试通过（`cargo test --release --lib`，另有 2 个默认 ignored 的测试：离屏渲染自检与覆盖探针）：CSV/定义表、事件队列、世界生成、区块解码、物理、UI 布局/事件（含原版布局方言：
   标签上的尺寸属性、`id` 即 client id、无锚点容器、九宫格）、
   脚本 VM、文件系统（资源解密的真实样本向量、贴图目录回退）、渲染、字体、xxtea/md5、
   **Vorbis 解码（按钮音 + 主题曲）**、**ETC1 解码（单块向量、品牌图标颜色、三张完整图集的哈希）** 等。
 
 ## 已实现 / 未实现（如实说明）
 
-**已实现**：`Ogre` 核心层的全部基础服务；游戏层的数据表（`csvdef`，含 GBK 表）、事件队列（`GE_*` 全部事件 id 与 body 结构）、世界/区块（生成、序列化格式、地形/矿物/生物群系）、体素物理、玩家与背包、录像/快照、账号/权限/伙伴管理器、完整的 UI 框架（Frame/Button/EditBox/Slider/ScrollFrame/FontString/Texture，锚点布局、事件、`$parent` 命名、模板、OnLoad/OnShow/OnEvent 处理器）、LuaJIT 宿主（包加载器、`.toc`、UI 处理器、线程池钩子、指令预算看门狗、`io`/`os` 经引擎文件系统）以及绑定目录里 **311 个模块 + 2 个根**（约 2,900 个方法、1,500 个变量、820 个常量）的全部名字解析。
+**已实现**：`Ogre` 核心层的全部基础服务；游戏层的数据表（`csvdef`，含 GBK 表）、事件队列（`GE_*` 全部事件 id 与 body 结构）、世界/区块（生成、序列化格式、地形/矿物/生物群系）、体素物理、玩家与背包、录像/快照、账号/权限/伙伴管理器、完整的 UI 框架（Frame/Button/EditBox/Slider/ScrollFrame/FontString/Texture，锚点布局、事件、`$parent` 命名、模板、OnLoad/OnShow/OnEvent 处理器）、LuaJIT 宿主（包加载器、`.toc`、UI 处理器、线程池钩子、指令预算看门狗、`io`/`os` 经引擎文件系统）以及绑定目录里 **311 个模块 + 2 个根**（约 2,900 个方法、1,500 个变量、820 个常量）的全部名字解析；
+其中脚本会调用的成员除 89 个（见"Lua API 补全"，均为无接收者 / 无数据时的探针假象）外都有实现。
 
 **未实现或替代实现**（调用时按成员记入 `stubs:`，返回 nil，不中断脚本）：
 
@@ -379,7 +429,8 @@ UI 图集精灵按"主题目录 → 公共皮肤 `texture0`"回退解析（见�
 见 `ogre::resource::decode_etc1`——此前按参考实现 `texture2ddecoder` 的 BGR 输出反推成了 B, G, R，整个 UI 红蓝互换）；
 XML 里写的 `x.png` 不存在时自动改读同名的 `x.ktx`，`ui/mobile/textureN/` 各画质目录之间也互相回退。
 WEBP / PVR / DDS 仍显示为品红占位图。
-* **目录的完整性**：目录由原二进制 `tolua_*_open` 注册函数的符号化跟踪重建，少数成员跟踪不到（已手工补上脚本会调用的 `LayoutFrame.GetScale/SetScale`、`ClientGame.setOperateUI`、`ClientAccountMgr.requestEnterGame(ByOpenstring)` 等）；若脚本调用仍缺的成员，会得到 `attempt to call method 'X' (a nil value)` 并记入 `recent lua errors`。
+* **目录的完整性**：目录由原二进制 `tolua_*_open` 注册函数的符号化跟踪重建，少数成员跟踪不到（已手工补上脚本会调用的 `LayoutFrame.GetScale/SetScale`、`ClientGame.setOperateUI`、`ClientGame.getMainPlayer/getMainPlayerAttrib`、UI 根的 `UpdateLayout`、`ClientAccountMgr.requestEnterGame(ByOpenstring)` 等）；若脚本调用仍缺的成员，会得到 `attempt to call method 'X' (a nil value)` 并记入 `recent lua errors`。
+* **模拟深度**：`ClientMob:addAiTask*` 只记录任务、不模拟行为；粒子、3D 预览、语音、广告、支付、联机服务器相关的调用是带状态的离线应答（见"Lua API 补全"）。
 * **平台 SDK**：广告、支付、统计、分享、语音等 SDK 调用均为空操作。
 
 **原版脚本自带的问题**（不是移植缺陷）：`login.xml` 的 `OnLoad` 调用了资源里任何地方都没有定义的 `ImageCarouselFrame_OnLoad`，原版同样会报这个错。
@@ -480,6 +531,9 @@ WEBP / PVR / DDS 仍显示为品红占位图。
 | `gen_catalog.py` | 由跟踪结果生成 `src/lua_bindings/catalog.rs` 与 `docs/lua_api_catalog.txt` |
 | `symbol_map.py` | 导出并反修饰 `libAppPlayJNI.so` 的符号，建立类 → 方法映射 |
 | `lua_api_survey.py` | 静态统计脚本调用的原生 API 面 |
+| `lua_api_coverage.py` | 把覆盖探针（`cargo test --release --lib probe -- --ignored --nocapture`）列出的未实现成员与脚本调用交叉比对 |
+| `ui_stress_run.py` | 在运行中的引擎里依次 `pcall` 一串界面处理函数（`Xxx_OnClick`），统计 Lua 错误与桩 |
+| `api_exercise.lua` | 进世界后用真实参数逐组调用原生绑定的自检脚本（`--lua-at` 执行，返回 `api-exercise: all ok`） |
 | `gen_gbk_table.py` | 生成 `src/util/gbk_table.rs`（GBK → Unicode）|
 | `ktx_to_png.py` | 把安卓版的 KTX（ETC1）贴图转成同名 PNG（需 Pillow、numpy、texture2ddecoder）|
 
