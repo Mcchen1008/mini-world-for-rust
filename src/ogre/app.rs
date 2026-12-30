@@ -751,6 +751,7 @@ impl App {
                 (destroyed, Self::dig_sound(id), n)
             };
             if destroyed {
+                self.engine.borrow_mut().block_broken(block.x, block.y, block.z, id);
                 if let Some(sfx) = sfx {
                     let name = format!("sounds/blocks/{}{}.ogg", sfx, n);
                     let crate::ogre::engine::Engine { sound, fs, .. } = &mut *self.engine.borrow_mut();

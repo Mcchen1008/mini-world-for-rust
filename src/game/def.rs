@@ -238,6 +238,9 @@ pub struct BlockDef {
     pub place_dir: i32,
     pub light_src: i32,
     pub light_atten: i32,
+    /// `CoverNeighbor`: 0 never covers a neighbouring face, 1 always, 2 by
+    /// thickness, 3 only faces of the same block, 4 only the same liquid.
+    pub cover_neighbor: i32,
     pub height: i32,
     pub burn_speed: i32,
     pub catch_fire: i32,
@@ -438,6 +441,7 @@ impl DefManager {
             place_dir: t.get_i32(id, "PlaceDir"),
             light_src: t.get_i32(id, "LightSrc"),
             light_atten: t.get_i32(id, "LightAtten"),
+            cover_neighbor: t.get_i32(id, "CoverNeighbor"),
             height: t.get_i32(id, "Height"),
             burn_speed: t.get_i32(id, "BurnSpeed"),
             catch_fire: t.get_i32(id, "CatchFire"),
@@ -473,6 +477,7 @@ impl DefManager {
             place_dir: 0,
             light_src: 0,
             light_atten: 0,
+            cover_neighbor: 0,
             height: 0,
             burn_speed: 0,
             catch_fire: 0,

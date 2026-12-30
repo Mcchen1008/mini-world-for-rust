@@ -108,7 +108,14 @@ fn world(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
         "getBlockData" => integer(e.world.get_block_data(x, y, z, &e.defs)),
         "setBlockAll" => boolean(e.world.set_block_all(x, y, z, a.i32(3), a.i32(4), &e.defs)),
         "setBlockData" => boolean(e.world.set_block_data(x, y, z, a.i32(3), &e.defs)),
-        "destroyBlock" => boolean(e.world.destroy_block(x, y, z, &e.defs)),
+        "destroyBlock" => {
+            let id = e.world.get_block_id(x, y, z, &e.defs);
+            let destroyed = e.world.destroy_block(x, y, z, &e.defs);
+            if destroyed && id > 0 {
+                e.block_broken(x, y, z, id);
+            }
+            boolean(destroyed)
+        }
         "isBlockAir" => boolean(e.world.is_block_air(x, y, z, &e.defs)),
         "isBlockLiquid" => boolean(e.world.is_block_liquid(x, y, z, &e.defs)),
         "isBlockSolid" => boolean(e.world.is_block_solid(x, y, z, &e.defs)),
@@ -151,7 +158,20 @@ fn world(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
         "getReviveMode" => integer(e.world.rule_option_id(0)),
         "getRuleOptionID" => integer(e.world.rule_option_id(a.i32(0))),
         "setGameRule" => {
-            e.world.set_game_rule(a.i32(0), a.i32(1));
+            let (rule, value) = (a.i32(0), a.i32(1));
+            e.world.set_game_rule(rule, value);
+            // rule 3 is `GMRULE_WEATHER` (`WEATHERSTATUS`: 1 shine, 2 rain):
+            // rain falls as snow in the cold biomes
+            if rule == 3 {
+                let (bx, bz) = e.actors.main_player().map(|p| ((p.pos.x / 100.0) as i32, (p.pos.z / 100.0) as i32)).unwrap_or((0, 0));
+                let (heat, _) = e.world.generator.climate(bx, bz);
+                let weather = match value {
+                    2 if heat < 25.0 => Some("snow"),
+                    2 => Some("rain"),
+                    _ => None,
+                };
+                e.effect("weather", &[], weather);
+            }
             Ok(Some(Vec::new()))
         }
         "resetGameRuleOptions" => {
@@ -202,8 +222,25 @@ fn world(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
         "isGameMakerRunMode" => boolean(false),
         "isCreateRunMode" | "isCustomGame" => boolean(false),
         "isUnlockItem" => boolean(e.player.is_item_unlocked(a.i32(0))),
-        "getBlockLightValue" | "getFullBlockLightValue" | "getBlockSunIllum" => integer(15),
-        "getBlockTorchIllum" => integer(0),
+        // real block light (sky light and torch light of the renderer's grids)
+        "getBlockLightValue" => {
+            let (sky, torch) = e.world_renderer.block_light(&e.world, &e.defs, x, y, z);
+            integer(sky.max(torch) as i64)
+        }
+        "getFullBlockLightValue" => {
+            let (sky, torch) = e.world_renderer.block_light(&e.world, &e.defs, x, y, z);
+            let hour = e.world.time_in_day() as f32 * 24.0 / crate::game::world::DAY_TICKS as f32;
+            let day = crate::ogre::render::world::WorldRenderer::day_factor(hour);
+            integer(((sky as f32 * day).max(torch as f32).round()) as i64)
+        }
+        "getBlockSunIllum" => {
+            let (sky, _) = e.world_renderer.block_light(&e.world, &e.defs, x, y, z);
+            integer(sky as i64)
+        }
+        "getBlockTorchIllum" => {
+            let (_, torch) = e.world_renderer.block_light(&e.world, &e.defs, x, y, z);
+            integer(torch as i64)
+        }
         "placeTree" => {
             let mut rng = crate::util::rng::RandomGenerator::from_seed((x as u32).wrapping_mul(31) ^ z as u32);
             let gen = e.world.generator.clone();

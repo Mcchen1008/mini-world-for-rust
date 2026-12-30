@@ -16,7 +16,7 @@ use parking_lot::Mutex as PMutex;
 
 use crate::game::account::ClientAccountMgr;
 use crate::game::actor::ActorMgr;
-use crate::game::camera::{CameraManager, CameraNode};
+use crate::game::camera::{CameraBasis, CameraManager, CameraNode};
 use crate::game::def::DefManager;
 use crate::game::event::{EventValue, GameEventQue};
 use crate::game::game::ClientGame;
@@ -30,7 +30,7 @@ use crate::game::snapshot::SnapshotMgr;
 use crate::game::ui::{FrameId, FrameManager, RegionId};
 use crate::game::world::{ChunkGenerator, World};
 use crate::ogre::input::InputManager;
-use crate::ogre::math::{Color, IVec3, Vec3};
+use crate::ogre::math::{Color, IVec3, Vec2, Vec3};
 use crate::ogre::render::{Canvas, MemoryTarget, RenderTarget};
 use crate::ogre::root::{AppConfig, Root};
 use crate::ogre::script_vm::{PendingCall, PendingValue};
@@ -194,6 +194,18 @@ impl TerrainLoader {
 }
 
 /// Statistics of native API usage (how much of the catalog is exercised).
+/// A screen-space particle of `addBackgroundEffect` (UI coordinates).
+struct ScreenFx {
+    x: f32,
+    y: f32,
+    vel_x: f32,
+    vel_y: f32,
+    life: f32,
+    size: f32,
+    color: [f32; 3],
+    phase: f32,
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct EngineStats {
     pub stub_calls: u64,
@@ -266,6 +278,8 @@ pub struct Engine {
     pub time_secs: f64,
     /// World pass state (block / skin texture caches, walk animation clock).
     pub world_renderer: crate::ogre::render::world::WorldRenderer,
+    /// Screen-space particles of the UI effects.
+    screen_fx: Vec<ScreenFx>,
     pub headless: bool,
     pub paused: bool,
     pub running: bool,
@@ -400,6 +414,7 @@ impl Engine {
             time: (0, 0),
             time_secs: 0.0,
             world_renderer: crate::ogre::render::world::WorldRenderer::new(),
+            screen_fx: Vec::new(),
             save_tick: 0,
             stdio_root: data.to_string_lossy().into_owned(),
             url: String::new(),
@@ -839,7 +854,10 @@ impl Engine {
         // (0.53.15's loading flow requests the world entry several times —
         // create, then enter, then "game resumed" — so the props must not
         // stack up on every entry)
-        let probe = self.world.surface_y(spawn.x, spawn.z + 3, &self.defs);
+        // `surface_y` is the first air block above the ground: the props go
+        // there (not one higher) and the "already placed" probe looks at the
+        // block right below it, otherwise every entry stacked a new set
+        let probe = self.world.surface_y(spawn.x, spawn.z + 3, &self.defs) - 1;
         let already_placed = self.world.get_block_id(spawn.x, probe, spawn.z + 3, &self.defs) == 800;
         for (dx, dz, id) in [(0i32, 3i32, 800i32), (0, 4, 801), (1, 4, 801)] {
             if already_placed {
@@ -847,8 +865,8 @@ impl Engine {
             }
             let (x, z) = (spawn.x + dx, spawn.z + dz);
             let surface = self.world.surface_y(x, z, &self.defs);
-            let pos = crate::ogre::math::IVec3::new(x, surface + 1, z);
-            self.world.set_block_all(x, surface + 1, z, id, 0, &self.defs);
+            let pos = crate::ogre::math::IVec3::new(x, surface, z);
+            self.world.set_block_all(x, surface, z, id, 0, &self.defs);
             if id == 801 {
                 self.world.open_container(pos, "WorldStorageBox", crate::game::item::CONTAINER_SIZE);
             }
@@ -978,16 +996,37 @@ impl Engine {
         let mut canvas = Canvas::new(w, h);
         if self.game.stage == crate::game::game::Stage::Survive {
             canvas.begin_depth(w, h);
-            let player = self.actors.main_player().map(|a| crate::ogre::render::world::PlayerPose {
-                pos: a.pos,
-                yaw: a.yaw,
-                pitch: self.camera.pitch,
-                moving: a.has_flag(crate::game::actor::flag::RUN),
-                // `is_on_ground` is only maintained by the movement step, so
-                // before the first step (spawn) the fall speed decides
-                airborne: !a.is_on_ground() && self.player.fall_speed != 0.0,
-            });
-            self.world_renderer.draw(&self.world, &self.camera, &self.defs, &mut canvas, &mut self.fs, &mut self.root.textures, self.time_secs, player);
+            // every actor is drawn with its model: players use the skin
+            // model, mobs the `entity/<def id>/body.omod` mesh
+            let main = self.actors.main_player;
+            let pitch = self.camera.pitch;
+            let fall = self.player.fall_speed;
+            let actors: Vec<crate::ogre::render::actor::ActorDraw> = self
+                .actors
+                .actors
+                .values()
+                .filter(|a| a.is_alive())
+                .map(|a| {
+                    let is_player = a.is_player() || a.id == main;
+                    crate::ogre::render::actor::ActorDraw {
+                        id: a.id,
+                        anim: None,
+                        pos: a.pos,
+                        yaw: a.yaw,
+                        pitch: if a.id == main { pitch } else { a.pitch },
+                        height: (a.half.y * 2.0).max(10.0),
+                        moving: a.has_flag(crate::game::actor::flag::RUN),
+                        running: false,
+                        // `is_on_ground` is only maintained by the movement step, so
+                        // before the first step (spawn) the fall speed decides
+                        airborne: if a.id == main { !a.is_on_ground() && fall != 0.0 } else { !a.is_on_ground() },
+                        model: if is_player { "player".to_string() } else { a.def_id.to_string() },
+                        state_time: 0.0,
+                        tint: [1.0, 1.0, 1.0],
+                    }
+                })
+                .collect();
+            self.world_renderer.draw(&self.world, &self.camera, &self.defs, &mut canvas, &mut self.fs, &mut self.root.textures, self.time_secs, &actors);
             canvas.end_depth();
         } else {
             canvas.clear(Color::BLACK);
@@ -995,12 +1034,190 @@ impl Engine {
         self.ui.set_screen(w, h);
         let t_layout = t_r.elapsed();
         self.ui.draw(&mut canvas, &mut self.root.textures, &mut self.fs, &self.defs);
+        self.draw_model_views(&mut canvas);
+        self.draw_screen_fx(&mut canvas, w, h);
         if std::env::var_os("MW_PROFILE").is_some() {
             eprintln!("[mw]   r-layout {} us", t_layout.as_micros());
         }
         self.stats.frames += 1;
         self.stats.ui_handlers = self.ui.scripts_count() as u64;
         self.target.present(canvas.rgba8(), canvas.width, canvas.height);
+    }
+
+    /// `<ModelView>` frames with an attached actor: the player model drawn
+    /// with its own camera inside the frame rectangle.
+    fn draw_model_views(&mut self, canvas: &mut Canvas) {
+        let (sx, sy) = (self.ui.screen_scale_x(), self.ui.screen_scale_y());
+        let mut views: Vec<(crate::ogre::render::IntRect, crate::game::ui::ModelViewParams)> = Vec::new();
+        let order = self.ui.draw_order.clone();
+        for id in order {
+            let Some(f) = self.ui.frames.get(id as usize) else { continue };
+            if f.parent.is_none() || !self.ui.is_shown_chain(id) || f.model.attached.is_empty() {
+                continue;
+            }
+            let rect = crate::ogre::render::IntRect::new((f.rect.x as f32 * sx).round() as i32, (f.rect.y as f32 * sy).round() as i32, (f.rect.w as f32 * sx).round() as i32, (f.rect.h as f32 * sy).round() as i32);
+            if rect.w > 4 && rect.h > 4 {
+                views.push((rect, f.model.clone()));
+            }
+        }
+        if views.is_empty() {
+            return;
+        }
+        let (w, h) = (canvas.width, canvas.height);
+        for (rect, params) in views {
+            let look_at = Vec3::new(params.look_at.0, params.look_at.1, params.look_at.2);
+            // no `setActorScale` call yet: the model is drawn at its own size
+            let scale = if params.scale.0 <= 0.0 && params.scale.1 <= 0.0 { 1.0 } else { params.scale.1.max(params.scale.0).max(0.05) };
+            // the camera orbits the look-at point unless the script placed it
+            let mut eye = Vec3::new(params.camera_pos.0, params.camera_pos.1, params.camera_pos.2);
+            if (eye - look_at).length() < 1.0 {
+                let a = params.rotate_angle.to_radians();
+                eye = look_at + Vec3::new(a.sin() * 420.0, 40.0, a.cos() * 420.0);
+            }
+            let basis = CameraBasis::looking(eye, look_at, if params.width_fov > 1.0 { params.width_fov } else { 60.0 });
+            canvas.push_clip(rect);
+            canvas.begin_depth(w, h);
+            let height = 180.0 * scale;
+            let actor = crate::ogre::render::actor::ActorDraw {
+                id: u32::MAX,
+                anim: params.anim.trim().parse::<i32>().ok(),
+                pos: look_at,
+                // yaw 0 faces +z, i.e. the default camera placed at +z of the model
+                yaw: params.rotate_angle,
+                pitch: 0.0,
+                height,
+                moving: false,
+                running: false,
+                airborne: false,
+                model: "player".to_string(),
+                state_time: (self.time_secs.rem_euclid(60.0)) as f32,
+                tint: [1.0, 1.0, 1.0],
+            };
+            let light = crate::ogre::render::actor::ActorLight { ambient: [0.95, 0.95, 0.97], torch: [0.0; 3], sun: Vec3::new(0.4, 0.8, 0.45).normalize(), fog_color: [0.0; 3], fog_start: 1e9 };
+            let mut faces: Vec<crate::ogre::render::world::Face> = Vec::new();
+            if let Some(dm) = self.world_renderer.models.load(&mut self.fs, &mut self.root.textures, "player") {
+                crate::ogre::render::actor::push_actor(&mut faces, &dm, &actor, &basis, w, h, &light, None, 60_000);
+            }
+            faces.sort_by(|a, b| {
+                let avg = |f: &crate::ogre::render::world::Face| f.z.iter().sum::<f32>() / if f.tri { 3.0 } else { 4.0 };
+                avg(b).partial_cmp(&avg(a)).unwrap_or(std::cmp::Ordering::Equal)
+            });
+            // the faces were projected for the whole canvas (view centred on the
+            // canvas centre, fov relative to its height): move that view into
+            // the control's rectangle
+            let k = (rect.h as f32 / h as f32).max(0.05);
+            let (ccx, ccy) = (w as f32 / 2.0, h as f32 / 2.0);
+            let (rcx, rcy) = (rect.x as f32 + rect.w as f32 / 2.0, rect.y as f32 + rect.h as f32 / 2.0);
+            for f in faces {
+                let mut quad = f.quad;
+                for q in quad.iter_mut() {
+                    *q = Vec2::new(rcx + (q.x - ccx) * k, rcy + (q.y - ccy) * k);
+                }
+                if let Some(ft) = &f.tex {
+                    canvas.textured_poly_g(quad, f.z, ft.uv, &ft.tex, f.shade, f.add, 1.0, true, f.tri);
+                }
+            }
+            canvas.end_depth();
+            canvas.pop_clip();
+        }
+    }
+
+    /// Screen-space particles of `addBackgroundEffect` (ribbons, confetti).
+    fn draw_screen_fx(&mut self, canvas: &mut Canvas, w: u32, h: u32) {
+        let (sx, sy) = (self.ui.screen_scale_x(), self.ui.screen_scale_y());
+        let dt = 1.0 / 30.0;
+        self.screen_fx.retain_mut(|p| {
+            p.life -= dt;
+            if p.life <= 0.0 {
+                return false;
+            }
+            p.vel_y += 900.0 * dt;
+            p.x += p.vel_x * dt;
+            p.y += p.vel_y * dt;
+            p.phase += dt * 4.0;
+            true
+        });
+        for p in &self.screen_fx {
+            let x = (p.x + p.phase.sin() * 18.0) * sx;
+            let y = p.y * sy;
+            if x < -40.0 || y < -40.0 || x > w as f32 + 40.0 || y > h as f32 + 40.0 {
+                continue;
+            }
+            let (a, size) = (p.life.min(1.0), p.size * sx);
+            let rect = crate::ogre::render::IntRect::new((x - size / 2.0) as i32, (y - size / 4.0) as i32, size as i32, (size / 2.0).max(2.0) as i32);
+            canvas.fill_rect_alpha(rect, Color::new(p.color[0], p.color[1], p.color[2], 1.0), a);
+        }
+    }
+
+    /// Scripted effects: the particle / weather entry point of the bindings.
+    /// `nums` are the numeric arguments in order, `name` the effect resource.
+    /// Fragment burst for a block that was just removed (dig / `destroyBlock`).
+    pub fn block_broken(&mut self, x: i32, y: i32, z: i32, id: i32) {
+        self.world_renderer.block_break_effect(x, y, z, id, &self.defs, &mut self.fs, &mut self.root.textures);
+    }
+
+    pub fn effect(&mut self, kind: &str, nums: &[f32], name: Option<&str>) {
+        let name = name.unwrap_or("");
+        let lower = name.to_ascii_lowercase();
+        let player_pos = self.actors.main_player().map(|a| a.pos).unwrap_or(Vec3::new(0.0, 0.0, 0.0));
+        match kind {
+            "world" => {
+                // `playEffect(x, y, z, "name.ent")` uses engine units
+                let pos = if nums.len() >= 3 && (nums[0].abs() + nums[1].abs() + nums[2].abs()) > 1.0 { Vec3::new(nums[0], nums[1], nums[2]) } else { player_pos };
+                self.world_renderer.effects.play(&lower, pos, 24);
+            }
+            "actor" => {
+                let pos = if nums.len() >= 3 { Vec3::new(nums[0], nums[1], nums[2]) } else { player_pos + Vec3::new(0.0, 90.0, 0.0) };
+                self.world_renderer.effects.play(&lower, pos, 20);
+            }
+            "break" | "hit" => {
+                if nums.len() >= 3 {
+                    let (x, y, z, id) = (nums[0] as i32, nums[1] as i32, nums[2] as i32, nums.get(3).copied().unwrap_or(0.0) as i32);
+                    if kind == "break" {
+                        self.world_renderer.block_break_effect(x, y, z, id, &self.defs, &mut self.fs, &mut self.root.textures);
+                    } else {
+                        self.world_renderer.block_hit_effect(x, y, z, id, crate::ogre::math::IVec3::new(0, 1, 0), &self.defs, &mut self.fs, &mut self.root.textures);
+                    }
+                }
+            }
+            "weather" => {
+                self.world_renderer.effects.weather = match lower.as_str() {
+                    "rain" => crate::ogre::render::particles::Weather::Rain,
+                    "snow" => crate::ogre::render::particles::Weather::Snow,
+                    _ => crate::ogre::render::particles::Weather::None,
+                };
+            }
+            "fog" => {
+                self.world_renderer.fog_boost = if lower == "none" { 0.0 } else { 0.45 };
+            }
+            "screen" => {
+                // `addBackgroundEffect("particles/x.ent", 0, 80, 150)`: UI coordinates
+                let (x0, y0) = if nums.len() >= 2 { (nums[0], nums[1]) } else { (0.0, 0.0) };
+                let base: [f32; 3] = if lower.contains("love") {
+                    [1.0, 0.35, 0.55]
+                } else if lower.contains("ribbon") || lower.contains("unlock") {
+                    [1.0, 0.85, 0.3]
+                } else if lower.contains("fog") {
+                    [0.8, 0.8, 0.85]
+                } else {
+                    [0.6, 0.9, 1.0]
+                };
+                let mut seed = (x0 as u32).wrapping_mul(7919) ^ (y0 as u32).wrapping_mul(104_729) ^ self.screen_fx.len() as u32;
+                let mut rnd = move || {
+                    seed ^= seed << 13;
+                    seed ^= seed >> 17;
+                    seed ^= seed << 5;
+                    (seed & 0xffff) as f32 / 65535.0
+                };
+                let design_w = self.ui.design_w as f32;
+                for i in 0..40 {
+                    let hue = i as f32 / 40.0;
+                    let color = if lower.contains("ribbon") || lower.contains("unlock") { [0.5 + 0.5 * (hue * 6.0).sin(), 0.5 + 0.5 * (hue * 6.0 + 2.0).sin(), 0.5 + 0.5 * (hue * 6.0 + 4.0).sin()] } else { base };
+                    self.screen_fx.push(ScreenFx { x: x0 + (rnd() - 0.5) * design_w * 0.6, y: y0 - rnd() * 120.0, vel_x: (rnd() - 0.5) * 80.0, vel_y: 120.0 + rnd() * 240.0, life: 2.5 + rnd() * 2.0, size: 10.0 + rnd() * 14.0, color, phase: rnd() * 6.0 });
+                }
+            }
+            _ => {}
+        }
     }
 
     /// PNG of the last rendered frame (screenshots are taken on request,

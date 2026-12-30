@@ -116,6 +116,22 @@ fn rect_values(lua: &Lua, r: &crate::ogre::render::IntRect) -> mlua::Result<Valu
 
 pub fn call(lua: &Lua, e: &mut Engine, module: &str, member: &str, this: Option<&Value>, args: &Args) -> Out {
     let this_h = this.and_then(ScriptVm::take_handle);
+    // `body:attachUIModelView(view, slot, …)` / `body:detachUIModelView(view)` are
+    // answered the same way for every body class: the view frame remembers the
+    // attachment, and the preview draws the player model into it
+    // (`Engine::draw_model_views`)
+    if matches!(member, "attachUIModelView" | "detachUIModelView") {
+        if let Some(f) = frame_of(e, args.handle(0).or(this_h)) {
+            if let Some(x) = e.ui.frame_mut(f) {
+                if member == "attachUIModelView" {
+                    x.model.attached.push(u64::MAX);
+                } else {
+                    x.model.attached.clear();
+                }
+            }
+            return boolean(true);
+        }
+    }
     match module {
         "" | "(root)" => root(lua, e, this_h, member, args),
         "ClientManager" => client_manager(lua, e, member, args),
@@ -359,8 +375,25 @@ fn root(lua: &Lua, e: &mut Engine, this: Option<u64>, m: &str, a: &Args) -> Out 
             noop()
         }
         "UIEndDrag" | "UIStartDrag" | "UIDragging" | "UpdateLayout" => noop(),
-        "playEffect" | "playActorAnim" | "stopEffect" | "addBackgroundEffect" | "removeEffect" | "addGlobalEffect" | "removeGlobalEffect" | "playParticles" | "playAvatarParticles" | "playBlockParticles" | "playBlockBreakParticles" | "playBlockHitParticles" | "playRain" | "playSnow" => {
-            e.log().debug("fx", format!("{} (not rendered in this build)", m));
+        // effects: rendered by the particle system (world or screen space)
+        "playEffect" | "addBackgroundEffect" | "addGlobalEffect" | "removeGlobalEffect" | "playBlockBreakParticles" | "playBlockHitParticles" | "playRain" | "playSnow" | "stopRain" | "stopSnow" | "removeEffect" => {
+            let nums: Vec<f32> = (0..a.len()).filter(|&i| a.opt_str(i).is_none()).map(|i| a.f32(i)).collect();
+            let name = (0..a.len()).find_map(|i| a.opt_str(i));
+            let kind = match m {
+                "playEffect" => "world",
+                "playBlockBreakParticles" => "break",
+                "playBlockHitParticles" => "hit",
+                "playRain" | "playSnow" | "stopRain" | "stopSnow" => "weather",
+                "addBackgroundEffect" => "screen",
+                "addGlobalEffect" => "fog",
+                _ => "none",
+            };
+            if kind == "weather" {
+                let weather = if m == "playRain" { Some("rain") } else if m == "playSnow" { Some("snow") } else { None };
+                e.effect("weather", &[], weather);
+            } else if kind != "none" {
+                e.effect(kind, &nums, name.as_deref());
+            }
             noop()
         }
         _ => Ok(None),

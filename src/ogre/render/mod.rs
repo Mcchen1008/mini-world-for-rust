@@ -10,7 +10,11 @@
 //! * [`RenderTarget`]  — what a window / offscreen surface provides
 //! * [`font`]          — TTF loading and cached glyph rasterisation
 
+pub mod actor;
 pub mod font;
+pub mod light;
+pub mod model;
+pub mod particles;
 pub mod texture;
 pub mod world;
 
@@ -614,11 +618,13 @@ impl Canvas {
                         let t = tex.sample((u0 + u1 + u2) * zp, (v0 + v1 + v2) * zp, lod);
                         if !cutout || t[3] >= 128 {
                             let ta = if cutout { a8 } else { a8 * t[3] as f32 * (1.0 / 255.0) };
+                            // torch light makes the shade exceed 1: clamp before the
+                            // u8 store, otherwise a channel over 255 wraps around
                             self.blend_pixel(
                                 idx * 4,
-                                (t[0] as f32 * shade[0]) as u32,
-                                (t[1] as f32 * shade[1]) as u32,
-                                (t[2] as f32 * shade[2]) as u32,
+                                (t[0] as f32 * shade[0]).clamp(0.0, 255.0) as u32,
+                                (t[1] as f32 * shade[1]).clamp(0.0, 255.0) as u32,
+                                (t[2] as f32 * shade[2]).clamp(0.0, 255.0) as u32,
                                 (ta * 255.0) as u32,
                             );
                             self.depth.as_mut().unwrap()[idx] = zp;
@@ -640,6 +646,141 @@ impl Canvas {
             }
         }
         self.draw_calls += 1;
+    }
+
+    /// Textured triangle with per-vertex colour (`shade` multiplies the texel,
+    /// `add` is added afterwards — fog). The colours are linear in screen
+    /// space for a planar triangle, so they are interpolated like `1/z`
+    /// without the perspective division. `flat` skips the colour walk.
+    #[allow(clippy::too_many_arguments)]
+    pub fn textured_tri_g(&mut self, a: Vec2, b: Vec2, c: Vec2, z: [f32; 3], uv: [[f32; 2]; 3], tex: &Tex, shade: [[f32; 3]; 3], add: [f32; 3], alpha: f32, cutout: bool, flat: bool) {
+        if alpha <= 0.0 {
+            return;
+        }
+        if self.depth.is_none() {
+            let s = shade[0];
+            self.textured_tri_impl(a, b, c, z, uv, tex, s, alpha, cutout);
+            return;
+        }
+        if flat && add == [0.0; 3] {
+            self.textured_tri_impl(a, b, c, z, uv, tex, shade[0], alpha, cutout);
+            return;
+        }
+        let lod = tex.lod_for(
+            a.x.max(b.x).max(c.x) - a.x.min(b.x).min(c.x),
+            a.y.max(b.y).max(c.y) - a.y.min(b.y).min(c.y),
+            uv[0][0].max(uv[1][0]).max(uv[2][0]) - uv[0][0].min(uv[1][0]).min(uv[2][0]),
+            uv[0][1].max(uv[1][1]).max(uv[2][1]) - uv[0][1].min(uv[1][1]).min(uv[2][1]),
+        );
+        let min_x = a.x.min(b.x).min(c.x).floor().max(0.0) as i32;
+        let max_x = a.x.max(b.x).max(c.x).ceil().min(self.width as f32 - 1.0) as i32;
+        let min_y = a.y.min(b.y).min(c.y).floor().max(0.0) as i32;
+        let max_y = a.y.max(b.y).max(c.y).ceil().min(self.height as f32 - 1.0) as i32;
+        if min_x > max_x || min_y > max_y {
+            return;
+        }
+        let clip = self.clip();
+        let (x0, y0) = (min_x.max(clip.x), min_y.max(clip.y));
+        let (x1, y1) = (max_x.min(clip.right() - 1), max_y.min(clip.bottom() - 1));
+        if x0 > x1 || y0 > y1 {
+            return;
+        }
+        let edge = |px: f32, py: f32, u: Vec2, v: Vec2| (px - u.x) * (v.y - u.y) - (py - u.y) * (v.x - u.x);
+        let area = edge(c.x, c.y, a, b);
+        if area.abs() < 1e-6 {
+            return;
+        }
+        let inv_area = 1.0 / area;
+        let mut iz = [0.0f32; 3];
+        let mut uz = [0.0f32; 3];
+        let mut vz = [0.0f32; 3];
+        // vertex order (c, a, b) matches the edge functions (ab, bc, ca)
+        let mut col = [[0.0f32; 3]; 3];
+        for (i, v) in [2usize, 0, 1].into_iter().enumerate() {
+            iz[i] = inv_area / z[v].max(1e-4);
+            uz[i] = uv[v][0] * iz[i];
+            vz[i] = uv[v][1] * iz[i];
+            for c in 0..3 {
+                col[i][c] = shade[v][c] * inv_area;
+            }
+        }
+        let (d0x, d1x, d2x) = (b.y - a.y, c.y - b.y, a.y - c.y);
+        let (zi0, zi1, zi2) = (d0x * iz[0], d1x * iz[1], d2x * iz[2]);
+        let (zu0, zu1, zu2) = (d0x * uz[0], d1x * uz[1], d2x * uz[2]);
+        let (zv0, zv1, zv2) = (d0x * vz[0], d1x * vz[1], d2x * vz[2]);
+        let mut cg = [[0.0f32; 3]; 3];
+        for v in 0..3 {
+            for c in 0..3 {
+                cg[v][c] = [d0x, d1x, d2x][v] * col[v][c];
+            }
+        }
+        let a8 = alpha.clamp(0.0, 1.0);
+        let add255 = [add[0] * 255.0, add[1] * 255.0, add[2] * 255.0];
+        for y in y0..=y1 {
+            let py = y as f32 + 0.5;
+            let (mut w0, mut w1, mut w2) = (
+                edge(x0 as f32 + 0.5, py, a, b),
+                edge(x0 as f32 + 0.5, py, b, c),
+                edge(x0 as f32 + 0.5, py, c, a),
+            );
+            let (mut iz0, mut iz1, mut iz2) = (w0 * iz[0], w1 * iz[1], w2 * iz[2]);
+            let (mut u0, mut u1, mut u2) = (w0 * uz[0], w1 * uz[1], w2 * uz[2]);
+            let (mut v0, mut v1, mut v2) = (w0 * vz[0], w1 * vz[1], w2 * vz[2]);
+            let mut cr = [w0 * col[0][0], w1 * col[1][0], w2 * col[2][0]];
+            let mut cgn = [w0 * col[0][1], w1 * col[1][1], w2 * col[2][1]];
+            let mut cb = [w0 * col[0][2], w1 * col[1][2], w2 * col[2][2]];
+            for x in x0..=x1 {
+                let inside = if area < 0.0 { w0 <= 0.0 && w1 <= 0.0 && w2 <= 0.0 } else { w0 >= 0.0 && w1 >= 0.0 && w2 >= 0.0 };
+                if inside {
+                    let inv_z = iz0 + iz1 + iz2;
+                    let zp = 1.0 / inv_z;
+                    let idx = y as usize * self.width as usize + x as usize;
+                    if zp < self.depth.as_ref().unwrap()[idx] {
+                        let t = tex.sample((u0 + u1 + u2) * zp, (v0 + v1 + v2) * zp, lod);
+                        if !cutout || t[3] >= 128 {
+                            let ta = if cutout { a8 } else { a8 * t[3] as f32 * (1.0 / 255.0) };
+                            self.blend_pixel(
+                                idx * 4,
+                                (t[0] as f32 * (cr[0] + cr[1] + cr[2]) + add255[0]).clamp(0.0, 255.0) as u32,
+                                (t[1] as f32 * (cgn[0] + cgn[1] + cgn[2]) + add255[1]).clamp(0.0, 255.0) as u32,
+                                (t[2] as f32 * (cb[0] + cb[1] + cb[2]) + add255[2]).clamp(0.0, 255.0) as u32,
+                                (ta * 255.0) as u32,
+                            );
+                            self.depth.as_mut().unwrap()[idx] = zp;
+                        }
+                    }
+                }
+                w0 += d0x;
+                w1 += d1x;
+                w2 += d2x;
+                iz0 += zi0;
+                iz1 += zi1;
+                iz2 += zi2;
+                u0 += zu0;
+                u1 += zu1;
+                u2 += zu2;
+                v0 += zv0;
+                v1 += zv1;
+                v2 += zv2;
+                for v in 0..3 {
+                    cr[v] += cg[v][0];
+                    cgn[v] += cg[v][1];
+                    cb[v] += cg[v][2];
+                }
+            }
+        }
+        self.draw_calls += 1;
+    }
+
+    /// Perspective-correct textured quad with per-corner colour and a depth
+    /// test; `quad[3]` is ignored when `tri` is set.
+    #[allow(clippy::too_many_arguments)]
+    pub fn textured_poly_g(&mut self, quad: [Vec2; 4], z: [f32; 4], uv: [[f32; 2]; 4], tex: &Tex, shade: [[f32; 3]; 4], add: [f32; 3], alpha: f32, cutout: bool, tri: bool) {
+        let flat = !tri && shade[0] == shade[1] && shade[1] == shade[2] && shade[2] == shade[3];
+        self.textured_tri_g(quad[0], quad[1], quad[2], [z[0], z[1], z[2]], [uv[0], uv[1], uv[2]], tex, [shade[0], shade[1], shade[2]], add, alpha, cutout, flat);
+        if !tri {
+            self.textured_tri_g(quad[0], quad[2], quad[3], [z[0], z[2], z[3]], [uv[0], uv[2], uv[3]], tex, [shade[0], shade[2], shade[3]], add, alpha, cutout, flat);
+        }
     }
 
     /// Fill a triangle (flat colour, no anti-aliasing) clipped to the canvas.

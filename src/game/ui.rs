@@ -1578,11 +1578,19 @@ impl FrameManager {
         }
         // layers
 
+        // a `<ModelView>` placed inside `<Layers>` (the player centre does
+        // this) is a child frame, not a region: collected here, instantiated
+        // with the other children below
+        let mut layer_views: Vec<&XmlNode> = Vec::new();
         if let Some(layers) = node_ref.first_child("Layers") {
             for layer in layers.children_named("Layer") {
                 let level = layer_level(layer.attr_or("level", "ARTWORK"));
                 for reg in &layer.children {
                     if !platform_ok(reg) {
+                        continue;
+                    }
+                    if reg.name == "ModelView" {
+                        layer_views.push(reg);
                         continue;
                     }
                     let (kind, rname) = match reg.name.as_str() {
@@ -1627,6 +1635,9 @@ impl FrameManager {
                 }
                 created.extend(self.instantiate(child, id));
             }
+        }
+        for view in layer_views {
+            created.extend(self.instantiate(view, id));
         }
         created
     }

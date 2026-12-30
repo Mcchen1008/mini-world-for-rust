@@ -91,6 +91,15 @@ pub struct CameraBasis {
 }
 
 impl CameraBasis {
+    /// Basis for an explicit eye / target pair (model views).
+    pub fn looking(eye: Vec3, target: Vec3, fov: f32) -> CameraBasis {
+        let f = (target - eye).normalize();
+        let right = Vec3::new(0.0, 1.0, 0.0).cross(f).normalize();
+        let up = f.cross(right);
+        let tan_half = (fov.max(10.0).min(150.0)).to_radians().mul_add(0.5, 0.0).tan();
+        CameraBasis { eye, fwd: f, right, up, tan_x: tan_half, tan_y: tan_half, depth_start: 1.0 }
+    }
+
     pub fn new(camera: &CameraManager) -> CameraBasis {
         let f = camera.dir;
         let right = Vec3::new(0.0, 1.0, 0.0).cross(f).normalize();

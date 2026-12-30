@@ -11,8 +11,11 @@ pub struct Tex {
 }
 
 impl Tex {
-    /// Build the mip chain with 2x2 box filtering (alpha averaged too, so
-    /// cut-out edges keep their coverage).
+    /// Build the mip chain with 2x2 box filtering. The colour of a mip texel is
+    /// the alpha-weighted average of its parents, so the colour stored under
+    /// fully transparent pixels (the teal backdrop of the plant cut-outs) never
+    /// bleeds into the edges of the blades; alpha is averaged plainly so cut-out
+    /// edges keep their coverage.
     pub fn from_image(img: &Image) -> Tex {
         let mut levels = Vec::new();
         let (mut w, mut h) = (img.width.max(1), img.height.max(1));
@@ -35,16 +38,20 @@ impl Tex {
                                 continue;
                             }
                             let i = ((sy * w + sx) * 4) as usize;
-                            for c in 0..4 {
-                                acc[c] += data[i + c] as u32;
+                            let a = data[i + 3] as u32;
+                            for c in 0..3 {
+                                acc[c] += data[i + c] as u32 * a;
                             }
+                            acc[3] += a;
                             n += 1;
                         }
                     }
                     let o = ((y * nw + x) * 4) as usize;
-                    for c in 0..4 {
-                        nd[o + c] = (acc[c] / n.max(1)) as u8;
+                    let wsum = acc[3].max(1);
+                    for c in 0..3 {
+                        nd[o + c] = (acc[c] / wsum) as u8;
                     }
+                    nd[o + 3] = (acc[3] / n.max(1)) as u8;
                 }
             }
             levels.push((nw, nh, nd.clone()));
@@ -75,5 +82,51 @@ impl Tex {
         // screen pixels per texel: 1 → level 0, 2 → level 1, ...
         let r = (sw / texels_x).max(sh / texels_y);
         r.max(1.0).log2().round().max(0.0) as u32
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Mip averaging must not pull the colour under transparent pixels into
+    /// the edges of a cut-out (the plant textures keep a teal backdrop there).
+    #[test]
+    fn mip_levels_ignore_the_colour_of_transparent_pixels() {
+        let mut rgba = vec![0u8; 8 * 8 * 4];
+        for y in 0..8 {
+            for x in 0..8 {
+                let i = (y * 8 + x) * 4;
+                if (2..4).contains(&x) && y % 2 == 0 {
+                    rgba[i] = 230;
+                    rgba[i + 1] = 230;
+                    rgba[i + 2] = 60;
+                    rgba[i + 3] = 255;
+                } else {
+                    rgba[i] = 76;
+                    rgba[i + 1] = 105;
+                    rgba[i + 2] = 113;
+                    rgba[i + 3] = 0;
+                }
+            }
+        }
+        let tex = Tex::from_image(&Image { width: 8, height: 8, rgba });
+        let (w, h, data) = &tex.levels[1];
+        assert_eq!((*w, *h), (4, 4));
+        // the 2x2 blocks on the blade (x = 2..3) hold two opaque pixels (alpha
+        // 255) and two transparent ones: coverage 50 % (127..128) and the blade's
+        // colour; every other block stays fully transparent
+        for y in 0..4 {
+            for x in 0..4 {
+                let i = (y * 4 + x) * 4;
+                let t = &data[i..i + 4];
+                if x == 1 {
+                    assert!((120..=135).contains(&t[3]), "alpha {t:?}");
+                    assert!(t[0] > 200 && t[2] < 90, "texel {t:?}");
+                } else {
+                    assert_eq!(t[3], 0, "texel {t:?}");
+                }
+            }
+        }
     }
 }

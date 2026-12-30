@@ -21,7 +21,8 @@ miniworld-engine/
     ├── lib.rs              库入口（Engine / ScriptVm / App）
     ├── main.rs             可执行文件 miniworld（命令行）
     ├── ogre/               核心层  app / engine / root / timer / input / log / filesystem / resource
-    │                       xml / csv / sound / thread / math / render(+ texture) / script_vm
+    │                       xml / csv / sound / thread / math / script_vm
+    │                       render/  world(体素 / 光照 / 天空) actor(角色) model(.omod / .oanim) light(光照传播) particles texture；mod.rs 为 Canvas 光栅器
     │                       net/  (HTTP/1.1、RFC 6455 WebSocket、UDP、protobuf 线格式的传输层)
     ├── game/               游戏层  def / world / actor / player / item / event / game / manager
     │                       camera / ui / net / account / permits / record / snapshot
@@ -135,14 +136,24 @@ ETC1 图集按原样解码渲染；“无法连接网络。”是脚本在没有
 
 ![游戏内](docs/screenshot_game.png)
 
+夜晚（世界时间 0 点）：星空、火把与岩浆的暖光、火方块的火苗（创造模式挖方块时还会飞出贴图碎屑）：
+
+![夜晚](docs/screenshot_night.png)
+
+个人中心的 3D 角色预览（`<ModelView>`，同一套骨骼模型，`playActorAnim(100100)` 待机动作）与
+Xvfb 真窗口模式（`docs/screenshot_window.png`）使用同一个渲染器：
+
+![角色预览](docs/screenshot_modelview.png)
+
 进入世界后的布局：快捷栏、指南针、设置/截图/录像/聊天/飞行按钮，以及出生点前方作为可交互物的合成台和箱子。
 角色/背包窗口（“角色 / 合成 / 附魔”页签、装备槽、背包格子）和创造模式的物品列表
 （`ListViewFrame` 网格，按作物/工具/杂物/方块与子类筛选）均可打开；物品图标来自 `blocks/`、`items/`
 和 `ui/itemexticons/` 的原版贴图，`iconNNNN` 一类的图标属于热更新图集，基础包里没有，显示为空格子。
 UI 图集精灵按"主题目录 → 公共皮肤 `texture0`"回退解析（见下文"UI 图标与动态贴图修复"），存档页按钮、
 顶栏货币图标、装备槽图标、公告按钮、模式选择页的选中框与文字颜色均已正常。
-方块使用原版贴图，水是半透明的水纹动画，天空有渐变、云层和太阳；玩家仍是方块人（原版的骨骼模型格式
-`.omod` 未移植），但各面采样原版皮肤图集（带眼睛的脸），走路时摆臂摆腿。
+方块使用原版贴图，有平滑的方块光照、环境光遮蔽、昼夜与雾，水是半透明的水纹动画，天空有渐变、云层、太阳、
+月亮与星空；玩家与怪物是原版 `.omod` 骨骼模型（带骨骼动画），挖方块有碎屑，火把有火苗，可下雨 / 下雪
+（见"渲染补全"）。
 
 在 Xvfb 虚拟显示上的真窗口模式（winit + softbuffer，脚本点击与按键与真实输入走同一条
 `InputManager` 路径）实测通过；X11 下需要 `libxkbcommon-x11` 与 `libxcb-xkb`（Debian 的
@@ -193,26 +204,45 @@ UI 图集精灵按"主题目录 → 公共皮肤 `texture0`"回退解析（见�
 * 测试：`terrain_loader_reports_progress_then_hides`（进度单调、-2 收尾、整圈就位）、
   `terrain_streaming_follows_the_player_and_frees_far_chunks`（跟随、卸载、脏区块保留）。
 
-### 渲染（方块贴图 / 水 / 天空 / 玩家）
+### 渲染（方块贴图 / 光照 / 天空 / 角色 / 粒子）
 
 * **方块贴图**：按 `blockdef.csv` 的 `Texture1`/`Texture2` 加载 `assets/blocks/<名>.png`；存在 `<名>_top.png` /
   `<名>_side.png` 时分别用于顶面和侧面（草块、果木），`Texture2` 是侧面与底面（耕地的侧面是泥土），草块底面用泥土。
   贴图组 `2` 为镂空（树叶，alpha < 128 的像素不写深度）；贴图组 `2` 且不可碰撞的方块（草丛、花、作物）画成两个对角面片而不是立方体。
   UV 顺序照 `blockgeom.xml` 的 `cube` 模型，贴图不会镜像。
+* **面剔除**：相邻方块只在它"遮挡旁边块"时才隐藏被贴住的面——按 `blockdef.csv` 的 `CoverNeighbor` 列
+  （1 遮挡、2 按厚度：整块实体才遮挡、3 / 4 只遮挡同种方块）。草丛、火把、树叶、玻璃、半砖都不遮挡，
+  所以植物脚下的地面仍然画出来（此前植物和火把会把脚下的地面整块吃掉，透出天空色）。
 * **动画贴图条**：宽高成整数比的竖条贴图按帧采样（`water_still.png` 是 64×2560 = 40 帧，`water_flow.png` 16 帧），
   以 7 帧/秒随游戏时钟推进。
 * **水**：半透明（不透明度 0.72），水面在方块的 14/16 高度，由远到近绘制在所有实体面之后混合。
+* **方块光照**（`render::light`）：每个区块一张 18×18×256 的光照图，天空光从上向下、火把光从光源做 BFS 传播，
+  衰减取 `blockdef.csv` 的 `LightAtten`（≥ 15 不透光），光源取 `LightSrc`（火把 14、岩浆 15、火 15）。
+  每个面的四个角各取相交的 4 个格子平均（实体格算遮挡，最多压暗 16%），所以墙角、树下、洞口都有柔和的明暗，
+  火把周围是暖色光。脚本 API `getBlockLightValue` / `getFullBlockLightValue` / `getBlockSunIllum` /
+  `getBlockTorchIllum` 直接读同一张图。
+* **昼夜**：世界时间 0..24000 tick 对应 0..24 小时；7..18 时是白天，20..5 时是黑夜，黎明 / 黄昏各 2 小时过渡。
+  方块光随白昼系数变化（夜晚只剩 22% 的环境光加火把光），天空、雾、云、星、月都随同一系数过渡；
+  黄昏 / 黎明地平线带暖色。雾朝地平线颜色渐隐，远处面片最终融入天空。
 * **天空**：渐变 + 方块状云层（确定性值噪声，64×64 单元瓦片、每单元 8 格、随时间漂移、地平线附近淡出）+ 太阳
-  （`sky/sun.png`，固定世界方向投影，带光晕），先于地形绘制。
-* **玩家**：`entity/player/player12/body.png` 为底，把 `face.png` 中较暗的像素（眼睛、眉毛、嘴）叠上去合成皮肤图集；
-  头 / 身 / 臂 / 腿各面采样图集对应区域，躯干与腿分别着色为上衣和长裤；行走时手臂与腿绕关节交替摆动并轻微起伏，
-  腾空时双臂上举，待机时手臂轻微摆动，头部随相机俯仰转动。腾空判定用 `PlayerControl::fall_speed`
-  （出生后尚未移动时 `is_on_ground` 为 false，不能单独用它）。
-* **光栅器**：`Canvas::textured_quad_d` 做透视校正的贴图四边形（`1/z`、`u/z`、`v/z` 随屏幕坐标线性插值），
-  每个三角形按自身的屏幕/贴图尺寸比选择 mip 级（`render::texture::Tex` 的 mip 链，最近邻采样）；
-  实体面由近到远绘制，被遮挡的像素在深度测试时即被剔除、不采样贴图。
-* 离屏自检：`cargo test --release --lib offscreen_scene -- --ignored` 在沙地水塘边渲染玩家的背面（行走）与正面，
-  输出 `/tmp/render/world_scene_{back,front}.png`。
+  （`sky/sun.png`，6 时东升、18 时西落，带光晕）+ 月亮（`sky/moon_phases0.png`）+ 星空（`sky/starfield.png`，
+  只在夜里淡入），先于地形绘制。
+* **角色模型**（`render::model`、`render::actor`）：解析原版 `.omod` / `.oanim`（Ogre 反射序列化：网格、材质、
+  顶点格式、骨骼、蒙皮补丁、动画轨道），CPU 蒙皮后按三角形绘制，带背面剔除、朝向光漫反射和雾。
+  玩家 = `entity/player/player12/body.omod` + `2/3/4.omod`（头发、上衣、面部贴图 `N.png_`），
+  动画取 `entity/player/body*.oanim` 里与骨架比例最合的一套；怪物 / 动物 = `entity/<def_id>/body.omod`。
+  待机 / 行走 / 奔跑 / 跳跃四个动作（`100100..100103`）按角色状态切换（其它 `SEQ_*` 暂时归到这四种）；
+  没有模型的实体画带明暗的方框。界面里的 `<ModelView>`（角色预览）用同一套模型按脚本设的相机画进控件矩形。
+* **粒子**（`render::particles`）：挖方块 / 敲方块时按方块贴图飞出的碎屑与尘土、火把的火苗与烟、岩浆的气泡、
+  火方块的火焰、雨 / 雪（游戏规则 `GMRULE_WEATHER` = 2 时下雨，寒冷群系下雪；粒子在镜头周围生成，带深度测试）、
+  脚本特效 `playEffect` / `addBackgroundEffect` / `playBlockBreakParticles` / `playBlockHitParticles`
+  （按名字选颜色和运动：火、烟、爆炸、雪、水花、心、毒、彩带…；原版的 `.ent` 粒子定义尚未解码，这里是用代码生成的替身）
+  以及屏幕空间的 `ScreenFx`（彩带、礼花）。上限 4000 个粒子，按由远到近绘制。
+* **光栅器**：`Canvas::textured_poly_g` / `textured_tri_g` 做逐顶点着色（四角不同的明暗、加色雾）的透视校正贴图四边形
+  （`1/z`、`u/z`、`v/z` 随屏幕坐标线性插值），每个三角形按自身的屏幕/贴图尺寸比选择 mip 级
+  （`render::texture::Tex` 的 mip 链，最近邻采样）；面片由远到近绘制，被遮挡的像素在深度测试时即被剔除、不采样贴图。
+* 离屏自检：`cargo test --release --lib offscreen_scene -- --ignored` 在沙地水塘边渲染角色的背面（行走）与正面（待机）
+  和一组行走分解动作，输出 `/tmp/render/world_scene_{back,front,walk_strip}.png`。
 
 ### 音频系统
 
@@ -332,7 +362,7 @@ UI 图集精灵按"主题目录 → 公共皮肤 `texture0`"回退解析（见�
 * **新增 `src/lua_bindings/more_impls.rs`**（第四组分发，在前三组之后、桩之前）：
   * `<ModelView>` 预览控件的方法（`setActorPosition`、`setCameraLookAt`、`setCameraWidthFov`、`setRotateAngle`、
     `attachUIModelView`、`playActorAnim`、`addBackgroundEffect`…）：参数保存在 frame 上（`UiFrame::model`），
-    预览本身仍不渲染。
+    预览由 `Engine::draw_model_views` 用角色模型渲染（见"渲染补全"）。
   * `ClientMob` 的 100 多个 `addAiTask*` / `addAI*`：记录在 `ai::AiState::tasks` 上（可读回），**任务行为本身没有模拟**；
     驯服、年龄、颜色、项圈、奶量、氧气、着火时间、免火、可骑乘等状态在 `ai::MobState`；`ActorHorse` / `ActorGiant` /
     `ActorHalfGiant` / `ActorBall` / `ActorBoat` / `ActorRocket` / `ActorTrainCar` / `ActorRiverLantern` 的成员。
@@ -364,7 +394,46 @@ UI 图集精灵按"主题目录 → 公共皮肤 `texture0`"回退解析（见�
   `MainPlayerAttrib`）同样生效；`tagRect_ToLua:new_local()` 现在分配真正的矩形对象（`m_nLeft` 等属性可读写）。
 * **验证工具**：`tools/api_exercise.lua`（进世界后用真实参数逐组调用新绑定，`--lua-at 300:"$(cat tools/api_exercise.lua)"`
   返回 `api-exercise: all ok`）、`tools/ui_stress_run.py`（按名字依次调用界面处理函数并统计错误与桩）、
-  `tools/lua_api_coverage.py`（探针结果与脚本调用交叉比对）。单元测试 161 个通过（探针测试默认 ignored）。
+  `tools/lua_api_coverage.py`（探针结果与脚本调用交叉比对）。单元测试 161 个通过（探针测试默认 ignored；渲染补全后为 165 个）。
+
+### 渲染补全（2026-12-30，光照 / 昼夜 / 骨骼模型 / 粒子 / 天空）
+
+对照缺口清单的"渲染能力"一节，把纯色方块人时代的渲染器补成有光照、有模型、有粒子的一套（新增
+`src/ogre/render/{model,actor,light,particles}.rs`，`world.rs` 重写面片生成）：
+
+* **`.omod` / `.oanim` 模型格式（逆向）**：两种文件都是 Ogre 反射序列化的容器（魔数 `89 67 45 23`，对象记录 =
+  `u16` 版本 + `u8` 长度 + 类名）。`ModelData` = 网格数组 → 骨骼 → 内嵌动画 → 包围盒；子网格 = 索引 + 顶点流
+  （顶点格式按 `类型<<12 | 偏移<<4 | 语义<<20` 打包，语义 1 / 4 / 7 = 位置 / 法线 / UV，2 / 3 = 4 个权重与骨骼索引）
+  + 材质（参数类型 5 是贴图路径）+ 蒙皮补丁（骨骼索引表 + 逆绑定矩阵）。动画 = 触发器序列 + 每根骨骼的三条轨道
+  （位置 / 四元数 / 缩放），每条轨道的控制点带毫秒帧号，最后一个帧号为 0 是结束哨兵。
+  行向量矩阵（`v' = v·M`）、`local = S·Rᵀ·T`、`global = local·parent`、蒙皮矩阵 `G(t)·G(bind)⁻¹`：
+  用内嵌动画采样第 0 帧能逐骨复原绑定姿态，独立 `.oanim` 的四肢比例与不同体型不一致，所以按骨骼位置误差挑最合的一套
+  （`Model::fit_animation`）。
+* **方块光照与昼夜**（见"渲染"一节）：此前 `getBlockLightValue` 等 API 返回常量、画面没有明暗。现在每个区块有
+  天空光 / 火把光两张图，面片四角做平滑光照和环境光遮蔽，夜晚变暗、火把发暖光，远处的面融入地平线色的雾里。
+* **角色**：玩家不再是方块人——`player12` 的身体 + 头发 / 上衣 / 面部三层覆盖模型，待机、行走、奔跑、跳跃四套动作；
+  怪物与动物按 `def_id` 加载各自的模型（无模型的实体画方框）。界面里的角色预览（`<ModelView>`）用同一套模型绘制。
+* **粒子与特效绑定**：`playEffect` / `addBackgroundEffect` / `addGlobalEffect` / `playBlockBreakParticles` /
+  `playBlockHitParticles` / `removeEffect` 等不再落到桩，挖掉方块（创造模式点击、`World:destroyBlock`）会飞出碎屑；
+  游戏规则 `GMRULE_WEATHER` 设为下雨时镜头周围下雨，寒冷群系下雪。
+* **天空**：补上太阳 / 月亮 / 星空的升落与淡入淡出，黎明黄昏的地平线暖色，天空亮度先于地面亮度变化。
+* **顺带修正**：
+  * 植物与火把脚下"透出天空"的色块——面剔除只看相邻格是否非空，现在按 `CoverNeighbor` 判断（见"渲染"）。
+  * 火把光下的草叶出现荧光绿 / 深蓝的条纹：平面着色光栅器把 `贴图 × 明暗` 直接转成 u8，明暗超过 1 时
+    超出 255 的通道回绕（255 → 0），现在先钳制；mip 链的颜色改为按 alpha 加权平均，透明像素底下的
+    颜色不再渗进草叶边缘。
+  * 出生点前的演示工作台 / 箱子每次进世界都往上多叠一组（`surface_y` 返回的是地表上方第一个空气格，
+    判断"已放置"时却拿它与再上一格比较），现在只放一次、贴着地面。
+  * 界面预览：写在 `<Layers>` 里的 `<ModelView>`（个人中心的 3D 人物）此前被当成区域跳过，现在按子框架
+    实例化；`attachUIModelView` / `detachUIModelView` 对任何角色类都登记到预览控件；预览把投影映射进控件矩形，
+    没有调用 `setActorScale` 时按原尺寸显示；`playActorAnim(id)` 指定的动作会被采用。
+  * `BlockDef` 新增 `cover_neighbor` 列。
+* **验证**：无头流程（登录 → 大厅 → 创建世界 → 进世界 → 行走）全程 0 个 Lua 错误、0 个桩；截图见下；
+  Xvfb 真窗口模式同样跑通。单元测试 165 个通过（新增 `.omod` 解析与骨骼绑定、怪物模型、`.oanim` 解析、mip 颜色等测试）。
+* **仍未实现**（如实说明）：着色器管线（`shadercache_ogl.dat` 密钥未知）、视频播放（0.53.15 基础包里没有
+  `video/` 资源，也没有解码器）、PVR / DDS / WEBP 贴图（基础包里只有一张 `theme.webp`，遇到时仍是品红占位）、
+  原版 `.ent` 粒子定义的解码（现在是按名字生成的程序化粒子）、实时阴影贴图（只有面片朝向明暗与环境光遮蔽）、
+  动作混合与四套以外的 `SEQ_*` 动作（攻击、坐下、睡觉等暂归到待机 / 行走）。
 
 ### 贴图渲染阶段修掉的问题（2026-12-28）
 
@@ -402,7 +471,7 @@ UI 图集精灵按"主题目录 → 公共皮肤 `texture0`"回退解析（见�
 * 启动顺序与原版一致：`luascript/script.toc` → `__init__(sec, msec)` → `ui/mobile/game_start.toc`
   → `ui/mobile/game_main.toc`（大厅与游戏 HUD 的界面定义）→ `ClientMgr:gotoGame("MainMenuStage")`。
 * 登录界面渲染：JPEG 背景、图集与 PNG 图标、GBK/UTF-8 中文文本、PC 与手机两种布局。
-* 161 个单元测试通过（`cargo test --release --lib`，另有 2 个默认 ignored 的测试：离屏渲染自检与覆盖探针）：CSV/定义表、事件队列、世界生成、区块解码、物理、UI 布局/事件（含原版布局方言：
+* 165 个单元测试通过（`cargo test --release --lib`，另有 2 个默认 ignored 的测试：离屏渲染自检与覆盖探针）：CSV/定义表、事件队列、世界生成、区块解码、物理、UI 布局/事件（含原版布局方言：
   标签上的尺寸属性、`id` 即 client id、无锚点容器、九宫格）、
   脚本 VM、文件系统（资源解密的真实样本向量、贴图目录回退）、渲染、字体、xxtea/md5、
   **Vorbis 解码（按钮音 + 主题曲）**、**ETC1 解码（单块向量、品牌图标颜色、三张完整图集的哈希）** 等。
@@ -421,16 +490,19 @@ UI 图集精灵按"主题目录 → 公共皮肤 `texture0`"回退解析（见�
 * **热更新内容**：0.53.15 的基础包是热更新之前的版本，一部分界面控件、贴图（如存档列表的部分底图、`iconNNNN` 物品图标图集）、
   常量和全局函数只存在于热更新服务器下发的文件里。`assets/ui/mobile/offline_patch.lua` 为这些缺口提供离线替身
   （缺失控件落到 `EmptyFrame`、热更新专用的全局表用"自动表"顶替、个别函数换成离线安全版本），脚本本身不改。
-* **视觉效果**：粒子/背景特效（`addBackgroundEffect`、`playEffect`）、UV 动画（`SetUVAnimation`）、3D 骨骼模型/动画（`Ogre::ModelView`、`attachUIModelView`，玩家仍是采样皮肤图集的方块人；界面里的 3D 角色预览同样为空）、着色器（`shadercache_ogl.dat` 的密钥未知）、光照（`getBlockLightValue` 等有 API 无画面效果）、雾与阴影。方块贴图、水、天空与玩家皮肤/行走动画已实现（见"渲染"一节）。
+* **视觉效果**：方块贴图、水、方块光照与昼夜、雾、天空（云 / 太阳 / 月亮 / 星空）、骨骼模型与四套基础动作、粒子与
+  天气、界面里的 3D 角色预览已实现（见"渲染"一节）。**没有的**：着色器管线（`shadercache_ogl.dat` 的密钥未知）、
+  视频播放、实时阴影贴图（只有面片朝向明暗与环境光遮蔽）、动作混合与四套以外的 `SEQ_*` 动作、原版 `.ent` 粒子定义
+  （特效按名字用程序化粒子代替）。
 * **音频输出设备**：Vorbis 解码与混音已完成（见"音频系统"），但桌面窗口只是把混音结果写成 WAV，
-  还没有接 ALSA/PulseAudio 后端；3D 模型、粒子、UV 动画等特效对应的音效触发点也随特效一起缺失。
+  还没有接 ALSA/PulseAudio 后端；部分特效（粒子、脚步声等）的音效触发点也还不完整。
 * **贴图格式**：PNG、JPEG 原生解码；KTX1 容器里的 **ETC1** 在引擎里直接解码（0.53.15 的 4,242 张 UI 图集都是这种格式，
 `x_alpha.ktx` 的红色通道作为 alpha 合并；颜色字节顺序为 R, G, B，与 0.30.0 包里同名 PNG 精灵逐个比对验证，
 见 `ogre::resource::decode_etc1`——此前按参考实现 `texture2ddecoder` 的 BGR 输出反推成了 B, G, R，整个 UI 红蓝互换）；
 XML 里写的 `x.png` 不存在时自动改读同名的 `x.ktx`，`ui/mobile/textureN/` 各画质目录之间也互相回退。
 WEBP / PVR / DDS 仍显示为品红占位图。
 * **目录的完整性**：目录由原二进制 `tolua_*_open` 注册函数的符号化跟踪重建，少数成员跟踪不到（已手工补上脚本会调用的 `LayoutFrame.GetScale/SetScale`、`ClientGame.setOperateUI`、`ClientGame.getMainPlayer/getMainPlayerAttrib`、UI 根的 `UpdateLayout`、`ClientAccountMgr.requestEnterGame(ByOpenstring)` 等）；若脚本调用仍缺的成员，会得到 `attempt to call method 'X' (a nil value)` 并记入 `recent lua errors`。
-* **模拟深度**：`ClientMob:addAiTask*` 只记录任务、不模拟行为；粒子、3D 预览、语音、广告、支付、联机服务器相关的调用是带状态的离线应答（见"Lua API 补全"）。
+* **模拟深度**：`ClientMob:addAiTask*` 只记录任务、不模拟行为；语音、广告、支付、联机服务器相关的调用是带状态的离线应答（见"Lua API 补全"）。
 * **平台 SDK**：广告、支付、统计、分享、语音等 SDK 调用均为空操作。
 
 **原版脚本自带的问题**（不是移植缺陷）：`login.xml` 的 `OnLoad` 调用了资源里任何地方都没有定义的 `ImageCarouselFrame_OnLoad`，原版同样会报这个错。

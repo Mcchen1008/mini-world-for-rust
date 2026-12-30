@@ -30,6 +30,9 @@ use crate::game::world::physics::{is_liquid, BLOCK_SIZE};
 use crate::game::world::{World, WORLD_HEIGHT};
 use crate::ogre::filesystem::FileSystem;
 use crate::ogre::math::{IVec3, Vec2, Vec3};
+use crate::ogre::render::actor::{push_actor, ActorDraw, ActorLight, ModelCache};
+use crate::ogre::render::light::{self, LightGrid};
+use crate::ogre::render::particles::ParticleSystem;
 use crate::ogre::render::texture::Tex;
 use crate::ogre::render::{Canvas, Color, IntRect};
 use crate::ogre::resource::TextureCache;
@@ -37,6 +40,9 @@ use crate::ogre::resource::TextureCache;
 /// Sky colour at the top of the screen and at the horizon.
 const SKY_TOP: Color = Color::new(0.38, 0.64, 0.96, 1.0);
 const SKY_HORIZON: Color = Color::new(0.80, 0.90, 0.99, 1.0);
+/// Night sky.
+const NIGHT_TOP: Color = Color::new(0.02, 0.03, 0.08, 1.0);
+const NIGHT_HORIZON: Color = Color::new(0.05, 0.07, 0.14, 1.0);
 /// Blocks within this radius (in chunks of 16) around the camera are drawn.
 const CHUNK_RADIUS: i32 = 2;
 /// Vertical window (in blocks) scanned around the camera each frame.
@@ -62,15 +68,21 @@ const SUN_DIR: Vec3 = Vec3::new(0.62, 0.66, 0.42);
 /// Opacity of a cloud cell.
 const CLOUD_ALPHA: f32 = 0.80;
 
-/// One drawable face: screen quad with per-corner view depth.
-struct Face {
-    z: [f32; 4],
-    quad: [Vec2; 4],
+/// One drawable face: screen quad (or triangle) with per-corner view depth,
+/// per-corner light colour (`shade` multiplies the texel) and an additive fog
+/// colour.
+pub struct Face {
+    pub z: [f32; 4],
+    pub quad: [Vec2; 4],
     /// Flat colour (palette fallback, carries the liquid alpha for blending).
-    color: Color,
-    /// Per-face brightness applied to a texture.
-    shade: Color,
-    tex: Option<FaceTexture>,
+    pub color: Color,
+    /// Per-corner colour applied to the texels.
+    pub shade: [[f32; 3]; 4],
+    /// Additive colour (fog) per corner.
+    pub add: [f32; 3],
+    /// Only the first three corners are used.
+    pub tri: bool,
+    pub tex: Option<FaceTexture>,
 }
 
 impl Face {
@@ -80,15 +92,15 @@ impl Face {
 }
 
 /// Texture mapping of a face: mip chain, per-corner uv and how texels combine.
-struct FaceTexture {
-    tex: Arc<Tex>,
-    uv: [[f32; 2]; 4],
-    mode: FaceMode,
+pub struct FaceTexture {
+    pub tex: Arc<Tex>,
+    pub uv: [[f32; 2]; 4],
+    pub mode: FaceMode,
 }
 
 /// How a face's texels combine with what is behind them.
 #[derive(Clone, Copy, PartialEq)]
-enum FaceMode {
+pub enum FaceMode {
     Opaque,
     Cutout,
     Blend,
@@ -139,6 +151,20 @@ pub struct WorldRenderer {
     cloud: Option<[bool; CLOUD_TILE * CLOUD_TILE]>,
     walk_phase: f32,
     last_time: Option<f64>,
+    /// Per-chunk light grids with the chunk `dirty` flag they were computed for.
+    lights: HashMap<(i32, i32), (bool, std::rc::Rc<LightGrid>)>,
+    atten: HashMap<i32, u8>,
+    /// face-covering mode per block id (0 never, 1 always, 2 same id only)
+    cover: HashMap<i32, u8>,
+    pub models: ModelCache,
+    /// Seconds an actor has spent in its current movement state.
+    anim_clocks: HashMap<u32, (u8, f32)>,
+    stars: Option<Arc<crate::ogre::resource::Image>>,
+    moon: Option<Arc<crate::ogre::resource::Image>>,
+    /// Block fragments, torch flames, weather.
+    pub effects: ParticleSystem,
+    /// Extra fog density of `addGlobalEffect("particles/Fog.ent")` (0..1).
+    pub fog_boost: f32,
 }
 
 impl Default for WorldRenderer {
@@ -270,6 +296,11 @@ impl Dir {
 
 const ALL_DIRS: [Dir; 6] = [Dir::PosY, Dir::NegY, Dir::PosX, Dir::NegX, Dir::PosZ, Dir::NegZ];
 
+/// Block read for the light sampling (0 outside the loaded chunks).
+fn sample_block(world: &World, x: i32, y: i32, z: i32) -> i32 {
+    chunk_block(world, x, y, z)
+}
+
 /// Immutable block read for the renderer (chunks in range are ensured first).
 fn chunk_block(world: &World, x: i32, y: i32, z: i32) -> i32 {
     if y < 0 || y >= WORLD_HEIGHT {
@@ -301,6 +332,14 @@ fn strip_rect(frames: u32, frame: u32) -> UvRect {
     UvRect { u0: 0.0, v0, u1: 1.0, v1: v0 + 1.0 / frames as f32 }
 }
 
+/// Direction towards the sun for an hour of the day: rises at 6 h in the
+/// east (+x), culminates at noon, sets at 18 h in the west.
+pub fn sun_direction(hour: f32) -> Vec3 {
+    let t = ((hour - 6.0) / 12.0).clamp(0.0, 1.0);
+    let ang = t * std::f32::consts::PI;
+    Vec3::new(ang.cos(), ang.sin().max(-0.3), 0.35).normalize()
+}
+
 impl WorldRenderer {
     pub fn new() -> WorldRenderer {
         WorldRenderer {
@@ -312,6 +351,15 @@ impl WorldRenderer {
             cloud: None,
             walk_phase: 0.0,
             last_time: None,
+            lights: HashMap::new(),
+            atten: HashMap::new(),
+            cover: HashMap::new(),
+            models: ModelCache::new(),
+            anim_clocks: HashMap::new(),
+            stars: None,
+            moon: None,
+            effects: ParticleSystem::new(),
+            fog_boost: 0.0,
         }
     }
 
@@ -447,8 +495,91 @@ impl WorldRenderer {
         tile
     }
 
+    /// Sky brightness for a time of day (`0..1` hours of the day): full at
+    /// 7..18 h, night from 20 h to 5 h, dawn and dusk in between.
+    pub fn day_factor(hour: f32) -> f32 {
+        let (dawn, dusk) = (5.0..=7.0, 18.0..=20.0);
+        if (7.0..18.0).contains(&hour) {
+            1.0
+        } else if dawn.contains(&hour) {
+            let t = (hour - 5.0) / 2.0;
+            t * t * (3.0 - 2.0 * t)
+        } else if dusk.contains(&hour) {
+            let t = (20.0 - hour) / 2.0;
+            t * t * (3.0 - 2.0 * t)
+        } else {
+            0.0
+        }
+    }
+
+    /// Whether a block hides the faces of its neighbours (`CoverNeighbor`),
+    /// cached per id: 0 never, 1 always, 2 only faces of the same block.
+    fn cover_mode(cache: &mut HashMap<i32, u8>, id: i32, defs: &DefManager) -> u8 {
+        if let Some(c) = cache.get(&id) {
+            return *c;
+        }
+        let c = match defs.block(id) {
+            Some(b) => match b.cover_neighbor {
+                1 => 1,
+                // "by thickness": a full solid cube covers, slabs and carpets do not
+                2 => {
+                    if b.move_collide == 1 && b.texture_group.trim() != "2" {
+                        1
+                    } else {
+                        0
+                    }
+                }
+                3 | 4 => 2,
+                _ => 0,
+            },
+            None => 1,
+        };
+        cache.insert(id, c);
+        c
+    }
+
+    /// Light attenuation (0..15) of a block id, cached per id.
+    fn atten(cache: &mut HashMap<i32, u8>, id: i32, defs: &DefManager) -> u8 {
+        if id <= 0 {
+            return 0;
+        }
+        if let Some(a) = cache.get(&id) {
+            return *a;
+        }
+        let a = match defs.block(id) {
+            Some(b) => b.light_atten.clamp(0, 15) as u8,
+            None => 15,
+        };
+        if cache.len() < 8192 {
+            cache.insert(id, a);
+        }
+        a
+    }
+
+    /// Light grid of a chunk, recomputed when the chunk changed.
+    fn light_of(&mut self, world: &World, defs: &DefManager, cx: i32, cz: i32) -> Option<std::rc::Rc<LightGrid>> {
+        let dirty = world.chunk(cx, cz).map(|c| c.dirty).unwrap_or(false);
+        if let Some((d, g)) = self.lights.get(&(cx, cz)) {
+            if *d == dirty {
+                return Some(g.clone());
+            }
+        }
+        let grid = std::rc::Rc::new(light::compute(world, defs, cx, cz));
+        self.lights.insert((cx, cz), (dirty, grid.clone()));
+        Some(grid)
+    }
+
+    /// Colour of a light sample: sky light times the ambient colour plus the
+    /// warm torch light, both with a gamma so that low levels stay visible.
+    #[inline]
+    fn light_color(sky: u8, torch: u8, ambient: [f32; 3]) -> [f32; 3] {
+        let s = (sky as f32 / 15.0).powf(1.4);
+        let t = (torch as f32 / 15.0).powf(1.6);
+        [ambient[0] * s + 1.0 * t, ambient[1] * s + 0.82 * t, ambient[2] * s + 0.55 * t]
+    }
+
     /// Draw the world behind the UI: sky, then every surface face in range.
-    pub fn draw(&mut self, world: &World, camera: &CameraManager, defs: &DefManager, canvas: &mut Canvas, fs: &mut FileSystem, textures: &mut TextureCache, time_secs: f64, player: Option<PlayerPose>) {
+    pub fn draw(&mut self, world: &World, camera: &CameraManager, defs: &DefManager, canvas: &mut Canvas, fs: &mut FileSystem, textures: &mut TextureCache, time_secs: f64, actors: &[ActorDraw]) {
         let (w, h) = (canvas.width, canvas.height);
         let basis = camera.basis();
         let dt: f32 = match self.last_time {
@@ -457,7 +588,27 @@ impl WorldRenderer {
         };
         self.last_time = Some(time_secs);
         let time = time_secs as f32;
-        self.draw_sky(canvas, w, h, camera, &basis, fs, textures, time);
+
+        // time of day drives the ambient light, the sky and the fog
+        let ticks = world.time_in_day();
+        let hour = ticks as f32 * 24.0 / crate::game::world::DAY_TICKS as f32;
+        let day = Self::day_factor(hour);
+        let dusk_tint = if (4.5..=7.5).contains(&hour) || (17.5..=20.5).contains(&hour) { 1.0 - (Self::day_factor(hour + 0.75) - day).abs().min(1.0) } else { 0.0 };
+        let ambient = [0.22_f32 + 0.78 * day, 0.20 + 0.80 * day, 0.26 + 0.74 * day];
+        // the sky brightens before the ground does (scattering), so it follows a
+        // flatter curve than the block light; stars and the moon fade with it
+        let sky_day = day.powf(0.6);
+        let sky_top = Color::new(SKY_TOP.r * sky_day + NIGHT_TOP.r * (1.0 - sky_day), SKY_TOP.g * sky_day + NIGHT_TOP.g * (1.0 - sky_day), SKY_TOP.b * sky_day + NIGHT_TOP.b * (1.0 - sky_day), 1.0);
+        let mut horizon = Color::new(SKY_HORIZON.r * sky_day + NIGHT_HORIZON.r * (1.0 - sky_day), SKY_HORIZON.g * sky_day + NIGHT_HORIZON.g * (1.0 - sky_day), SKY_HORIZON.b * sky_day + NIGHT_HORIZON.b * (1.0 - sky_day), 1.0);
+        horizon.r += 0.25 * dusk_tint * day.max(0.2);
+        horizon.g -= 0.08 * dusk_tint;
+        horizon.b -= 0.12 * dusk_tint;
+        self.draw_sky(canvas, w, h, camera, &basis, fs, textures, time, day, sky_day, sky_top, horizon, hour);
+        // fog: the far faces fade into the horizon colour
+        let fog_color = [horizon.r, horizon.g, horizon.b];
+        let fog_reach = (CHUNK_RADIUS as f32 * 16.0 + 8.0) * BLOCK_SIZE * (1.0 - 0.6 * self.fog_boost.clamp(0.0, 1.0));
+        let fog_start = fog_reach * 0.7;
+        let fog_end = fog_reach;
 
         let target = camera.target;
         let eye = camera.eye;
@@ -471,11 +622,16 @@ impl WorldRenderer {
             Ok(i) if i < LIQUID_TABLE => liquid_id[i],
             _ => is_liquid(id, defs),
         };
+        // a neighbouring block hides a face only when it covers it (`cover_mode`):
+        // plants, torches, leaves and partial blocks never cover, so the ground
+        // under a plant stays visible
+        let mut cover_cache = std::mem::take(&mut self.cover);
         let (chunk_x, chunk_z) = ((target.x / BLOCK_SIZE / 16.0).floor() as i32, (target.z / BLOCK_SIZE / 16.0).floor() as i32);
         let eye_block_y = (eye.y / BLOCK_SIZE).floor() as i32;
         let y_min = (eye_block_y - Y_WINDOW).max(0);
         let y_max = (eye_block_y + Y_WINDOW).min(WORLD_HEIGHT - 1);
         let frame_of = |frames: u32| if frames <= 1 { 0 } else { ((time * ANIM_FPS) as u32) % frames };
+        let sun_dir = SUN_DIR.normalize();
 
         // projected quad helper: corners → screen quad + depth, `None` when a
         // corner is behind the camera or the quad is fully off screen
@@ -512,15 +668,33 @@ impl WorldRenderer {
         };
 
         let mut faces: Vec<Face> = Vec::new();
+        // light grids of the visible chunks and their neighbours (reference
+        // counted: the inner loops must not borrow the renderer)
+        let mut grids: HashMap<(i32, i32), std::rc::Rc<LightGrid>> = HashMap::new();
+        for gx in chunk_x - CHUNK_RADIUS - 1..=chunk_x + CHUNK_RADIUS + 1 {
+            for gz in chunk_z - CHUNK_RADIUS - 1..=chunk_z + CHUNK_RADIUS + 1 {
+                if let Some(g) = self.light_of(world, defs, gx, gz) {
+                    grids.insert((gx, gz), g);
+                }
+            }
+        }
+        let mut atten_cache = std::mem::take(&mut self.atten);
         for chx in chunk_x - CHUNK_RADIUS..=chunk_x + CHUNK_RADIUS {
             for chz in chunk_z - CHUNK_RADIUS..=chunk_z + CHUNK_RADIUS {
                 // chunks are prepared by the engine's terrain loader
                 // (`Engine::pump_terrain`); the renderer never generates one
                 // mid-frame, so a chunk that is not there yet is simply not drawn
-                // the chunk storage is a flat array (y-major, then z, then x):
-                // iterate it directly instead of going through the block lookup
                 let Some(chunk) = world.chunk(chx, chz) else { continue };
                 let ids = &chunk.ids;
+                // the light grid of a chunk covers 18x18 columns with a one
+                // block margin; cells outside are looked up in the neighbour
+                // grids through `sample_light`
+                let sample_light = |wx: i32, wy: i32, wz: i32, which: u8| -> u8 {
+                    let (cx, cz) = (wx.div_euclid(16), wz.div_euclid(16));
+                    let Some(g) = grids.get(&(cx, cz)) else { return 0 };
+                    let (lx, lz) = (wx - cx * 16, wz - cz * 16);
+                    if which == 0 { g.sky_at(lx, wy, lz) } else { g.torch_at(lx, wy, lz) }
+                };
                 for ly in y_min..=y_max {
                     let y = ly;
                     let y_base = (y as usize * 16) * 16;
@@ -543,6 +717,15 @@ impl WorldRenderer {
                             let bt = self.block_tex(id, defs, fs, textures);
                             let (wx, wy, wz) = (x as f32 * BLOCK_SIZE, y as f32 * BLOCK_SIZE, z as f32 * BLOCK_SIZE);
                             let base = block_color(id);
+                            // light of the block cell itself for plants and liquids
+                            let cell_light = Self::light_color(sample_light(x, y, z, 0), sample_light(x, y, z, 1), ambient);
+                            // light sources get a flame / spark emitter
+                            if !liquid || id == 5 || id == 6 {
+                                let src = defs.block(id).map(|b| b.light_src).unwrap_or(0);
+                                if src >= 10 && defs.block(id).map(|b| b.move_collide != 1).unwrap_or(false) {
+                                    self.effects.source(x, y, z, if liquid { 1 } else if id == 500 { 2 } else { 0 }, time_secs);
+                                }
+                            }
 
                             // plants: two diagonal cut-out quads
                             if let Some(bt) = &bt {
@@ -555,12 +738,15 @@ impl WorldRenderer {
                                         [Vec3::new(wx, wy, wz), Vec3::new(wx + s, wy, wz + s), Vec3::new(wx + s, wy + s, wz + s), Vec3::new(wx, wy + s, wz)],
                                         [Vec3::new(wx + s, wy, wz), Vec3::new(wx, wy, wz + s), Vec3::new(wx, wy + s, wz + s), Vec3::new(wx + s, wy + s, wz)],
                                     ];
+                                    let d = ((eye - Vec3::new(wx + s / 2.0, wy + s / 2.0, wz + s / 2.0)).length() - fog_start) / (fog_end - fog_start);
+                                    let f = d.clamp(0.0, 1.0);
+                                    let shade = [cell_light[0] * 0.95 * (1.0 - f), cell_light[1] * 0.95 * (1.0 - f), cell_light[2] * 0.95 * (1.0 - f)];
                                     for d in diagonals {
                                         if faces.len() >= MAX_FACES {
                                             break;
                                         }
                                         let Some((quad, z)) = project(d) else { continue };
-                                        faces.push(Face { z, quad, color: base, shade: Color::new(0.92, 0.92, 0.92, 1.0), tex: Some(FaceTexture { tex: tex.clone(), uv, mode: FaceMode::Cutout }) });
+                                        faces.push(Face { z, quad, color: base, shade: [shade; 4], add: [fog_color[0] * f, fog_color[1] * f, fog_color[2] * f], tri: false, tex: Some(FaceTexture { tex: tex.clone(), uv, mode: FaceMode::Cutout }) });
                                     }
                                     continue;
                                 }
@@ -583,8 +769,14 @@ impl WorldRenderer {
                                     chunk_block(world, x + n.x, y + n.y, z + n.z)
                                 };
                                 // a face is visible when the neighbour does not
-                                // cover it: air always, water shows through solids
-                                let visible = if liquid { nid == 0 } else { nid == 0 || is_liq(nid) };
+                                // cover it: air, liquids seen from solids, and
+                                // every block that is not a full opaque cube
+                                let covers = match Self::cover_mode(&mut cover_cache, nid, defs) {
+                                    1 => true,
+                                    2 => nid == id,
+                                    _ => false,
+                                };
+                                let visible = if liquid { nid == 0 || (!is_liq(nid) && !covers) } else { nid == 0 || is_liq(nid) || !covers };
                                 if !visible || faces.len() >= MAX_FACES {
                                     continue;
                                 }
@@ -597,16 +789,77 @@ impl WorldRenderer {
                                         }
                                     }
                                 }
-                                let Some((quad, z)) = project(corners) else { continue };
+                                let Some((quad, depth)) = project(corners) else { continue };
                                 let s = face_shade(dir);
+                                // smooth lighting: every corner averages the light
+                                // of the four cells that meet there (the cell in
+                                // front of the face, its two side neighbours and
+                                // the diagonal); solid cells darken the corner
+                                let mut shade = [[0.0f32; 3]; 4];
+                                let (fx, fy, fz) = (x + n.x, y + n.y, z + n.z);
+                                let center = Vec3::new(wx + BLOCK_SIZE / 2.0, wy + BLOCK_SIZE / 2.0, wz + BLOCK_SIZE / 2.0);
+                                for (k, c) in corners.iter().enumerate() {
+                                    let (mut dx, mut dy, mut dz) = (0, 0, 0);
+                                    // which side of the block the corner is on, per axis
+                                    if n.x == 0 {
+                                        dx = if c.x > center.x { 1 } else { -1 };
+                                    }
+                                    if n.y == 0 {
+                                        dy = if c.y > center.y { 1 } else { -1 };
+                                    }
+                                    if n.z == 0 {
+                                        dz = if c.z > center.z { 1 } else { -1 };
+                                    }
+                                    let mut acc = [0.0f32; 3];
+                                    let mut count = 0.0f32;
+                                    let mut solid = 0;
+                                    for (ux, uy, uz) in [(0, 0, 0), (dx, 0, 0), (0, dy, 0), (0, 0, dz), (dx, dy, dz)] {
+                                        let (bx, by, bz) = (fx + ux, fy + uy, fz + uz);
+                                        let bid = if ux == 0 && uy == 0 && uz == 0 { nid } else { sample_block(world, bx, by, bz) };
+                                        let a = Self::atten(&mut atten_cache, bid, defs);
+                                        if a >= 15 {
+                                            solid += 1;
+                                            continue;
+                                        }
+                                        let c = Self::light_color(sample_light(bx, by, bz, 0), sample_light(bx, by, bz, 1), ambient);
+                                        acc[0] += c[0];
+                                        acc[1] += c[1];
+                                        acc[2] += c[2];
+                                        count += 1.0;
+                                    }
+                                    let ao = 1.0 - 0.16 * (solid.min(3) as f32);
+                                    if count > 0.0 {
+                                        for ch in 0..3 {
+                                            shade[k][ch] = acc[ch] / count * ao * s;
+                                        }
+                                    } else {
+                                        for ch in 0..3 {
+                                            shade[k][ch] = ambient[ch] * 0.4 * s;
+                                        }
+                                    }
+                                }
+                                // liquids are lit by the cell in front of the surface only
+                                if liquid {
+                                    let c = Self::light_color(sample_light(fx, fy, fz, 0), sample_light(fx, fy, fz, 1), ambient);
+                                    for k in 0..4 {
+                                        for ch in 0..3 {
+                                            shade[k][ch] = c[ch] * s;
+                                        }
+                                    }
+                                }
+                                // fog
+                                let dist = (Vec3::new(wx + BLOCK_SIZE / 2.0, wy + BLOCK_SIZE / 2.0, wz + BLOCK_SIZE / 2.0) - eye).length();
+                                let f = ((dist - fog_start) / (fog_end - fog_start)).clamp(0.0, 1.0);
+                                for sh in shade.iter_mut() {
+                                    for ch in 0..3 {
+                                        sh[ch] *= 1.0 - f;
+                                    }
+                                }
+                                let add = [fog_color[0] * f, fog_color[1] * f, fog_color[2] * f];
                                 let mut color = base;
                                 if liquid {
                                     color.a = LIQUID_ALPHA;
                                 }
-                                color.r *= s;
-                                color.g *= s;
-                                color.b *= s;
-                                let shade = Color::new(s, s, s, 1.0);
                                 // texture: top / side / bottom of the block, one frame of an animated strip
                                 let tex = bt.as_ref().and_then(|bt| {
                                     let t = match dir {
@@ -619,24 +872,70 @@ impl WorldRenderer {
                                     let uv = unit.map(|[fu, fv]| [rect.u0 + fu * (rect.u1 - rect.u0), rect.v0 + fv * (rect.v1 - rect.v0)]);
                                     Some(FaceTexture { tex: t.clone(), uv, mode: bt.mode })
                                 });
-                                faces.push(Face { z, quad, color, shade, tex });
+                                if tex.is_none() {
+                                    for sh in shade.iter_mut() {
+                                        for ch in 0..3 {
+                                            sh[ch] *= [color.r, color.g, color.b][ch];
+                                        }
+                                    }
+                                }
+                                faces.push(Face { z: depth, quad, color, shade, add, tri: false, tex });
                             }
                         }
                     }
                 }
             }
         }
+        self.atten = atten_cache;
+        self.cover = cover_cache;
 
-        if let Some(pose) = &player {
-            if let Some(skin) = self.skin(fs, textures) {
-                let moving = pose.moving;
-                if moving {
-                    self.walk_phase += dt * 9.5;
+        // actors: the real models (fallback: a shaded box)
+        for actor in actors {
+            let alit = ActorLight {
+                ambient,
+                torch: {
+                    let (bx, by, bz) = ((actor.pos.x / BLOCK_SIZE).floor() as i32, (actor.pos.y / BLOCK_SIZE).floor() as i32, (actor.pos.z / BLOCK_SIZE).floor() as i32);
+                    let t = self.torch_at(world, defs, bx, by, bz);
+                    let t = (t as f32 / 15.0).powf(1.6);
+                    [t, 0.82 * t, 0.55 * t]
+                },
+                fog_color,
+                fog_start,
+                sun: sun_dir,
+            };
+            let state = (actor.moving as u8) | ((actor.running as u8) << 1) | ((actor.airborne as u8) << 2);
+            let state_time = {
+                let clock = self.anim_clocks.entry(actor.id).or_insert((0u8, 0.0f32));
+                if clock.0 != state {
+                    clock.0 = state;
+                    clock.1 = 0.0;
                 } else {
-                    // settle towards the rest pose instead of snapping
-                    self.walk_phase += (self.walk_phase.round() * std::f32::consts::PI * 2.0 - self.walk_phase).min(dt * 12.0).max(-dt * 12.0);
+                    clock.1 += dt;
                 }
-                push_player(&mut faces, pose, &basis, w, h, &skin, self.walk_phase, time);
+                clock.1
+            };
+            let a = ActorDraw { id: actor.id, anim: None, pos: actor.pos, yaw: actor.yaw, pitch: actor.pitch, height: actor.height, moving: actor.moving, running: actor.running, airborne: actor.airborne, model: actor.model.clone(), state_time, tint: actor.tint };
+            let skin = if a.model == "player" { self.skin(fs, textures) } else { None };
+            let key = a.model.clone();
+            if self.models.load(fs, textures, &key).is_some() {
+                let dm = self.models.load(fs, textures, &key).unwrap();
+                push_actor(&mut faces, &dm, &a, &basis, w, h, &alit, skin.as_ref(), MAX_FACES + 20_000);
+                continue;
+            }
+            if a.model == "player" {
+                if let Some(skin) = skin {
+                    let pose = PlayerPose { pos: a.pos, yaw: a.yaw, pitch: a.pitch, moving: a.moving, airborne: a.airborne };
+                    if a.moving {
+                        self.walk_phase += dt * 9.5;
+                    } else {
+                        // settle towards the rest pose instead of snapping
+                        self.walk_phase += (self.walk_phase.round() * std::f32::consts::PI * 2.0 - self.walk_phase).min(dt * 12.0).max(-dt * 12.0);
+                    }
+                    push_player(&mut faces, &pose, &basis, w, h, &skin, self.walk_phase, time);
+                }
+            } else {
+                // no model for this entity: a shaded box
+                push_entity_box(&mut faces, &a, &basis, w, h, &alit);
             }
         }
 
@@ -644,7 +943,7 @@ impl WorldRenderer {
         // something nearer fails the depth test before it is sampled, so the
         // overdraw of the painter's algorithm costs no texture reads. Liquids
         // are drawn afterwards far-to-near, blending over everything solid.
-        let avg = |f: &Face| f.z.iter().sum::<f32>() / 4.0;
+        let avg = |f: &Face| f.z.iter().sum::<f32>() / if f.tri { 3.0 } else { 4.0 };
         faces.sort_by(|a, b| {
             let (la, lb) = (a.is_liquid(), b.is_liquid());
             let ord = la.partial_cmp(&lb).unwrap_or(std::cmp::Ordering::Equal);
@@ -664,40 +963,125 @@ impl WorldRenderer {
                     let cutout = ft.mode == FaceMode::Cutout;
                     // liquids blend with the face's liquid alpha, the rest use the texels' own alpha
                     let alpha = if ft.mode == FaceMode::Blend { f.color.a } else { 1.0 };
-                    canvas.textured_quad_d(f.quad, f.z, ft.uv, &ft.tex, f.shade, alpha, cutout);
+                    canvas.textured_poly_g(f.quad, f.z, ft.uv, &ft.tex, f.shade, f.add, alpha, cutout, f.tri);
                 }
-                None => canvas.fill_quad_d(f.quad, f.z, f.color),
+                None => {
+                    let c = f.shade[0];
+                    canvas.fill_quad_d(f.quad, f.z, Color::new(c[0] + f.add[0], c[1] + f.add[1], c[2] + f.add[2], f.color.a));
+                }
             }
         }
+        // particles last: they blend over everything and only test the depth
+        self.effects.update(dt, time_secs, eye);
+        self.effects.draw(canvas, &basis, w, h, ambient);
+    }
+
+    /// Fragment burst for a broken block at `(x, y, z)` (block coordinates).
+    pub fn block_break_effect(&mut self, x: i32, y: i32, z: i32, id: i32, defs: &DefManager, fs: &mut FileSystem, textures: &mut TextureCache) {
+        let bt = self.block_tex(id, defs, fs, textures);
+        let tex = bt.as_ref().and_then(|b| b.side.as_ref().or(b.top.as_ref()).cloned());
+        let c = block_color(id);
+        let pos = Vec3::new(x as f32 * BLOCK_SIZE + BLOCK_SIZE / 2.0, y as f32 * BLOCK_SIZE + BLOCK_SIZE / 2.0, z as f32 * BLOCK_SIZE + BLOCK_SIZE / 2.0);
+        self.effects.block_break(pos, tex, [c.r, c.g, c.b], 18);
+    }
+
+    /// Chip burst for a hit block face; `normal` points away from the block.
+    pub fn block_hit_effect(&mut self, x: i32, y: i32, z: i32, id: i32, normal: IVec3, defs: &DefManager, fs: &mut FileSystem, textures: &mut TextureCache) {
+        let bt = self.block_tex(id, defs, fs, textures);
+        let tex = bt.as_ref().and_then(|b| b.side.as_ref().or(b.top.as_ref()).cloned());
+        let c = block_color(id);
+        let n = Vec3::new(normal.x as f32, normal.y as f32, normal.z as f32);
+        let pos = Vec3::new(x as f32 * BLOCK_SIZE + BLOCK_SIZE / 2.0, y as f32 * BLOCK_SIZE + BLOCK_SIZE / 2.0, z as f32 * BLOCK_SIZE + BLOCK_SIZE / 2.0) + n * (BLOCK_SIZE / 2.0);
+        self.effects.block_hit(pos, tex, [c.r, c.g, c.b], n);
+    }
+
+    /// Sky and torch light (0..15) of a block, for the script API.
+    pub fn block_light(&mut self, world: &World, defs: &DefManager, x: i32, y: i32, z: i32) -> (u8, u8) {
+        let (cx, cz) = (x.div_euclid(16), z.div_euclid(16));
+        match self.light_of(world, defs, cx, cz) {
+            Some(g) => (g.sky_at(x - cx * 16, y, z - cz * 16), g.torch_at(x - cx * 16, y, z - cz * 16)),
+            None => (0, 0),
+        }
+    }
+
+    fn torch_at(&mut self, world: &World, defs: &DefManager, x: i32, y: i32, z: i32) -> u8 {
+        let (cx, cz) = (x.div_euclid(16), z.div_euclid(16));
+        self.light_of(world, defs, cx, cz).map(|g| g.torch_at(x - cx * 16, y, z - cz * 16)).unwrap_or(0)
     }
 
     /// Vertical sky gradient towards the view horizon, with the sun and a
     /// drifting cloud layer above it.
-    fn draw_sky(&mut self, canvas: &mut Canvas, w: u32, h: u32, camera: &CameraManager, basis: &CameraBasis, fs: &mut FileSystem, textures: &mut TextureCache, time: f32) {
+    #[allow(clippy::too_many_arguments)]
+    fn draw_sky(&mut self, canvas: &mut Canvas, w: u32, h: u32, camera: &CameraManager, basis: &CameraBasis, fs: &mut FileSystem, textures: &mut TextureCache, time: f32, day: f32, sky_day: f32, sky_top: Color, horizon: Color, hour: f32) {
         // the horizon rises when the camera looks down
         let pitch = camera.pitch.to_radians();
-        let horizon = (h as f32 * (0.5 + pitch / std::f32::consts::FRAC_PI_2)).round() as i32;
-        let split = horizon.clamp(8, h as i32 - 8);
+        let horizon_y = (h as f32 * (0.5 + pitch / std::f32::consts::FRAC_PI_2)).round() as i32;
+        let split = horizon_y.clamp(8, h as i32 - 8);
         for y in 0..split {
             let t = y as f32 / split.max(1) as f32;
             // ease: keep the deep blue longer, brighten near the horizon
             let t = t * t * (3.0 - 2.0 * t);
-            let c = Color::new(SKY_TOP.r + (SKY_HORIZON.r - SKY_TOP.r) * t, SKY_TOP.g + (SKY_HORIZON.g - SKY_TOP.g) * t, SKY_TOP.b + (SKY_HORIZON.b - SKY_TOP.b) * t, 1.0);
+            let c = Color::new(sky_top.r + (horizon.r - sky_top.r) * t, sky_top.g + (horizon.g - sky_top.g) * t, sky_top.b + (horizon.b - sky_top.b) * t, 1.0);
             canvas.fill_rect(IntRect::new(0, y, w as i32, 1), c);
         }
         // below the horizon (unseen ground) fades to dark
         if split < h as i32 {
-            canvas.fill_rect(IntRect::new(0, split, w as i32, h as i32 - split), Color::new(0.16, 0.22, 0.16, 1.0));
+            let g = 0.16 + 0.06 * day;
+            canvas.fill_rect(IntRect::new(0, split, w as i32, h as i32 - split), Color::new(g * 0.7, g * 1.0, g * 0.7, 1.0));
         }
 
-        // sun: projected from a fixed direction, halo first
-        if let Some(sun) = self.sun.clone().or_else(|| textures.load(fs, "sky/sun.png")) {
-            self.sun = Some(sun.clone());
-            let (sx, sy, sz) = basis.project(basis.eye + SUN_DIR * 4000.0, w, h);
-            if !sx.is_nan() && sz > 0.0 && sx > -300.0 && sx < w as f32 + 300.0 && sy > -300.0 && sy < h as f32 + 300.0 {
-                let (halo, disc) = (300.0, 150.0);
-                canvas.draw_image(&sun, None, IntRect::new((sx - halo / 2.0) as i32, (sy - halo / 2.0) as i32, halo as i32, halo as i32), 0.28);
-                canvas.draw_image(&sun, None, IntRect::new((sx - disc / 2.0) as i32, (sy - disc / 2.0) as i32, disc as i32, disc as i32), 0.95);
+        // stars at night: the star field scrolls slowly across the sky
+        let night = 1.0 - sky_day;
+        if night > 0.35 {
+            if let Some(stars) = self.stars.clone().or_else(|| textures.load(fs, "sky/starfield.png")) {
+                self.stars = Some(stars.clone());
+                let (tw, th) = (stars.width.max(1) as f32, stars.height.max(1) as f32);
+                let scale = 2.0;
+                let off = (time * 6.0) % (tw * scale);
+                let mut x = -off;
+                while x < w as f32 {
+                    let mut y = 0.0;
+                    while y < split as f32 {
+                        let dw = (tw * scale).min(w as f32 - x);
+                        let dh = (th * scale).min(split as f32 - y);
+                        if dw > 0.0 && dh > 0.0 {
+                            let src = IntRect::new(0, 0, (dw / scale) as i32, (dh / scale) as i32);
+                            canvas.draw_image(&stars, Some(src), IntRect::new(x as i32, y as i32, dw as i32, dh as i32), ((night - 0.35) / 0.65).powi(2) * 0.9);
+                        }
+                        y += th * scale;
+                    }
+                    x += tw * scale;
+                }
+            }
+        }
+
+        // sun by day: it travels east to west with the hours (6 h rise, 18 h set)
+        if day > 0.02 {
+            if let Some(sun) = self.sun.clone().or_else(|| textures.load(fs, "sky/sun.png")) {
+                self.sun = Some(sun.clone());
+                let sun_pos = sun_direction(hour);
+                let (sx, sy, sz) = basis.project(basis.eye + sun_pos * 4000.0, w, h);
+                if !sx.is_nan() && sz > 0.0 && sx > -300.0 && sx < w as f32 + 300.0 && sy > -300.0 && sy < h as f32 + 300.0 {
+                    let (halo, disc) = (300.0, 150.0);
+                    let low = (sun_pos.y.max(0.0) / 0.5).min(1.0);
+                    canvas.draw_image(&sun, None, IntRect::new((sx - halo / 2.0) as i32, (sy - halo / 2.0) as i32, halo as i32, halo as i32), 0.28 * low + 0.08);
+                    canvas.draw_image(&sun, None, IntRect::new((sx - disc / 2.0) as i32, (sy - disc / 2.0) as i32, disc as i32, disc as i32), 0.95);
+                }
+            }
+        }
+        // moon at night, opposite the sun
+        if night > 0.5 {
+            if let Some(moon) = self.moon.clone().or_else(|| textures.load(fs, "sky/moon_phases0.png")) {
+                self.moon = Some(moon.clone());
+                let moon_pos = -sun_direction(hour);
+                let (mx, my, mz) = basis.project(basis.eye + moon_pos * 4000.0, w, h);
+                if !mx.is_nan() && mz > 0.0 && mx > -200.0 && mx < w as f32 + 200.0 && my > -200.0 && my < h as f32 + 200.0 {
+                    // the sheet holds 8 phases side by side; the first quarter is used
+                    let sw = moon.width / 8;
+                    let src = IntRect::new(sw as i32 * 6, 0, sw as i32, moon.height as i32);
+                    let disc = 110.0;
+                    canvas.draw_image(&moon, Some(src), IntRect::new((mx - disc / 2.0) as i32, (my - disc / 2.0) as i32, disc as i32, disc as i32), ((night - 0.5) * 2.0).clamp(0.0, 1.0));
+                }
             }
         }
 
@@ -725,7 +1109,8 @@ impl WorldRenderer {
                 }
                 // thin out towards the horizon where the cells get dense
                 let fade = ((dir.y - 0.02) / 0.10).min(1.0);
-                let a = (CLOUD_ALPHA * 255.0 * fade) as u32;
+                let a = (CLOUD_ALPHA * 255.0 * fade * (0.25 + 0.75 * day)) as u32;
+                let cloud_rgb = (255.0 * (0.35 + 0.65 * day)) as u32;
                 let ia = 255 - a;
                 for yy in 0..2 {
                     let row = (y + yy) as usize;
@@ -739,9 +1124,9 @@ impl WorldRenderer {
                         }
                         let i = row * stride + px * 4;
                         let d = &mut pixels[i..i + 4];
-                        d[0] = ((255 * a + d[0] as u32 * ia + 127) / 255) as u8;
-                        d[1] = ((255 * a + d[1] as u32 * ia + 127) / 255) as u8;
-                        d[2] = ((255 * a + d[2] as u32 * ia + 127) / 255) as u8;
+                        d[0] = ((cloud_rgb * a + d[0] as u32 * ia + 127) / 255) as u8;
+                        d[1] = ((cloud_rgb * a + d[1] as u32 * ia + 127) / 255) as u8;
+                        d[2] = ((cloud_rgb * a + d[2] as u32 * ia + 127) / 255) as u8;
                     }
                 }
             }
@@ -895,10 +1280,42 @@ fn push_player(faces: &mut Vec<Face>, pose: &PlayerPose, basis: &CameraBasis, w:
                 continue;
             }
             let s = face_shade(dir);
-            let shade = Color::new(part.tint.r * s, part.tint.g * s, part.tint.b * s, 1.0);
+            let shade = [part.tint.r * s, part.tint.g * s, part.tint.b * s];
             let uv = atlas_uv(part_rect(part.kind, dir), dir.unit_uv());
-            faces.push(Face { z, quad, color: shade, shade, tex: Some(FaceTexture { tex: skin.clone(), uv, mode: FaceMode::Opaque }) });
+            faces.push(Face { z, quad, color: Color::new(shade[0], shade[1], shade[2], 1.0), shade: [shade; 4], add: [0.0; 3], tri: false, tex: Some(FaceTexture { tex: skin.clone(), uv, mode: FaceMode::Opaque }) });
         }
+    }
+}
+
+
+/// Fallback for entities without a model: a shaded box the size of the actor
+/// box, coloured by the tint, with a darker "face" side towards the front.
+fn push_entity_box(faces: &mut Vec<Face>, a: &ActorDraw, basis: &CameraBasis, w: u32, h: u32, light: &ActorLight) {
+    let (half_w, half_h) = (a.height * 0.3, a.height * 0.5);
+    let lo = a.pos + Vec3::new(-half_w, -half_h, -half_w);
+    let hi = a.pos + Vec3::new(half_w, half_h, half_w);
+    for dir in ALL_DIRS {
+        let mut quad = [Vec2::new(0.0, 0.0); 4];
+        let mut z = [0.0f32; 4];
+        let mut ok = true;
+        for (i, corner) in dir.corners_box(lo, hi).into_iter().enumerate() {
+            let (px, py, pz) = basis.project(corner, w, h);
+            if px.is_nan() {
+                ok = false;
+                break;
+            }
+            quad[i] = Vec2::new(px, py);
+            z[i] = pz;
+        }
+        if !ok {
+            continue;
+        }
+        let s = face_shade(dir);
+        let l = [light.ambient[0] + light.torch[0], light.ambient[1] + light.torch[1], light.ambient[2] + light.torch[2]];
+        let c = [a.tint[0] * s * l[0], a.tint[1] * s * l[1], a.tint[2] * s * l[2]];
+        let dist = (Vec3::new((lo.x + hi.x) / 2.0, (lo.y + hi.y) / 2.0, (lo.z + hi.z) / 2.0) - basis.eye).dot(basis.fwd);
+        let f = ((dist - light.fog_start) / 60.0).clamp(0.0, 1.0);
+        faces.push(Face { z, quad, color: Color::new(c[0], c[1], c[2], 1.0), shade: [c; 4], add: [light.fog_color[0] * f, light.fog_color[1] * f, light.fog_color[2] * f], tri: false, tex: None });
     }
 }
 
@@ -941,6 +1358,7 @@ mod tests {
             }
         }
         std::fs::create_dir_all("/tmp/render").unwrap();
+        world.set_time_ticks(crate::game::world::DAY_TICKS / 2);
         for (name, yaw, moving) in [("back", 0.0, true), ("front", 180.0, false)] {
             // the actor box is 180 units tall and centred 90 above the feet,
             // which rest on top of the floor block
@@ -951,7 +1369,20 @@ mod tests {
             camera.set_pitch(18.0);
             camera.set_distance(650.0);
             camera.update();
-            let pose = PlayerPose { pos, yaw, pitch: 18.0, moving, airborne: false };
+            let actors = [ActorDraw {
+                id: 1,
+                anim: None,
+                pos,
+                yaw,
+                pitch: 18.0,
+                height: 180.0,
+                moving,
+                running: false,
+                airborne: false,
+                model: "player".to_string(),
+                state_time: 0.0,
+                tint: [1.0, 1.0, 1.0],
+            }];
             let mut renderer = WorldRenderer::new();
             // a few frames so the walk phase advances; every frame gets a fresh
             // canvas and depth buffer like the engine's render pass
@@ -959,10 +1390,32 @@ mod tests {
             for i in 0..6 {
                 canvas = Canvas::new(1280, 720);
                 canvas.begin_depth(1280, 720);
-                renderer.draw(&world, &camera, &defs, &mut canvas, &mut fs, &mut textures, i as f64 * 0.05, Some(pose));
+                renderer.draw(&world, &camera, &defs, &mut canvas, &mut fs, &mut textures, i as f64 * 0.05, &actors);
             }
             canvas.end_depth();
             std::fs::write(format!("/tmp/render/world_scene_{name}.png"), canvas.to_png().unwrap()).unwrap();
         }
+        // the walk cycle of the side view, one strip
+        let pos = Vec3::new(0.0, (FLOOR * 100 + 190) as f32, 0.0);
+        let mut camera = CameraManager::default();
+        camera.target = pos;
+        camera.set_yaw(0.0);
+        camera.set_pitch(10.0);
+        camera.set_distance(500.0);
+        camera.update();
+        let actors = [ActorDraw { id: 1, anim: None, pos, yaw: 90.0, pitch: 10.0, height: 180.0, moving: true, running: false, airborne: false, model: "player".to_string(), state_time: 0.0, tint: [1.0, 1.0, 1.0] }];
+        let mut renderer = WorldRenderer::new();
+        let mut strip = Canvas::new(8 * 300, 300);
+        for i in 0..16 {
+            let mut canvas = Canvas::new(1280, 720);
+            canvas.begin_depth(1280, 720);
+            renderer.draw(&world, &camera, &defs, &mut canvas, &mut fs, &mut textures, i as f64 * 0.05, &actors);
+            canvas.end_depth();
+            if i % 2 == 1 {
+                let img = crate::ogre::resource::Image::from_rgba(1280, 720, canvas.rgba8().to_vec());
+                strip.draw_image(&img, Some(IntRect::new(490, 170, 300, 300)), IntRect::new((i / 2) * 300, 0, 300, 300), 1.0);
+            }
+        }
+        std::fs::write("/tmp/render/world_scene_walk_strip.png", strip.to_png().unwrap()).unwrap();
     }
 }
