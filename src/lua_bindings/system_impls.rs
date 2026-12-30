@@ -72,6 +72,10 @@ pub(crate) fn world_desc_record(lua: &Lua, e: &Engine, d: &crate::game::world::W
     t.raw_set("openpushtype", 0)?;
     t.raw_set("openpushprocess", 0)?;
     t.raw_set("logintime", 0)?;
+    // the archive list reads `TempType` (the temporary-map flag; 0 = normal)
+    t.raw_set("TempType", 0)?;
+    t.raw_set("gwid", 0)?;
+    t.raw_set("pwid", 0)?;
     t.raw_set("gameLabel", game_label)?;
     t.raw_set("isOnlineBackup", false)?;
     t.raw_set("memo", "")?;
@@ -250,7 +254,9 @@ fn client_manager(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
             let ok = e.switch_stage(&name);
             if ok {
                 let stage = e.game.type_name().to_string();
-                e.post_event(17, vec![("entergame".into(), EventValue::Table(vec![("stage".into(), EventValue::Str(stage))]))]);
+                // `result` is read by the login flow (`ge.body.entergame.result`:
+                // 0 = success, negative = the account error code index)
+                e.post_event(17, vec![("entergame".into(), EventValue::Table(vec![("stage".into(), EventValue::Str(stage)), ("result".into(), EventValue::Int(0))]))]);
             }
             boolean(ok)
         }

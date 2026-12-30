@@ -1073,7 +1073,7 @@ impl FrameManager {
         // size clones (millions of allocations during boot otherwise)
         {
             let Self { frames, regions, by_name, regions_by_name, design_w, design_h, .. } = self;
-            let mut ctx = LayoutCtx {
+            let ctx = LayoutCtx {
                 frames: &mut **frames,
                 regions,
                 by_name,
@@ -1128,7 +1128,7 @@ impl FrameManager {
         let mut dirty: Vec<FrameId> = std::mem::take(&mut self.dirty_frames);
         {
             let Self { frames, regions, by_name, regions_by_name, design_w, design_h, .. } = self;
-            let mut ctx = LayoutCtx {
+            let ctx = LayoutCtx {
                 frames: &mut **frames,
                 regions,
                 by_name,
@@ -1445,12 +1445,9 @@ impl FrameManager {
         if !platform_ok(node) {
             return Vec::new();
         }
-        let t_body = std::time::Instant::now();
         let merged = self.merge_template(node, false);
         let node_ref = merged.as_ref().unwrap_or(node);
         let kind = node_ref.name.clone();
-        let t_merge = t_body.elapsed();
-        let t_new = std::time::Instant::now();
         let parent_name = self.frames[parent as usize].name.clone();
         let name = node_ref.attr("name").map(|n| n.replace("$parent", &parent_name)).unwrap_or_default();
         let id = self.frames.len() as FrameId;
@@ -2456,10 +2453,6 @@ struct LayoutCtx<'a> {
 }
 
 impl<'a> LayoutCtx<'a> {
-    fn relative_rect(&self, relative_to: &str, parent: Option<FrameId>, own: Option<FrameId>) -> IntRect {
-        self.relative_rect_scratch(relative_to, parent, own, &mut String::new())
-    }
-
     fn relative_rect_scratch(&self, relative_to: &str, parent: Option<FrameId>, own: Option<FrameId>, scratch: &mut String) -> IntRect {
         let name = relative_to.trim();
         let default = IntRect::new(0, 0, self.design_w as i32, self.design_h as i32);

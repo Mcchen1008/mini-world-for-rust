@@ -21,9 +21,6 @@ type Out = std::result::Result<Option<Vec<Value>>, mlua::Error>;
 fn one(v: Value) -> Out {
     Ok(Some(vec![v]))
 }
-fn ints(v: Vec<i32>) -> Out {
-    Ok(Some(v.into_iter().map(|x| Value::Integer(x as i64)).collect()))
-}
 fn floats(v: Vec<f32>) -> Out {
     Ok(Some(v.into_iter().map(|x| Value::Number(x as f64)).collect()))
 }
@@ -861,7 +858,7 @@ fn frame_generic(lua: &Lua, e: &mut Engine, f: crate::game::ui::FrameId, m: &str
             let (_, h) = rich_text_metrics(e, f);
             floats(vec![h])
         }
-        "ScrollFirst" | "ScrollNext" | "ScrollToLine" | "ScrollBottom" | "Clear" | "clearHistory" | "resetOffsetPos" => Ok(Some(Vec::new())),
+        "ScrollFirst" | "ScrollNext" | "ScrollToLine" | "ScrollBottom" | "resetOffsetPos" => Ok(Some(Vec::new())),
         "SetColor" => {
             let c = crate::ogre::math::Color::from_rgba8(a.i32(0).clamp(0, 255) as u8, a.i32(1).clamp(0, 255) as u8, a.i32(2).clamp(0, 255) as u8, (if a.values().len() > 3 { a.i32(3) } else { 255 }).clamp(0, 255) as u8);
             if let Some(x) = e.ui.frame_mut(f) {
@@ -930,9 +927,12 @@ fn frame_generic(lua: &Lua, e: &mut Engine, f: crate::game::ui::FrameId, m: &str
             e.ui.layout();
             Ok(Some(Vec::new()))
         }
+        // the original returns a `tagRect` object (`boxRect:getHeight()` in
+        // friend.lua); a bare number list would break the callers
         "getAbsRect" | "GetAbsRect" => {
             let r = e.ui.frame(f).map(|x| x.rect).unwrap_or_default();
-            ints(vec![r.x, r.y, r.w, r.h])
+            let h = e.alloc("tagRect_ToLua", crate::ogre::engine::Object::Rect { left: r.x as f32, top: r.y as f32, right: (r.x + r.w) as f32, bottom: (r.y + r.h) as f32 });
+            one(super::handle_value(lua, h)?)
         }
         "setAbsRect" => {
             let (x, y, w, h) = (a.f32(0), a.f32(1), a.f32(2), a.f32(3));
@@ -965,7 +965,11 @@ fn frame_generic(lua: &Lua, e: &mut Engine, f: crate::game::ui::FrameId, m: &str
                 None => floats(vec![0.0]),
             }
         }
-        "clearHistory" => Ok(Some(Vec::new())),
+        // members of the list / line frames that the scripts also call
+        // through the `EmptyFrame` fallback or on plain frames
+        // (`AchievementLine:clearLine()`, the works lists' `setDealMsg`)
+        "clearHistory" | "AddLine" | "AddStringToHistory" | "setDealMsg" | "clearLine" => Ok(Some(Vec::new())),
+        "getDealMsg" => boolean(false),
         "extendRect" | "resizeRect" | "resizeText" | "removeRelFrames" | "AddRelFrame" => Ok(None),
         "SetAlpha" => {
             let v = a.f32(0).clamp(0.0, 1.0);
@@ -978,9 +982,6 @@ fn frame_generic(lua: &Lua, e: &mut Engine, f: crate::game::ui::FrameId, m: &str
         "SetAngle" | "GetAngle" => Ok(None),
         // tooltip texture of a help box (shown by the native tooltip system)
         "setTipsTex" => Ok(Some(Vec::new())),
-        // sensitive-word filtering of a label (the word list came from the
-        // account server; the flag is accepted, the text shows as set)
-        "Setfilterstring" | "setFilterString" => Ok(Some(Vec::new())),
         "SetText" => {
             let ok = e.ui.set_text(f, &a.str(0));
             // rich text labels take the text colour along:

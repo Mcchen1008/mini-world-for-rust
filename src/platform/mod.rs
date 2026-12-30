@@ -123,12 +123,11 @@ pub struct Automation {
     /// The frame at which the scripted clicks fire.
     pub click_frame: u64,
     saved: Vec<PathBuf>,
-    clicked: bool,
 }
 
 impl Default for Automation {
     fn default() -> Self {
-        Automation { stop_frame: None, clicks: Vec::new(), screenshot: None, shot_every: 0, lua: Vec::new(), lua_after: Vec::new(), keys: Vec::new(), lua_at: Vec::new(), frames_dir: PathBuf::from("data/frames"), click_frame: 20, saved: Vec::new(), clicked: false }
+        Automation { stop_frame: None, clicks: Vec::new(), screenshot: None, shot_every: 0, lua: Vec::new(), lua_after: Vec::new(), keys: Vec::new(), lua_at: Vec::new(), frames_dir: PathBuf::from("data/frames"), click_frame: 20, saved: Vec::new() }
     }
 }
 

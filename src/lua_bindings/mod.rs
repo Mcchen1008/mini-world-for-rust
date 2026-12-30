@@ -397,8 +397,18 @@ pub fn resolve(lua: &mlua::Lua, class: &str, key: &str, this: Option<Value>, met
         }
         Some((_, name, MemberKind::Var)) => var_get(lua, class, name, this),
         // `tolua_array` members (`GameRuleDef.OptionID`) are indexed as
-        // tables; this build carries no rule options, so the table is empty
-        Some((_, _, MemberKind::Array)) => Ok(Value::Table(lua.create_table()?)),
+        // tables (0-based, like tolua). On a def row the original builds them
+        // from numbered csv columns (`AchievementDef.FrontID[0..3]` ←
+        // 前置ID1..4); without such columns the table is empty.
+        Some((_, _, MemberKind::Array)) => {
+            let t = lua.create_table()?;
+            if let Some(arr) = def_row_array_of(lua, this.as_ref(), key) {
+                for (i, v) in arr.into_iter().enumerate() {
+                    t.raw_set(i as i64, v)?;
+                }
+            }
+            Ok(Value::Table(t))
+        }
         None => {
             // csv columns the catalog trace did not record (`BookSeriesDef.RewardNum`,
             // `TaskDef.RewardID`): a def row answers with the column of its table
@@ -406,9 +416,53 @@ pub fn resolve(lua: &mlua::Lua, class: &str, key: &str, this: Option<Value>, met
                 let mut e = script_vm::engine(lua)?;
                 return def_var(lua, &mut e, table, id, key);
             }
+            // numbered columns `Key1..KeyN` are exposed as one array in the
+            // original (`AchievementDef.FrontID[0]` is built from 前置ID1..4)
+            if let Some(arr) = def_row_array_of(lua, this.as_ref(), key) {
+                let t = lua.create_table()?;
+                for (i, v) in arr.into_iter().enumerate() {
+                    t.raw_set(i as i64 + 1, v)?;
+                }
+                return Ok(Value::Table(t));
+            }
             Ok(Value::Nil)
         }
     }
+}
+
+/// Values of the numbered columns `Key1..KeyN` of a `*Def` row (at least one
+/// must exist), exposed as an array member.
+fn def_row_array_of(lua: &mlua::Lua, this: Option<&Value>, key: &str) -> Option<Vec<Value>> {
+    let h = this.and_then(ScriptVm::take_handle)?;
+    let cell = script_vm::engine_cell(lua).ok()?;
+    let e = cell.borrow();
+    let Some(Object::DefRow { table, id }) = e.object(h) else { return None };
+    let t = e.defs.table(*table)?;
+    let mut out = Vec::new();
+    for n in 1.. {
+        let col = format!("{key}{n}");
+        if t.column(&col).is_none() {
+            break;
+        }
+        let raw = t.get(*id, &col).trim().to_string();
+        // empty cells mean 0 for the numeric arrays the scripts index
+        // (`FrontID[0] > 0` must not compare nil)
+        out.push(if raw.is_empty() {
+            Value::Integer(0)
+        } else {
+            match raw.parse::<i64>() {
+                Ok(v) => Value::Integer(v),
+                Err(_) => match raw.parse::<f64>() {
+                    Ok(v) => Value::Number(v),
+                    Err(_) => Value::String(lua.create_string(&raw).ok()?),
+                },
+            }
+        });
+        if n > 64 {
+            break;
+        }
+    }
+    (out.len() > 0).then_some(out)
 }
 
 /// The csv table and row of a `*Def` object handle, when the table carries a

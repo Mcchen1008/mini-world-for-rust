@@ -759,9 +759,14 @@ impl WorldRenderer {
                                 // neighbours included); only chunk borders fall
                                 // back to the world lookup
                                 let nid = if (0..16).contains(&(lx + n.x)) && (0..16).contains(&(lz + n.z)) {
+                                    // the neighbour is inside this chunk: index the
+                                    // column array directly (i32 arithmetic — a plain
+                                    // `x_local + n.x as usize` overflows in debug builds)
                                     let ny = y + n.y;
                                     if ny >= 0 && ny < WORLD_HEIGHT {
-                                        ids[(ny as usize * 16 + (z_local + n.z as usize)) * 16 + (x_local + n.x as usize)] as i32
+                                        let ux = (lx + n.x) as usize;
+                                        let uz = (lz + n.z) as usize;
+                                        ids[(ny as usize * 16 + uz) * 16 + ux] as i32
                                     } else {
                                         0
                                     }

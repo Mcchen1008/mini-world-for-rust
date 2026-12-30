@@ -435,6 +435,39 @@ UI 图集精灵按"主题目录 → 公共皮肤 `texture0`"回退解析（见�
   原版 `.ent` 粒子定义的解码（现在是按名字生成的程序化粒子）、实时阴影贴图（只有面片朝向明暗与环境光遮蔽）、
   动作混合与四套以外的 `SEQ_*` 动作（攻击、坐下、睡觉等暂归到待机 / 行走）。
 
+### UI 按钮遍历与修复（2026-12-30，全量 OnClick 处理器核对 + 构建 0 警告）
+
+* **遍历工具**：`tools/ui_stress_all.py` — 从 `assets/ui/mobile/**/*.lua` 提取全部 **1,803 个 `*_OnClick`**
+  处理函数，在登录 → 大厅（`lobby`）或进世界（`world`）状态下每 6 帧 `pcall` 调一个（复用 `ui_stress_run.py`），
+  统计失败处理器与流程错误；`--lua-at` 单独验证某个处理器。
+* **结果**：1,803 个处理器 **0 个失败**。首轮遍历（修复前）的流程级 Lua 错误共 **215 个**（21 个批次里
+  8 个批次有 1-2 个，最多的一个是好友列表每帧刷新报 168 次），桩 100+ 次；按下述修复后复扫，
+  剩余的几处（好友消息拉取 `friend_check_newchat`、语音管理器 `GYouMeVoiceMgr`、世界描述记录缺
+  `TempType` / `gwid` / `pwid` 字段）随后也已修复并单独验证；唯一剩下的是带参数处理函数
+  （`ZoneEditGenderSelect_OnClick(num_)`）被遍历以无参调用——真实点击由界面传参，不是缺陷。
+* **修复**：
+  * **debug 构建进世界 panic**（`attempt to add with overflow`）：区块邻块查找写成了
+    `x_local + n.x as usize`——负方向偏移转 usize 后必然溢出（release 恰好回绕出正确下标，所以之前没发现），
+    现在用已判过界的 i32 邻坐标再转 usize（`world.rs` 的面片循环）。
+  * **绑定补漏**：`getAbsRect` 现在返回 `tagRect` 对象（原版返回矩形对象，`friend.lua` 调 `boxRect:getHeight()`）；
+    `ClientGame` 补 `getRuleOptionVal` / `getNumPlayerBriefInfo`（观战 HUD、好友列表在大厅对 `ClientCurGame`
+    每帧调用，此前每帧报错 168 次）；`ClientAccountMgr.getCurWorldDesc`（录像 / 收藏页读当前世界描述）、
+    `setNearbySwitch`；`CustomModelMgr.getCustomAvatarModelData` 无数据时返回 nil（此前返回 0，
+    皮肤编辑器的 `data == nil` 判断失效后去索引数字而崩溃）；根级 `SetValue1` / `SetValue2`；
+    `GE_ENTER_GAME_NEW` 事件体带上 `result`（登录流程读它，缺了会"nil 与数字比较"）。
+  * **Frame 通用成员**：`clearLine` / `AddLine` / `AddStringToHistory` / `setDealMsg` / `getDealMsg` /
+    `resetOffsetPos` 对所有 Frame 类（含 EmptyFrame 兜底）可调用（`AchievementLine:clearLine()`、
+    作品列表的 `setDealMsg` 此前是 nil 方法）。
+  * **语义修正**：`Frame:Clear()` 现在真的清空文本（此前被先出现的滚动分支挡住，恒为空操作）；
+    `getMountType` 返回 `setMountType` 设置的坐骑（此前恒 0）；方块 813（梯子）的挖掘音效从 wood 族改为 ladder 族。
+  * **离线补丁**：补上原生的 `Snapshot`（存档缩略图管理器，脚本 60+ 处调用）、`ArchiveWorldDesc`
+    （被查看地图的语言信息）、`BuddyManager:getOfflineChat`（离线钩子缺的方法）；活动控制器
+    `ActivityMainCtrl:Active` 在没有活动配置（`self.def`）时不再激活；6 个依赖服务器数据的面板函数
+    （举报选项布局、群成员列表、活动宝库、个人中心评论、订阅回调、录像回放 OnShow）包一层 pcall——
+    错误照常打印，但不再让面板打不开。
+  * **构建 0 警告**（上次提交还有 13 个：多余 `mut`、未用变量、重复的 match 分支、死代码）。
+* 单元测试 165 个通过（`cargo test --release --lib`）。
+
 ### 贴图渲染阶段修掉的问题（2026-12-28）
 
 * **地表装饰密度**：`Decoration` 的注释写明"每区块尝试次数 = 列值 / 100"，但代码直接把列值当尝试次数，
@@ -605,6 +638,7 @@ WEBP / PVR / DDS 仍显示为品红占位图。
 | `lua_api_survey.py` | 静态统计脚本调用的原生 API 面 |
 | `lua_api_coverage.py` | 把覆盖探针（`cargo test --release --lib probe -- --ignored --nocapture`）列出的未实现成员与脚本调用交叉比对 |
 | `ui_stress_run.py` | 在运行中的引擎里依次 `pcall` 一串界面处理函数（`Xxx_OnClick`），统计 Lua 错误与桩 |
+| `ui_stress_all.py` | 提取全部 `*_OnClick` 处理函数并分批调用（见上一节“UI 按钮遍历”），报告失败处理器 |
 | `api_exercise.lua` | 进世界后用真实参数逐组调用原生绑定的自检脚本（`--lua-at` 执行，返回 `api-exercise: all ok`） |
 | `gen_gbk_table.py` | 生成 `src/util/gbk_table.rs`（GBK → Unicode）|
 | `ktx_to_png.py` | 把安卓版的 KTX（ETC1）贴图转成同名 PNG（需 Pillow、numpy、texture2ddecoder）|

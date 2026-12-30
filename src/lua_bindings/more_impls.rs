@@ -329,6 +329,9 @@ fn root(lua: &Lua, e: &mut Engine, this: Option<u64>, m: &str, a: &Args) -> Out 
                 noop()
             }
             "UIEndDrag" | "UIStartDrag" | "UIDragging" => noop(),
+            // slider-style setters the scripts call on a "root" receiver that
+            // has no frame in this state (the works pages' page sliders)
+            "SetValue1" | "SetValue2" => noop(),
             _ => Ok(None),
         };
         if r.is_ok_and_some() {
@@ -450,6 +453,8 @@ impl OkAndSome for Out {
 
 fn client_manager(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
     match m {
+        // the about page shows the build time of the native library
+        "getClientBuildTime" => string(lua, ""),
         // statistics endpoints of the retired servers: counted, not sent
         "statisticsGameEvent" | "statisticsGamePurchaseMiniCoin" | "statisticsCreateRoom" | "statisticsGameChooseRole" | "statisticsJoinRoom" | "statisticsJoinRoomSucceed" | "statisticsMiniworksDownMap" | "statisticsOnChargeSuccess" | "AppsFlyerStatisticsGameEvent" | "postStatisticsData" | "sendStatistics" | "logFabric" | "clientLog" => {
             let text = a.values().iter().map(|v| crate::ogre::script_vm::lua_tostring(v)).collect::<Vec<_>>().join(" ");
@@ -573,6 +578,15 @@ fn room_record(lua: &Lua, r: &crate::game::account::RoomDesc) -> mlua::Result<Va
 
 fn account(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
     match m {
+        // the world being played right now (replay theater / archive pages)
+        "getCurWorldDesc" => {
+            let d = e.account.find_world_desc(e.world.desc.owid).cloned().unwrap_or_else(|| e.world.desc.clone());
+            let t = world_desc_record(lua, e, &d)?;
+            one(Value::Table(t))
+        }
+        // the nearby-players switch of the room list (no nearby list offline)
+        "setNearbySwitch" => noop(),
+        "getNearbySwitch" => boolean(false),
         // a world description of one of the account's own worlds
         "findWorldDesc" | "getAttentionWorldDesc" | "getWarchOwDesc" => match e.account.find_world_desc(a.int(0)) {
             Some(d) => {
@@ -707,6 +721,20 @@ fn buddy_info(lua: &Lua, this: Option<Table>, m: &str) -> Out {
 
 fn buddies(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
     match m {
+        // no chat cache offline (the login flow calls it on entering the lobby)
+        "getOfflineChat" => nil(),
+        // the friend list request: (code, data) — empty list offline; the
+        // callers reset `friendservice.myfrienduins` right after
+        "query_friend_list" => {
+            // (code, data): the callers concatenate `code` and iterate `data`
+            let t = lua.create_table()?;
+            Ok(Some(vec![Value::Integer(200), Value::Table(t)]))
+        }
+        // new-chat poll: (code, uin list) — nothing new offline
+        "friend_check_newchat" => {
+            let t = lua.create_table()?;
+            Ok(Some(vec![Value::Integer(0), Value::Table(t)]))
+        }
         "getBuddyDetail" | "getBuddyDetailByUin" => match e.account.buddy(a.int(0)) {
             Some(b) => {
                 let v = buddy_record(lua, b, e)?;
@@ -878,6 +906,12 @@ fn mod_editor(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
 
 fn mods(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
     match m {
+        // mob-egg item icons: the monster of the egg, nil when the id is not
+        // a monster (`SetItemIcon` falls back to the item icon then)
+        "tryGetMonsterDef" => match e.defs.table("monsterdef").and_then(|t| t.row_of(a.i32(0))) {
+            Some(_) => def_row(lua, e, "MonsterDef", a.i32(0)),
+            None => nil(),
+        },
         // default (built-in) mods: the offline client has none
         "getMapDefaultModUUID" | "getUserDefaultModUUID" | "getSurvivalMapDefaultModUUID" | "GetNotDefaultModMaterialUUID" => string(lua, ""),
         "getMapModByUUID" | "findModFromLibrary" | "getMapModByIndex" => {
@@ -912,7 +946,11 @@ fn custom_models(lua: &Lua, e: &mut Engine, m: &str, _a: &Args) -> Out {
     match m {
         // the 3D preview body of a custom actor (not rendered offline)
         "getActorBody" => handle(lua, e, "ActorBody", Object::Class("ActorBody")),
-        "getCustomModelNum" | "getCustomItemNum" | "getCustomActorModelNum" | "getCustomModelClassNum" | "getCustomActorSubModelNum" | "getFreeId" | "getCustomAvatarModelData" | "getCustomActorSubModelCostomModelNum" => integer(0),
+        // `getCustomAvatarModelData(bone, i)` returns nil when there is no
+        // part: the avatar editor's loop breaks on nil (a number would be
+        // indexed and crash)
+        "getCustomModelNum" | "getCustomItemNum" | "getCustomActorModelNum" | "getCustomModelClassNum" | "getCustomActorSubModelNum" | "getFreeId" | "getCustomActorSubModelCostomModelNum" => integer(0),
+        "getCustomAvatarModelData" => nil(),
         "getCustomModel" | "getCustomItem" | "getCustomModelByIndex" | "getModelIcon" | "getCustomModelClassInfo" | "getCustomActorModelData" | "getCurEditActorModelType" | "getCurEditActorSkinDisplay" | "getCurEditActorTemplateInfo" | "getResNameByResId" | "getResNameByResIdEx" | "getCustomActorSubModelCostomModelNameByIndex" | "findCustomActorModelData" | "getOrCreateCurEditActorBody" => nil(),
         "isDownloadCM" | "isSecondaryCreationByEditActor" | "checkExistRes" | "checkSyncCustomModelData" => boolean(false),
         "setCurEditActorSkinDisplay" | "setCurEditActorOverlayColor" => noop(),

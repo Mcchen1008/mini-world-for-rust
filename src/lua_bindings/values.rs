@@ -211,7 +211,7 @@ pub fn ret(v: Vec<Value>) -> MultiValue {
 /// 616 of its 617 calls), so components above 1 are read as 0-255; a value
 /// set that stays within 0..1 is taken literally.
 pub fn colour_arg(args: &Args, i: usize) -> Color {
-    let mut alpha_given = true;
+    let alpha_given;
     let (r, g, b, mut a) = if let Some(Value::Table(t)) = args.get(i) {
         let g = |k: &str| t.get::<Option<f64>>(k).ok().flatten().unwrap_or(0.0);
         let a = t.get::<Option<f64>>("a").ok().flatten().unwrap_or(1.0);

@@ -736,15 +736,11 @@ fn player(lua: &Lua, e: &mut Engine, module: &str, m: &str, a: &Args) -> Out {
         "getBlockY" => integer(block.y),
         "getBlockZ" => integer(block.z),
         "getPosition" => floats(vec![pos.x, pos.y, pos.z]),
-        // no mounts / vehicles are simulated: no horse / vehicle object (the
-        // scripts test them for truthiness) and mount type `MOUNT_NOT`
-        "getDrivingVehicle" | "getRidingHorse" => one(Value::Nil),
         "getSkinID" => integer(e.account.data.skin),
         // no shape shift (skin transform) state is simulated
         "isShapeShift" => boolean(false),
         "isVehicleController" => boolean(false),
         "isGameMakerToolMode" => boolean(false),
-        "getMountType" => integer(0),
         "getPlayerYaw" => floats(vec![e.actors.main_player().map(|x| x.yaw).unwrap_or(0.0)]),
         "getCurToolID" => integer(e.player.cur_item),
         "getCurItemSkillID" => integer(e.player.skill_id),
@@ -790,9 +786,11 @@ fn player(lua: &Lua, e: &mut Engine, module: &str, m: &str, a: &Args) -> Out {
             e.player.set_mount(a.i32(0));
             Ok(Some(Vec::new()))
         }
-        // the mount as an actor object, nil when not riding (the scripts
-        // call `ride:getMobAttrib()` on a non-nil result)
-        "getRidingHorse" | "getRidingRocket" => Ok(Some(vec![Value::Nil])),
+        // no mounts / vehicles are simulated: nil, but `getMountType` keeps
+        // the state the scripts set (`setMountType`); the scripts test the
+        // riders for truthiness and call `ride:getMobAttrib()` on a non-nil
+        // result
+        "getDrivingVehicle" | "getRidingHorse" | "getRidingRocket" => Ok(Some(vec![Value::Nil])),
         "isSightMode" => boolean(e.player.sight_mode),
         "setSightMode" => {
             e.player.sight_mode = a.bool(0);
