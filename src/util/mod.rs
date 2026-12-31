@@ -6,6 +6,7 @@
 //! `Ogre::CharacterCodingUtf8`, or got from the C runtime.
 
 pub mod base64;
+pub mod drand48;
 pub mod gbk_table;
 pub mod md5;
 pub mod rng;

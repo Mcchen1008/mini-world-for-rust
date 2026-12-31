@@ -758,7 +758,8 @@ impl Engine {
         if self.actors.main_player().is_some() {
             return self.actors.main_player;
         }
-        let spawn = self.world.chunk_proper_spawn_pos(0, 0, &self.defs);
+        let (sx, sz) = self.world.generator.find_land_column(0, 0, 24).unwrap_or((0, 0));
+        let spawn = self.world.chunk_proper_spawn_pos(sx, sz, &self.defs);
         let pos = crate::ogre::math::block_center(spawn) + Vec3::new(0.0, 50.0, 0.0);
         let id = self.actors.spawn_player(self.player.uin, &self.player.nick, pos, true, &self.defs);
         self.camera.target = pos + Vec3::new(0.0, 70.0, 0.0);
@@ -805,8 +806,9 @@ impl Engine {
     /// already saved under `worlds/w<owid>` replace the generated ones.
     pub fn enter_world(&mut self, desc: &crate::game::world::WorldDesc) {
         let terrgen = self.fs.read_bytes("terrgen.xml").unwrap_or_default();
-        let seed = if desc.seed != 0 { desc.seed } else { 1 };
-        let generator = crate::game::world::ChunkGenerator::for_map_id(&self.defs, desc.map_id, seed, &terrgen);
+        // the 地形码 picks both `WorldCreateData` seeds (0/0 → the default seed)
+        let (seed, seed2) = if desc.seed != 0 || desc.seed2 != 0 { (desc.seed, desc.seed2) } else { (1, 0) };
+        let generator = crate::game::world::ChunkGenerator::for_map_id2(&self.defs, desc.map_id, seed, seed2, &terrgen);
         self.world = crate::game::world::World::new(desc.clone(), generator);
         self.actors = crate::game::actor::ActorMgr::new();
         self.account.cur_world = Some(desc.clone());

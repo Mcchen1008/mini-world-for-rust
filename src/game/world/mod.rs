@@ -13,7 +13,10 @@
 //! replaces PhysX for block interaction (see [`physics`]).
 
 pub mod chunk;
+pub mod chunkgen;
+pub mod noise;
 pub mod physics;
+pub mod terrgen;
 pub mod worldgen;
 
 use std::collections::HashMap;
@@ -25,6 +28,7 @@ use crate::util::rng::RandomGenerator;
 
 pub use chunk::{CHUNK_SIZE, Chunk, WORLD_HEIGHT};
 pub use physics::{sweep_aabb, MoveResult, RayHit};
+pub use terrgen::TerrainIdGenerator;
 pub use worldgen::{ChunkGenerator, BiomeInfo, TerrainLayers};
 
 pub const SEA_LEVEL: i32 = 62;
@@ -82,7 +86,11 @@ pub struct WorldDesc {
     pub owid: i64,
     pub name: String,
     pub map_id: i32,
+    /// `randseed1` of `WorldCreateData`
     pub seed: i32,
+    /// `randseed2` of `WorldCreateData`; the terrain seed the original engine
+    /// uses is `((seed << 16) ^ seed2)` — see `terrgen::terrain_code_seeds`
+    pub seed2: i32,
     pub seed_str: String,
     pub game_mode: GameMode,
     pub creator: String,
@@ -110,7 +118,7 @@ pub struct World {
 
 impl World {
     pub fn new(desc: WorldDesc, generator: ChunkGenerator) -> World {
-        let seed = if desc.seed != 0 { desc.seed } else { 20130511 };
+        let seed = if desc.seed != 0 || desc.seed2 != 0 { desc.seed ^ desc.seed2 } else { 20130511 };
         World {
             desc,
             chunks: HashMap::new(),

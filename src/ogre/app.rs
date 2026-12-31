@@ -36,6 +36,60 @@ pub const MAIN_UI_TOC: &str = "ui/mobile/game_main.toc";
 /// before `game_main.toc`; its files are repeated in the main list.
 pub const ENTER_LOBBY_TOC: &str = "ui/mobile/game_enterLobby.toc";
 
+/// Boot progress for a loading screen ([`crate::platform::desktop`] draws
+/// one while the boot runs on the engine thread). The percent is an atomic,
+/// so the steps cost no lock; the label changes once per phase.
+#[derive(Debug, Default)]
+pub struct BootProgress {
+    permille: std::sync::atomic::AtomicU32,
+    label: parking_lot::Mutex<String>,
+}
+
+impl BootProgress {
+    pub fn new() -> BootProgress {
+        BootProgress::default()
+    }
+
+    /// Progress reported so far, 0..=1.
+    pub fn progress(&self) -> f32 {
+        self.permille.load(std::sync::atomic::Ordering::Relaxed) as f32 / 1000.0
+    }
+
+    /// What is being loaded (ASCII, for the status line under the bar).
+    pub fn label(&self) -> String {
+        self.label.lock().clone()
+    }
+
+    /// Report a step: `percent` is clamped and never goes back, so a phase
+    /// of unknown length cannot make the bar jump backwards.
+    pub fn report(&self, percent: f32, label: impl Into<String>) {
+        let permille = (percent.clamp(0.0, 1.0) * 1000.0).round() as u32;
+        self.permille.fetch_max(permille, std::sync::atomic::Ordering::Relaxed);
+        *self.label.lock() = label.into();
+    }
+}
+
+/// Maps the entries done so far of one boot phase onto the overall percent
+/// ([`App::boot`]).
+struct BootPhase<'a> {
+    progress: &'a BootProgress,
+    from: f32,
+    span: f32,
+    count: usize,
+    label: &'static str,
+}
+
+impl BootPhase<'_> {
+    fn tick(&self, done: usize) {
+        self.progress.report(self.from + self.span * done as f32 / self.count.max(1) as f32, self.label);
+    }
+}
+
+/// Entries of a `.toc` list (the lines `load_toc` executes).
+fn toc_entries(text: &str) -> Vec<&str> {
+    text.lines().map(|raw| raw.trim().trim_start_matches('\u{feff}')).filter(|line| !line.is_empty() && !line.starts_with('#')).collect()
+}
+
 /// The host application.
 pub struct App {
     pub engine: EngineCell,
@@ -54,6 +108,8 @@ pub struct App {
     pub ui_files: Vec<String>,
     pub screenshot_requests: Vec<PathBuf>,
     pub last_png: Option<Vec<u8>>,
+    /// Loading screen sink of the host (`None` = nobody watches the boot).
+    pub progress: Option<std::sync::Arc<BootProgress>>,
     assets: PathBuf,
     data: PathBuf,
 }
@@ -99,12 +155,18 @@ impl App {
             ui_files: Vec::new(),
             screenshot_requests: Vec::new(),
             last_png: None,
+            progress: None,
             assets: assets.to_path_buf(),
             data: data.to_path_buf(),
         };
         app.install_bindings()?;
         trace("lua: bindings installed");
         Ok(app)
+    }
+
+    /// Report the boot steps to a loading screen (the desktop host).
+    pub fn track_boot(&mut self, progress: std::sync::Arc<BootProgress>) {
+        self.progress = Some(progress);
     }
 
     /// Install the tolua++ catalog and the engine-routed stdlib.
@@ -131,10 +193,29 @@ impl App {
             (e.root.config.width, e.root.config.height)
         };
         self.engine.borrow_mut().ui.set_screen(info.0, info.1);
+        // Loading screen: one unit per toc entry (an XML counts three times in
+        // the two-pass lists: its script list, its scripts and its frames),
+        // plus fixed units for the steps whose length is not known up front.
+        const INIT: usize = 4;
+        const LAYOUT: usize = 15;
+        let progress = self.progress.clone();
+        let progress = progress.as_deref();
+        let (lua_s, xml_s) = self.toc_counts(SCRIPT_TOC);
+        let (lua_1, xml_1) = self.toc_counts(UI_TOC);
+        let (lua_e, xml_e) = self.toc_counts(ENTER_LOBBY_TOC);
+        let (lua_m, xml_m) = self.toc_counts(MAIN_UI_TOC);
+        let units = [lua_s + xml_s, lua_1 + 2 * xml_1, lua_e + xml_e + 2 * (lua_m + xml_m)];
+        let total = units.iter().sum::<usize>() + INIT + 1 + 1 + LAYOUT;
+        let at = |done: usize| done as f32 / total.max(1) as f32;
+        let mut done = 0usize;
+        let step = |done: usize, units: usize, label: &'static str, progress: Option<&BootProgress>| progress.map(|p| p.report(at(done + units), label));
         trace(&format!("boot: {SCRIPT_TOC}"));
-        let n = self.load_toc(SCRIPT_TOC, false)?;
+        let scripts = progress.map(|p| BootPhase { progress: p, from: at(done), span: at(done + units[0]) - at(done), count: units[0], label: "Loading scripts" });
+        let n = self.load_toc(SCRIPT_TOC, false, scripts.as_ref())?;
         self.toc_entries += n;
+        done += units[0];
         trace("boot: __init__");
+        step(done, INIT, "Initializing", progress);
         {
             let (sec, msec) = self.engine.borrow().time;
             let mut vm = self.vm.borrow_mut();
@@ -143,6 +224,7 @@ impl App {
             }
         }
         self.drain();
+        done += INIT;
         // The 0.53.15 scripts resolve missing frames (`GetUIFrame`) to the
         // shared `EmptyFrame` placeholder; it is listed in `game_main.toc`
         // but the login screen's `OnLoad` already needs it, so it comes first.
@@ -150,14 +232,18 @@ impl App {
         if let Err(e) = self.load_ui_xml("ui/mobile/emptyframe.xml") {
             self.boot_errors.push(e);
         }
+        done += 1;
         trace(&format!("boot: {UI_TOC}"));
         // scripts before frames here as well: `LoginFrame_OnLoad` ends with
         // `GetInst("UIManager"):InitXmlPathList()`, and `GetInst` is defined
         // by `UIManager.lua`, which the list places after `login.xml`
-        let n = self.load_tocs_two_pass(&[UI_TOC])?;
+        let start = progress.map(|p| BootPhase { progress: p, from: at(done), span: at(done + units[1]) - at(done), count: units[1], label: "Loading interface" });
+        let n = self.load_tocs_two_pass(&[UI_TOC], start.as_ref())?;
         self.toc_entries += n;
+        done += units[1];
         trace("boot: tocs done");
         self.drain();
+        step(done, 1, "Main menu", progress);
         {
             let mut e = self.engine.borrow_mut();
             if e.game.stage == crate::game::game::Stage::None {
@@ -176,13 +262,37 @@ impl App {
             }
         }
         self.drain();
+        done += 1;
         trace(&format!("boot: {ENTER_LOBBY_TOC} + {MAIN_UI_TOC}"));
-        let n = self.load_tocs_two_pass(&[ENTER_LOBBY_TOC, MAIN_UI_TOC])?;
+        let lobby = progress.map(|p| BootPhase { progress: p, from: at(done), span: at(done + units[2]) - at(done), count: units[2], label: "Loading lobby interface" });
+        let n = self.load_tocs_two_pass(&[ENTER_LOBBY_TOC, MAIN_UI_TOC], lobby.as_ref())?;
         self.toc_entries += n;
+        done += units[2];
         self.drain();
+        step(done, LAYOUT, "Laying out interface", progress);
         // one layout per toc instead of one per XML file
         self.engine.borrow_mut().ui.layout();
+        if let Some(p) = progress {
+            p.report(1.0, "Ready");
+        }
         Ok(self.toc_entries)
+    }
+
+    /// `(lua entries, xml entries)` of a `.toc` list, for the loading screen
+    /// plan of [`App::boot`]; entries of other types are not counted (the
+    /// loaders skip them too).
+    fn toc_counts(&self, toc: &str) -> (usize, usize) {
+        let text = self.engine.borrow_mut().fs.read_text(toc).unwrap_or_default();
+        let mut lua = 0;
+        let mut xml = 0;
+        for entry in toc_entries(&text) {
+            match crate::util::text::extension(entry).to_ascii_lowercase().as_str() {
+                "lua" => lua += 1,
+                "xml" => xml += 1,
+                _ => {}
+            }
+        }
+        (lua, xml)
     }
 
     /// Execute `.toc` lists in two passes: every `.lua` entry and the
@@ -191,18 +301,15 @@ impl App {
     /// defined later in the list (`playmain.xml` → `VehicleTipsFrame_OnLoad`
     /// in `vehicleassembly.lua`, `SearchMgr.lua`), which only works in this
     /// order — the dynamic loader of the original prepares scripts the same
-    /// way (`parseLuaFileInXml` before `parseUIInXml`).
-    fn load_tocs_two_pass(&mut self, tocs: &[&str]) -> Result<usize, String> {
+    /// way (`parseLuaFileInXml` before `parseUIInXml`). `phase` gets a tick
+    /// per script list / XML handled (loading screen).
+    fn load_tocs_two_pass(&mut self, tocs: &[&str], phase: Option<&BootPhase>) -> Result<usize, String> {
         let mut scripts = Vec::new();
         let mut xmls = Vec::new();
         for toc in tocs {
             let text = self.engine.borrow_mut().fs.read_text(toc);
             let Some(text) = text else { return Err(format!("toc not found: {}", toc)) };
-            for raw in text.lines() {
-                let line = raw.trim().trim_start_matches('\u{feff}');
-                if line.is_empty() || line.starts_with('#') {
-                    continue;
-                }
+            for line in toc_entries(&text) {
                 match crate::util::text::extension(line).to_ascii_lowercase().as_str() {
                     "lua" => scripts.push(line.to_string()),
                     "xml" => xmls.push(line.to_string()),
@@ -210,6 +317,13 @@ impl App {
                 }
             }
         }
+        let tick = |done: &mut usize, phase: Option<&BootPhase>| {
+            *done += 1;
+            if let Some(p) = phase {
+                p.tick(*done);
+            }
+        };
+        let mut done = 0usize;
         let mut count = 0;
         for path in scripts {
             trace(&format!("toc script: {}", path));
@@ -218,6 +332,7 @@ impl App {
                 Err(e) => self.boot_errors.push(format!("{}: {}", path, e)),
             }
             self.drain();
+            tick(&mut done, phase);
         }
         for path in &xmls {
             match self.xml_scripts_of(path) {
@@ -232,6 +347,7 @@ impl App {
                     self.boot_errors.push(format!("{}: {}", script, e));
                 }
             }
+            tick(&mut done, phase);
         }
         for path in xmls {
             trace(&format!("toc: {}", path));
@@ -243,6 +359,7 @@ impl App {
                 Err(e) => self.boot_errors.push(e),
             }
             self.drain();
+            tick(&mut done, phase);
         }
         Ok(count)
     }
@@ -258,17 +375,14 @@ impl App {
 
     /// Execute a `.toc` list. `ui` = `.xml` entries create frames. The
     /// chunks read through the engine's file system themselves, so it stays
-    /// installed while Lua runs.
-    fn load_toc(&mut self, toc: &str, ui: bool) -> Result<usize, String> {
+    /// installed while Lua runs. `phase` gets a tick per entry (loading screen).
+    fn load_toc(&mut self, toc: &str, ui: bool, phase: Option<&BootPhase>) -> Result<usize, String> {
         let text = self.engine.borrow_mut().fs.read_text(toc);
         let Some(text) = text else { return Err(format!("toc not found: {}", toc)) };
         let mut count = 0;
-        for raw in text.lines() {
-            // entries are asset-root relative, `#` starts a comment
-            let line = raw.trim().trim_start_matches('\u{feff}');
-            if line.is_empty() || line.starts_with('#') {
-                continue;
-            }
+        let mut done = 0usize;
+        // entries are asset-root relative, `#` starts a comment
+        for line in toc_entries(&text) {
             let path = line.to_string();
             trace(&format!("toc: {}", path));
             let t_entry = std::time::Instant::now();
@@ -297,6 +411,10 @@ impl App {
                 other => trace(&format!("toc entry {} skipped (type '{}')", path, other)),
             }
             self.drain();
+            done += 1;
+            if let Some(p) = phase {
+                p.tick(done);
+            }
             let ems = t_entry.elapsed().as_millis();
             if ems > 25 {
                 trace(&format!("toc entry {} took {} ms", path, ems));
