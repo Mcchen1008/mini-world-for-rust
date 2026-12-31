@@ -844,6 +844,11 @@ impl App {
         trace(&format!("game_click ray hit: {:?}", interact));
         let Some((id, block)) = interact else { return };
         trace(&format!("game click block {} at {:?}", id, block));
+        // circuit blocks react to a click (`BlockMaterial::onTrigger`):
+        // levers toggle, buttons press, doors open …
+        if self.engine.borrow_mut().world.trigger_block(&self.engine.borrow().defs, block) {
+            return;
+        }
         // container blocks open their GUI (`GE_OPEN_CONTAINER`), everything
         // else is dug away in creative mode
         const STORAGE_START: i64 = 3000;

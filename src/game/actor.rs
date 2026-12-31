@@ -719,7 +719,7 @@ mod behaviour_tests {
             p.pos.x += 15_000.0;
         }
         let far = Vec3::new(at.x + 15_000.0, at.y, at.z);
-        let mut spawner = std::mem::take(&mut mgr.spawner);
+        let spawner = std::mem::take(&mut mgr.spawner);
         spawner.despawn_far(&mut mgr, far);
         mgr.spawner = spawner;
         let left = mgr.actors.values().filter(|a| !a.is_player()).count();

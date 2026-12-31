@@ -98,7 +98,13 @@ impl TaskKind {
             "Beg" => TaskKind::Beg,
             "RandSwim" => TaskKind::RandSwim,
             "FearPlayer" => TaskKind::FearPlayer,
-            "Atk" | "FishAttack" | "FlyAttack" => TaskKind::Atk,
+            "Atk" | "FishAttack" | "FlyAttack" | "JumpAttack" | "LeopardAtk" => TaskKind::Atk,
+            // the `addAI*` family of the scripts: approach a block type, patrol
+            // a home range, dodge, climb, steal … — all movement without a
+            // target, so they wander
+            "AttractBlock" | "PosWander" | "HomeRankWander" | "Evade" | "ClimbTree" | "Thief" => TaskKind::Wander,
+            "SavageSleep" => TaskKind::Sit,
+            "Warning" | "BananaFan" | "BananaFanTamed" => TaskKind::LookIdle,
             "ProjectileAttack" | "ArrowAttack" | "WizardProjectileAttack" | "GhostBombAttack" | "GhostIceAttack" => TaskKind::ProjectileAttack,
             "BoomAtk" => TaskKind::BoomAtk,
             "Sit" => TaskKind::Sit,

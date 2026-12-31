@@ -13,6 +13,7 @@
 //! replaces PhysX for block interaction (see [`physics`]).
 
 pub mod chunk;
+pub mod circuit;
 pub mod chunkgen;
 pub mod fb;
 pub mod lzma;
@@ -124,6 +125,10 @@ pub struct World {
     pub last_player_pos: IVec3,
     /// Container blocks (chests, furnaces …) keyed by block position.
     pub containers: HashMap<IVec3, crate::game::item::Container>,
+    /// Circuit blocks: scheduled ticks, neighbour notifications (`circuit`).
+    pub circuit: circuit::Circuit,
+    /// Blocks changed since the last circuit flush (`circuit::Circuit::block_changed`).
+    pub circuit_dirty: Vec<IVec3>,
     dirty_chunks: Vec<(i32, i32)>,
     pub block_changes: u64,
     pub seed_rand: RandomGenerator,
@@ -144,6 +149,8 @@ impl World {
             weather: 0,
             last_player_pos: IVec3::new(0, 70, 0),
             containers: HashMap::new(),
+            circuit: circuit::Circuit::new(),
+            circuit_dirty: Vec::new(),
             dirty_chunks: Vec::new(),
             block_changes: 0,
             seed_rand: RandomGenerator::from_seed(seed as u32),
@@ -225,6 +232,7 @@ impl World {
         if id == 0 {
             self.containers.remove(&IVec3::new(x, y, z));
         }
+        circuit::Circuit::block_changed(&self.chunks, &mut self.circuit_dirty, defs, IVec3::new(x, y, z), id);
         true
     }
 
@@ -255,8 +263,10 @@ impl World {
             self.chunks.insert((cx, cz), c);
         }
         let c = self.chunks.get_mut(&(cx, cz)).unwrap();
+        let id = c.get(x.rem_euclid(CHUNK_SIZE) as usize, y as usize, z.rem_euclid(CHUNK_SIZE) as usize) as i32;
         c.set_data(x.rem_euclid(CHUNK_SIZE) as usize, y as usize, z.rem_euclid(CHUNK_SIZE) as usize, data as u16);
         self.mark_dirty(cx, cz);
+        circuit::Circuit::block_changed(&self.chunks, &mut self.circuit_dirty, defs, IVec3::new(x, y, z), id);
         true
     }
 
@@ -529,8 +539,27 @@ impl World {
         n
     }
     pub fn tick(&mut self, defs: &DefManager) {
+        self.tick_with(defs, &|_| false);
+    }
+
+    /// One game tick; `occupied(pos)` tells whether an actor's bounding box
+    /// overlaps the block cell `pos` (pressure plates, sensors, springs).
+    pub fn tick_with(&mut self, defs: &DefManager, occupied: &dyn Fn(IVec3) -> bool) {
         self.advance_time(1);
         self.tick_containers(defs);
+        // the circuit borrows the world while it edits blocks
+        let mut circuit = std::mem::take(&mut self.circuit);
+        circuit.tick(self, defs, occupied);
+        self.circuit = circuit;
+    }
+
+    /// A click on the block at `pos` (`BlockMaterial::onTrigger`): levers,
+    /// buttons, doors, comparators … react; `false` = no interaction.
+    pub fn trigger_block(&mut self, defs: &DefManager, pos: IVec3) -> bool {
+        let mut circuit = std::mem::take(&mut self.circuit);
+        let hit = circuit.trigger(self, defs, pos);
+        self.circuit = circuit;
+        hit
     }
 
     // ---- containers ----------------------------------------------------------

@@ -928,7 +928,12 @@ impl Engine {
         self.cutscenes.tick((dt * 1000.0) as i64);
         self.player.tick_cooldowns(1);
         if self.game.stage == crate::game::game::Stage::Survive {
-            self.world.tick(&self.defs);
+            // the cells the actors stand in (pressure plates, sensors, springs)
+            let mut cells: Vec<IVec3> = self.actors.actors.values().flat_map(|a| [a.block_pos(), crate::ogre::math::coord_div_block(a.pos + Vec3::new(0.0, a.half.y * 2.0 - 1.0, 0.0))]).collect();
+            cells.sort_unstable();
+            cells.dedup();
+            self.world.tick_with(&self.defs, &|p| cells.binary_search(&p).is_ok());
+            self.handle_circuit_events();
             self.control_main_player(dt);
             self.save_tick += 1;
             if self.save_tick >= 600 {
@@ -958,6 +963,62 @@ impl Engine {
             }
         }
         self.camera.update();
+    }
+
+    /// Report what the circuit blocks did (`circuit::CircuitEvent`):
+    /// sounds, item shots, explosions, popped attachments, spring pushes.
+    fn handle_circuit_events(&mut self) {
+        use crate::game::world::circuit::CircuitEvent as C;
+        let events = std::mem::take(&mut self.world.circuit.events);
+        for ev in events {
+            match ev {
+                C::Sound(bank, pos) => {
+                    let c = crate::ogre::math::block_center(pos);
+                    self.play_bank(bank, c);
+                }
+                C::Explode(pos, radius) => {
+                    let c = crate::ogre::math::block_center(pos);
+                    let crate::ogre::engine::Engine { actors, world, defs, .. } = &mut *self;
+                    let _ = crate::game::actor::combat::explode(actors, world, defs, c, radius, 60, None, true);
+                    self.effect("world", &[c.x, c.y, c.z], Some("explode"));
+                    self.play_bank("misc.explode1", c);
+                    self.root.logger.info("Circuit", format!("explosion at {:?} (radius {radius})", pos));
+                }
+                C::Launch { pos, dir, item, num, thrower } => {
+                    let c = crate::ogre::math::block_center(pos) + Vec3::new(dir.x as f32 * 60.0, dir.y as f32 * 60.0 + 20.0, dir.z as f32 * 60.0);
+                    let d = Vec3::new(dir.x as f32, dir.y as f32, dir.z as f32);
+                    if thrower {
+                        let id = self.actors.drop_item(item, num, c, &self.defs);
+                        if let Some(a) = self.actors.get_mut(id) {
+                            a.velocity = d * 12.0 + Vec3::new(0.0, 3.0, 0.0);
+                        }
+                        self.play_bank("misc.switch1", c);
+                    } else if let Some(projectile) = self.projectile_for_item(item) {
+                        crate::game::actor::projectile::launch(&mut self.actors, &self.defs, 0, c, d, projectile);
+                        self.play_bank("misc.switch1", c);
+                    } else {
+                        let id = self.actors.drop_item(item, num, c, &self.defs);
+                        if let Some(a) = self.actors.get_mut(id) {
+                            a.velocity = d * 20.0;
+                        }
+                        self.play_bank("misc.switch1", c);
+                    }
+                }
+                C::Drop(pos, id) => {
+                    self.block_broken(pos.x, pos.y, pos.z, id);
+                }
+                C::Push(pos) => {
+                    let c = crate::ogre::math::block_center(pos);
+                    for a in self.actors.actors.values_mut() {
+                        if a.block_pos() == pos + IVec3::new(0, 1, 0) || (a.pos.y / 100.0) as i32 == pos.y + 1 && crate::ogre::math::coord_div_block(a.pos).x == pos.x && crate::ogre::math::coord_div_block(a.pos).z == pos.z {
+                            a.velocity.y = 14.0;
+                            a.set_flag(crate::game::actor::flag::ONGROUND, false);
+                        }
+                    }
+                    self.play_bank("misc.switch1", c);
+                }
+            }
+        }
     }
 
     /// Report what the actors did: sounds, particles, pickups, script hooks.
@@ -992,7 +1053,7 @@ impl Engine {
                 }
                 E::Exploded { pos, radius } => {
                     self.effect("world", &[pos.x, pos.y, pos.z], Some("explode"));
-                    self.play_bank("misc.bomb", pos);
+                    self.play_bank("misc.explode1", pos);
                     let _ = radius;
                 }
                 E::Projectile(p) => {
@@ -1820,7 +1881,7 @@ mod tests {
         assert!(!e.terrain.loading_screen, "queue drained");
         assert!(e.terrain.queue.is_empty());
         assert_eq!(seen.last(), Some(&-2), "hide event last: {seen:?}");
-        assert!(seen.iter().filter(|p| **p >= 0 && **p < 100).all(|p| seen.iter().filter(|q| **q >= 0 && **q < 100).collect::<Vec<_>>().windows(2).all(|w| w[0] <= w[1])), "monotonic: {seen:?}");
+        assert!(seen.iter().filter(|p| **p >= 0 && **p < 100).all(|_| seen.iter().filter(|q| **q >= 0 && **q < 100).collect::<Vec<_>>().windows(2).all(|w| w[0] <= w[1])), "monotonic: {seen:?}");
         assert!(e.world.chunk(3, 3).is_some() && e.world.chunk(-3, -3).is_some(), "whole ring prepared");
         assert!(e.world.chunk(4, 0).is_none(), "outside the ring stays unloaded");
     }
