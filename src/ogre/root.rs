@@ -142,13 +142,21 @@ impl Root {
         let config = std::fs::read(assets.join("iworld.cfg")).ok().and_then(|b| AppConfig::parse(&b).ok()).unwrap_or_default();
         let mut logger = Logger::new();
         logger.add_handler(ConsoleLogHandler::new(quiet));
+        // both runtime folders are created on demand: `data` (settings and
+        // saves, the writable root) and the sibling `log` (`*.log` files)
         let mut log_file = None;
         if let Ok(()) = std::fs::create_dir_all(data) {
-            let path = data.join("miniworld.log");
-            let h = FileLogHandler::new(path.clone());
-            if h.path().exists() || std::fs::write(&path, b"").is_ok() {
-                logger.add_handler(h);
-                log_file = Some(path);
+            let log_dir = match std::env::var_os("MINIWORLD_LOG") {
+                Some(dir) => PathBuf::from(dir),
+                None => data.parent().map(|p| p.join("log")).unwrap_or_else(|| PathBuf::from("log")),
+            };
+            if let Ok(()) = std::fs::create_dir_all(&log_dir) {
+                let path = log_dir.join("miniworld.log");
+                let h = FileLogHandler::new(path.clone());
+                if h.path().exists() || std::fs::write(&path, b"").is_ok() {
+                    logger.add_handler(h);
+                    log_file = Some(path);
+                }
             }
         }
         let mut timer = Timer::new(crate::ogre::timer::DEFAULT_TICK_MS);

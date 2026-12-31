@@ -803,7 +803,7 @@ impl Engine {
     /// Enter (or create and enter) a world: the original did this natively —
     /// load the map, report loading progress, switch to the `SurviveGame`
     /// stage, drop the player at the spawn and notify the scripts. Chunks
-    /// already saved under `worlds/w<owid>` replace the generated ones.
+    /// already saved (`w<owid>/m<map>/x{rx}z{rz}.r`) replace the generated ones.
     pub fn enter_world(&mut self, desc: &crate::game::world::WorldDesc) {
         let terrgen = self.fs.read_bytes("terrgen.xml").unwrap_or_default();
         // the 地形码 picks both `WorldCreateData` seeds (0/0 → the default seed)
@@ -817,14 +817,13 @@ impl Engine {
         // `SurviveGame_Enter` is queued here and runs after the events below
         // have been delivered (the host drains events before pending calls)
         self.switch_stage("SurviveGame");
-        // world saves live in the original's directory layout; existing
-        // regions around the spawn replace generated chunks
-        // saved regions replace the generated chunks around the spawn
-        let save_dir = format!("worlds/w{}", desc.owid);
+        // saved chunks around the spawn replace the generated ones (the
+        // original's region files under the writable root, `w<owid>/m<map>/`)
+        self.world.desc.create_time = crate::game::world::savefmt::load_create_time(&mut self.fs, desc.owid);
         let spawn = self.world.chunk_proper_spawn_pos(0, 0, &self.defs);
         let spawn_chunk = (spawn.x.div_euclid(16), spawn.z.div_euclid(16));
         for (cx, cz) in TerrainLoader::ring(spawn_chunk.0, spawn_chunk.1, 2) {
-            self.world.load_region_file(&mut self.fs, &save_dir, cx, cz);
+            self.world.load_chunk_any(&mut self.fs, cx, cz);
         }
         // the loading screen now follows the real work: the chunks around the
         // spawn are prepared a few per tick (`pump_terrain`), progress 0..100
@@ -1252,14 +1251,13 @@ impl Engine {
         self.ui.set_screen(w.max(1), h.max(1));
     }
 
-    /// Persist modified chunks of the current world (original directory
-    /// layout `worlds/w<owid>/m0/x{cx}z{cz}.r`).
+    /// Persist modified chunks of the current world in the original's format
+    /// and directory layout (`w<owid>/m<map>/x{rx}z{rz}.r`, region files of
+    /// 32 × 32 chunks under the writable root).
     pub fn save_world(&mut self) {
         if self.game.stage != crate::game::game::Stage::Survive {
             return;
         }
-        let owid = self.world.desc.owid;
-        let dir = format!("worlds/w{}", owid);
         let dirty = self.world.dirty_count();
         if dirty == 0 {
             return;
@@ -1267,12 +1265,12 @@ impl Engine {
         let mut saved = 0;
         let coords: Vec<(i32, i32)> = self.world.dirty_chunk_list();
         for (cx, cz) in coords {
-            if self.world.save_region_file(&mut self.fs, &dir, cx, cz) {
+            if self.world.save_chunk_to_region(&mut self.fs, cx, cz) {
                 saved += 1;
             }
         }
         if saved > 0 {
-            self.root.logger.info("World", format!("autosaved {} chunks to {}", saved, dir));
+            self.root.logger.info("World", format!("autosaved {} chunks to w{}/m{}", saved, self.world.desc.owid, self.world.desc.map_id));
         }
     }
 

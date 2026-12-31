@@ -80,6 +80,14 @@ impl ChunkRandGen {
         (mid * 2f64.powi(-32) + hi * 2f64.powi(-16)) as f32
     }
 
+    /// The high 32 bits of the 48-bit state after a step (`ldrh [x+4] / ldrh [x+2]`
+    /// in the binary); `ChunkIOMgr::getEncryptMd5` prints three of these per round.
+    #[inline]
+    pub fn next_high32(&mut self) -> u32 {
+        self.step();
+        (self.x >> 16) as u32
+    }
+
     /// The permutation shuffle of `NoiseGeneratorPerlin`: step, then `(X >> 16) % n`.
     #[inline]
     pub fn next_int(&mut self, n: u32) -> u32 {
