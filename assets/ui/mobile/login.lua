@@ -302,16 +302,6 @@ function LoginFrame_OnEvent()
                         end
                     end
                     
-isLoadFinish = true;
-
-					getglobal("LoginScreenFrameProgress"):Hide();
-
-MessageBox(19, "欢迎来到迷你世界舒鹅儿（芙蓉）雨林改版2.0\n了解更多内容点击“前往”按钮\n了解更新内容点击“公告”按钮\n使用该版本游玩或发作品请@作者\n#B原创-快手-虫虫-舒鹅儿", function(btn)
-						if btn == 'left' then
-							SdkManager:BrowserShowWebpage("mqqapi://card/show_pslcard?src_type=internal&version=1&uin=1045548211&card_type=group&source=qrcode");
-					    end	              
-					end);
-	
 					isLoadFinish = true;
 					if isUpdate == 1 then
 						--埋点，热更完成  设备码,用户类型,语言
