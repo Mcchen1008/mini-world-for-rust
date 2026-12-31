@@ -30,6 +30,14 @@ pub struct DrawPart {
 pub struct DrawModel {
     pub parts: Vec<DrawPart>,
     pub height: f32,
+    /// Bind pose of every part (the overlays are drawn in it for bones the
+    /// body does not have).
+    pub bind_poses: Vec<Pose>,
+    /// For every overlay part: the index of the body bone with the same name
+    /// for each of its bones (`None` when the body has no such bone). The
+    /// overlay `.omod` files ship their own copy of the skeleton, so they are
+    /// posed by the body's animation instead of their embedded one.
+    pub body_bone: Vec<Vec<Option<usize>>>,
 }
 
 /// What the renderer needs to know about one actor.
@@ -177,7 +185,20 @@ impl ModelCache {
             }
             parts.push(part);
         }
-        Some(Arc::new(DrawModel { parts, height }))
+        let bind_poses: Vec<Pose> = parts.iter().map(|p| p.model.bind_pose()).collect();
+        let body_bone: Vec<Vec<Option<usize>>> = parts
+            .iter()
+            .enumerate()
+            .map(|(i, p)| {
+                if i == 0 {
+                    return Vec::new();
+                }
+                // bones are matched by name; the body's names are unique in
+                // practice, so the first hit wins
+                p.model.bones.iter().map(|b| parts[0].model.bones.iter().position(|bb| bb.name == b.name)).collect()
+            })
+            .collect();
+        Some(Arc::new(DrawModel { parts, height, bind_poses, body_bone }))
     }
 }
 
@@ -202,6 +223,14 @@ pub fn part_pose(part: &DrawPart, actor: &ActorDraw) -> Pose {
     }
 }
 
+/// Pose of an overlay part: the body's animated pose for every bone the two
+/// skeletons share, the overlay's own bind pose for the rest.
+pub fn overlay_pose(part_index: usize, dm: &DrawModel, body_pose: &Pose) -> Pose {
+    let bind = &dm.bind_poses[part_index];
+    let map = &dm.body_bone[part_index];
+    map.iter().zip(bind.iter()).map(|(b, bind)| b.map(|j| body_pose[j]).unwrap_or(*bind)).collect()
+}
+
 /// The models are authored facing `-z`; this turns them onto the actor's
 /// forward axis (`+z` at yaw 0).
 const MODEL_YAW_OFFSET: f32 = std::f32::consts::PI;
@@ -216,8 +245,23 @@ pub fn push_actor(faces: &mut Vec<Face>, dm: &DrawModel, actor: &ActorDraw, basi
         let (x, y, z) = (v.x * scale, v.y * scale, v.z * scale);
         Vec3::new(actor.pos.x + x * cy + z * sy, actor.pos.y - actor.height * 0.5 + y, actor.pos.z - x * sy + z * cy)
     };
-    for part in &dm.parts {
-        let pose = part_pose(part, actor);
+    // the body (first part) drives the skeleton; the overlay meshes of the
+    // same folder (hair, clothes, face) are bound to copies of its bones and
+    // follow the body's pose, so they stay glued to it while it animates
+    let body_pose = dm.parts.first().map(|part| part_pose(part, actor));
+    for (part_index, part) in dm.parts.iter().enumerate() {
+        let owned;
+        let pose: &Pose = match (&body_pose, part_index) {
+            (Some(bp), 0) => bp,
+            (Some(bp), _) => {
+                owned = overlay_pose(part_index, dm, bp);
+                &owned
+            }
+            _ => {
+                owned = part_pose(part, actor);
+                &owned
+            }
+        };
         let mut sub_index = 0usize;
         for mesh in &part.model.meshes {
             for sub in &mesh.subs {
@@ -278,6 +322,63 @@ pub fn push_actor(faces: &mut Vec<Face>, dm: &DrawModel, actor: &ActorDraw, basi
                     }
                     let uv = [sub.verts[a].uv, sub.verts[b].uv, sub.verts[c].uv, sub.verts[c].uv];
                     faces.push(Face { z, quad, color: crate::ogre::render::Color::new(1.0, 1.0, 1.0, 1.0), shade, add, tri: true, tex: tex.clone().map(|tex| FaceTexture { tex, uv, mode: FaceMode::Cutout }) });
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ogre::render::model::mat_point;
+
+    /// The hair / shirt / face overlays are bound to copies of the body's
+    /// bones: with the body animating, the overlays have to take the body's
+    /// pose for the shared bones instead of their own bind pose.
+    #[test]
+    fn overlays_follow_the_body_pose() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets");
+        if !root.exists() {
+            return;
+        }
+        let mut fs = FileSystem::new(root, std::env::temp_dir().join("mw-overlay-test"));
+        let mut textures = TextureCache::new(0);
+        let dm = ModelCache::new().load(&mut fs, &mut textures, "player").expect("player model");
+        assert_eq!(dm.parts.len(), 4, "body + hair + shirt + face");
+        let actor = ActorDraw {
+            id: 1,
+            anim: None,
+            pos: Vec3::new(0.0, 90.0, 0.0),
+            yaw: 0.0,
+            pitch: 0.0,
+            height: 180.0,
+            moving: true,
+            running: false,
+            airborne: false,
+            model: "player".to_string(),
+            state_time: 0.3,
+            tint: [1.0; 3],
+        };
+        let body = part_pose(&dm.parts[0], &actor);
+        let body_head = dm.parts[0].model.bones.iter().position(|b| b.name == "Head").unwrap();
+        let bind_head = mat_point(&dm.bind_poses[0][body_head], Vec3::ZERO);
+        let moved = (mat_point(&body[body_head], Vec3::ZERO) - bind_head).length();
+        assert!(moved > 1.0, "the walk pose barely moves the head ({moved})");
+        for pi in 1..dm.parts.len() {
+            let part = &dm.parts[pi];
+            // most of the overlay skeleton is the body skeleton
+            let shared = dm.body_bone[pi].iter().flatten().count();
+            assert!(shared > 60, "part {pi}: only {shared} shared bones");
+            let skin_bones: Vec<usize> = part.model.meshes.iter().flat_map(|m| m.subs.iter()).filter_map(|s| s.skin.as_ref()).flat_map(|s| s.bones.iter().copied()).collect();
+            assert!(!skin_bones.is_empty() && skin_bones.iter().all(|&b| dm.body_bone[pi][b].is_some()), "part {pi}: skin bones missing from the body");
+            let pose = overlay_pose(pi, &dm, &body);
+            for b in &skin_bones {
+                let body_bone = dm.body_bone[pi][*b].unwrap();
+                for i in 0..4 {
+                    for j in 0..4 {
+                        assert!((pose[*b][i][j] - body[body_bone][i][j]).abs() < 1e-4, "part {pi} bone {} does not follow the body", part.model.bones[*b].name);
+                    }
                 }
             }
         }

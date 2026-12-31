@@ -336,7 +336,7 @@ pub struct Model {
     pub bbox_min: Vec3,
     pub bbox_max: Vec3,
     /// Inverse of every bone's bind global matrix (the vertices are authored
-    /// in this pose, so the skin matrix is `global(t) * bind_inverse`).
+    /// in this pose, so a vertex is skinned as `v * bind_inverse * global(t)`).
     pub bind_inv: Vec<Mat4>,
 }
 
@@ -395,17 +395,22 @@ impl Model {
         pose
     }
 
-    /// Skin matrices (`global(t) * bind_inverse`) per patch bone of a sub
-    /// mesh. The patch's own inverse bind matrices differ from
-    /// `bind_inverse` by one constant model transform (the mesh was exported
-    /// in the skeleton's root frame), which cancels out in the relative form.
+    /// Skin matrices per patch bone of a sub mesh. Row vectors apply the
+    /// inverse bind matrix first (back into the bone's frame) and then the
+    /// animated global matrix: `v' = v * bind_inverse * global(t)`. The two
+    /// only commute in the bind pose, where the result is the identity either
+    /// way, so a swapped order passes the bind-pose check and still scatters
+    /// the vertices as soon as a bone moves. The patch's own inverse bind
+    /// matrices differ from `bind_inverse` by one constant model transform
+    /// (the mesh was exported in the skeleton's root frame), which cancels out
+    /// in the relative form.
     pub fn skin_matrices(&self, skin: &SkinPatch, pose: &Pose) -> Vec<Mat4> {
         (0..skin.bones.len().min(skin.inv_bind.len()))
             .map(|k| {
                 let b = skin.bones[k];
                 let g = pose.get(b).copied().unwrap_or_else(mat_identity);
                 let inv = self.bind_inv.get(b).copied().unwrap_or_else(mat_identity);
-                mat_mul(&g, &inv)
+                mat_mul(&inv, &g)
             })
             .collect()
     }
@@ -888,6 +893,42 @@ mod tests {
         let (pos, _) = model.skin(sub, &pose);
         assert!(near(pos[0], sub.verts[0].pos, 0.05));
         assert!(pos.iter().zip(&sub.verts).all(|(a, b)| near(*a, b.pos, 0.05)));
+    }
+
+    /// In the bind pose both multiplication orders give the identity, so the
+    /// bind-pose test cannot tell them apart: with an animated pose a vertex
+    /// bound to one bone has to stay at its bind-pose distance from that bone.
+    #[test]
+    fn skinning_keeps_rigid_bones_rigid() {
+        let Some(root) = assets() else { return };
+        let model = parse_model(&std::fs::read(root.join("entity/player/player12/body.omod")).unwrap()).expect("player model");
+        let data = std::fs::read(root.join("entity/player/body.oanim")).unwrap();
+        let names = model.bones.iter().map(|b| b.name.clone()).collect::<Vec<_>>();
+        let mut anim = parse_animation_file(&data, &names).expect("oanim");
+        model.fit_animation(&mut anim);
+        let seq = anim.sequence(crate::ogre::render::actor::ANIM_WALK).expect("walk sequence");
+        let origin = Vec3::new(0.0, 0.0, 0.0);
+        let bind = model.bind_pose();
+        for time_ms in [0, 300] {
+            let pose = model.animate(Some(&anim), seq, time_ms);
+            let sub = model.meshes.iter().flat_map(|m| m.subs.iter()).find(|s| s.skin.is_some()).expect("skinned mesh");
+            let skin = sub.skin.as_ref().unwrap();
+            let (pos, _) = model.skin(sub, &pose);
+            // the pose has to differ from the bind pose for the check to mean anything
+            let hand = model.bones.iter().position(|b| b.name == "Bip01 L Hand").unwrap();
+            let moved = (mat_point(&pose[hand], origin) - mat_point(&bind[hand], origin)).length();
+            assert!(moved > 5.0, "hand only moved {moved}");
+            let mut checked = 0;
+            for (v, p) in sub.verts.iter().zip(&pos) {
+                let Some(k) = (0..4).find(|&k| v.weights[k] == 255) else { continue };
+                let b = skin.bones[v.bones[k] as usize];
+                let r_bind = (v.pos - mat_point(&bind[b], origin)).length();
+                let r_anim = (*p - mat_point(&pose[b], origin)).length();
+                assert!((r_bind - r_anim).abs() < 0.05, "{}: vertex drifted from {} to {}", model.bones[b].name, r_bind, r_anim);
+                checked += 1;
+            }
+            assert!(checked > 400, "only {checked} rigid vertices");
+        }
     }
 
     #[test]
