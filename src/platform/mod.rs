@@ -8,9 +8,16 @@
 //! [`Automation`] (`--frames`, `--click`, `--screenshot`, `--shot-every`,
 //! `--lua`), so a desktop window can be exercised on a virtual display the
 //! same way as the headless renderer.
+//!
+//! The desktop window boots the engine on its own thread and shows the
+//! startup screen ([`splash`]) while [`crate::ogre::app::BootProgress`] reports
+//! the steps of the boot.
 
 pub mod desktop;
 pub mod headless;
+pub mod splash;
+
+pub use splash::Splash;
 
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};

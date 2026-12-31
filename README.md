@@ -105,6 +105,17 @@ headless 与带 `--frames` 的窗口运行结束时输出：统计行（帧数�
 LuaJIT 按原版带有 FFI 库（自带脚本的 `debugger.lua` 启动时 `require("ffi")`，没有它普通模式起不来）；
 `package.loadlib` 与 C 模块搜索路径保持禁用。
 
+### 启动画面（桌面窗口）
+
+桌面窗口一打开就显示启动画面：黑底、居中的 “Mini World for Rust”、正下方的进度条和当前阶段的文字。
+引擎在另一个线程里创建、执行 `App::boot`（脚本 → `__init__` → 界面 → 大厅界面 → 布局），每处理一个 toc 条目就通过
+`ogre::app::BootProgress` 汇报进度；窗口线程在此期间照常绘制、响应缩放和关闭，加载完成后切到游戏画面
+（`--frames`、`--screenshot` 等自动化选项和 headless 一样在引擎线程上执行，截图内容仍是游戏画面）。
+启动失败时错误显示在启动画面上，关窗退出（退出码 1）；带 `--frames` 的脚本化运行则立即退出。
+字体是嵌入可执行文件的 DejaVu Sans Bold 子集（`src/platform/splash_font.ttf`，Bitstream Vera 许可），不依赖游戏资源。
+
+![启动画面](docs/screenshot_startup.png)
+
 ## 当前验证结果（自带资源）
 
 ![登录界面](docs/screenshot_login.png)

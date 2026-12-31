@@ -1,12 +1,20 @@
 //! Desktop host — a winit window whose pixels come from the engine's
-//! software renderer (softbuffer). Keyboard, mouse, touch and IME events
-//! are forwarded to [`crate::ogre::input::InputManager`] exactly like the
+//! software renderer (softbuffer).
+//!
+//! The engine (creation, boot, frame loop) runs on its own thread, so the
+//! window thread never blocks on it: while the boot reports its steps the
+//! window shows the startup screen ([`super::splash`]: black, the centred
+//! title, a live progress bar), then it presents the frames the engine thread
+//! sends. Keyboard, mouse, touch and IME events are forwarded to
+//! [`crate::ogre::input::InputManager`] through a channel, exactly like the
 //! Java layer did on Android.
 
-use std::cell::RefCell;
-use std::rc::Rc;
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::{Receiver, Sender, TryRecvError};
 use std::sync::Arc;
-use std::time::Instant;
+use std::thread::JoinHandle;
+use std::time::{Duration, Instant};
 
 use winit::application::ApplicationHandler;
 use winit::dpi::LogicalSize;
@@ -15,28 +23,48 @@ use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
 use winit::keyboard::{Key, NamedKey};
 use winit::window::{Window, WindowAttributes, WindowId};
 
-use crate::ogre::app::App;
+use crate::ogre::app::{App, BootProgress};
 use crate::ogre::input::{KeyCode, Modifiers};
-use crate::platform::{key_code, Automation, FramePacer, RunInfo};
+use crate::platform::{key_code, Automation, FramePacer, RunInfo, Splash};
 
 /// Title of the main window.
 pub const WINDOW_TITLE: &str = "MiniWorld 0.30.0 (Rust)";
+/// Frames per second of the startup screen while the engine boots.
+const SPLASH_FPS: u32 = 30;
+/// How often the window thread looks for a new engine frame (the engine
+/// renders at `max_fps`; polling a little faster keeps the latency at one
+/// poll).
+const POLL: Duration = Duration::from_millis(4);
+
+/// How to run the engine in a window ([`run`]).
+#[derive(Debug)]
+pub struct DesktopRun {
+    pub assets: PathBuf,
+    pub data: PathBuf,
+    /// Render size / initial window size.
+    pub width: u32,
+    pub height: u32,
+    pub max_fps: i32,
+    pub quiet: bool,
+    pub quit_on_esc: bool,
+    /// Scripted input / stop conditions (`--frames`, `--click`, ...).
+    pub auto: Automation,
+}
+
+/// Report of a run, run on the engine thread once it stopped.
+pub type Report = Box<dyn Fn(&App, &RunInfo) + Send>;
 
 /// Run the engine in a window until the user closes it or the
-/// [`Automation`] stops it. Returns the app and what happened before the
-/// engine stopped.
-pub fn run(app: App, width: u32, height: u32, max_fps: i32, quit_on_esc: bool, auto: Automation) -> Result<(Rc<RefCell<App>>, RunInfo), String> {
-    let app = Rc::new(RefCell::new(app));
-    app.borrow_mut().max_frames = auto.stop_frame;
-    let event_loop = match new_event_loop() {
-        Ok(l) => l,
-        Err(e) => return Err(e),
-    };
-    event_loop.set_control_flow(ControlFlow::Poll);
-    let mut host = DesktopHost::new(app, width, height, max_fps, quit_on_esc, auto);
+/// [`Automation`] stops it. Returns what happened before the engine
+/// stopped; `errors` holds a startup failure (the window showed it) or is
+/// empty. `on_exit` runs on the engine thread after the loop with the app
+/// and the same report (end-of-run report of scripted runs).
+pub fn run(run: DesktopRun, on_exit: impl Fn(&App, &RunInfo) + Send + 'static) -> Result<RunInfo, String> {
+    let event_loop = new_event_loop()?;
+    event_loop.set_control_flow(ControlFlow::WaitUntil(Instant::now()));
+    let mut host = DesktopHost::new(run, Box::new(on_exit))?;
     event_loop.run_app(&mut host).map_err(|e| format!("winit: {e}"))?;
-    host.finish();
-    Ok((host.app, host.info))
+    host.finish()
 }
 
 /// The winit event loop. Its creation connects to the display server and
@@ -66,113 +94,268 @@ fn display_name() -> String {
     }
 }
 
+/// A host input event in engine units, delivered by the window thread to
+/// the engine thread (which owns the input manager).
+#[derive(Debug, Clone, PartialEq)]
+pub enum Input {
+    KeyDown {
+        key: KeyCode,
+        mods: Modifiers,
+        /// The typed character, for keys that produce one without ctrl/alt.
+        text: Option<char>,
+    },
+    KeyUp { key: KeyCode, mods: Modifiers },
+    /// IME commit or a character key.
+    InsertText(String),
+    MouseMove { x: f32, y: f32 },
+    MouseButton { button: usize, down: bool },
+    Wheel(f32),
+    Touch { phase: TouchPhase, id: i32, x: f32, y: f32 },
+    LostFocus,
+}
+
+/// What the engine thread sends to the window thread.
+enum FromEngine {
+    /// A rendered frame (RGBA8, `w`×`h`) and whether an edit box wants IME.
+    Frame { rgba: Vec<u8>, w: u32, h: u32, ime: bool },
+    /// New status line of the window title (every 30 frames).
+    Title(String),
+    /// The boot is over; frames follow.
+    Booted,
+    /// The engine stopped: what happened before (startup failure in `errors`).
+    Done(Box<RunInfo>),
+}
+
+/// State shared between the two threads.
+struct Shared {
+    /// Set by the window thread when the user closes the window.
+    close: AtomicBool,
+    /// Cleared by the engine thread once the boot is over.
+    booting: AtomicBool,
+    /// Boot steps for the startup screen.
+    progress: Arc<BootProgress>,
+}
+
+/// The engine thread and its channels.
+struct Engine {
+    thread: Option<JoinHandle<()>>,
+    input: Sender<Input>,
+    out: Receiver<FromEngine>,
+    shared: Arc<Shared>,
+}
+
+/// A rendered frame waiting to be presented.
+struct Frame {
+    rgba: Vec<u8>,
+    w: u32,
+    h: u32,
+}
+
 struct DesktopHost {
-    app: Rc<RefCell<App>>,
     window: Option<Arc<Window>>,
     context: Option<softbuffer::Context<Arc<Window>>>,
     surface: Option<softbuffer::Surface<Arc<Window>, Arc<Window>>>,
-    pacer: FramePacer,
-    title: String,
-    boot_done: bool,
+    splash: Splash,
+    /// The run parameters, kept until the window exists and the engine starts.
+    pending: Option<DesktopRun>,
+    /// The end-of-run report of scripted runs (runs on the engine thread).
+    on_exit: Option<Report>,
+    engine: Option<Engine>,
+    /// Latest engine frame, if any (replaced when a newer one arrives).
+    frame: Option<Frame>,
+    /// The boot finished: the engine renders frames.
+    booted: bool,
+    /// Whether an edit box wants the IME (latest frame's value) and the
+    /// value last applied to the window.
+    ime: bool,
+    ime_shown: bool,
+    /// The loop ends after the next paint (engine stopped or window failed).
+    exiting: bool,
+    /// A resize / expose needs a repaint even without a new frame.
+    dirty: bool,
+    /// A frame arrived since the last paint.
+    fresh: bool,
+    /// Report of the stopped engine.
+    info: Option<RunInfo>,
+    /// A startup failure, shown on the startup screen until the window is closed.
     error: Option<String>,
     modifiers: Modifiers,
-    cursor: Option<(f64, f64)>,
-    /// Scripted input / stop conditions (`--frames`, `--click`, ...).
-    auto: Automation,
-    /// Filled while the host runs, reported on exit for scripted runs.
-    info: RunInfo,
-    title_tick: u32,
+    /// Scripted run (`--frames`, `--screenshot`, `--lua`): no waiting for the user.
+    scripted: bool,
+    title: String,
 }
 
 impl DesktopHost {
-    fn new(app: Rc<RefCell<App>>, width: u32, height: u32, max_fps: i32, quit_on_esc: bool, auto: Automation) -> DesktopHost {
-        app.borrow_mut().quit_on_esc = quit_on_esc;
-        app.borrow_mut().set_screen(width, height);
-        DesktopHost { app, window: None, context: None, surface: None, pacer: FramePacer::new(max_fps), title: WINDOW_TITLE.to_string(), boot_done: false, error: None, modifiers: Modifiers::default(), cursor: None, auto, info: RunInfo::default(), title_tick: 0 }
+    fn new(run: DesktopRun, on_exit: Report) -> Result<DesktopHost, String> {
+        let splash = Splash::new().map_err(|e| format!("startup screen: {e}"))?;
+        let scripted = run.auto.stop_frame.is_some() || run.auto.screenshot.is_some() || !run.auto.lua.is_empty();
+        Ok(DesktopHost {
+            window: None,
+            context: None,
+            surface: None,
+            splash,
+            pending: Some(run),
+            on_exit: Some(on_exit),
+            engine: None,
+            frame: None,
+            booted: false,
+            ime: false,
+            ime_shown: false,
+            exiting: false,
+            dirty: true,
+            fresh: false,
+            info: None,
+            error: None,
+            modifiers: Modifiers::default(),
+            scripted,
+            title: WINDOW_TITLE.to_string(),
+        })
     }
 
-    fn boot(&mut self) {
-        let started = Instant::now();
-        let mut out = std::io::stdout();
-        {
-            let mut app = self.app.borrow_mut();
-            match app.boot() {
-                Ok(n) => {
-                    self.info.toc = n;
-                    self.info.errors = app.boot_errors.clone();
-                    self.info.ui_files = app.ui_files.len();
+    /// The window or the engine could not be set up: report it (the error is
+    /// shown when there is a window) and leave after the next paint.
+    fn fail(&mut self, error: String) {
+        self.info = Some(RunInfo { errors: vec![error.clone()], ..Default::default() });
+        if self.window.is_some() {
+            self.error = Some(error);
+        }
+        self.exiting = true;
+    }
+
+    /// After the event loop: wait for the engine thread (it shuts the engine
+    /// down after its current frame) and report what happened. A window closed
+    /// during the boot does not wait for it — the boot writes nothing that
+    /// needs finishing, and the process ends anyway.
+    fn finish(mut self) -> Result<RunInfo, String> {
+        let mut info = self.info.take();
+        let engine = self.engine.take();
+        if let Some(engine) = engine {
+            if !engine.shared.booting.load(Ordering::Acquire) {
+                if let Some(thread) = engine.thread {
+                    if let Err(payload) = thread.join() {
+                        let detail = payload.downcast_ref::<String>().cloned().or_else(|| payload.downcast_ref::<&str>().map(|s| s.to_string())).unwrap_or_default();
+                        return Err(format!("engine thread panicked: {detail}"));
+                    }
                 }
-                Err(e) => {
-                    self.error = Some(e.clone());
-                    self.info.errors = vec![e];
+                // the final report, if the window went first
+                while let Ok(message) = engine.out.try_recv() {
+                    if let FromEngine::Done(report) = message {
+                        info = Some(*report);
+                    }
                 }
-            }
-            for err in app.boot_errors.iter().take(50) {
-                app.engine.borrow().log().warn("boot", err);
-            }
-            self.info.boot_ms = started.elapsed().as_millis();
-            if self.error.is_none() {
-                self.auto.after_boot(&mut app, &mut out);
             }
         }
-        self.boot_done = true;
+        // no report and no failure: the user closed the window during the boot
+        Ok(info.unwrap_or_default())
     }
 
-    /// Last frame as PNG (`--screenshot`) once the event loop is done.
-    fn finish(&mut self) {
-        if self.boot_done && self.error.is_none() {
-            let (_, written) = self.auto.finish(&mut self.app.borrow_mut());
-            self.info.screenshot = written;
-            self.info.saved = self.auto.saved().to_vec();
-        }
-    }
-
-    fn frame(&mut self) {
-        if let Some(e) = &self.error {
-            self.app.borrow_mut().quit = true;
-            self.app.borrow().engine.borrow().root.log().error("host", e.clone());
+    /// Start the engine thread behind the startup screen.
+    fn start_engine(&mut self) {
+        if self.pending.is_none() {
             return;
         }
-        let dt = self.pacer.pace();
-        self.auto.before_frame(&mut self.app.borrow_mut());
-        self.app.borrow_mut().on_frame(dt);
-        self.auto.after_frame(&mut self.app.borrow_mut());
-        if self.app.borrow().quit {
-            return;
-        }
-        let (frame, fw, fh) = {
-            let app = self.app.borrow();
-            let e = app.engine.borrow();
-            (e.target.frame.clone(), e.target.width, e.target.height)
-        };
-        if let (Some(window), Some(surface)) = (&self.window, &mut self.surface) {
-            let size = window.inner_size();
-            let (w, h) = (size.width.max(1), size.height.max(1));
-            let nz = |v: u32| std::num::NonZeroU32::new(v.min(u16::MAX as u32)).unwrap_or(std::num::NonZeroU32::new(1).unwrap());
-            let (nw, nh) = (nz(w), nz(h));
-            if surface.resize(nw, nh).is_ok() {
-                if let Ok(mut buffer) = surface.buffer_mut() {
-                    let (bw, bh) = (buffer.width().get() as usize, buffer.height().get() as usize);
-                    blit_xrgb(&frame, fw as usize, fh as usize, &mut buffer, bw, bh);
-                    let _ = buffer.present();
+        let Some(on_exit) = self.on_exit.take() else { return };
+        let Some(run) = self.pending.take() else { return };
+        let shared = Arc::new(Shared { close: AtomicBool::new(false), booting: AtomicBool::new(true), progress: Arc::new(BootProgress::new()) });
+        let (input, input_rx) = std::sync::mpsc::channel();
+        let (out, out_rx) = std::sync::mpsc::channel();
+        let spawned = std::thread::Builder::new()
+            .name("engine".to_string())
+            .spawn({
+                let shared = shared.clone();
+                move || {
+                    engine_main(run, shared, input_rx, out, on_exit);
                 }
-            }
-            window.set_ime_allowed(self.app.borrow().ime_wanted());
-            // the title carries the live status; updating it on every frame
-            // would mean a window property change 30 times a second
-            self.title_tick = self.title_tick.wrapping_add(1);
-            if self.title_tick % 30 == 1 {
-                let title = format!("{} — {}", self.title, self.app.borrow().summary_short());
-                window.set_title(&title);
-            }
-            window.request_redraw();
+            });
+        match spawned {
+            Ok(thread) => self.engine = Some(Engine { thread: Some(thread), input, out: out_rx, shared }),
+            Err(e) => self.fail(format!("engine thread: {e}")),
         }
     }
 
-    fn key(&mut self, key: &Key, text: Option<&str>, down: bool) {
-        let mods = self.modifiers;
-        let app = self.app.borrow_mut();
-        let input = &mut app.engine.borrow_mut().input;
+    fn progress(&self) -> f32 {
+        self.engine.as_ref().map(|e| e.shared.progress.progress()).unwrap_or(0.0)
+    }
+
+    fn label(&self) -> String {
+        self.engine.as_ref().map(|e| e.shared.progress.label()).unwrap_or_default()
+    }
+
+    /// Take what the engine thread sent since the last look.
+    fn poll(&mut self) {
+        let Some(out) = self.engine.as_ref().map(|e| &e.out) else { return };
+        loop {
+            match out.try_recv() {
+                Ok(FromEngine::Frame { rgba, w, h, ime }) => {
+                    self.frame = Some(Frame { rgba, w, h });
+                    self.ime = ime;
+                    self.fresh = true;
+                }
+                Ok(FromEngine::Title(status)) => {
+                    self.title = format!("{} — {}", WINDOW_TITLE, status);
+                    if let Some(w) = &self.window {
+                        w.set_title(&self.title);
+                    }
+                }
+                Ok(FromEngine::Booted) => self.booted = true,
+                Ok(FromEngine::Done(report)) => {
+                    let errors = report.errors.clone();
+                    self.info = Some(*report);
+                    // a failed startup stays on the screen until the window is
+                    // closed, unless nobody looks at it (scripted runs)
+                    if self.scripted || errors.is_empty() {
+                        self.exiting = true;
+                    } else {
+                        self.error = Some(errors[0].clone());
+                    }
+                }
+                Err(TryRecvError::Empty) => break,
+                Err(TryRecvError::Disconnected) => {
+                    // the engine thread ended without a report (a panic in it
+                    // is printed by the runtime): the window cannot do anything.
+                    // After a report the `Done` handling decides how to end.
+                    if self.info.is_none() {
+                        self.info = Some(RunInfo { errors: vec![String::from("the engine thread stopped unexpectedly")], ..Default::default() });
+                        self.exiting = true;
+                    }
+                    break;
+                }
+            }
+        }
+    }
+
+    /// Present: the latest engine frame once the boot is over, else the
+    /// startup screen with the progress reported so far.
+    fn paint(&mut self) {
+        let (progress, label, error) = (self.progress(), self.label(), self.error.clone());
+        let (Some(window), Some(surface)) = (self.window.clone(), self.surface.as_mut()) else { return };
+        let size = window.inner_size();
+        let nz = |v: u32| std::num::NonZeroU32::new(v.min(u16::MAX as u32)).unwrap_or(std::num::NonZeroU32::new(1).unwrap());
+        let (nw, nh) = (nz(size.width.max(1)), nz(size.height.max(1)));
+        if surface.resize(nw, nh).is_err() {
+            return;
+        }
+        let Ok(mut buffer) = surface.buffer_mut() else { return };
+        let (bw, bh) = (buffer.width().get() as usize, buffer.height().get() as usize);
+        let live = self.booted && error.is_none();
+        match if live { self.frame.as_ref() } else { None } {
+            Some(frame) => blit_xrgb(&frame.rgba, frame.w as usize, frame.h as usize, &mut buffer, bw, bh),
+            None => self.splash.draw(&mut buffer, nw.get(), nh.get(), progress, &label, error.as_deref()),
+        }
+        let _ = buffer.present();
+        self.dirty = false;
+        self.fresh = false;
+        // the IME follows the engine's edit boxes; the platform restarts its
+        // input method on every change, hence only when it changed
+        if self.ime != self.ime_shown {
+            window.set_ime_allowed(self.ime);
+            self.ime_shown = self.ime;
+        }
+    }
+
+    /// Input events of a key press / release, in the order the Java layer
+    /// produced them.
+    fn key_events(key: &Key, text: Option<&str>, down: bool, mods: Modifiers) -> Vec<Input> {
         match key {
             Key::Named(named) => {
                 let code = match named {
@@ -181,31 +364,38 @@ impl DesktopHost {
                     NamedKey::Alt => KeyCode::Alt,
                     _ => key_code(&format!("{named:?}"), text.and_then(|t| t.chars().next())),
                 };
+                // the text of a plain key arrives as a character; modifiers,
+                // Enter, Space, Tab, Escape and Backspace do not type
+                let plain = !mods.ctrl && !mods.alt && !matches!(named, NamedKey::Shift | NamedKey::Control | NamedKey::Alt | NamedKey::Enter | NamedKey::Space | NamedKey::Tab | NamedKey::Escape | NamedKey::Backspace);
+                let typed = if plain { text.and_then(|t| t.chars().next()) } else { None };
                 if down {
-                    input.on_key_down(code, mods);
+                    vec![Input::KeyDown { key: code, mods, text: typed }]
                 } else {
-                    input.on_key_up(code, mods);
-                }
-                if !matches!(named, NamedKey::Shift | NamedKey::Control | NamedKey::Alt | NamedKey::Enter | NamedKey::Space | NamedKey::Tab | NamedKey::Escape | NamedKey::Backspace) {
-                    if let (true, Some(t)) = (down, text) {
-                        if !mods.ctrl && !mods.alt {
-                            input.on_char(t.chars().next().unwrap_or(' '));
-                        }
-                    }
+                    vec![Input::KeyUp { key: code, mods }]
                 }
             }
             Key::Character(s) => {
                 let code = KeyCode::Char(s.chars().next().unwrap_or(' '));
                 if down {
-                    input.on_key_down(code, mods);
+                    let mut events = vec![Input::KeyDown { key: code, mods, text: None }];
                     if !mods.ctrl && !mods.alt {
-                        input.on_insert_text(s);
+                        events.push(Input::InsertText(s.to_string()));
                     }
+                    events
                 } else {
-                    input.on_key_up(code, mods);
+                    vec![Input::KeyUp { key: code, mods }]
                 }
             }
-            _ => {}
+            _ => Vec::new(),
+        }
+    }
+
+    fn send(&self, events: impl IntoIterator<Item = Input>) {
+        if let Some(engine) = &self.engine {
+            // the engine thread is gone: nothing to deliver to
+            for event in events {
+                let _ = engine.input.send(event);
+            }
         }
     }
 
@@ -215,78 +405,194 @@ impl DesktopHost {
     }
 }
 
-impl ApplicationHandler for DesktopHost {
-    fn resumed(&mut self, event_loop: &ActiveEventLoop) {
-        if self.window.is_some() {
+/// The engine thread: create and boot the engine (the startup screen follows
+/// [`BootProgress`]), then run the frame loop until the window closes, the
+/// engine quits or the [`Automation`] stops it.
+fn engine_main(run: DesktopRun, shared: Arc<Shared>, input: Receiver<Input>, out: Sender<FromEngine>, on_exit: Report) {
+    let DesktopRun { assets, data, width, height, max_fps, quiet, quit_on_esc, mut auto } = run;
+    let scripted = auto.stop_frame.is_some() || auto.screenshot.is_some() || !auto.lua.is_empty();
+    let mut app = match App::new(&assets, &data, false, quiet) {
+        Ok(a) => a,
+        Err(e) => {
+            let _ = out.send(FromEngine::Done(Box::new(RunInfo { errors: vec![e], ..Default::default() })));
             return;
         }
-        let (w, h) = self.app.borrow().screen_size();
+    };
+    app.max_frames = auto.stop_frame;
+    app.quit_on_esc = quit_on_esc;
+    app.set_screen(width, height);
+    app.track_boot(shared.progress.clone());
+    let started = Instant::now();
+    let mut info = RunInfo::default();
+    let mut failed = None;
+    match app.boot() {
+        Ok(n) => {
+            info.toc = n;
+            info.errors = app.boot_errors.clone();
+            info.ui_files = app.ui_files.len();
+        }
+        Err(e) => {
+            info.errors = vec![e.clone()];
+            failed = Some(e);
+        }
+    }
+    for err in app.boot_errors.iter().take(50) {
+        app.engine.borrow().log().warn("boot", err);
+    }
+    info.boot_ms = started.elapsed().as_millis();
+    shared.booting.store(false, Ordering::Release);
+    if let Some(e) = failed {
+        // the host showed the error (or nobody looks: scripted runs)
+        app.engine.borrow().root.log().error("host", e);
+        if scripted {
+            on_exit(&app, &info);
+        }
+        let _ = out.send(FromEngine::Done(Box::new(info)));
+        return;
+    }
+    let _ = out.send(FromEngine::Booted);
+    // input that arrived while the boot ran (the user clicking the window to
+    // focus it) must not hit the first game frame
+    while input.try_recv().is_ok() {}
+    let mut stdout = std::io::stdout();
+    auto.after_boot(&mut app, &mut stdout);
+    let mut pacer = FramePacer::new(max_fps);
+    loop {
+        if shared.close.load(Ordering::Acquire) {
+            break;
+        }
+        while let Ok(event) = input.try_recv() {
+            apply_input(&mut app, event);
+        }
+        let dt = pacer.pace();
+        auto.before_frame(&mut app);
+        app.on_frame(dt);
+        auto.after_frame(&mut app);
+        if app.quit {
+            break;
+        }
+        // the frame goes to the window; the engine keeps its own copy for
+        // screenshots
+        let frame = {
+            let e = app.engine.borrow();
+            Frame { rgba: e.target.frame.clone(), w: e.target.width, h: e.target.height }
+        };
+        let ime = app.ime_wanted();
+        let title = (app.frames % 30 == 1).then(|| app.summary_short());
+        if out.send(FromEngine::Frame { rgba: frame.rgba, w: frame.w, h: frame.h, ime }).is_err() {
+            break;
+        }
+        if let Some(status) = title {
+            let _ = out.send(FromEngine::Title(status));
+        }
+    }
+    // `--lua-after`: the snippets look at the state after the last frame,
+    // before the engine shuts down (as the headless host runs them)
+    if !auto.lua_after.is_empty() {
+        auto.after_frames(&mut app, &mut stdout);
+    }
+    app.shutdown();
+    let (_, written) = auto.finish(&mut app);
+    info.screenshot = written;
+    info.saved = auto.saved().to_vec();
+    if scripted {
+        on_exit(&app, &info);
+    }
+    let _ = out.send(FromEngine::Done(Box::new(info)));
+}
+
+/// Apply one host input event to the engine's input manager (engine thread).
+fn apply_input(app: &mut App, event: Input) {
+    let mut e = app.engine.borrow_mut();
+    let input = &mut e.input;
+    match event {
+        Input::KeyDown { key, mods, text } => {
+            input.on_key_down(key, mods);
+            if let Some(c) = text {
+                input.on_char(c);
+            }
+        }
+        Input::KeyUp { key, mods } => input.on_key_up(key, mods),
+        Input::InsertText(text) => input.on_insert_text(&text),
+        Input::MouseMove { x, y } => input.on_mouse_move(x, y, 0.0, 0.0),
+        Input::MouseButton { button, down } => input.on_mouse_button(button, down),
+        Input::Wheel(delta) => input.on_wheel(delta),
+        Input::Touch { phase, id, x, y } => match phase {
+            TouchPhase::Started => input.on_touch_pressed(id, x, y),
+            TouchPhase::Moved => input.on_touch_moved(&[id], &[x], &[y]),
+            TouchPhase::Ended => input.on_touch_released(id, x, y),
+            TouchPhase::Cancelled => input.on_touch_cancelled(&[id]),
+        },
+        Input::LostFocus => input.on_lost_focus(),
+    }
+}
+
+impl ApplicationHandler for DesktopHost {
+    fn resumed(&mut self, event_loop: &ActiveEventLoop) {
+        if self.window.is_some() || self.pending.is_none() {
+            return;
+        }
+        let (w, h) = self.pending.as_ref().map(|r| (r.width, r.height)).unwrap_or((1280, 720));
         let attrs = WindowAttributes::default().with_title(self.title.clone()).with_inner_size(LogicalSize::new(w as f64, h as f64)).with_resizable(true);
         let window = match event_loop.create_window(attrs) {
             Ok(w) => Arc::new(w),
             Err(e) => {
-                self.error = Some(format!("window: {e}"));
+                self.fail(format!("window: {e}"));
                 return;
             }
         };
         match softbuffer::Context::new(window.clone()) {
-            Ok(context) => {
-                match softbuffer::Surface::new(&context, window.clone()) {
-                    Ok(s) => {
-                        self.window = Some(window);
-                        self.context = Some(context);
-                        self.surface = Some(s);
-                    }
-                    Err(e) => self.error = Some(format!("surface: {e}")),
+            Ok(context) => match softbuffer::Surface::new(&context, window.clone()) {
+                Ok(s) => {
+                    self.window = Some(window);
+                    self.context = Some(context);
+                    self.surface = Some(s);
                 }
-            }
-            Err(e) => self.error = Some(format!("softbuffer context: {e}")),
+                Err(e) => self.fail(format!("surface: {e}")),
+            },
+            Err(e) => self.fail(format!("softbuffer context: {e}")),
         }
-        self.boot();
+        if self.exiting {
+            return;
+        }
+        // the window is up: the engine starts loading behind the startup screen
+        self.start_engine();
     }
 
     fn window_event(&mut self, event_loop: &ActiveEventLoop, _id: WindowId, event: WindowEvent) {
         match event {
             WindowEvent::CloseRequested => {
-                self.app.borrow_mut().shutdown();
+                // the engine thread shuts the engine down after its frame
+                if let Some(engine) = &self.engine {
+                    engine.shared.close.store(true, Ordering::Release);
+                }
+                self.exiting = true;
                 event_loop.exit();
             }
-            WindowEvent::RedrawRequested => self.frame(),
-            WindowEvent::Resized(_) => {
-                if let Some(w) = &self.window {
-                    w.request_redraw();
-                }
-            }
+            // expose / resize: repaint what is on screen (splash or the last frame)
+            WindowEvent::RedrawRequested | WindowEvent::Resized(_) => self.paint(),
             WindowEvent::KeyboardInput { event, .. } => {
                 let down = event.state == ElementState::Pressed;
-                self.key(&event.logical_key, event.text.as_ref().map(|t| t.as_str()), down);
+                self.send(DesktopHost::key_events(&event.logical_key, event.text.as_ref().map(|t| t.as_str()), down, self.modifiers));
             }
-            WindowEvent::Ime(Ime::Commit(text)) => {
-                let app = self.app.borrow_mut();
-                app.engine.borrow_mut().input.on_insert_text(&text);
-            }
+            WindowEvent::Ime(Ime::Commit(text)) => self.send([Input::InsertText(text)]),
             WindowEvent::ModifiersChanged(m) => {
                 let s = m.state();
-                let (shift, ctrl, alt) = (s.shift_key(), s.control_key(), s.alt_key());
-                self.modifiers = Modifiers { shift, ctrl, alt };
+                let was = self.modifiers;
+                self.modifiers = Modifiers { shift: s.shift_key(), ctrl: s.control_key(), alt: s.alt_key() };
                 let mods = self.modifiers;
-                let app = self.app.borrow_mut();
-                let input = &mut app.engine.borrow_mut().input;
-                for (on, code) in [(shift, KeyCode::Shift), (ctrl, KeyCode::Ctrl), (alt, KeyCode::Alt)] {
-                    let was = input.is_key_down(code);
-                    if on && !was {
-                        input.on_key_down(code, mods);
-                    } else if !on && was {
-                        input.on_key_up(code, mods);
-                    }
-                }
+                self.send(
+                    [(mods.shift, was.shift, KeyCode::Shift), (mods.ctrl, was.ctrl, KeyCode::Ctrl), (mods.alt, was.alt, KeyCode::Alt)].into_iter().filter_map(|(on, was, key)| match (on, was) {
+                        (true, false) => Some(Input::KeyDown { key, mods, text: None }),
+                        (false, true) => Some(Input::KeyUp { key, mods }),
+                        _ => None,
+                    }),
+                );
             }
             WindowEvent::CursorMoved { position, .. } => {
-                self.cursor = Some((position.x, position.y));
                 if let Some(w) = &self.window {
                     let (x, y) = Self::mouse_pos(w, position.x, position.y);
-                    let app = self.app.borrow_mut();
-                    app.engine.borrow_mut().input.on_mouse_move(x, y, 0.0, 0.0);
+                    self.send([Input::MouseMove { x, y }]);
                 }
             }
             WindowEvent::MouseInput { state, button, .. } => {
@@ -296,39 +602,26 @@ impl ApplicationHandler for DesktopHost {
                     MouseButton::Middle => 2,
                     _ => 3,
                 };
-                let down = state == ElementState::Pressed;
                 // the input manager queues the press / release; the frame
                 // loop (`App::handle_input`) turns it into the UI click
-                let app = self.app.borrow_mut();
-                app.engine.borrow_mut().input.on_mouse_button(idx, down);
+                self.send([Input::MouseButton { button: idx, down: state == ElementState::Pressed }]);
             }
             WindowEvent::MouseWheel { delta, .. } => {
                 let d = match delta {
                     MouseScrollDelta::LineDelta(_, y) => y * 60.0,
                     MouseScrollDelta::PixelDelta(p) => p.y as f32,
                 };
-                let app = self.app.borrow_mut();
-                app.engine.borrow_mut().input.on_wheel(d);
+                self.send([Input::Wheel(d)]);
             }
             WindowEvent::Touch(touch) => {
                 if let Some(w) = &self.window {
                     let (x, y) = Self::mouse_pos(w, touch.location.x, touch.location.y);
-                    let app = self.app.borrow_mut();
-                    match touch.phase {
-                        TouchPhase::Started => {
-                            // queued like a mouse press, dispatched by `App::handle_input`
-                            app.engine.borrow_mut().input.on_touch_pressed(touch.id as i32, x, y);
-                        }
-                        TouchPhase::Moved => app.engine.borrow_mut().input.on_touch_moved(&[touch.id as i32], &[x], &[y]),
-                        TouchPhase::Ended => app.engine.borrow_mut().input.on_touch_released(touch.id as i32, x, y),
-                        TouchPhase::Cancelled => app.engine.borrow_mut().input.on_touch_cancelled(&[touch.id as i32]),
-                    }
+                    self.send([Input::Touch { phase: touch.phase, id: touch.id as i32, x, y }]);
                 }
             }
             WindowEvent::Focused(f) => {
                 if !f {
-                    let app = self.app.borrow_mut();
-                    app.engine.borrow_mut().input.on_lost_focus();
+                    self.send([Input::LostFocus]);
                 }
             }
             _ => {}
@@ -336,13 +629,18 @@ impl ApplicationHandler for DesktopHost {
     }
 
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
-        if self.boot_done {
-            self.frame();
-            if self.app.borrow().quit {
-                self.app.borrow_mut().shutdown();
-                event_loop.exit();
-            }
+        self.poll();
+        if self.exiting {
+            event_loop.exit();
+            return;
         }
+        // the startup screen animates on its own; once the engine renders, the
+        // window only changes when a frame arrived (or the window did)
+        if self.dirty || self.fresh || !self.booted {
+            self.paint();
+        }
+        let wait = if self.booted { POLL } else { Duration::from_secs(1) / SPLASH_FPS.max(1) };
+        event_loop.set_control_flow(ControlFlow::WaitUntil(Instant::now() + wait));
     }
 }
 
@@ -359,12 +657,6 @@ fn blit_xrgb(frame: &[u8], fw: usize, fh: usize, buffer: &mut [u32], bw: usize, 
             buffer[y * bw + x] = ((frame[i] as u32) << 16) | ((frame[i + 1] as u32) << 8) | frame[i + 2] as u32;
         }
     }
-}
-
-/// Keep `Instant` referenced: the pacer uses it for frame timing.
-#[allow(dead_code)]
-fn _now() -> Instant {
-    Instant::now()
 }
 
 #[cfg(test)]
@@ -386,5 +678,29 @@ mod tests {
         let mut none = vec![7u32; 2];
         blit_xrgb(&[0u8; 3], 1, 1, &mut none, 2, 1);
         assert_eq!(none, [7, 7], "short frame leaves the buffer alone");
+    }
+
+    fn key(k: NamedKey) -> Key {
+        Key::Named(k)
+    }
+
+    #[test]
+    fn key_events_match_the_java_layer() {
+        let none = Modifiers::default();
+        let ctrl = Modifiers { ctrl: true, ..none };
+        // a character key: key down, then the text
+        assert_eq!(DesktopHost::key_events(&Key::Character("a".into()), None, true, none), vec![Input::KeyDown { key: KeyCode::Char('a'), mods: none, text: None }, Input::InsertText("a".to_string())]);
+        // ctrl combos do not type
+        assert_eq!(DesktopHost::key_events(&Key::Character("a".into()), None, true, ctrl), vec![Input::KeyDown { key: KeyCode::Char('a'), mods: ctrl, text: None }]);
+        // special keys never type
+        assert_eq!(DesktopHost::key_events(&key(NamedKey::Enter), Some("\r"), true, none), vec![Input::KeyDown { key: KeyCode::Enter, mods: none, text: None }]);
+        assert_eq!(DesktopHost::key_events(&key(NamedKey::Space), Some(" "), true, none), vec![Input::KeyDown { key: KeyCode::Space, mods: none, text: None }]);
+        assert_eq!(DesktopHost::key_events(&key(NamedKey::ArrowUp), None, true, none), vec![Input::KeyDown { key: KeyCode::Up, mods: none, text: None }]);
+        // releases never carry text
+        assert_eq!(DesktopHost::key_events(&Key::Character("b".into()), None, false, none), vec![Input::KeyUp { key: KeyCode::Char('b'), mods: none }]);
+        // the modifiers themselves
+        assert_eq!(DesktopHost::key_events(&key(NamedKey::Shift), None, true, none), vec![Input::KeyDown { key: KeyCode::Shift, mods: none, text: None }]);
+        // keys without a name produce nothing
+        assert!(DesktopHost::key_events(&Key::Unidentified(winit::keyboard::NativeKey::Unidentified), None, true, none).is_empty());
     }
 }

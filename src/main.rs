@@ -336,20 +336,17 @@ fn run_headless(opts: Options, assets: &std::path::Path, data: &std::path::Path,
 }
 
 fn run_desktop(opts: Options, assets: &std::path::Path, data: &std::path::Path, auto: Automation, started: Instant) {
-    let app = match App::new(assets, data, false, opts.quiet) {
-        Ok(a) => a,
-        Err(e) => {
-            eprintln!("error: {}", e);
-            std::process::exit(1);
-        }
-    };
-    // the report is printed for scripted runs only; an interactive session
-    // ends silently as before
-    let scripted = auto.stop_frame.is_some() || auto.screenshot.is_some() || !auto.lua.is_empty();
-    match desktop::run(app, opts.size.0, opts.size.1, opts.max_fps, opts.quit_on_esc, auto) {
-        Ok((app, info)) => {
-            if scripted {
-                report(&app.borrow(), &info, started);
+    // the window shows the startup screen while the engine boots on its own
+    // thread; a failed startup is shown there, and the window stays up until
+    // the user closes it (scripted runs leave at once)
+    let run = desktop::DesktopRun { assets: assets.to_path_buf(), data: data.to_path_buf(), width: opts.size.0, height: opts.size.1, max_fps: opts.max_fps, quiet: opts.quiet, quit_on_esc: opts.quit_on_esc, auto };
+    // the report is printed for scripted runs only (the host decides); an
+    // interactive session ends silently as before
+    match desktop::run(run, move |app, info| report(app, info, started)) {
+        Ok(info) => {
+            if let Some(e) = info.errors.first() {
+                eprintln!("error: {}", e);
+                std::process::exit(1);
             }
         }
         Err(e) => {
