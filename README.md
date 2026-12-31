@@ -46,6 +46,7 @@ miniworld-engine/
 | Lua 5.1 + rvm（LuaJIT）                       | mlua 0.10 + 内置编译的 LuaJIT（`ogre::script_vm`）  |
 | `Java_*` JNI 宿主（AppPlayBaseActivity）      | `platform` + `ogre::app`                             |
 | xxtea、MD5、Base64、GBK 文本                    | `util::xxtea`、`util::md5`、`util::base64`、`util::text` |
+| 地形生成（`TerrainIDGenerator`/`TGenUnit*`、`NoiseGeneratorOctaves`、`ChunkGenNormal`、`ChunkRandGen`） | `game::world::terrgen`、`noise`、`chunkgen`、`util::drand48`（逐位一致，见"地形生成按原版重写"） |
 
 ## 构建与运行
 
@@ -468,6 +469,52 @@ UI 图集精灵按"主题目录 → 公共皮肤 `texture0`"回退解析（见�
   * **构建 0 警告**（上次提交还有 13 个：多余 `mut`、未用变量、重复的 match 分支、死代码）。
 * 单元测试 165 个通过（`cargo test --release --lib`）。
 
+### 地形生成按原版重写（2026-12-31，逆向 `libAppPlayJNI.so` + 逐位比对）
+
+此前非平坦地图的地形是工程自己的近似模型（气候噪声选生物群系、两个 Perlin 噪声叠高度）。这次把原版
+`ChunkGenNormal` 的整条流水线从引擎库逆向出来并用 Rust 重写，每一段都和原版函数的输出**逐位比对**：
+
+* **逆向方法**：用 unicorn 直接执行 `libAppPlayJNI.so`（aarch64）里的原函数作为"参照答案"（`tools/re/emu.py`，
+  把 libc 导入桩在 Python 里），分别调用各单元导出参考数据；反汇编用 `tools/re/mwdis.py`（capstone）。
+* **`TerrainIDGenerator`（`game::world::terrgen`）**：原版的生物群系图生成器（Minecraft 1.7 式的
+  `Island → FuzzyZoom → Zoom → AddIsland → … → River → RiverMix → VoronoiZoom` 缩放链，`ChunkRandGen`
+  种子数学）。逐个单元对照反汇编修正了之前的实现（FuzzyZoom 右下角用 `randInt(4)`、AddIsland 只在对角为海洋时
+  消耗 `randInt(5)`、Zoom 的众数用原始左上值、Hills 只在四邻相同时取变体、River 输出 -1 占位、Smooth 末分支
+  取中心、VoronoiZoom 的抖动常量是 3.6 而不是 3.7、拷贝起点 `((x-2)&3,(y-2)&3)` 等）。
+  `tools/ref/terrain_ids.txt`（1,380 组参考）全部通过。
+* **噪声（`game::world::noise`、`util::drand48`）**：`NoiseGeneratorPerlin::populateNoiseArray` /
+  `NoiseGeneratorOctaves::generateNoiseOctaves`，保留原版的两处怪癖（`ny == 1` 时完全忽略 y 坐标；同一列里
+  只有整数 y 格变化时才重算 8 个角点梯度）。`tools/ref/noise.txt` 的 27 组参考逐位一致。
+* **高度场（`game::world::chunkgen::ChunkGenNormal::initialize_noise_field`）**：5 个倍频噪声器
+  （16/16/8/4/16 个倍频，同一个 `ChunkRandGen((seed1<<16)^seed2)` 依次构造）；2-D 噪声尺度 200，
+  慢变混合噪声 8.55515/4.277575（即 684.412/80、/160），主噪声 684.412；5×5 抛物线权重 `10/√(d²+0.2)`
+  对 `biomedef.csv` 的 `MinHeight`/`MaxHeight` 做**单精度**模糊（累加顺序与原版相同，否则末位会差）；
+  最后按 Minecraft 1.7 的公式合成 5×17×5 的密度场，三线性插值成石头 / 海平面 62 以下的水。
+* **表面层（`replace_ecosys_blocks`）**：原版 `replaceEcosysBlocks` 的逐列逻辑——`FillDepth + noise/3 + rand·0.25`
+  层填充，y≥62 处放 `TopBlock`、水下放 `FillBlock`，填充为沙时下方再铺 0..3 层砂石，底部按 `rand%5 ≥ y`
+  变基岩；没有 `TopBlock` 的群系在 y≤62 处放水 / 冰（Heat < 0.15）。随机数接在 5 个噪声器之后
+  （原版每个区块新建一个生成器对象，所以每个区块的随机序列都一样）。
+  `tools/ref/chunknoise.txt` / `chunksurface.txt`：5 个种子 × 区块的全部噪声数组、密度场、方块哈希、高度图逐位一致。
+* **原版的一处怪癖也照搬了**：表面层用的 16×16 群系图是 `getGenEcosystems(16cx, 16cz, 16, 16)`——取的是
+  RiverMix 分辨率（4 格一格）的地图、坐标却按区块坐标给，所以它对应的是 64·cx 处的粗粒度地图而不是本区块；
+  高度场的 9×9 模糊网格 `getGenEcosystems(4cx-2, 4cz-2, 9, 9)` 则正好覆盖本区块。两者都走
+  `TerrainIdGenerator::gen_ids_coarse`（`getGenIDs`），与二进制一致。
+* **地形码 → 种子**：原版客户端只把地形码字符串原样放进 `PB_WorldCreateData.seedstr` 发给服务器，
+  由服务器换算成 `randseed1/randseed2` 再下发（`ClientAccountMgr::requestCreateWorld` 里 randseed 保持 0；
+  客户端库里没有换算函数），所以**同一个地形码在原版服务器上对应的地图目前无法在本工程里复现**。
+  本工程采用自己的确定性映射 `terrgen::terrain_code_seeds`：纯数字地形码就是 64 位世界种子本身
+  （`seed1 = v>>16, seed2 = v&0xffff`），字母数字代码按 36 进制（原版随机码的字母表）折成同样的 64 位。
+  一旦拿到服务器端的换算方式，只需改这一个函数。`WorldDesc` 新增 `seed2`。
+* **其他随之调整**：`ChunkGenerator` 非平坦地图改走原版流水线（洞穴 / 矿物 / 植被仍是本工程的近似，叠加在
+  原版地形之上）；`biome_id_at` / `climate` / `tree_at` 改为查原版群系图；出生点改为在出生区块附近螺旋
+  搜索陆地（`find_land_column`，原版很多种子原点就是海洋）；空地形码的演示世界默认种子改为
+  `(12345, 6789)`（原点为森林，与之前的演示流程一致）。旧存档里已生成的区块保持不变，新区块按新地形生成。
+* 单元测试 172 个通过（`cargo test --release --lib`，含 4 个逐位比对参考文件的测试）。headless 与 Xvfb
+  真窗口各跑了一遍进世界流程（创建 → 生存/创造 → 游戏内截图）。
+* **复现参考数据**：`python3 tools/re/dump_terrain_ref.py`（群系图）、`dump_noise_ref.py`（噪声）、
+  `oracle_chunknoise.py`（高度场）、`oracle_surface.py`（表面层）；需要 unicorn、capstone、pyelftools
+  （可用环境变量 `MW_PY` 指向它们的目录）。
+
 ### 贴图渲染阶段修掉的问题（2026-12-28）
 
 * **地表装饰密度**：`Decoration` 的注释写明"每区块尝试次数 = 列值 / 100"，但代码直接把列值当尝试次数，
@@ -642,6 +689,10 @@ WEBP / PVR / DDS 仍显示为品红占位图。
 | `api_exercise.lua` | 进世界后用真实参数逐组调用原生绑定的自检脚本（`--lua-at` 执行，返回 `api-exercise: all ok`） |
 | `gen_gbk_table.py` | 生成 `src/util/gbk_table.rs`（GBK → Unicode）|
 | `ktx_to_png.py` | 把安卓版的 KTX（ETC1）贴图转成同名 PNG（需 Pillow、numpy、texture2ddecoder）|
+| `re/emu.py` | 在 unicorn 里执行 `libAppPlayJNI.so` 的原函数（aarch64），作为重写时的参照答案（需 unicorn、pyelftools）|
+| `re/mwdis.py` / `re/findref.py` / `re/findcall2.py` | 反汇编函数、查地址引用 / 调用者（capstone）|
+| `re/dump_terrain_ref.py` / `re/dump_noise_ref.py` / `re/oracle_chunknoise.py` / `re/oracle_surface.py` | 重新生成 `tools/ref/*.txt` 参考数据（群系图、噪声、高度场、表面层）|
 
 用 `python3 -I tools/xxx.py …` 运行；`gen_catalog.py` 的输出已提交在工程中，正常构建不需要这些脚本，
-它们运行时只读取作为数据的 `.so` / 资源文件，不执行其中任何代码。
+它们运行时只读取作为数据的 `.so` / 资源文件，不执行其中任何代码。唯一的例外是 `tools/re/`：这些脚本
+把 `.so` 的机器码放进 unicorn 模拟器里执行（不是在本机原生运行），用来导出参考数据。

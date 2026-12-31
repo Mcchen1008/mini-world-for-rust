@@ -12,12 +12,25 @@
 //! Noise fields (height, heat, humidity, caves) and tree positions are pure
 //! functions of the world seed and the coordinates, so a chunk can be
 //! generated in isolation, in any order, with a stable result.
+//!
+//! For normal (non-flat) maps the terrain itself comes from the original
+//! engine's pipeline, ported bit-exact in [`crate::game::world::chunkgen`]
+//! and [`crate::game::world::terrgen`]: the 地形码 picks the biome map
+//! (`TerrainIdGenerator`), the Minecraft-1.7 height field
+//! (`ChunkGenNormal::initialize_noise_field` → `noise_to_blocks`) and the
+//! surface layers (`replace_ecosys_blocks`). Caves, ores and vegetation are
+//! the port's own approximations layered on top.
 
 use crate::game::def::DefManager;
 use crate::game::world::chunk::{Chunk, CHUNK_SIZE, WORLD_HEIGHT};
+use crate::game::world::chunkgen::{self, BiomeHeight, BiomeSurface, ChunkGenNormal};
+use crate::game::world::terrgen::{TerrainIdGenerator, BIOME_NAMES};
 use crate::game::world::World;
 use crate::ogre::xml::XmlNode;
 use crate::util::rng::{Perlin, RandomGenerator};
+use std::collections::HashMap;
+use std::rc::Rc;
+use std::sync::Mutex;
 
 pub const AIR: i32 = 0;
 pub const BEDROCK: i32 = 1;
@@ -142,10 +155,46 @@ struct OreVein {
     pub replace: i32,
 }
 
+/// The original engine's terrain pipeline for one world seed.
+struct FaithfulGen {
+    gen: ChunkGenNormal,
+    tid: TerrainIdGenerator,
+    /// `biomedef.csv` values indexed by canonical biome id
+    height: Vec<Option<BiomeHeight>>,
+    surface: Vec<Option<BiomeSurface>>,
+    /// canonical biome id → row of [`ChunkGenerator::biomes`]
+    info: Vec<Option<usize>>,
+    /// ground level per column of the chunks generated so far
+    heights: Mutex<HashMap<(i32, i32), Rc<[[i32; 16]; 16]>>>,
+    /// noise-field-only ground levels of chunks that were not generated yet
+    noise_heights: Mutex<HashMap<(i32, i32), Rc<[[i32; 16]; 16]>>>,
+    /// `getGenEcosystems`-style biome map per chunk (`gen_ids_coarse(16cx, 16cz, 16, 16)`)
+    maps: Mutex<HashMap<(i32, i32), Rc<Vec<i32>>>>,
+}
+
+impl Clone for FaithfulGen {
+    fn clone(&self) -> Self {
+        FaithfulGen {
+            gen: self.gen.clone(),
+            tid: self.tid.clone(),
+            height: self.height.clone(),
+            surface: self.surface.clone(),
+            info: self.info.clone(),
+            heights: Mutex::new(HashMap::new()),
+            noise_heights: Mutex::new(HashMap::new()),
+            maps: Mutex::new(HashMap::new()),
+        }
+    }
+}
+
 /// Voxel terrain generator (`ChunkGenNormal`; `flat` mode is `ChunkGenFlat`).
 #[derive(Clone)]
 pub struct ChunkGenerator {
+    /// `randseed1` of `WorldCreateData`
     pub seed: u32,
+    /// `randseed2` of `WorldCreateData`; the 64-bit terrain seed is
+    /// `(seed << 16) ^ seed2`
+    pub seed2: u32,
     pub map_id: i32,
     pub sea_level: i32,
     pub height_scale: f32,
@@ -160,6 +209,8 @@ pub struct ChunkGenerator {
     ores: Vec<OreVein>,
     pub flat: bool,
     pub flat_level: i32,
+    /// present for non-flat maps with a loaded `biomedef` table
+    faithful: Option<FaithfulGen>,
 }
 
 impl ChunkGenerator {
@@ -168,6 +219,9 @@ impl ChunkGenerator {
         let seed_u = seed as u32;
         let terrain = XmlNode::parse(terrgen_xml).map(|x| TerrainLayers::parse(&x)).unwrap_or_default();
         let mut biomes = Vec::new();
+        let mut by_name: HashMap<String, usize> = HashMap::new();
+        let mut height = vec![None; BIOME_NAMES.len()];
+        let mut surface = vec![None; BIOME_NAMES.len()];
         if let Some(t) = defs.table("biomedef") {
             // no ID column: rows are addressed by position; the "Times" row
             // holds the per-chunk attempt counts of each decoration type
@@ -198,6 +252,12 @@ impl ChunkGenerator {
                 let type_name = t.row_get(row, "TypeName").trim().to_string();
                 if type_name.is_empty() || type_name == "Times" {
                     continue;
+                }
+                let id = BIOME_NAMES.iter().position(|n| *n == type_name);
+                if let Some(id) = id {
+                    by_name.insert(type_name.clone(), biomes.len());
+                    height[id] = Some(BiomeHeight { min: t.row_f64(row, "MinHeight") as f32, max: t.row_f64(row, "MaxHeight") as f32 });
+                    surface[id] = Some(BiomeSurface { heat: t.row_f64(row, "Heat") as f32, fill: t.row_i32(row, "FillBlock"), depth: t.row_i32(row, "FillDepth"), top: t.row_i32(row, "TopBlock") });
                 }
                 biomes.push(BiomeInfo {
                     type_name,
@@ -233,8 +293,9 @@ impl ChunkGenerator {
                 });
             }
         }
-        ChunkGenerator {
+        let mut g = ChunkGenerator {
             seed: seed_u,
+            seed2: 0,
             map_id: 0,
             sea_level: crate::game::world::SEA_LEVEL,
             height_scale: 1.0,
@@ -249,20 +310,69 @@ impl ChunkGenerator {
             ores,
             flat: false,
             flat_level: 0,
+            faithful: None,
+        };
+        let mut info = vec![None; BIOME_NAMES.len()];
+        for (id, name) in BIOME_NAMES.iter().enumerate() {
+            info[id] = by_name.get(*name).copied();
         }
+        g.faithful = Some(FaithfulGen {
+            gen: ChunkGenNormal::new(seed_u, 0),
+            tid: TerrainIdGenerator::new((((seed_u as u64) << 16) ^ 0) & 0xFFFF_FFFF_FFFF_FFFF, 1),
+            height,
+            surface,
+            info,
+            heights: Mutex::new(HashMap::new()),
+            noise_heights: Mutex::new(HashMap::new()),
+            maps: Mutex::new(HashMap::new()),
+        });
+        g
+    }
+
+    /// Sets the two `WorldCreateData` seeds and rebuilds the original
+    /// engine's generators for them (`seed64 = (seed1 << 16) ^ seed2`).
+    pub fn with_seeds(mut self, seed: u32, seed2: u32) -> ChunkGenerator {
+        self.seed = seed;
+        self.seed2 = seed2;
+        self.noise_height = Perlin::from_seed(seed ^ 0x1111_1111);
+        self.noise_detail = Perlin::from_seed(seed ^ 0x2222_2222);
+        self.noise_heat = Perlin::from_seed(seed ^ 0x3333_3333);
+        self.noise_humid = Perlin::from_seed(seed ^ 0x4444_4444);
+        self.noise_cave = Perlin::from_seed(seed ^ 0x5555_5555);
+        if let Some(f) = &mut self.faithful {
+            let seed64 = ((seed as u64) << 16) ^ seed2 as u64;
+            f.gen = ChunkGenNormal::new(seed, seed2);
+            f.tid = TerrainIdGenerator::new(seed64 & 0xFFFF_FFFF_FFFF_FFFF, 1);
+            f.heights.get_mut().unwrap().clear();
+            f.noise_heights.get_mut().unwrap().clear();
+            f.maps.get_mut().unwrap().clear();
+        }
+        self
+    }
+
+    /// The 64-bit terrain seed the original derives from the two seeds.
+    pub fn terrain_seed64(&self) -> u64 {
+        (((self.seed as u64) << 16) ^ self.seed2 as u64) & 0xFFFF_FFFF_FFFF_FFFF
     }
 
     /// `ChunkGenFlat`: a level platform of stone under grass at `level`.
     pub fn flat(seed: i32, level: i32) -> ChunkGenerator {
         let mut g = ChunkGenerator::from_defs(&DefManager::new(), seed, &[]);
         g.flat = true;
+        g.faithful = None;
         g.flat_level = level.clamp(2, WORLD_HEIGHT - 20);
         g
     }
 
     /// Default generator for a map id (`MAPID_GROUND`, `MAPID_EARTHCORE`, …).
     pub fn for_map_id(defs: &DefManager, map_id: i32, seed: i32, terrgen_xml: &[u8]) -> ChunkGenerator {
-        let mut g = ChunkGenerator::from_defs(defs, seed, terrgen_xml);
+        ChunkGenerator::for_map_id2(defs, map_id, seed, 0, terrgen_xml)
+    }
+
+    /// [`Self::for_map_id`] with the second `WorldCreateData` seed; maps
+    /// without a `biomedef` table keep the simple generator.
+    pub fn for_map_id2(defs: &DefManager, map_id: i32, seed: i32, seed2: i32, terrgen_xml: &[u8]) -> ChunkGenerator {
+        let mut g = ChunkGenerator::from_defs(defs, seed, terrgen_xml).with_seeds(seed as u32, seed2 as u32);
         g.map_id = map_id;
         g
     }
@@ -277,15 +387,21 @@ impl ChunkGenerator {
         self.ores.len()
     }
 
-    /// Heat / humidity (0..100) at a world position.
+    /// Heat / humidity (0..100) at a world position: the biome's targets
+    /// (the faithful biome map when available, the climate-noise match otherwise).
     pub fn climate(&self, x: i32, z: i32) -> (f32, f32) {
+        if !self.flat {
+            if let Some(b) = self.biome_info_at(x, z) {
+                return (b.heat.clamp(0.0, 100.0), b.humid.clamp(0.0, 100.0));
+            }
+        }
         let s = 0.0035;
         let heat = 50.0 + 45.0 * self.noise_heat.octaves2(x as f64 * s, z as f64 * s, 3, 0.5) as f32;
         let humid = 50.0 + 45.0 * self.noise_humid.octaves2(x as f64 * s + 91.7, z as f64 * s - 13.2, 3, 0.5) as f32;
         (heat.clamp(0.0, 100.0), humid.clamp(0.0, 100.0))
     }
 
-    /// Nearest biome by heat/humidity.
+    /// Nearest biome by heat/humidity (the simple generator's climate model).
     pub fn biome_at(&self, x: i32, z: i32) -> &BiomeInfo {
         let (heat, humid) = self.climate(x, z);
         self.biomes
@@ -298,10 +414,48 @@ impl ChunkGenerator {
             .unwrap_or(&PLAINS_FALLBACK)
     }
 
+    /// The original's biome map of a chunk (`getGenEcosystems(16cx, 16cz, 16, 16)`:
+    /// the RiverMix-resolution map, row-major `z * 16 + x`), cached per chunk.
+    pub fn biome_map(&self, cx: i32, cz: i32) -> Option<Rc<Vec<i32>>> {
+        let f = self.faithful.as_ref()?;
+        let mut cache = f.maps.lock().unwrap();
+        Some(cache.entry((cx, cz)).or_insert_with(|| Rc::new(f.tid.gen_ids_coarse(cx * 16, cz * 16, 16, 16))).clone())
+    }
+
+    /// Canonical biome id of a column, from the original's biome map.
+    pub fn biome_id_at(&self, x: i32, z: i32) -> Option<i32> {
+        let map = self.biome_map(x >> 4, z >> 4)?;
+        map.get(((z & 15) * 16 + (x & 15)) as usize).copied()
+    }
+
+    fn biome_info_at(&self, x: i32, z: i32) -> Option<&BiomeInfo> {
+        let id = self.biome_id_at(x, z)?;
+        let f = self.faithful.as_ref()?;
+        self.biomes.get(f.info.get(id as usize).copied().flatten()?)
+    }
+
+    /// The biome info of a canonical biome id.
+    pub fn biome_by_id(&self, id: i32) -> Option<&BiomeInfo> {
+        let f = self.faithful.as_ref()?;
+        self.biomes.get(f.info.get(id as usize).copied().flatten()?)
+    }
+
     /// Terrain height of a column before water is applied.
     pub fn height_at(&self, x: i32, z: i32) -> i32 {
         if self.flat {
             return self.flat_level;
+        }
+        if self.faithful.is_some() {
+            let (cx, cz) = (x >> 4, z >> 4);
+            if let Some(h) = self.faithful.as_ref().unwrap().heights.lock().unwrap().get(&(cx, cz)) {
+                return h[(x & 15) as usize][(z & 15) as usize];
+            }
+            // not generated yet: the stone/water surface of the noise field
+            // (the surface pass only changes it by the erosion roll)
+            let f = self.faithful.as_ref().unwrap();
+            let mut cache = f.noise_heights.lock().unwrap();
+            let h = cache.entry((cx, cz)).or_insert_with(|| Rc::new(self.faithful_heights(f, cx, cz))).clone();
+            return h[(x & 15) as usize][(z & 15) as usize];
         }
         let biome = self.biome_at(x, z);
         let t = 0.5 + 0.5 * self.noise_height.octaves2(x as f64 * 0.006, z as f64 * 0.006, 4, 0.5) as f32;
@@ -310,9 +464,43 @@ impl ChunkGenerator {
         (self.sea_level as f32 + span * 18.0 + detail * 2.5).round() as i32
     }
 
+    /// A column near `(x, z)` whose ground is above sea level (spiral search
+    /// over `radius` chunks); `None` when everything around is water.
+    pub fn find_land_column(&self, x: i32, z: i32, radius: i32) -> Option<(i32, i32)> {
+        let (cx0, cz0) = (x >> 4, z >> 4);
+        let mut r = 0;
+        while r <= radius {
+            for cx in cx0 - r..=cx0 + r {
+                for cz in cz0 - r..=cz0 + r {
+                    if cx.abs_diff(cx0) != r as u32 && cz.abs_diff(cz0) != r as u32 {
+                        continue;
+                    }
+                    for (lx, lz) in [(8, 8), (4, 4), (12, 12), (4, 12), (12, 4), (0, 8), (8, 0), (15, 8), (8, 15)] {
+                        let (wx, wz) = (cx * 16 + lx, cz * 16 + lz);
+                        let h = self.height_at(wx, wz);
+                        if h > self.sea_level && h < WORLD_HEIGHT - 24 {
+                            return Some((wx, wz));
+                        }
+                    }
+                }
+            }
+            r += 1;
+        }
+        None
+    }
+
+    /// Ground level (highest solid block) of every column of a chunk from the
+    /// original's noise field, without the surface pass.
+    fn faithful_heights(&self, f: &FaithfulGen, cx: i32, cz: i32) -> [[i32; 16]; 16] {
+        let grid = f.tid.gen_ids_coarse(cx * 4 - 2, cz * 4 - 2, 9, 9);
+        let h9: Vec<Option<BiomeHeight>> = grid.iter().map(|id| f.height.get(*id as usize).copied().flatten()).collect();
+        let blocks = f.gen.generate_terrain(&|i| h9[i], 81, cx, cz);
+        ground_levels(&blocks)
+    }
+
     /// Tree presence per column: a pure function of (x, z, seed, biome).
     pub fn tree_at(&self, x: i32, z: i32) -> bool {
-        let biome = self.biome_at(x, z);
+        let biome = self.biome_info_at(x, z).unwrap_or_else(|| self.biome_at(x, z));
         if biome.trees <= 0 {
             return false;
         }
@@ -326,6 +514,9 @@ impl ChunkGenerator {
 
     /// Generate one chunk: terrain, caves, ores, vegetation.
     pub fn generate(&self, cx: i32, cz: i32, _defs: &DefManager) -> Chunk {
+        if let (false, Some(f)) = (self.flat, &self.faithful) {
+            return self.generate_faithful(f, cx, cz);
+        }
         let mut chunk = Chunk::new(cx, cz);
         let mut heights = [[0i32; 16]; 16];
         for z in 0..CHUNK_SIZE {
@@ -369,6 +560,48 @@ impl ChunkGenerator {
                 }
             }
         }
+        self.carve_caves(&mut chunk, cx, cz, &heights);
+        self.place_ores(&mut chunk, cx, cz);
+        self.decorate(&mut chunk, &heights, cx, cz);
+        chunk.generated = true;
+        chunk.dirty = false;
+        chunk
+    }
+
+    /// The original engine's terrain for a chunk: biome maps from the
+    /// 地形码, height field, surface layers; then the port's caves, ores and
+    /// vegetation on top.
+    fn generate_faithful(&self, f: &FaithfulGen, cx: i32, cz: i32) -> Chunk {
+        let mut chunk = Chunk::new(cx, cz);
+        // the 5x5 biome blur grid of the height field and the chunk's biome map
+        let grid = f.tid.gen_ids_coarse(cx * 4 - 2, cz * 4 - 2, 9, 9);
+        let h9: Vec<Option<BiomeHeight>> = grid.iter().map(|id| f.height.get(*id as usize).copied().flatten()).collect();
+        let map = f.tid.gen_ids_coarse(cx * 16, cz * 16, 16, 16);
+        let ecos: Vec<Option<BiomeSurface>> = map.iter().map(|id| f.surface.get(*id as usize).copied().flatten()).collect();
+        f.maps.lock().unwrap().insert((cx, cz), Rc::new(map.clone()));
+        let mut blocks = f.gen.generate_terrain(&|i| h9[i], 81, cx, cz);
+        f.gen.replace_ecosys_blocks(&mut blocks, &ecos, cx, cz);
+        for y in 0..128usize {
+            for z in 0..16usize {
+                for x in 0..16usize {
+                    let id = blocks[(y * 16 + z) * 16 + x];
+                    if id != 0 {
+                        chunk.set_id(x, y, z, id);
+                    }
+                }
+            }
+        }
+        let heights = ground_levels(&blocks);
+        for x in 0..16usize {
+            for z in 0..16usize {
+                if let Some(name) = usize::try_from(map[z * 16 + x]).ok().and_then(|id| BIOME_NAMES.get(id)) {
+                    if self.biome(name).is_some() {
+                        chunk.set_biome(x, z, name);
+                    }
+                }
+            }
+        }
+        f.heights.lock().unwrap().insert((cx, cz), Rc::new(heights));
         self.carve_caves(&mut chunk, cx, cz, &heights);
         self.place_ores(&mut chunk, cx, cz);
         self.decorate(&mut chunk, &heights, cx, cz);
@@ -437,7 +670,7 @@ impl ChunkGenerator {
         for z in 0..CHUNK_SIZE {
             for x in 0..CHUNK_SIZE {
                 let (wx, wz) = (cx * CHUNK_SIZE + x, cz * CHUNK_SIZE + z);
-                let biome = self.biome_at(wx, wz);
+                let biome = self.biome_info_at(wx, wz).unwrap_or_else(|| self.biome_at(wx, wz));
                 let h = heights[x as usize][z as usize];
                 for d in &biome.decorations {
                     if d.attempts <= 0.0 || hash01(wx, wz, self.seed ^ 0xD3C0 ^ (d.block as u32)) >= d.attempts as f64 / 256.0 {
@@ -522,6 +755,24 @@ impl ChunkGenerator {
     }
 }
 
+/// Ground level of every column of a y-major block array
+/// (`blocks[(y * 16 + z) * 16 + x]`): the highest block that is neither air
+/// nor water (or ice), −1 for an empty column.
+fn ground_levels(blocks: &[u16]) -> [[i32; 16]; 16] {
+    let mut heights = [[-1i32; 16]; 16];
+    for y in 0..128usize {
+        for z in 0..16usize {
+            for x in 0..16usize {
+                let id = blocks[(y * 16 + z) * 16 + x];
+                if id != 0 && id != chunkgen::WATER && id != chunkgen::ICE {
+                    heights[x][z] = y as i32;
+                }
+            }
+        }
+    }
+    heights
+}
+
 /// Coordinate hash → 0..1 (used for tree and snow placement).
 fn hash01(x: i32, z: i32, seed: u32) -> f64 {
     let mut h = (x as u32).wrapping_mul(0x27D4_EB2D) ^ (z as u32).wrapping_mul(0x1656_6B26) ^ seed;
@@ -592,11 +843,25 @@ mod tests {
         if d.num("biomedef") == 0 {
             return;
         }
-        let g = ChunkGenerator::from_defs(&d, 11, &terr);
-        let ch = g.generate(0, 0, &d);
-        let (x, z) = (4usize, 9usize);
-        let h = ch.height_at(x, z);
-        assert!(h > 0 && h < WORLD_HEIGHT);
+        let g = ChunkGenerator::from_defs(&d, 20130511, &terr);
+        // find a land column of the original's terrain (the seed decides where the water is)
+        let mut found = None;
+        'outer: for cx in -12..12 {
+            for cz in -12..12 {
+                let ch = g.generate(cx, cz, &d);
+                for x in 0..16usize {
+                    for z in 0..16usize {
+                        let v = ch.height_at(x, z);
+                        if v > 2 && d.block_or_air(ch.get(x, v as usize, z) as i32).move_collide == 1 {
+                            found = Some((ch, x, z, v));
+                            break 'outer;
+                        }
+                    }
+                }
+            }
+        }
+        let (ch, x, z, h) = found.expect("no land column near the origin");
+        assert!(h < WORLD_HEIGHT);
         assert_eq!(ch.get(x, 0, z), BEDROCK as u16);
         let top = ch.get(x, h as usize, z);
         assert_eq!(d.block_or_air(top as i32).move_collide, 1, "surface is solid: block {}", top);
@@ -620,15 +885,27 @@ mod tests {
         if d.num("biomedef") == 0 {
             return;
         }
-        let mut g = ChunkGenerator::from_defs(&d, 5, &terr);
-        g.height_scale = 0.4;
+        // a seed with a tree on land next to the chunk border
+        let mut g = None;
+        for seed in 1..40 {
+            let cand = ChunkGenerator::from_defs(&d, seed, &terr);
+            let ok = (0..16).any(|wz| {
+                let (a, b) = (cand.tree_at(15, wz) && cand.height_at(15, wz) > cand.sea_level, cand.tree_at(16, wz) && cand.height_at(16, wz) > cand.sea_level);
+                a || b
+            });
+            if ok {
+                g = Some(cand);
+                break;
+            }
+        }
+        let g = g.expect("no seed with a border tree");
         let a = g.generate(0, 0, &d);
         let b = g.generate(1, 0, &d);
         // a tree rooted at x = 15 has leaves at x = 16 (chunk 1, x = 0) and
         // a tree rooted at x = 16 has leaves at x = 15 (chunk 0, x = 15)
         let mut checked = 0;
         for wz in 0..16 {
-            if g.tree_at(15, wz) {
+            if g.tree_at(15, wz) && g.height_at(15, wz) > g.sea_level {
                 let h = g.height_at(15, wz).clamp(4, WORLD_HEIGHT - 20);
                 let height = 4 + g.column_rng(15, wz, 0x7EE).below(3) as i32;
                 for yy in h + 1..h + 1 + height {
@@ -638,7 +915,7 @@ mod tests {
                 assert!(v == LEAVES as u16 || v == LOG as u16, "leaf across border: {}", v);
                 checked += 1;
             }
-            if g.tree_at(16, wz) {
+            if g.tree_at(16, wz) && g.height_at(16, wz) > g.sea_level {
                 let h = g.height_at(16, wz).clamp(4, WORLD_HEIGHT - 20);
                 let height = 4 + g.column_rng(16, wz, 0x7EE).below(3) as i32;
                 for yy in h + 1..h + 1 + height {
@@ -662,3 +939,5 @@ mod tests {
         assert_eq!(w.get_block_id(2, base + 4, 2, &d), LEAVES);
     }
 }
+
+
