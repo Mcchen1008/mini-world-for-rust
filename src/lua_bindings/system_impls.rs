@@ -523,7 +523,10 @@ fn root(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
         }
         "CheckModeDynamicLib" => boolean(false),
         "IsGridIndexType" => boolean((1000..2000).contains(&a.int(0))),
-        "MobAddBreedingItem" => Ok(None),
+        "MobAddBreedingItem" => {
+            e.actors.breeding_items.push((a.i32(0), a.i32(1), a.i32(2)));
+            Ok(Some(Vec::new()))
+        }
         "GEOHASH_get_disance" | "GEOHASH_get_distance2" => {
             let d = haversine(a.f64(0), a.f64(1), a.f64(2), a.f64(3));
             floats(vec![d as f32])

@@ -140,6 +140,37 @@ impl SoundDecoder for OggVorbisDecoder {
 
 /// Audio output: PCM16 interleaved frames. Implementors provide a device,
 /// a file writer, or nothing at all.
+pub mod alsa;
+pub mod pulse;
+
+/// The output device chosen through `MINIWORLD_AUDIO`:
+///
+/// * `alsa[:device]` — ALSA through `libasound.so.2` (default device `default`)
+/// * `pulse[:sink]` — PulseAudio through `libpulse-simple.so.0`
+/// * `wav` — the mixed output goes to `<data>/miniworld-audio.wav` (default
+///   in window mode, so a machine without a sound stack still records what
+///   would be heard)
+/// * `null` — silent
+///
+/// A device that cannot be opened falls back to the WAV file.
+pub fn backend_from_env(data_dir: &std::path::Path) -> Option<Box<dyn AudioBackend>> {
+    let setting = std::env::var("MINIWORLD_AUDIO").unwrap_or_default();
+    let (kind, target) = match setting.split_once(':') {
+        Some((k, t)) => (k.to_string(), Some(t.to_string())),
+        None => (setting, None),
+    };
+    match kind.as_str() {
+        "" | "wav" => Some(Box::new(WaveFileBackend::new(data_dir.join("miniworld-audio.wav")))),
+        "null" | "none" | "silent" => None,
+        "alsa" => Some(Box::new(alsa::AlsaBackend::new(target))),
+        "pulse" | "pulseaudio" => Some(Box::new(pulse::PulseBackend::new(target))),
+        other => {
+            eprintln!("audio: unknown MINIWORLD_AUDIO '{other}' (alsa, pulse, wav, null); using the WAV file");
+            Some(Box::new(WaveFileBackend::new(data_dir.join("miniworld-audio.wav"))))
+        }
+    }
+}
+
 pub trait AudioBackend: Send {
     fn start(&mut self, sample_rate: u32, channels: u8) -> bool;
     fn queue(&mut self, frames: &[i16]);

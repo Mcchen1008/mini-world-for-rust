@@ -505,6 +505,12 @@ fn actor_mgr(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
             let pos = Vec3::new(a.f32(1), a.f32(2), a.f32(3));
             let name = e.defs.prop_str("monsterdef", def, "Name");
             let id = e.actors.spawn_monster(def, &name, pos, &e.defs);
+            if let Some(a) = e.actors.get_mut(id) {
+                a.ai.home = pos;
+            }
+            // the script's behaviour for this mob (`F<def>_SetAi`)
+            let mob = e.alloc("ClientMob", Object::Actor(id));
+            e.queue_call(&format!("F{def}_SetAi"), vec![crate::ogre::script_vm::PendingValue::Handle(mob)]);
             handle(lua, e, "ClientActor", Object::Actor(id))
         }
         "clearMobs" => {

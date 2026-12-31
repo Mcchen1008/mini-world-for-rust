@@ -829,6 +829,11 @@ impl App {
             let ndc_y = (1.0 - y / h as f32) * 2.0 - 1.0;
             let dir = (f + right * (ndc_x * tan_half * aspect) + cam_up * (ndc_y * tan_half)).normalize();
             trace(&format!("game_click eye {:?} dir {:?}", cam.eye, cam.dir));
+            // a mob under the crosshair gets hit instead of the block
+            if let Some(mob) = e.aim_actor(cam.eye, dir, 5.0 * crate::game::world::physics::BLOCK_SIZE) {
+                e.attack_actor(mob);
+                return;
+            }
             let hit = {
                 let e2 = &mut *e;
                 let (world, defs) = (&mut e2.world, &e2.defs);
