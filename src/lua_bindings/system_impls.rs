@@ -685,8 +685,12 @@ fn account(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
                 let seed_name = a.str(3);
                 d.seed_str = seed_name.clone();
                 // an empty seed used to be random; a fixed default keeps the demo world
-                // (spawn props, aim) reproducible — a typed seed still works
-                d.seed = if seed_name.is_empty() { 12345 } else { let v: i32 = seed_name.trim().parse().unwrap_or(0); v.abs().max(1) };
+                // (spawn props, aim) reproducible — a typed 地形码 (digits or the
+                // game's base-36 codes) drives the original engine's terrain
+                // (12345, 6789) is a seed whose origin is a forest in the original's biome map
+                let (s1, s2) = if seed_name.trim().is_empty() { (12345u32, 6789u32) } else { crate::game::world::terrgen::terrain_code_seeds(&seed_name) };
+                d.seed = s1 as i32;
+                d.seed2 = s2 as i32;
             }
             d.owid = 1_000_000 + e.account.my_worlds.len() as i64 * 7;
             d.creator = e.account.nick_name();
