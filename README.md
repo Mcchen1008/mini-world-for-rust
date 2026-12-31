@@ -264,8 +264,11 @@ UI 图集精灵按"主题目录 → 公共皮肤 `texture0`"回退解析（见�
 * **解码**：`OggVorbisDecoder`（lewton，纯 Rust）——资源里 1159 个音效/音乐全部是 `.ogg`，没有它整个游戏无声。
 * **挂接**：登录/大厅/世界 BGM（`ClientMgr:playMusic`）、UI 按钮点击音（原版由原生 UI 框架触发，这里在按钮命中时播放
   `sounds/ui/button/button_click.ogg`）、创造模式挖掘音（按方块材质族 `sounds/blocks/<grass|stone|wood|sand|snow|gravel|cloth>N.ogg`）。
-* **输出**：`AudioBackend` trait 可插拔——桌面模式把混音结果写入 `data/miniworld-audio.wav`（便于无音频设备的环境验证），
-  真实设备后端（ALSA/PulseAudio）尚未接入。
+* **输出**：`AudioBackend` trait 可插拔。真实设备后端已接入：`MINIWORLD_AUDIO=alsa[:设备]` 走 `libasound.so.2`（运行时 dlopen，
+  不链接），`MINIWORLD_AUDIO=pulse[:sink]` 走 `libpulse-simple.so.0`；两者都由独立写线程持有设备，混音线程只往环形缓冲投递，
+  声卡卡住不会拖慢游戏。设备打不开时回退到把混音结果写入 `data/miniworld-audio.wav`（无 `MINIWORLD_AUDIO` 时的默认行为，
+  便于无音频设备的环境验证），`MINIWORLD_AUDIO=null` 静音。ALSA 后端对 `type null` 设备实测可播放（见
+  `sound::alsa::device_tests`）。
 * 混音器按帧泵送（`SoundSystem::pump`），音乐/SFX 双总线、3D 距离衰减、声道重采样齐备。
 
 ### 性能（相对上一提交的基准）
@@ -285,14 +288,26 @@ UI 图集精灵按"主题目录 → 公共皮肤 `texture0`"回退解析（见�
 `draw_image_tinted` 逐像素着色（去掉每次调用整图 clone）、三角形光栅化行内增量（去掉逐像素边函数重算）、
 世界采集按整行跳过空气。
 
-### 存档
+### 存档（与原版字节级互通）
 
-* 目录结构与原版一致：`worlds/w<owid>/m0/x{cx}z{cz}.r`；进入世界时加载已有区域文件，游戏中每
-  600 tick 与退出时自动保存脏块。
-* `.r` 载荷目前用本移植的 `MWR1` 容器（头 + zlib 压缩的 id/data 数组）。原版客户端的区域数据带
-  其二进制内的密钥（样本看起来是混淆/加密的），没有密钥无法逐字节互通——拿到原版密钥后只需替换
-  `Chunk::encode/decode`。
-* `wdesc.fb` / `wglobal.fb` 是 FlatBuffers（原版样本可解析出版本串与种子串），写方向尚未实现。
+区域文件、记录、FlatBuffers 表与 LZMA 流都按原版二进制（`ChunkRegionFile` / `Chunk::saveDBBuffer` /
+`Chunk::loadFromBuffer` / `Ogre::CompressTool`）逆向后重写（`game::world::savefmt`、`fb`、`lzma`）：
+
+* **布局**：`<可写根>/w<owid>/m<map>/x{rx}z{rz}.r`，一张区域文件装 32×32 个区块（`rx = floor(cx / 32)`）。文件头是两张
+  4096 字节的表（条目、时间戳，下标 `x + z·32`），条目 = `扇区数<<24 | 0x800000 | (扇区 ^ key[i % 16]) & 0x7FFFFF`，
+  `key` 是 `ChunkIOMgr::getEncryptMd5(createtime)`（世界创建时间 → drand48 → MD5）；创建时间为 0/1 的世界不加扰。
+* **记录**：`[u32 压缩长度][u32 类型<<28 | 原长][5 字节 LZMA 属性 + 流]`，补齐到 4096 字节扇区；载荷是 FlatBuffers 1.6.0 的
+  `FBSave::ChunkSave`（16×16 生物群系、16 个 `SectionSave`：u16 方块 id / u8 数据各 4096）。
+* **验证**（仿真环境运行原版 `libAppPlayJNI.so`）：对 4 组区块，原版 `Chunk::saveDBBuffer` 的输出与端口 `build_flatbuffer`
+  逐字节相同；`tools/re/verify_record.py` 用原版解压器读端口写出的记录，`tools/re/verify_region.py` 用原版
+  `ChunkRegionFile::openFileWithPath` + `loadChunk` 打开端口写出的区域文件、按密钥解出条目、读回记录并解压，结果与端口
+  的载荷一致，缺失的区块正确报告为空。
+* **创建时间**：区域密钥的种子。原版世界从 `data/w<owid>/wdesc.fb`（`FBSave::WorldDesc` 第 13 个字段）读取；端口自己建的
+  世界在首次进入时把当前时间写入 `w<owid>/port.desc`，之后保持不变。
+* 进入世界时加载出生点周围已保存的区块（优先原版区域文件，兼容本移植早期的 `worlds/w<owid>/m0/x{cx}z{cz}.r` 单区块
+  MWR1 文件），游戏中每 600 tick 与退出时把脏区块写回其区域文件（同文件的其他区块保留）。
+* 未做：`wglobal.fb`（背包、时间、规则等世界全局数据）与 `wdesc.fb` 的写入、区块里的容器 / 定时器 / 生物向量
+  （`SectionActor`、`ChunkContainer`、`BlockSchedule`）——这些子系统在端口里另有存储，尚未映射到原版表。
 
 ### 自检修复（2026-12-28，复查整套流程后）
 
@@ -608,8 +623,8 @@ UI 图集精灵按"主题目录 → 公共皮肤 `texture0`"回退解析（见�
 **未实现或替代实现**（调用时按成员记入 `stubs:`，返回 nil，不中断脚本）：
 
 * **游戏协议**：HTTP / WebSocket / UDP 的传输层已有（见"网络传输层"），但 RakNet 的帧格式与加密、服务器地址（原版服务器早已下线）、protobuf 消息定义（`proto_*.meta` 加密）都没有，所以登录 / 房间 / 联机 / 热更新这些 `request*` 仍然只更新本地状态或走离线分支；登录与进入世界走离线路径（见上），多人/联机大厅不可用。TLS（`https://` / `wss://`）也未接入。
-* **存档字节级兼容**：目录结构和读写流程已按原版（见"存档"），但 `.r` 载荷是本移植的 `MWR1` 容器，
-  与原版客户端的加密载荷不互通（需要原版二进制里的密钥）；`wdesc.fb` 只读不写。
+* **存档字节级兼容**：区块区域文件已与原版逐字节互通（见"存档"）。未做的是 `wglobal.fb`（世界全局数据）与
+  `wdesc.fb` 的写入，以及区块内容器 / 定时器 / 生物向量的映射。
 * **原生加载阶段**：进世界的地形加载已是真实进度（见"地形加载"）；原版的资源后台加载线程（模型、贴图预载）没有重建，启动阶段仍由宿主投递 `GE_LOAD_PROGRESS(-1)`。
 * **热更新内容**：0.53.15 的基础包是热更新之前的版本，一部分界面控件、贴图（如存档列表的部分底图、`iconNNNN` 物品图标图集）、
   常量和全局函数只存在于热更新服务器下发的文件里。`assets/ui/mobile/offline_patch.lua` 为这些缺口提供离线替身
@@ -618,8 +633,8 @@ UI 图集精灵按"主题目录 → 公共皮肤 `texture0`"回退解析（见�
   天气、界面里的 3D 角色预览已实现（见"渲染"一节）。**没有的**：着色器管线（`shadercache_ogl.dat` 的密钥未知）、
   视频播放、实时阴影贴图（只有面片朝向明暗与环境光遮蔽）、动作混合与四套以外的 `SEQ_*` 动作、原版 `.ent` 粒子定义
   （特效按名字用程序化粒子代替）。
-* **音频输出设备**：Vorbis 解码与混音已完成（见"音频系统"），但桌面窗口只是把混音结果写成 WAV，
-  还没有接 ALSA/PulseAudio 后端；部分特效（粒子、脚步声等）的音效触发点也还不完整。
+* **音频输出设备**：ALSA 与 PulseAudio 后端已接入（见"音频系统"），ALSA 对空设备实测可播放；沙箱里没有
+  PulseAudio 服务，PulseAudio 后端只验证了连接失败时的回退路径。部分特效（粒子、脚步声等）的音效触发点还不完整。
 * **贴图格式**：PNG、JPEG 原生解码；KTX1 容器里的 **ETC1** 在引擎里直接解码（0.53.15 的 4,242 张 UI 图集都是这种格式，
 `x_alpha.ktx` 的红色通道作为 alpha 合并；颜色字节顺序为 R, G, B，与 0.30.0 包里同名 PNG 精灵逐个比对验证，
 见 `ogre::resource::decode_etc1`——此前按参考实现 `texture2ddecoder` 的 BGR 输出反推成了 B, G, R，整个 UI 红蓝互换）；

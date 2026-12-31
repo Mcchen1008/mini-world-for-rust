@@ -360,10 +360,18 @@ impl Engine {
         let mut sound = SoundSystem::new(None, 44100, 2);
         sound.add_decoder(Box::new(crate::ogre::sound::OggVorbisDecoder));
         if !cfg.silent && !headless {
-            let wav = data.join("miniworld-audio.wav");
-            sound.set_backend(Some(Box::new(crate::ogre::sound::WaveFileBackend::new(wav))));
+            // the device picked by MINIWORLD_AUDIO (ALSA / PulseAudio / WAV);
+            // a device that fails to open falls back to the WAV recording
+            if let Some(mut backend) = crate::ogre::sound::backend_from_env(data) {
+                if backend.start(sound.sample_rate, sound.out_channels) {
+                    backend.stop();
+                    sound.set_backend(Some(backend));
+                } else {
+                    eprintln!("audio: falling back to the WAV file");
+                    sound.set_backend(Some(Box::new(crate::ogre::sound::WaveFileBackend::new(data.join("miniworld-audio.wav")))));
+                }
+            }
         }
-        let _ = sound.init();
         let mut objects = HandleStore::default();
         let h_world = objects.alloc("World", Object::World);
         let h_player = objects.alloc("PlayerControl", Object::Player);
