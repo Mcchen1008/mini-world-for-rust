@@ -70,7 +70,7 @@ mod tests {
         assert!(net.udp_open(5, 0));
         // wait for the bound event to learn our port
         let local = wait_for(&net, |e| matches!(e, NetEvent::UdpBound { .. }));
-        let NetEvent::UdpBound { local, .. } = local else { unreachable!() };
+        assert!(matches!(local, NetEvent::UdpBound { .. }));
         // a plain socket as the "server" side
         let peer = UdpSocket::bind("127.0.0.1:0").unwrap();
         peer.set_read_timeout(Some(Duration::from_secs(3))).unwrap();

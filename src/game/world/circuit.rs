@@ -76,6 +76,10 @@ pub const K_SENSOR: u8 = 18;
 pub const K_DOOR: u8 = 19;
 pub const K_TRAPDOOR: u8 = 20;
 pub const K_WINDOW: u8 = 21;
+pub const K_SENSOR_DISTANCE: u8 = 22;
+pub const K_SENSOR_VALUE: u8 = 23;
+pub const K_RESIST: u8 = 24;
+pub const K_CALC: u8 = 25;
 /// not computed yet (cache filler)
 pub const K_UNSET: u8 = 0xff;
 
@@ -90,6 +94,9 @@ const T_SENSOR: u8 = 7;
 const T_SENSOR_OFF: u8 = 8;
 const T_SPRING: u8 = 9;
 const T_BOMB: u8 = 10;
+const T_SENSOR_VALUE: u8 = 11;
+const T_SENSOR_DIST: u8 = 12;
+const T_ARM: u8 = 13;
 
 const BLUE_CABLE: i32 = 706;
 const RED_CABLE: i32 = 1009;
@@ -102,6 +109,18 @@ const TOUCH_BUTTON_TICKS: u64 = 30;
 const PLATE_TICKS: u64 = 20;
 /// `BlockTickMgr` delay of a lamp / emitter that lost / got power.
 const LAMP_TICKS: u64 = 4;
+/// ticks a piston arm takes to slide in or out (`WorldContainerHydarm`)
+const ARM_TICKS: u64 = 4;
+/// `WorldEmitterContainer` grids
+const EMITTER_GRIDS: usize = 10;
+/// default sensor setting (`getSensorValueDefaultValue` is not in the
+/// resource scripts): the distance sensor's reach in blocks and the value
+/// sensors' threshold
+const SENSOR_DISTANCE_DEFAULT: i32 = 8;
+/// the slider defaults of the sensor GUIs (`ContainerSensorValueCtrl`)
+const SENSOR_LIGHT_DEFAULT: i32 = 8;
+const SENSOR_HEIGHT_DEFAULT: i32 = 15;
+const SENSOR_SPEED_DEFAULT: i32 = 50;
 /// `BlockSensor::blockTick` re-checks every 10 ticks.
 const SENSOR_TICKS: u64 = 10;
 /// `ActorBomb` fuse the bangalore spawns with (0x50).
@@ -154,6 +173,10 @@ impl CircuitInfo {
             "door" => K_DOOR,
             "trapdoor" => K_TRAPDOOR,
             "windows" => K_WINDOW,
+            "sensordistance" => K_SENSOR_DISTANCE,
+            "sensorvalue" => K_SENSOR_VALUE,
+            "eresist" => K_RESIST,
+            "arithmatic" => K_CALC,
             _ => K_NONE,
         };
         CircuitInfo { kind, powered, convert_id, sticky: kind == K_PISTON && key == "Push-pullArm" }
@@ -162,7 +185,7 @@ impl CircuitInfo {
     /// `BlockMaterial::canProvidePower`.
     #[inline]
     pub fn provides_power(&self) -> bool {
-        matches!(self.kind, K_POWER | K_LEVER | K_BUTTON | K_PRESSURE | K_WIRE | K_COMPARATOR | K_GENERATOR | K_SENSOR)
+        matches!(self.kind, K_POWER | K_LEVER | K_BUTTON | K_PRESSURE | K_WIRE | K_COMPARATOR | K_GENERATOR | K_SENSOR | K_SENSOR_DISTANCE | K_SENSOR_VALUE | K_RESIST | K_CALC)
             || (self.kind == K_REPEATER && self.powered)
     }
 
@@ -191,6 +214,20 @@ pub enum CircuitEvent {
     Push(IVec3),
 }
 
+/// A piston arm sliding in or out (`WorldContainerHydarm`): the head block
+/// at `head` is a moving arm (`pistonmoving`) until `progress` reaches
+/// `ARM_TICKS`; the renderer shifts it by the progress along `facing`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct MovingArm {
+    pub head: IVec3,
+    pub facing: i32,
+    /// 0..=ARM_TICKS
+    pub progress: u8,
+    pub extending: bool,
+    /// the block a sticky arm pulls back when it retracts: (position, id, data)
+    pub pull: Option<(IVec3, i32, i32)>,
+}
+
 /// Scheduled ticks, neighbour notifications and the state the circuit
 /// blocks keep outside the chunk arrays.
 #[derive(Default)]
@@ -210,6 +247,10 @@ pub struct Circuit {
     pub signals: HashMap<IVec3, u32>,
     /// burning fuses: block → explosion radius
     radii: HashMap<IVec3, i32>,
+    /// piston arms in motion
+    pub arms: Vec<MovingArm>,
+    /// item stack sizes seen by `emitter_level` (item id → max stack)
+    stack_max: HashMap<i32, i32>,
     /// unpowered id → powered id (lamps, repeaters) and the piston head id
     pairs: HashMap<i32, i32>,
     pairs_ready: bool,
@@ -301,8 +342,13 @@ impl Circuit {
                 K_LAMP | K_REPEATER if info.powered && info.convert_id > 0 => {
                     self.pairs.insert(info.convert_id, id);
                 }
+                // 840 / 841: the ids the original's `tryExtend` places (the
+                // block table also lists a second, unused moving arm, 1025)
                 K_PISTON_HEAD => {
-                    self.pairs.insert(0, id);
+                    self.pairs.entry(0).or_insert(id);
+                }
+                K_PISTON_MOVING => {
+                    self.pairs.entry(1).or_insert(id);
                 }
                 _ => {}
             }
@@ -330,11 +376,31 @@ impl Circuit {
         self.pairs.get(&0).copied().unwrap_or(840)
     }
 
+    /// The arm in motion (`BlockHydramMoving`, 841).
+    fn piston_moving(&mut self, defs: &DefManager) -> i32 {
+        self.pairs(defs);
+        self.pairs.get(&1).copied().unwrap_or(841)
+    }
+
+    /// Where the renderer draws a moving arm: its offset along the piston's
+    /// facing in blocks (-1 = still inside the piston, 0 = arrived).
+    /// Positions with a pending light-sensor tick: the engine samples their
+    /// light before the tick (`tick_with`'s `light` callback).
+    pub fn light_sensors(&self) -> impl Iterator<Item = IVec3> + '_ {
+        self.scheduled.values().flatten().filter(|(_, k)| *k == T_SENSOR_VALUE).map(|(p, _)| *p)
+    }
+    pub fn arm_offset(&self, head: IVec3) -> Option<(i32, f32)> {
+        let arm = self.arms.iter().find(|a| a.head == head)?;
+        let t = (arm.progress as f32 / ARM_TICKS as f32).min(1.0);
+        Some((arm.facing, if arm.extending { t - 1.0 } else { -t }))
+    }
+
     /// One game tick: due scheduled ticks, then the neighbour notifications
     /// they and the block edits of the last tick queued.  `occupied` tells
     /// whether an actor's bounding box overlaps a block cell (pressure
-    /// plates, sensors, springs).
-    pub fn tick(&mut self, world: &mut World, defs: &DefManager, occupied: &dyn Fn(IVec3) -> bool) {
+    /// plates, sensors, springs) and `light` the light value of a cell
+    /// (0..15).
+    pub fn tick(&mut self, world: &mut World, defs: &DefManager, occupied: &dyn Fn(IVec3) -> bool, light: &dyn Fn(IVec3) -> i32) {
         if !self.enabled {
             self.pending.clear();
             world.circuit_dirty.clear();
@@ -344,7 +410,7 @@ impl Circuit {
         let due = self.scheduled.remove(&self.tick).unwrap_or_default();
         for (pos, kind) in due {
             self.queued.remove(&(pos, kind));
-            self.block_tick(world, defs, pos, kind, occupied);
+            self.block_tick(world, defs, pos, kind, occupied, light);
         }
         self.flush(world, defs);
     }
@@ -452,6 +518,9 @@ impl Circuit {
             K_LAMP | K_REPEATER => info.powered,
             K_COMPARATOR | K_EMITTER | K_SPRING => data & 8 != 0,
             K_SENSOR => data & 4 != 0,
+            K_SENSOR_VALUE | K_SENSOR_DISTANCE => data & 8 != 0,
+            K_RESIST => data & 7 != 0,
+            K_CALC => data & 8 != 0,
             _ => false,
         };
         active || self.is_indirectly_powered(world, defs, pos)
@@ -543,6 +612,45 @@ impl Circuit {
                     0
                 }
             }
+            // the value sensors power everything when the value passes the
+            // threshold, strongly toward the side they face
+            K_SENSOR_VALUE => {
+                if data & 8 == 0 {
+                    0
+                } else if strong && dir != (data & 7) {
+                    0
+                } else {
+                    15
+                }
+            }
+            // the distance sensor outputs through its back (opposite the beam)
+            K_SENSOR_DISTANCE => {
+                if data & 8 == 0 {
+                    0
+                } else if strong && dir != opp(data & 7) {
+                    0
+                } else {
+                    15
+                }
+            }
+            // the resistor keeps its output level (input / 2) in bits 0-2
+            // and conducts along one axis (bit 3: z instead of x)
+            K_RESIST => {
+                let along = if data & 8 != 0 { (2..=3).contains(&dir) } else { (0..=1).contains(&dir) };
+                if along {
+                    data & 7
+                } else {
+                    0
+                }
+            }
+            // the calculator outputs its result toward the front, like the comparator
+            K_CALC => {
+                if data & 8 != 0 && dir == opp(data & 3) {
+                    (*self.signals.get(&pos).unwrap_or(&0) & 0xf) as i32
+                } else {
+                    0
+                }
+            }
             _ => 0,
         }
     }
@@ -558,7 +666,8 @@ impl Circuit {
                 let data = world.get_block_data(pos.x, pos.y, pos.z, defs);
                 self.wire_output(world, defs, pos, id, data, dir)
             }
-            K_EMITTER => world.containers.get(&pos).map(|c| c.grids.len() as i32).unwrap_or(0),
+            // `CalculateItemsComparatorInput`: the fill ratio as a level, 1..15
+            K_EMITTER => world.containers.get(&pos).map(|c| self.emitter_level(c, defs)).unwrap_or(0),
             _ => 0,
         }
     }
@@ -751,6 +860,10 @@ impl Circuit {
                     self.schedule(pos, T_SENSOR, 1);
                 }
             }
+            K_SENSOR_VALUE => self.schedule(pos, T_SENSOR_VALUE, 1),
+            K_SENSOR_DISTANCE => self.schedule(pos, T_SENSOR_DIST, 1),
+            K_RESIST => self.resistor_update(world, defs, pos, data),
+            K_CALC => self.calculator_change(world, defs, pos, data),
             K_SPRING => self.schedule(pos, T_SPRING, 2),
             K_DOOR => {
                 // both halves share the state; either half may touch the source
@@ -772,6 +885,134 @@ impl Circuit {
             }
             _ => {}
         }
+    }
+
+    /// `BlockElectricResist` propagation: the resistor conducts along one
+    /// axis (bit 3 of its data picks z instead of x), reads the higher
+    /// level its two neighbours hand it and keeps half of it (0..7) as its
+    /// own output level.
+    fn resistor_update(&mut self, world: &mut World, defs: &DefManager, pos: IVec3, data: i32) {
+        let (a, b) = if data & 8 != 0 { (D_SOUTH, D_NORTH) } else { (D_EAST, D_WEST) };
+        let level = self.weak_power_to(world, defs, pos + dir_vec(a), opp(a)).max(self.weak_power_to(world, defs, pos + dir_vec(b), opp(b))).max(0);
+        let out = (level >> 1) & 7;
+        if out != (data & 7) {
+            world.set_block_data(pos.x, pos.y, pos.z, (data & 8) | out, defs);
+        }
+    }
+
+    /// `BlockArithmatic::calculateOutput` + `comparatorChange`: the
+    /// calculator adds its back input and its side input (bit 2 of the data
+    /// clear) or subtracts them, and outputs the result toward the front.
+    fn calculator_change(&mut self, world: &mut World, defs: &DefManager, pos: IVec3, data: i32) {
+        // `BlockArithmatic::getInputStrength`: the quantity level of a wire
+        // or emitter on the input side (also through one opaque cube)
+        let input = self.comparator_input(world, defs, pos, data);
+        let (side_a, side_b) = self.side_powers(world, defs, pos, data & 3);
+        let side = side_a.max(side_b);
+        let out = if data & 4 != 0 { (input - side).max(0) } else { (input + side).min(15) };
+        self.signals.insert(pos, (out | ((input | (side_a << 4) | (side_b << 8)) << 4)) as u32);
+        if out > 0 && data & 8 == 0 {
+            world.set_block_data(pos.x, pos.y, pos.z, data | 8, defs);
+        } else if out == 0 && data & 8 != 0 {
+            world.set_block_data(pos.x, pos.y, pos.z, data & !8, defs);
+        }
+    }
+
+    /// The setting of a sensor block (distance / threshold), kept in the
+    /// block container's `sensor` attribute (`ClientWorldContainer:
+    /// getSensorValue / setSensorValue`).
+    fn sensor_setting(world: &mut World, defs: &DefManager, pos: IVec3, id: i32) -> i32 {
+        let default = if defs.circuit_info(id).kind == K_SENSOR_DISTANCE {
+            SENSOR_DISTANCE_DEFAULT
+        } else {
+            match id {
+                1170 => SENSOR_HEIGHT_DEFAULT,
+                1171 => SENSOR_SPEED_DEFAULT,
+                _ => SENSOR_LIGHT_DEFAULT,
+            }
+        };
+        let c = world.open_container(pos, "WorldSensor", 1);
+        c.attrib.entry("sensor_rever".to_string()).or_insert(0);
+        *c.attrib.entry("sensor".to_string()).or_insert(default)
+    }
+
+    /// `CalculateItemsComparatorInput`: the fill ratio of the emitter's
+    /// container as a level: sum of num / stack_max over the grids, scaled
+    /// to 14, plus 1 when anything is in it.
+    fn emitter_level(&mut self, c: &crate::game::item::Container, defs: &DefManager) -> i32 {
+        let n = c.grids.len() as i32;
+        if n == 0 {
+            return 0;
+        }
+        let mut sum = 0.0f32;
+        let mut used = 0;
+        for i in 0..n {
+            let Some(g) = c.grids.grid(i) else { continue };
+            if g.is_empty() {
+                continue;
+            }
+            used += 1;
+            let max = match self.stack_max.get(&g.item_id) {
+                Some(m) => *m,
+                None => {
+                    let m = defs.item(g.item_id).map(|d| d.stack_max).filter(|m| *m > 0).unwrap_or(99);
+                    self.stack_max.insert(g.item_id, m);
+                    m
+                }
+            };
+            sum += g.num as f32 / max as f32;
+        }
+        ((sum / n as f32 * 14.0) as i32) + (used > 0) as i32
+    }
+
+    /// `BlockSensorValue::blockTick`: the light sensor reads the light at
+    /// its own cell, the height sensor its own height, the speed sensor the
+    /// speed of the vehicle it is built into (never on in a plain world);
+    /// "on" when the value passes the threshold of its container
+    /// (`WorldValueSensorContainer`: `sensor`, and `isSensorRever` flips
+    /// the comparison to `<=`).
+    fn sensor_value_check(&mut self, world: &mut World, defs: &DefManager, pos: IVec3, id: i32, light: &dyn Fn(IVec3) -> i32) {
+        let data = world.get_block_data(pos.x, pos.y, pos.z, defs);
+        let threshold = Self::sensor_setting(world, defs, pos, id);
+        let rever = world.containers.get(&pos).and_then(|c| c.attrib.get("sensor_rever")).copied().unwrap_or(0) != 0;
+        let value: i32 = match id {
+            1169 => light(pos),
+            1170 => pos.y,
+            _ => 0,
+        };
+        let on = if rever { value <= threshold } else { value >= threshold };
+        if (data & 8 != 0) != on {
+            world.set_block_data(pos.x, pos.y, pos.z, (data & !8) | ((on as i32) << 3), defs);
+        }
+        self.schedule(pos, T_SENSOR_VALUE, SENSOR_TICKS);
+    }
+
+    /// `BlockSensorDistance::blockTick`: the beam reaches `sensor` blocks
+    /// along the facing direction; an actor in the beam switches the output
+    /// on (the comparator reads the distance to the nearest actor).
+    fn sensor_distance_check(&mut self, world: &mut World, defs: &DefManager, pos: IVec3, occupied: &dyn Fn(IVec3) -> bool) {
+        let data = world.get_block_data(pos.x, pos.y, pos.z, defs);
+        let facing = (data & 7) as i32;
+        if facing > 5 {
+            return;
+        }
+        let reach = Self::sensor_setting(world, defs, pos, 1168).clamp(1, 32);
+        let mut hit = 0;
+        let mut p = pos;
+        for _ in 0..reach {
+            p += dir_vec(facing);
+            if world.get_block_id(p.x, p.y, p.z, defs) != 0 && world.is_block_solid(p.x, p.y, p.z, defs) {
+                break;
+            }
+            if hit == 0 && occupied(p) {
+                hit = 1;
+            }
+        }
+        let on = hit != 0;
+        if (data & 8 != 0) != on {
+            world.set_block_data(pos.x, pos.y, pos.z, (data & !8) | ((on as i32) << 3), defs);
+        }
+        self.schedule(pos, T_SENSOR_DIST, SENSOR_TICKS);
     }
 
     /// Doors, trapdoors and windows keep "open" in bit 3 (`DoorMaterial::
@@ -823,6 +1064,16 @@ impl Circuit {
 
     fn repeater_update(&mut self, world: &mut World, defs: &DefManager, pos: IVec3, _id: i32, info: CircuitInfo, data: i32) {
         let delay = (((data >> 2) & 3) + 1) as u64 * 2;
+        if self.repeater_locked(world, defs, pos, data & 3) {
+            // locked: the pending change fires, then the repeater is idle
+            self.cancel(pos, T_REPEATER_ON);
+            if info.powered {
+                self.schedule(pos, T_REPEATER_OFF, delay);
+            } else {
+                self.cancel(pos, T_REPEATER_OFF);
+            }
+            return;
+        }
         let input = self.unit_input(world, defs, pos, data);
         if info.powered {
             self.cancel(pos, T_REPEATER_ON);
@@ -907,27 +1158,43 @@ impl Circuit {
         base
     }
 
-    /// `BlockElectricUnit::getTwoSidePower`: the active repeaters beside
-    /// the unit (left, right) that output toward their side.
+    /// `BlockElectricUnit::getTwoSidePower` / `getMaxSidePower`: the level
+    /// the two blocks beside the unit (left, right) hand into it.
     fn side_powers(&mut self, world: &mut World, defs: &DefManager, pos: IVec3, facing: i32) -> (i32, i32) {
         let (a, b) = if facing < 2 { (D_NORTH, D_SOUTH) } else { (D_WEST, D_EAST) };
-        (self.side_power(world, defs, pos + dir_vec(a), a), self.side_power(world, defs, pos + dir_vec(b), b))
+        (self.side_power(world, defs, pos + dir_vec(a), a, false), self.side_power(world, defs, pos + dir_vec(b), b, false))
     }
 
-    fn side_power(&mut self, world: &mut World, defs: &DefManager, n: IVec3, side: i32) -> i32 {
+    /// `BlockElectricUnit::getOneSideBlockPower`: what the block at `n`
+    /// (`side` = unit → neighbour) outputs into the unit. Only blocks that
+    /// can provide power count (`canSideBlockProvidePower`; a repeater only
+    /// accepts an active repeater, which locks it): a wire hands its level,
+    /// anything else its strong output toward the unit.
+    fn side_power(&mut self, world: &mut World, defs: &DefManager, n: IVec3, side: i32, repeater: bool) -> i32 {
         if n.y < 0 || n.y >= WORLD_HEIGHT {
             return 0;
         }
         let id = world.get_block_id(n.x, n.y, n.z, defs);
-        if id != REPEATER_ACTIVE {
+        let info = defs.circuit_info(id);
+        if repeater {
+            if id != REPEATER_ACTIVE {
+                return 0;
+            }
+        } else if !info.provides_power() {
             return 0;
         }
         let data = world.get_block_data(n.x, n.y, n.z, defs);
-        if opp(data & 3) == side {
-            15
-        } else {
-            0
+        if info.kind == K_WIRE {
+            return data;
         }
+        self.output(world, defs, n, id, info, data, opp(side), true)
+    }
+
+    /// `RepeaterMaterial::isPowerStateLocked`: an active repeater beside
+    /// this one, outputting into its side, locks it (it drops to idle).
+    fn repeater_locked(&mut self, world: &mut World, defs: &DefManager, pos: IVec3, facing: i32) -> bool {
+        let (a, b) = if facing < 2 { (D_NORTH, D_SOUTH) } else { (D_WEST, D_EAST) };
+        self.side_power(world, defs, pos + dir_vec(a), a, true) > 0 || self.side_power(world, defs, pos + dir_vec(b), b, true) > 0
     }
 
     /// `BlockHydarmBase::isIndirectlyPowered`: any neighbour except the
@@ -936,22 +1203,27 @@ impl Circuit {
         (0..6).filter(|d| *d != facing).any(|d| self.weak_power_to(world, defs, pos + dir_vec(d), opp(d)) > 0)
     }
 
-    /// `BlockHydarmBase::updateState` + `tryExtend` (without the moving
-    /// animation): a powered piston pushes the row in front of it and puts
-    /// its arm head into the freed cell; without power the head goes back
-    /// and a sticky arm pulls the block along.
+    /// `BlockHydarmBase::updateState` + `tryExtend`: a powered piston pushes
+    /// the row in front of it and slides its arm head into the freed cell
+    /// (a moving arm for `ARM_TICKS` ticks, then the head block); without
+    /// power the head slides back in and a sticky arm pulls the block along.
     fn piston_update(&mut self, world: &mut World, defs: &DefManager, pos: IVec3, _id: i32, info: CircuitInfo, data: i32) {
         let facing = (data & 7) as i32;
         if facing > 5 {
             return;
         }
+        let front = pos + dir_vec(facing);
+        // an arm still in motion finishes first
+        if self.arms.iter().any(|a| a.head == front) {
+            return;
+        }
         let powered = self.piston_powered(world, defs, pos, facing);
+        let (head, moving) = (self.piston_head(defs), self.piston_moving(defs));
         if powered {
             if data & 8 != 0 {
                 return;
             }
             let reach = if info.kind == K_RANGE_PISTON { self.strongest_indirect_power(world, defs, pos).max(1) as usize } else { 1 };
-            let head = self.piston_head(defs);
             let mut extended = false;
             for _ in 0..reach.min(PISTON_REACH) {
                 if !self.piston_extend_once(world, defs, pos, facing, head) {
@@ -961,26 +1233,68 @@ impl Circuit {
             }
             if extended {
                 world.set_block_data(pos.x, pos.y, pos.z, facing | 8, defs);
+                if moving != head && world.get_block_id(front.x, front.y, front.z, defs) == head {
+                    world.set_block_all(front.x, front.y, front.z, moving, facing, defs);
+                    self.arms.push(MovingArm { head: front, facing, progress: 0, extending: true, pull: None });
+                    self.schedule(front, T_ARM, 1);
+                }
             }
         } else if data & 8 != 0 {
-            let front = pos + dir_vec(facing);
-            let head = self.piston_head(defs);
+            world.set_block_data(pos.x, pos.y, pos.z, facing, defs);
+            if world.get_block_id(front.x, front.y, front.z, defs) != head {
+                return;
+            }
+            // the block a sticky arm pulls back (it leaves its cell now and
+            // lands in front of the piston when the arm is in)
             let pull = if info.sticky {
                 let ahead = front + dir_vec(facing);
                 let bid = world.get_block_id(ahead.x, ahead.y, ahead.z, defs);
-                self.pushable(defs, bid, world.get_block_data(ahead.x, ahead.y, ahead.z, defs)).then_some((ahead, bid))
+                let d = world.get_block_data(ahead.x, ahead.y, ahead.z, defs);
+                self.pushable(defs, bid, d).then(|| {
+                    world.set_block_all(ahead.x, ahead.y, ahead.z, 0, 0, defs);
+                    (ahead, bid, d)
+                })
             } else {
                 None
             };
-            if world.get_block_id(front.x, front.y, front.z, defs) == head {
+            if moving != head {
+                world.set_block_all(front.x, front.y, front.z, moving, facing, defs);
+                self.arms.push(MovingArm { head: front, facing, progress: 0, extending: false, pull });
+                self.schedule(front, T_ARM, 1);
+            } else {
                 world.set_block_all(front.x, front.y, front.z, 0, 0, defs);
+                if let Some((_, bid, d)) = pull {
+                    world.set_block_all(front.x, front.y, front.z, bid, d, defs);
+                }
             }
-            if let Some((ahead, bid)) = pull {
-                let d = world.get_block_data(ahead.x, ahead.y, ahead.z, defs);
-                world.set_block_all(ahead.x, ahead.y, ahead.z, 0, 0, defs);
-                world.set_block_all(front.x, front.y, front.z, bid, d, defs);
+        }
+    }
+
+    /// One tick of a sliding arm: when it has arrived, the moving arm
+    /// becomes the head (extending) or air plus the pulled block.
+    fn arm_tick(&mut self, world: &mut World, defs: &DefManager, head: IVec3) {
+        let Some(i) = self.arms.iter().position(|a| a.head == head) else { return };
+        let arm = self.arms[i];
+        if world.get_block_id(head.x, head.y, head.z, defs) != self.piston_moving(defs) {
+            // the moving arm was replaced: forget the motion
+            self.arms.remove(i);
+            return;
+        }
+        self.arms[i].progress += 1;
+        if arm.progress as u64 + 1 < ARM_TICKS {
+            self.schedule(head, T_ARM, 1);
+            return;
+        }
+        // the arm has arrived: the head block (or, retracting, the pulled
+        // block / air) takes the cell
+        self.arms.remove(i);
+        if arm.extending {
+            world.set_block_all(head.x, head.y, head.z, self.piston_head(defs), arm.facing, defs);
+        } else {
+            world.set_block_all(head.x, head.y, head.z, 0, 0, defs);
+            if let Some((_, bid, d)) = arm.pull {
+                world.set_block_all(head.x, head.y, head.z, bid, d, defs);
             }
-            world.set_block_data(pos.x, pos.y, pos.z, facing, defs);
         }
     }
 
@@ -989,7 +1303,7 @@ impl Circuit {
     fn pushable(&self, defs: &DefManager, id: i32, data: i32) -> bool {
         let info = defs.circuit_info(id);
         match info.kind {
-            K_PISTON_HEAD | K_PISTON_MOVING | K_EMITTER | K_SENSOR => return false,
+            K_PISTON_HEAD | K_PISTON_MOVING | K_EMITTER | K_SENSOR | K_SENSOR_DISTANCE | K_SENSOR_VALUE => return false,
             K_PISTON | K_RANGE_PISTON => return data & 8 == 0,
             _ => {}
         }
@@ -1037,6 +1351,8 @@ impl Circuit {
     /// `BlockEmitter::onNotify`: a powered emitter fires once (`blockTick`
     /// → `doEmit`) and stays "emitting" until the power goes away.
     fn emitter_notify(&mut self, world: &mut World, defs: &DefManager, pos: IVec3, data: i32) {
+        // the emitter's container exists as soon as the block is there
+        world.open_container(pos, "WorldEmitter", EMITTER_GRIDS);
         let powered = self.is_indirectly_powered(world, defs, pos);
         if powered {
             if data & 8 == 0 {
@@ -1057,7 +1373,7 @@ impl Circuit {
             return;
         }
         let thrower = defs.circuit_info(id).convert_id == 717;
-        world.open_container(pos, "WorldEmitter", 9);
+        world.open_container(pos, "WorldEmitter", EMITTER_GRIDS);
         let Some(c) = world.containers.get_mut(&pos) else { return };
         let mut shot = None;
         for i in 0..c.grids.len() {
@@ -1098,7 +1414,7 @@ impl Circuit {
 
     // ---- scheduled ticks (`BlockMaterial::blockTick`) ---------------------
 
-    fn block_tick(&mut self, world: &mut World, defs: &DefManager, pos: IVec3, kind: u8, occupied: &dyn Fn(IVec3) -> bool) {
+    fn block_tick(&mut self, world: &mut World, defs: &DefManager, pos: IVec3, kind: u8, occupied: &dyn Fn(IVec3) -> bool, light: &dyn Fn(IVec3) -> i32) {
         if pos.y < 0 || pos.y >= WORLD_HEIGHT {
             return;
         }
@@ -1132,7 +1448,7 @@ impl Circuit {
             T_REPEATER_ON | T_REPEATER_OFF if info.kind == K_REPEATER => {
                 let data = world.get_block_data(pos.x, pos.y, pos.z, defs);
                 let input = self.unit_input(world, defs, pos, data);
-                let want_on = input > 0;
+                let want_on = input > 0 && !self.repeater_locked(world, defs, pos, data & 3);
                 if want_on != info.powered {
                     let new_id = if want_on { self.active_id(defs, id) } else { self.idle_id(defs, id) };
                     world.set_block_all(pos.x, pos.y, pos.z, new_id, data, defs);
@@ -1163,6 +1479,9 @@ impl Circuit {
                     world.set_block_data(pos.x, pos.y, pos.z, data & !4, defs);
                 }
             }
+            T_SENSOR_VALUE if info.kind == K_SENSOR_VALUE => self.sensor_value_check(world, defs, pos, id, light),
+            T_SENSOR_DIST if info.kind == K_SENSOR_DISTANCE => self.sensor_distance_check(world, defs, pos, occupied),
+            T_ARM => self.arm_tick(world, defs, pos),
             T_SPRING if info.kind == K_SPRING => {
                 let data = world.get_block_data(pos.x, pos.y, pos.z, defs);
                 let above = pos + dir_vec(D_UP);
@@ -1229,8 +1548,18 @@ impl Circuit {
                 self.set_open(world, defs, pos, id, data, data & 8 == 0);
                 true
             }
-            K_EMITTER => {
-                self.emitter_emit(world, defs, pos, id);
+            // a click on a value sensor cycles light → height → speed (`sensorBlockType`)
+            K_SENSOR_VALUE => {
+                let next = match id {
+                    1169 => 1170,
+                    1170 => 1171,
+                    _ => 1169,
+                };
+                world.set_block_all(pos.x, pos.y, pos.z, next, data, defs);
+                true
+            }
+            K_CALC => {
+                world.set_block_data(pos.x, pos.y, pos.z, data ^ 4, defs);
                 true
             }
             K_BANGALORE | K_BOMB => {
@@ -1319,6 +1648,13 @@ mod tests {
     const PISTON: i32 = 718;
     const PISTON_HEAD: i32 = 840;
     const BANGALORE: i32 = 834;
+    const EMITTER: i32 = 717;
+    const CALC: i32 = 1033;
+    const RESIST: i32 = 1034;
+    const SENSOR_DIST: i32 = 1168;
+    const SENSOR_LIGHT: i32 = 1169;
+    const SENSOR_HEIGHT: i32 = 1170;
+    const PISTON_MOVING: i32 = 841;
 
     fn defs() -> DefManager {
         let mut d = DefManager::new();
@@ -1349,7 +1685,7 @@ mod tests {
 
     fn tick(w: &mut World, d: &DefManager, n: usize) {
         for _ in 0..n {
-            w.tick_with(d, &|_| false);
+            w.tick_with(d, &|_| false, &|_| 0);
         }
     }
 
@@ -1359,7 +1695,7 @@ mod tests {
 
     fn tick_on(w: &mut World, d: &DefManager, n: usize, on: bool) {
         for _ in 0..n {
-            w.tick_with(d, &|p| on && p == IVec3::new(0, 11, 0));
+            w.tick_with(d, &|p| on && p == IVec3::new(0, 11, 0), &|_| 0);
         }
     }
 
@@ -1637,5 +1973,269 @@ mod tests {
         tick(&mut w, &d, 1);
         assert!(w.circuit_dirty.is_empty());
         assert_eq!(w.circuit.updates, 0, "nothing to notify");
+    }
+
+    #[test]
+    fn resistor_halves_the_level() {
+        let d = defs();
+        let mut w = world(&d);
+        // power block | wire | resistor (x axis) | wire | lamp
+        set(&mut w, &d, 0, 11, 0, POWER_BLOCK, 0);
+        set(&mut w, &d, 1, 11, 0, WIRE, 0);
+        set(&mut w, &d, 2, 11, 0, RESIST, 0);
+        set(&mut w, &d, 3, 11, 0, WIRE, 0);
+        set(&mut w, &d, 4, 11, 0, LAMP, 0);
+        settled(&mut w, &d);
+        assert_eq!(data(&mut w, &d, 1, 11, 0), 15);
+        assert_eq!(data(&mut w, &d, 2, 11, 0), 7, "half of 15");
+        assert_eq!(data(&mut w, &d, 3, 11, 0), 7, "the wire next to it takes the level");
+        assert_eq!(id(&mut w, &d, 4, 11, 0), LAMP_ON);
+        // turned to the z axis (bit 3) it no longer conducts along x
+        set(&mut w, &d, 2, 11, 0, RESIST, 8);
+        settled(&mut w, &d);
+        assert_eq!(data(&mut w, &d, 2, 11, 0), 8);
+        assert_eq!(data(&mut w, &d, 3, 11, 0), 0);
+        assert_eq!(id(&mut w, &d, 4, 11, 0), LAMP);
+        // ... but along z: wire(15) | resistor | wire | lamp from north to south
+        set(&mut w, &d, 2, 11, -2, POWER_BLOCK, 0);
+        set(&mut w, &d, 2, 11, -1, WIRE, 0);
+        set(&mut w, &d, 2, 11, 1, WIRE, 0);
+        set(&mut w, &d, 2, 11, 2, LAMP, 0);
+        settled(&mut w, &d);
+        assert_eq!(data(&mut w, &d, 2, 11, -1), 15);
+        assert_eq!(data(&mut w, &d, 2, 11, 0), 8 | 7);
+        assert_eq!(data(&mut w, &d, 2, 11, 1), 7);
+        assert_eq!(id(&mut w, &d, 2, 11, 2), LAMP_ON);
+    }
+
+    #[test]
+    fn calculator_adds_and_subtracts() {
+        let d = defs();
+        let mut w = world(&d);
+        // along z: power block | wire (15) | wire (14) | calculator (input north,
+        // output south) | wire | lamp
+        set(&mut w, &d, 3, 11, -3, POWER_BLOCK, 0);
+        set(&mut w, &d, 3, 11, -2, WIRE, 0);
+        set(&mut w, &d, 3, 11, -1, WIRE, 0);
+        set(&mut w, &d, 3, 11, 0, CALC, 2);
+        set(&mut w, &d, 3, 11, 1, WIRE, 0);
+        set(&mut w, &d, 3, 11, 2, LAMP, 0);
+        let signal = |w: &mut World| (w.circuit.signals.get(&IVec3::new(3, 11, 0)).copied().unwrap_or(0) & 0xf) as i32;
+        settled(&mut w, &d);
+        assert_eq!(data(&mut w, &d, 3, 11, -2), 15);
+        assert_eq!(data(&mut w, &d, 3, 11, -1), 14);
+        assert_eq!(signal(&mut w), 14, "14 + 0");
+        assert_ne!(data(&mut w, &d, 3, 11, 0) & 8, 0, "output on");
+        assert_eq!(data(&mut w, &d, 3, 11, 1), 14);
+        assert_eq!(id(&mut w, &d, 3, 11, 2), LAMP_ON);
+        // an active repeater east of it, outputting west into the calculator: 14 + 15 = 15
+        set(&mut w, &d, 5, 11, 0, POWER_BLOCK, 0);
+        set(&mut w, &d, 4, 11, 0, 703, 1);
+        settled(&mut w, &d);
+        assert_eq!(id(&mut w, &d, 4, 11, 0), 703, "the side repeater stays on");
+        assert_eq!(signal(&mut w), 15);
+        // a click switches to subtracting: 14 - 15 = 0
+        assert!(w.trigger_block(&d, IVec3::new(3, 11, 0)));
+        assert_ne!(data(&mut w, &d, 3, 11, 0) & 4, 0, "subtract mode");
+        settled(&mut w, &d);
+        assert_eq!(signal(&mut w), 0);
+        assert_eq!(data(&mut w, &d, 3, 11, 0) & 8, 0, "output off");
+        assert_eq!(id(&mut w, &d, 3, 11, 2), LAMP);
+        // a repeater that outputs elsewhere (north, fed by a red cable: the
+        // blue wire next to it does not connect to it) is no side input: 14 - 0
+        set(&mut w, &d, 4, 11, 0, 0, 0);
+        set(&mut w, &d, 5, 11, 0, 0, 0);
+        set(&mut w, &d, 4, 11, 2, POWER_BLOCK, 0);
+        set(&mut w, &d, 4, 11, 1, 1009, 0);
+        set(&mut w, &d, 4, 11, 0, 703, 3);
+        settled(&mut w, &d);
+        assert_eq!(id(&mut w, &d, 4, 11, 0), 703, "still on");
+        assert_eq!(signal(&mut w), 14);
+        assert_eq!(data(&mut w, &d, 3, 11, 1), 14);
+        assert_eq!(id(&mut w, &d, 3, 11, 2), LAMP_ON);
+        // any power source beside it counts as a side input (a lever only
+        // powers the block it is attached to strongly): a power block: 14 - 15 = 0
+        set(&mut w, &d, 2, 11, 0, POWER_BLOCK, 0);
+        settled(&mut w, &d);
+        assert_eq!(signal(&mut w), 0, "14 - 15");
+    }
+
+    #[test]
+    fn repeater_is_locked_by_a_side_repeater() {
+        let d = defs();
+        let mut w = world(&d);
+        // power block | wire | repeater (input west) | wire | lamp
+        set(&mut w, &d, 0, 11, 0, POWER_BLOCK, 0);
+        set(&mut w, &d, 1, 11, 0, WIRE, 0);
+        set(&mut w, &d, 2, 11, 0, 702, 0);
+        set(&mut w, &d, 3, 11, 0, WIRE, 0);
+        set(&mut w, &d, 4, 11, 0, LAMP, 0);
+        settled(&mut w, &d);
+        assert_eq!(id(&mut w, &d, 2, 11, 0), 703);
+        assert_eq!(id(&mut w, &d, 4, 11, 0), LAMP_ON);
+        // an active repeater north of it, outputting south into its side: locked
+        set(&mut w, &d, 2, 11, -2, POWER_BLOCK, 0);
+        set(&mut w, &d, 2, 11, -1, 703, 2);
+        settled(&mut w, &d);
+        assert_eq!(id(&mut w, &d, 2, 11, 0), 702, "locked repeaters are idle");
+        assert_eq!(id(&mut w, &d, 4, 11, 0), LAMP);
+        // the lock gone, the input turns it on again
+        set(&mut w, &d, 2, 11, -2, 0, 0);
+        settled(&mut w, &d);
+        assert_eq!(id(&mut w, &d, 2, 11, -1), 702);
+        assert_eq!(id(&mut w, &d, 2, 11, 0), 703);
+        assert_eq!(id(&mut w, &d, 4, 11, 0), LAMP_ON);
+    }
+
+    #[test]
+    fn sensors_switch_on_their_value() {
+        let d = defs();
+        let mut w = world(&d);
+        // light sensor facing east (1), a wire east of it, a lamp
+        set(&mut w, &d, 0, 11, 0, SENSOR_LIGHT, 1);
+        set(&mut w, &d, 1, 11, 0, WIRE, 0);
+        set(&mut w, &d, 2, 11, 0, LAMP, 0);
+        settled(&mut w, &d);
+        assert_eq!(data(&mut w, &d, 0, 11, 0) & 8, 0, "dark: off (threshold 8)");
+        assert_eq!(id(&mut w, &d, 2, 11, 0), LAMP);
+        for _ in 0..12 {
+            w.tick_with(&d, &|_| false, &|p| if p == IVec3::new(0, 11, 0) { 15 } else { 0 });
+        }
+        assert_ne!(data(&mut w, &d, 0, 11, 0) & 8, 0, "lit: on");
+        assert_eq!(data(&mut w, &d, 1, 11, 0), 15, "the wire next to it takes the level");
+        assert_eq!(id(&mut w, &d, 2, 11, 0), LAMP_ON);
+        // it keeps polling: dark again some ticks later
+        settled(&mut w, &d);
+        assert_eq!(data(&mut w, &d, 0, 11, 0) & 8, 0);
+        assert_eq!(id(&mut w, &d, 2, 11, 0), LAMP);
+        // a click cycles the sensor: light → height (its own height 11 ≥ 7: on)
+        assert!(w.trigger_block(&d, IVec3::new(0, 11, 0)));
+        assert_eq!(id(&mut w, &d, 0, 11, 0), SENSOR_HEIGHT);
+        settled(&mut w, &d);
+        assert_ne!(data(&mut w, &d, 0, 11, 0) & 8, 0, "height sensor on");
+        assert_eq!(id(&mut w, &d, 2, 11, 0), LAMP_ON);
+        // the threshold lives in the block container's `sensor` attribute
+        let c = w.containers.get(&IVec3::new(0, 11, 0)).expect("sensor container");
+        assert_eq!(c.kind, "WorldSensor");
+        assert_eq!(c.attrib.get("sensor"), Some(&8), "the light sensor's slider default");
+        assert_eq!(c.attrib.get("sensor_rever"), Some(&0), "value >= threshold");
+    }
+
+    #[test]
+    fn distance_sensor_sees_actors_in_its_beam() {
+        let d = defs();
+        let mut w = world(&d);
+        // facing east (1): the beam runs along +x
+        set(&mut w, &d, 0, 11, 0, SENSOR_DIST, 1);
+        settled(&mut w, &d);
+        assert_eq!(data(&mut w, &d, 0, 11, 0) & 8, 0, "nobody in the beam");
+        for _ in 0..12 {
+            w.tick_with(&d, &|p| p == IVec3::new(3, 11, 0), &|_| 0);
+        }
+        assert_ne!(data(&mut w, &d, 0, 11, 0) & 8, 0, "an actor three blocks ahead");
+        // a stone in the way hides the actor
+        set(&mut w, &d, 2, 11, 0, STONE, 0);
+        for _ in 0..12 {
+            w.tick_with(&d, &|p| p == IVec3::new(3, 11, 0), &|_| 0);
+        }
+        assert_eq!(data(&mut w, &d, 0, 11, 0) & 8, 0);
+        // ... and an actor between the sensor and the stone is seen
+        for _ in 0..12 {
+            w.tick_with(&d, &|p| p == IVec3::new(1, 11, 0), &|_| 0);
+        }
+        assert_ne!(data(&mut w, &d, 0, 11, 0) & 8, 0);
+    }
+
+    #[test]
+    fn emitter_fill_level_feeds_a_comparator() {
+        let d = defs();
+        let mut w = world(&d);
+        // emitter | comparator (input west) | wire | lamp
+        set(&mut w, &d, 0, 11, 0, EMITTER, 1);
+        set(&mut w, &d, 1, 11, 0, 704, 0);
+        set(&mut w, &d, 2, 11, 0, WIRE, 0);
+        set(&mut w, &d, 3, 11, 0, LAMP, 0);
+        settled(&mut w, &d);
+        let signal = |w: &mut World| (w.circuit.signals.get(&IVec3::new(1, 11, 0)).copied().unwrap_or(0) & 0xf) as i32;
+        assert_eq!(signal(&mut w), 0, "empty emitter");
+        assert_eq!(w.containers.get(&IVec3::new(0, 11, 0)).map(|c| (c.kind.as_str(), c.grids.len())), Some(("WorldEmitter", 10)));
+        let max = d.item(1).map(|i| i.stack_max).filter(|m| *m > 0).unwrap_or(99);
+        let fill = |w: &mut World, grids: usize, num: i32| {
+            let c = w.containers.get_mut(&IVec3::new(0, 11, 0)).unwrap();
+            c.grids.clear();
+            for i in 0..grids {
+                let g = c.grids.grid_mut(i as i32).unwrap();
+                g.item_id = 1;
+                g.num = num;
+            }
+            // a neighbour notification (any edit of the emitter) re-reads it
+            w.set_block_data(0, 11, 0, 1, &d);
+            settled(w, &d);
+        };
+        fill(&mut w, 1, max / 2);
+        assert_eq!(signal(&mut w), 1, "one half-full grid of ten: level 1");
+        assert_eq!(id(&mut w, &d, 3, 11, 0), LAMP_ON);
+        fill(&mut w, 10, max);
+        assert_eq!(signal(&mut w), 15, "full: level 15");
+        assert_eq!(data(&mut w, &d, 2, 11, 0), 15);
+        fill(&mut w, 0, 0);
+        assert_eq!(signal(&mut w), 0);
+        assert_eq!(id(&mut w, &d, 3, 11, 0), LAMP);
+    }
+
+    #[test]
+    fn piston_arm_moves_before_it_lands() {
+        let d = defs();
+        let mut w = world(&d);
+        // facing east (1), a stone in front, a lever beside the piston
+        set(&mut w, &d, 0, 11, 0, PISTON, 1);
+        set(&mut w, &d, 1, 11, 0, STONE, 0);
+        set(&mut w, &d, 0, 11, 1, LEVER, 4);
+        settled(&mut w, &d);
+        assert!(w.trigger_block(&d, IVec3::new(0, 11, 1)));
+        tick(&mut w, &d, 1);
+        assert_ne!(data(&mut w, &d, 0, 11, 0) & 8, 0, "extended");
+        assert_eq!(id(&mut w, &d, 2, 11, 0), STONE, "the stone moved on at once");
+        assert_eq!(id(&mut w, &d, 1, 11, 0), PISTON_MOVING, "the arm is still moving");
+        let head = IVec3::new(1, 11, 0);
+        let offset = |w: &World| w.circuit.arm_offset(head).map(|(f, t)| (f, (t * 4.0) as i32));
+        assert_eq!(offset(&w), Some((1, -4)), "just started: still at the base");
+        tick(&mut w, &d, 2);
+        assert_eq!(id(&mut w, &d, 1, 11, 0), PISTON_MOVING);
+        assert_eq!(offset(&w), Some((1, -2)), "half way");
+        tick(&mut w, &d, 1);
+        assert_eq!(id(&mut w, &d, 1, 11, 0), PISTON_MOVING);
+        assert_eq!(offset(&w), Some((1, -1)));
+        tick(&mut w, &d, 1);
+        assert_eq!(id(&mut w, &d, 1, 11, 0), PISTON_HEAD, "landed");
+        assert_eq!(offset(&w), None);
+        // retract: the arm slides back, then the cell is air again
+        assert!(w.trigger_block(&d, IVec3::new(0, 11, 1)));
+        tick(&mut w, &d, 1);
+        assert_eq!(data(&mut w, &d, 0, 11, 0), 1, "retracted");
+        assert_eq!(id(&mut w, &d, 1, 11, 0), PISTON_MOVING);
+        assert_eq!(offset(&w), Some((1, 0)), "starts at the front cell");
+        tick(&mut w, &d, 2);
+        assert_eq!(offset(&w), Some((1, -2)));
+        assert_eq!(id(&mut w, &d, 1, 11, 0), PISTON_MOVING);
+        settled(&mut w, &d);
+        assert_eq!(id(&mut w, &d, 1, 11, 0), STONE, "the sticky arm pulled the stone back");
+        assert!(w.circuit.arms.is_empty());
+        // a plain piston (719) leaves the cell empty instead: nothing is pulled
+        set(&mut w, &d, 1, 11, 0, 0, 0);
+        set(&mut w, &d, 2, 11, 0, STONE, 0);
+        set(&mut w, &d, 0, 11, 0, 719, 1);
+        settled(&mut w, &d);
+        assert_eq!(data(&mut w, &d, 0, 11, 0), 1);
+        assert!(w.trigger_block(&d, IVec3::new(0, 11, 1)));
+        settled(&mut w, &d);
+        assert_eq!(id(&mut w, &d, 1, 11, 0), PISTON_HEAD);
+        assert!(w.trigger_block(&d, IVec3::new(0, 11, 1)));
+        tick(&mut w, &d, 1);
+        assert_eq!(data(&mut w, &d, 0, 11, 0), 1, "retracted");
+        assert_eq!(id(&mut w, &d, 1, 11, 0), PISTON_MOVING);
+        settled(&mut w, &d);
+        assert_eq!(id(&mut w, &d, 1, 11, 0), 0);
+        assert_eq!(id(&mut w, &d, 2, 11, 0), STONE, "nothing is pulled");
     }
 }

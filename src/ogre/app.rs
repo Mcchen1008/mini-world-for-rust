@@ -837,29 +837,42 @@ impl App {
             let hit = {
                 let e2 = &mut *e;
                 let (world, defs) = (&mut e2.world, &e2.defs);
-                crate::game::world::physics::raycast_blocks(world, defs, cam.eye, dir, 16.0 * crate::game::world::physics::BLOCK_SIZE, false)
+                crate::game::world::physics::raycast_click(world, defs, cam.eye, dir, 16.0 * crate::game::world::physics::BLOCK_SIZE)
             };
             hit.map(|h| (h.id, h.block))
         };
         trace(&format!("game_click ray hit: {:?}", interact));
         let Some((id, block)) = interact else { return };
         trace(&format!("game click block {} at {:?}", id, block));
-        // circuit blocks react to a click (`BlockMaterial::onTrigger`):
-        // levers toggle, buttons press, doors open …
-        if self.engine.borrow_mut().world.trigger_block(&self.engine.borrow().defs, block) {
-            return;
-        }
-        // container blocks open their GUI (`GE_OPEN_CONTAINER`), everything
-        // else is dug away in creative mode
+        // container blocks open their GUI (`GE_OPEN_CONTAINER`): chests,
+        // furnaces, the craft table, the emitter and the sensors (a click
+        // with the wrench switches a value sensor's type instead, as the
+        // original's `BlockSensorValue::onTrigger` does)
         const STORAGE_START: i64 = 3000;
         const FURNACE_START: i64 = 9000;
         const CRAFT_START: i64 = 4000;
+        const EMITTER_START: i64 = 20000;
+        const SENSOR_START: i64 = 22000;
+        const SENSOR_VALUE_START: i64 = 36000;
         let (base, opened) = match id {
             801 | 730 | 734 | 845 | 846 | 1055 | 1056 => (STORAGE_START, true),
             802 | 9000 => (FURNACE_START, true),
             800 => (CRAFT_START, true),
+            717 | 720 => (EMITTER_START, true),
+            1168 => (SENSOR_START, true),
+            1169..=1171 => (SENSOR_VALUE_START, true),
             _ => (0, false),
         };
+        let wrench = matches!(id, 1169..=1171) && self.engine.borrow().player.cur_item == 11070;
+        // circuit blocks react to a click (`BlockMaterial::onTrigger`):
+        // levers toggle, buttons press, doors open …
+        let triggered = (!opened || wrench) && {
+            let e = &mut *self.engine.borrow_mut();
+            e.world.trigger_block(&e.defs, block)
+        };
+        if triggered {
+            return;
+        }
         if opened {
             let handle = self.engine.borrow_mut().open_container_handle(block);
             if let Some(h) = handle {

@@ -230,6 +230,9 @@ pub struct Engine {
     pub actors: ActorMgr,
     pub player: PlayerControl,
     pub backpack: BackPack,
+    /// the container the player opened last (`OpenContainer`; the container
+    /// grid indices of `ClientBackpack` refer to it)
+    pub open_container: Option<IVec3>,
     pub events: GameEventQue,
     pub game: ClientGame,
     pub manager: ClientManager,
@@ -391,6 +394,7 @@ impl Engine {
             actors: ActorMgr::new(),
             player: PlayerControl::new(0, "player"),
             backpack: BackPack::new(),
+            open_container: None,
             events: GameEventQue::new(),
             game: ClientGame::new(),
             manager,
@@ -893,10 +897,30 @@ impl Engine {
 
     /// Open (or create) a container at a block.
     pub fn container(&mut self, pos: IVec3) -> Option<&mut Container> {
-        if self.world.get_block_id(pos.x, pos.y, pos.z, &self.defs) <= 0 {
+        let id = self.world.get_block_id(pos.x, pos.y, pos.z, &self.defs);
+        if id <= 0 {
             return None;
         }
-        Some(self.world.open_container(pos, "WorldContainer", crate::game::item::CONTAINER_SIZE))
+        // the circuit blocks keep their own container kinds (`hasContainer`):
+        // emitters hold 10 item grids, sensors their setting
+        let (kind, size) = match id {
+            717 | 720 => ("WorldEmitter", 10),
+            1168..=1171 => ("WorldSensor", 1),
+            _ => ("WorldContainer", crate::game::item::CONTAINER_SIZE),
+        };
+        let c = self.world.open_container(pos, kind, size);
+        if kind == "WorldSensor" {
+            // the slider defaults of the sensor GUIs
+            let default = match id {
+                1168 => 8,
+                1169 => 8,
+                1170 => 15,
+                _ => 50,
+            };
+            c.attrib.entry("sensor".to_string()).or_insert(default);
+            c.attrib.entry("sensor_rever".to_string()).or_insert(0);
+        }
+        Some(c)
     }
 
     /// Open (or create) the container at a block and hand out its Lua handle:
@@ -904,6 +928,7 @@ impl Engine {
     /// global for the `GE_OPEN_CONTAINER` handlers.
     pub fn open_container_handle(&mut self, pos: IVec3) -> Option<u64> {
         self.container(pos)?;
+        self.open_container = Some(pos);
         // the opened container is the client-side object (`needSetPassword`,
         // `getText`, … live on `ClientWorldContainer` in the catalog)
         Some(self.alloc("ClientWorldContainer", Object::Container(pos)))
@@ -932,7 +957,14 @@ impl Engine {
             let mut cells: Vec<IVec3> = self.actors.actors.values().flat_map(|a| [a.block_pos(), crate::ogre::math::coord_div_block(a.pos + Vec3::new(0.0, a.half.y * 2.0 - 1.0, 0.0))]).collect();
             cells.sort_unstable();
             cells.dedup();
-            self.world.tick_with(&self.defs, &|p| cells.binary_search(&p).is_ok());
+            let occupied = |p: IVec3| cells.binary_search(&p).is_ok();
+            // light sensors: sample the light of every sensor with a pending tick
+            let lights: HashMap<IVec3, i32> = self.world.circuit.light_sensors().map(|p| {
+                let (sky, torch) = self.world_renderer.block_light(&self.world, &self.defs, p.x, p.y, p.z);
+                (p, (sky.max(torch) as i32).max(0))
+            }).collect();
+            let light = |p: IVec3| lights.get(&p).copied().unwrap_or(0);
+            self.world.tick_with(&self.defs, &occupied, &light);
             self.handle_circuit_events();
             self.control_main_player(dt);
             self.save_tick += 1;

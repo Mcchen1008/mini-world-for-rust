@@ -716,6 +716,17 @@ impl WorldRenderer {
                             let liquid = is_liq(id);
                             let bt = self.block_tex(id, defs, fs, textures);
                             let (wx, wy, wz) = (x as f32 * BLOCK_SIZE, y as f32 * BLOCK_SIZE, z as f32 * BLOCK_SIZE);
+                            // a piston arm in motion slides from the base to the cell in
+                            // front (`Circuit::arm_offset`); while it is still inside
+                            // the base it is not drawn
+                            let (wx, wy, wz) = match world.circuit.arm_offset(IVec3::new(x, y, z)) {
+                                Some((facing, t)) if t > -0.999 => {
+                                    let d = crate::game::world::circuit::dir_vec(facing);
+                                    (wx + d.x as f32 * t * BLOCK_SIZE, wy + d.y as f32 * t * BLOCK_SIZE, wz + d.z as f32 * t * BLOCK_SIZE)
+                                }
+                                Some(_) => continue,
+                                None => (wx, wy, wz),
+                            };
                             let base = block_color(id);
                             // light of the block cell itself for plants and liquids
                             let cell_light = Self::light_color(sample_light(x, y, z, 0), sample_light(x, y, z, 1), ambient);
