@@ -1050,6 +1050,9 @@ fn sdk(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
         "checkQQLogin" => boolean(false),
         "payResult" => integer(e.manager.sdk.pay_result),
         "getTpLoginAccount" => string(lua, &e.manager.sdk.account),
+        // foldable-screen detection (the shop rearranges a few panels on
+        // such devices); the desktop build is a regular screen
+        "isCollapsableDevice" => boolean(false),
         "getQQUserInfo" => Ok(None),
         "showShareEnabled" => boolean(e.manager.sdk.share_enabled),
         "getApplePayTransactId" => string(lua, ""),

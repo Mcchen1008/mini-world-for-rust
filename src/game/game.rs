@@ -45,8 +45,13 @@ impl Stage {
             Stage::Survive => "SurviveGame",
         }
     }
+    /// `ClientGame:isInGame()` — inside a playable world. The lobby
+    /// (`MainMenuStage`) is not: its scripts take the `not isInGame()`
+    /// branches there (closing the friend page re-shows the lobby through
+    /// `FriendFrame_OnHide`, lobby buttons run their offline paths, and the
+    /// in-game mouse hand-off `setOperateUI` only applies in a world).
     pub fn is_in_game(&self) -> bool {
-        matches!(self, Stage::Survive | Stage::MainMenu)
+        matches!(self, Stage::Survive)
     }
 }
 
@@ -181,6 +186,7 @@ mod tests {
         assert_eq!(Stage::from_name("bogus"), Stage::None);
         assert!(Stage::Survive.is_in_game());
         assert!(!Stage::SimpleLoading.is_in_game());
+        assert!(!Stage::MainMenu.is_in_game());
         assert_eq!(Stage::Survive.type_name(), "SurviveGame");
     }
 
@@ -188,7 +194,7 @@ mod tests {
     fn game_roster_and_rules() {
         let mut g = ClientGame::new();
         assert!(g.goto_stage("MainMenuStage", 1.0));
-        assert!(g.in_game);
+        assert!(!g.in_game, "the lobby is not an in-game stage");
         assert_eq!(g.type_name(), "MainMenuStage");
         assert!(!g.goto_stage("nope", 2.0));
         assert!(!g.in_game);

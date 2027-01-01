@@ -635,7 +635,14 @@ function LoginFrame_OnShow()
 end
 
 function LoginFrame_OnClick()
-	Log( "call LoginFrame_OnClick" )
+	-- 离线版改动：登录页整屏点击不再触发进入大厅（原版点 anywhere 都算游客登录）。
+	-- 只有点击"进入游戏"按钮（LoginScreenFrameEnterGameBtn，NewLoginBtn_OnClick）才进入主页。
+	Log( "call LoginFrame_OnClick (offline: click-through disabled)" )
+	return;
+end
+
+local LoginFrame_OnClick_orig = LoginFrame_OnClick
+function LoginFrame_OnClick_OfflineDisabled()
     if isShouQPlatform() then
 		if not isShouQAuthorize() then
 			Log( "return isShouQAuthorize" )

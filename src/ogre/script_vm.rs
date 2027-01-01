@@ -81,6 +81,14 @@ pub struct ScriptVm {
     pub pending_calls: Rc<PMutex<Vec<PendingCall>>>,
     /// Compiled UI handlers by (frame, handler name).
     handler_cache: std::collections::HashMap<(u32, String), (u64, Function)>,
+    /// Lua files already executed (normalised asset paths). The shipped
+    /// scripts repeat the same file across toc lists and UI XMLs, and the
+    /// runtime dynamic loader re-parses whole XMLs when a script looks up a
+    /// control the base pack does not ship (`GetUIFrame` → `parseUIInXml`);
+    /// executing their `<Script>` chunks a second time would rebuild the
+    /// MVC classes and reset singletons (`ShopConfig`, `ShopInterface`, …),
+    /// so every file runs exactly once.
+    executed_scripts: std::collections::HashSet<String>,
 }
 
 /// `LuaInterface.loadpackage` path rule: a bare name lives in `luascript/`.
@@ -157,6 +165,7 @@ impl ScriptVm {
             error_counts: std::collections::HashMap::new(),
             pending_calls: Rc::new(PMutex::new(Vec::new())),
             handler_cache: std::collections::HashMap::new(),
+            executed_scripts: std::collections::HashSet::new(),
         })
     }
 
@@ -329,12 +338,17 @@ impl ScriptVm {
     /// (the chunk itself may load more files through the engine).
     pub fn load_package(&mut self, read: impl FnOnce(&str) -> Option<Vec<u8>>, name_or_path: &str) -> mlua::Result<bool> {
         let path = load_package_path(name_or_path);
+        // every Lua file executes exactly once (see `executed_scripts`)
+        if self.executed_scripts.contains(&path) {
+            return Ok(false);
+        }
         let Some(bytes) = read(&path) else {
             let msg = format!("loadpackage: file not found: {}", path);
             self.record_error(msg.clone());
             return Err(mlua::Error::RuntimeError(msg));
         };
         let base = crate::util::text::file_stem(&path).to_string();
+        self.executed_scripts.insert(path.clone());
         let chunk: Chunk = self.lua.load(&bytes);
         let f = chunk.set_name(path.as_str()).into_function().map_err(|e| {
             let msg = format!("{}: {}", path, Self::format_error(&self.lua, e));
@@ -998,7 +1012,8 @@ mod tests {
         let mut vm = vm();
         vm.exec("gPackages = {}", "g").unwrap();
         assert!(vm.load_package(|p| fs.read_bytes(p), "a").unwrap());
-        assert!(vm.load_package(|p| fs.read_bytes(p), "luascript/a.lua").unwrap());
+        // the same file under a different spelling runs only once
+        assert!(!vm.load_package(|p| fs.read_bytes(p), "luascript/a.lua").unwrap());
         let v: i32 = vm.eval("return gPackages.a.v").unwrap();
         assert_eq!(v, 7);
         assert!(vm.load_package(|p| fs.read_bytes(p), "missing").is_err());
@@ -1007,7 +1022,8 @@ mod tests {
         assert_eq!(n, 2);
         let y: i32 = vm.eval("return y").unwrap();
         assert_eq!(y, 1);
-        assert_eq!(vm.stats().packages_loaded, 4);
+        // executed: a.lua (first call) and ui/x.lua (toc entry)
+        assert_eq!(vm.stats().packages_loaded, 2);
         std::fs::remove_dir_all(&base).unwrap();
     }
 

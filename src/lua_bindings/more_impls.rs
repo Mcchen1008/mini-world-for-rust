@@ -578,6 +578,9 @@ fn room_record(lua: &Lua, r: &crate::game::account::RoomDesc) -> mlua::Result<Va
 
 fn account(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
     match m {
+        // language of the current archive (a hot-update era setting); offline
+        // it falls back to the configured game language
+        "getArchiveLang" => integer(e.manager.game_data.get("lang").copied().unwrap_or(0)),
         // the world being played right now (replay theater / archive pages)
         "getCurWorldDesc" => {
             let d = e.account.find_world_desc(e.world.desc.owid).cloned().unwrap_or_else(|| e.world.desc.clone());
@@ -791,6 +794,9 @@ fn sdk(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
         "GetContactPerson" => nil(),
         "QueryContactPersons" => empty_table(lua),
         "ShowCameraQRScanner" | "scanQRCode" => boolean(false),
+        // foldable-screen detection (the shop rearranges a few panels on
+        // such devices); the desktop build is a regular screen
+        "isCollapsableDevice" => boolean(false),
         _ => Ok(None),
     }
 }
@@ -1311,8 +1317,12 @@ fn actor_body(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
     let _: (&Lua, &mut Engine, &Args) = (&*lua, &mut *e, a);
     match m {
         "attachUIModelView" => boolean(true),
-        "detachUIModelView" | "setScale" | "addAvatarPartModel" | "hideAvatarPartModel" | "resetAcotorTexture" | "exchangePartFace" | "alterAvatarPartColor" | "setAnimSwitchIsCall" | "setBodyType" | "playAct" | "playAnim" | "playAnimBySeqId" | "setCurAnim" | "stopAnim" | "setCustomDiffuseTexture" | "lerpRotateTo" | "setHeadRotRange" | "rotateBodyTo" | "rotateTo" | "setAct" | "setHighlight" | "setBodyAmbient" | "setBodyComplexion" | "playEffectParticle" | "releaseAvatarBody" | "releaseFriendChatShareBody" | "unAvatarResZip" | "addAvatarPlay" | "changeGeniusLv" => noop(),
+        "detachUIModelView" | "setScale" | "addAnimModel" | "addAvatarPartModel" | "hideAvatarPartModel" | "resetAcotorTexture" | "exchangePartFace" | "alterAvatarPartColor" | "alterBodyStyle" | "setARTexPaht" | "setAnimSwitchIsCall" | "setBodyType" | "playAct" | "playAnim" | "playAnimBySeqId" | "setCurAnim" | "stopAnim" | "setCustomDiffuseTexture" | "lerpRotateTo" | "setHeadRotRange" | "rotateBodyTo" | "rotateTo" | "setAct" | "setHighlight" | "setBodyAmbient" | "setBodyComplexion" | "playEffectParticle" | "stopEffectParticle" | "releaseAvatarBody" | "releaseFriendChatShareBody" | "unAvatarResZip" | "addAvatarPlay" | "changeGeniusLv" => noop(),
         "getBodyType" | "getCurAnim" => string(lua, ""),
+        // the offline bodies have no model: no part is shown and the shop's
+        // "restore default parts" flow simply refills every slot
+        "IsShowAvatar" => boolean(false),
+        "getAvtBodyID" => integer(0),
         "getSkinID" | "getModelID" | "getGeniusLv" => integer(0),
         "getBodyScale" => floats(vec![1.0]),
         "isPlayer" | "isAvatarModel" => boolean(false),

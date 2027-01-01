@@ -228,6 +228,7 @@ fn frame_manager(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
         }
         "hideAllFrame" => {
             let ids: Vec<_> = e.ui.frames.iter().filter(|f| f.parent.is_some() && f.shown).map(|f| f.id).collect();
+            crate::ogre::app::trace(&format!("hideAllFrame: {} frames hidden", ids.len()));
             for id in ids {
                 e.ui.show(id, false);
             }
@@ -792,6 +793,7 @@ fn frame_generic(lua: &Lua, e: &mut Engine, f: crate::game::ui::FrameId, m: &str
         "Show" => {
             let was = e.ui.frame(f).map(|x| x.shown).unwrap_or(true);
             if e.ui.show(f, true) && !was {
+                crate::ogre::app::trace(&format!("frame {} Show()", e.ui.frame(f).map(|x| x.name.clone()).unwrap_or_default()));
                 e.queue_show_hide(f);
             }
             Ok(Some(Vec::new()))
@@ -799,6 +801,7 @@ fn frame_generic(lua: &Lua, e: &mut Engine, f: crate::game::ui::FrameId, m: &str
         "Hide" => {
             let was = e.ui.frame(f).map(|x| x.shown).unwrap_or(true);
             if e.ui.show(f, false) && was {
+                crate::ogre::app::trace(&format!("frame {} Hide()", e.ui.frame(f).map(|x| x.name.clone()).unwrap_or_default()));
                 e.queue_show_hide(f);
             }
             Ok(Some(Vec::new()))
@@ -972,6 +975,9 @@ fn frame_generic(lua: &Lua, e: &mut Engine, f: crate::game::ui::FrameId, m: &str
         // (`AchievementLine:clearLine()`, the works lists' `setDealMsg`)
         "clearHistory" | "AddLine" | "AddStringToHistory" | "setDealMsg" | "clearLine" => Ok(Some(Vec::new())),
         "getDealMsg" => boolean(false),
+        // `tex:ReleaseTexture(name)` frees a downloaded image texture before
+        // replacing it; the renderer tracks textures itself, so it is a no-op
+        "ReleaseTexture" => Ok(Some(Vec::new())),
         "extendRect" | "resizeRect" | "resizeText" | "removeRelFrames" | "AddRelFrame" => Ok(None),
         "SetAlpha" => {
             let v = a.f32(0).clamp(0.0, 1.0);

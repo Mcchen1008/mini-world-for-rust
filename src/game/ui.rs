@@ -2760,10 +2760,20 @@ fn handler_profile_on() -> bool {
     *ON.get_or_init(|| std::env::var_os("MW_PROFILE").is_some())
 }
 
+/// `MW_UITRACE=1` prints every dispatched UI handler (`frame handler: code`).
+fn ui_trace_on() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var_os("MW_UITRACE").is_some())
+}
+
 pub fn run_calls(vm: &mut ScriptVm, calls: Vec<UiCall>) -> usize {
     let n = calls.len();
     let profile = handler_profile_on();
+    let trace = ui_trace_on();
     for c in calls {
+        if trace {
+            crate::ogre::app::trace(&format!("ui call #{} {}: {}", c.frame, c.handler, c.code.chars().take(80).collect::<String>()));
+        }
         let started = profile.then(std::time::Instant::now);
         let mut args = Vec::with_capacity(c.args.len());
         for a in &c.args {
