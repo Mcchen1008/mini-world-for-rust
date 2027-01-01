@@ -630,6 +630,8 @@ fn region_call(lua: &Lua, e: &mut Engine, r: crate::game::ui::RegionId, m: &str,
             }
             Ok(Some(Vec::new()))
         }
+        // the glow overlay of enchanted item icons is not drawn
+        "SetOverlay" => Ok(Some(Vec::new())),
         "SetAlpha" | "SetBlendAlpha" => {
             let v = a.f32(0).clamp(0.0, 1.0);
             if let Some(reg) = e.ui.region_mut(r) {
@@ -1525,6 +1527,10 @@ fn slider(_lua: &Lua, e: &mut Engine, this: Option<u64>, m: &str, a: &Args) -> O
             }
             Ok(Some(Vec::new()))
         }
+        // the sensor GUI swaps the bar's background for the "reversed"
+        // range (`ExchangeBkgWithPro`); the swapped look is not drawn
+        "isExchangedBkgWithPro" => boolean(false),
+        "ExchangeBkgWithPro" => Ok(Some(Vec::new())),
         "GetValueStep" => floats(vec![e.ui.frame(f).map(|x| x.slider_step).unwrap_or(1.0)]),
         "GetLastValue" => floats(vec![e.ui.frame(f).map(|x| x.slider_value).unwrap_or(0.0)]),
         "SetValue1" | "SetValue2" => Ok(None),

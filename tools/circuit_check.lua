@@ -1,8 +1,13 @@
--- Report the circuit built by circuit_exercise.lua.
+-- Report the circuit built by circuit_exercise.lua (run with --lua-after).
 local W = CurWorld
+local function bit3(x, y, z)
+    return W:getBlockData(x, y, z) % 16 >= 8
+end
 return string.format(
-    "lamp=%d wire1=%d wire2=%d lampPowered=%s piston=%d front=%d lever=%d pistonPowered=%s",
-    W:getBlockID(CX + 3, CY, CZ), W:getBlockData(CX + 1, CY, CZ), W:getBlockData(CX + 2, CY, CZ),
-    tostring(W:getBlockPowerStatus({ x = CX + 3, y = CY, z = CZ })),
-    W:getBlockData(CX, CY, CZ + 2), W:getBlockID(CX + 1, CY, CZ + 2),
-    W:getBlockData(CX, CY, CZ + 3), tostring(W:getBlockPowerStatus({ x = CX, y = CY, z = CZ + 2 })))
+    "lamp=%d wire1=%d wire2=%d | resistor=%d wire=%d lamp=%d | comparatorOn=%s wire=%d lamp=%d | lightOn=%s wire=%d lamp=%d | distanceOn=%s | piston=%d front=%d",
+    W:getBlockID(CX + 3, CY, CZ + 1), W:getBlockData(CX + 1, CY, CZ + 1), W:getBlockData(CX + 2, CY, CZ + 1),
+    W:getBlockData(CX + 1, CY, CZ + 5), W:getBlockData(CX + 2, CY, CZ + 5), W:getBlockID(CX + 3, CY, CZ + 5),
+    tostring(bit3(CX + 1, CY, CZ + 7)), W:getBlockData(CX + 2, CY, CZ + 7), W:getBlockID(CX + 3, CY, CZ + 7),
+    tostring(bit3(CX - 3, CY, CZ + 5)), W:getBlockData(CX - 4, CY, CZ + 5), W:getBlockID(CX - 5, CY, CZ + 5),
+    tostring(bit3(CX - 3, CY - 1, CZ + 4)),
+    W:getBlockData(CX + 2, CY, CZ - 2), W:getBlockID(CX + 2, CY, CZ - 1))

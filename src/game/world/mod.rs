@@ -539,17 +539,18 @@ impl World {
         n
     }
     pub fn tick(&mut self, defs: &DefManager) {
-        self.tick_with(defs, &|_| false);
+        self.tick_with(defs, &|_| false, &|_| 0);
     }
 
     /// One game tick; `occupied(pos)` tells whether an actor's bounding box
-    /// overlaps the block cell `pos` (pressure plates, sensors, springs).
-    pub fn tick_with(&mut self, defs: &DefManager, occupied: &dyn Fn(IVec3) -> bool) {
+    /// overlaps the block cell `pos` (pressure plates, sensors, springs)
+    /// and `light(pos)` the light value of a cell (light sensors).
+    pub fn tick_with(&mut self, defs: &DefManager, occupied: &dyn Fn(IVec3) -> bool, light: &dyn Fn(IVec3) -> i32) {
         self.advance_time(1);
         self.tick_containers(defs);
         // the circuit borrows the world while it edits blocks
         let mut circuit = std::mem::take(&mut self.circuit);
-        circuit.tick(self, defs, occupied);
+        circuit.tick(self, defs, occupied, light);
         self.circuit = circuit;
     }
 

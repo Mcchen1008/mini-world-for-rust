@@ -349,10 +349,78 @@ fn stack_max(e: &Engine, item: i32) -> i32 {
     e.defs.item(item).map(|d| d.stack_max).filter(|n| *n > 0).unwrap_or(64)
 }
 
+/// Tell the GUIs the backpack / the opened container changed
+/// (`GE_BACKPACK_CHANGE`, `grid_index` −1 = every grid): the storage box
+/// redraws both sides.
+fn backpack_changed(e: &mut Engine) {
+    use crate::game::event::EventValue as V;
+    if let Some(id) = crate::game::event::event_id("GE_BACKPACK_CHANGE") {
+        e.post_event(id, vec![("backpack".to_string(), V::Table(vec![("grid_index".to_string(), V::Int(-1))]))]);
+    }
+}
+
+/// The slot a UI grid index refers to: the backpack (`BACKPACK_START_INDEX`,
+/// the shortcut bar `SHORTCUT_START_INDEX` + i is the same grid) or, for the
+/// container bases (storage 3000, furnace 9000, emitter 20000, sensors
+/// 22000, ...; the grid is the index modulo 1000), the container the player
+/// opened last (`OpenContainer`).
+pub enum Slot {
+    Pack(i32),
+    Container(IVec3, i32),
+}
+
+fn slot(e: &Engine, index: i32) -> Option<Slot> {
+    if index < 0 {
+        return None;
+    }
+    if index < 2000 {
+        return Some(Slot::Pack(index % 1000));
+    }
+    // the craft table's matrix is the backpack's own craft grids
+    if (4000..5000).contains(&index) {
+        return Some(Slot::Pack(-1));
+    }
+    e.open_container.map(|pos| Slot::Container(pos, index % 1000))
+}
+
+/// Read a slot (a copy of its grid).
+fn slot_grid(e: &Engine, index: i32) -> Option<crate::game::item::BackPackGrid> {
+    match slot(e, index)? {
+        Slot::Pack(i) => e.backpack.grid(i).cloned(),
+        Slot::Container(pos, i) => e.world.containers.get(&pos).and_then(|c| c.grids.grid(i)).cloned(),
+    }
+}
+
+/// Change a slot; container edits mark the container dirty and notify the
+/// circuit block (an emitter's fill level feeds a comparator).
+fn slot_edit<R>(e: &mut Engine, index: i32, f: impl FnOnce(&mut crate::game::item::BackPackGrid) -> R) -> Option<R> {
+    match slot(e, index)? {
+        Slot::Pack(i) => e.backpack.grid_mut(i).map(f),
+        Slot::Container(pos, i) => {
+            let g = e.world.container_at(pos).and_then(|c| c.grids.grid_mut(i)).map(f);
+            if let Some(c) = e.world.container_at(pos) {
+                c.dirty = true;
+            }
+            let id = e.world.get_block_id(pos.x, pos.y, pos.z, &e.defs);
+            crate::game::world::circuit::Circuit::block_changed(&e.world.chunks, &mut e.world.circuit_dirty, &e.defs, pos, id);
+            g
+        }
+    }
+}
+
 fn backpack(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
     let (id, n) = (a.i32(0), a.i32(1));
     match m {
-        "getGridCount" => integer(e.backpack.get_grid_count()),
+        // the grid count of an index range: the backpack's, or the open
+        // container's for a container base
+        "getGridCount" => {
+            let n = if id >= 2000 && !(4000..5000).contains(&id) {
+                e.open_container.and_then(|pos| e.world.containers.get(&pos)).map(|c| c.grids.len() as i32).unwrap_or(0)
+            } else {
+                e.backpack.get_grid_count()
+            };
+            integer(n)
+        }
         "addItem" | "addCraftProduct" => {
             let ok = e.backpack.add_item(id, n.max(1), stack_max(e, id));
             boolean(ok)
@@ -373,24 +441,38 @@ fn backpack(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
         }
         // item id of a grid, 0 when empty (the scripts compare it:
         // `if ClientBackpack:getGridItem(i) > 0`)
-        "getGridItem" => integer(e.backpack.grid(id).map(|g| g.item_id).unwrap_or(0)),
-        "getGridItemName" => match e.backpack.grid(id).filter(|g| g.item_id != 0) {
+        "getGridItem" => integer(slot_grid(e, id).map(|g| g.item_id).unwrap_or(0)),
+        "getGridItemName" => match slot_grid(e, id).filter(|g| g.item_id != 0) {
             Some(g) => one(Value::String(lua.create_string(e.defs.item(g.item_id).map(|d| d.name).unwrap_or_default())?)),
             None => one(Value::String(lua.create_string("")?)),
         },
-        "getGridNum" => integer(e.backpack.grid(id).map(|g| g.num).unwrap_or(0)),
-        "getGridMaxStack" => integer(e.backpack.grid(id).map(|g| stack_max(e, g.item_id)).unwrap_or(0)),
-        "getGridDuration" => integer(e.backpack.grid(id).map(|g| g.durability).unwrap_or(0)),
-        "getGridMaxDuration" => integer(e.backpack.grid(id).map(|g| g.max_durability).unwrap_or(0)),
-        "getGridToolType" => integer(e.backpack.grid(id).map(|g| e.defs.item(g.item_id).map(|d| d.tool_type).unwrap_or(0)).unwrap_or(0)),
-        "getGridSortId" => integer(e.backpack.grid(id).map(|g| e.defs.item(g.item_id).map(|d| d.sort_id).unwrap_or(0)).unwrap_or(0)),
-        "getGridUserdataStr" => one(Value::String(lua.create_string(e.backpack.grid(id).map(|g| g.user_data.clone()).unwrap_or_default())?)),
+        "getGridNum" => integer(slot_grid(e, id).map(|g| g.num).unwrap_or(0)),
+        "getGridMaxStack" => integer(slot_grid(e, id).map(|g| stack_max(e, g.item_id)).unwrap_or(0)),
+        "getGridDuration" => integer(slot_grid(e, id).map(|g| g.durability).unwrap_or(0)),
+        "getGridMaxDuration" => integer(slot_grid(e, id).map(|g| g.max_durability).unwrap_or(0)),
+        "getGridToolType" => integer(slot_grid(e, id).map(|g| e.defs.item(g.item_id).map(|d| d.tool_type).unwrap_or(0)).unwrap_or(0)),
+        "getGridSortId" => integer(slot_grid(e, id).map(|g| e.defs.item(g.item_id).map(|d| d.sort_id).unwrap_or(0)).unwrap_or(0)),
+        "getGridUserdataStr" => one(Value::String(lua.create_string(slot_grid(e, id).map(|g| g.user_data.clone()).unwrap_or_default())?)),
         "getGridEnough" => boolean(e.backpack.count_of(id) >= n),
         "canPutItem" | "enoughGridForItem" => {
             let free = e.backpack.pack.grids.iter().filter(|g| g.is_empty()).count();
             boolean(free > 0 || e.backpack.count_of(id) > 0)
         }
-        "setItem" => boolean(e.backpack.set_item(id, a.i32(1), a.i32(2))),
+        "setItem" => {
+            let ok = if id >= 2000 { slot_edit(e, id, |g| g.set_item(a.i32(1), a.i32(2))).is_some() } else { e.backpack.set_item(id, a.i32(1), a.i32(2)) };
+            if ok {
+                backpack_changed(e);
+            }
+            boolean(ok)
+        }
+        // `placeItem`: move `num` items of grid `from` into grid `to`
+        "placeItem" => {
+            let ok = move_items(e, id, n, a.i32(2));
+            if ok {
+                backpack_changed(e);
+            }
+            boolean(ok)
+        }
         "swapItem" | "moveItem" | "shiftMoveItem" => boolean(e.backpack.swap_item(id, n)),
         "sortPack" | "sortStorageBox" => {
             e.backpack.sort();
@@ -742,6 +824,99 @@ fn attrib(lua: &Lua, e: &mut Engine, id: u32, m: &str, a: &Args) -> Out {
 
 // ---- player -----------------------------------------------------------------
 
+/// `ClientPlayer::storeItem(grid, num)`: put up to `num` items of backpack
+/// grid `grid` into the opened container (stacking onto the same item
+/// first, then the empty grids).
+fn store_items(e: &mut Engine, grid: i32, num: i32) -> bool {
+    let Some(pos) = e.open_container else { return false };
+    let Some(src) = slot_grid(e, grid) else { return false };
+    if src.is_empty() {
+        return false;
+    }
+    let mut left = num.min(src.num).max(0);
+    let max = stack_max(e, src.item_id);
+    let count = e.world.containers.get(&pos).map(|c| c.grids.len()).unwrap_or(0);
+    for pass in 0..2 {
+        for i in 0..count {
+            if left == 0 {
+                break;
+            }
+            let free = e.world.containers.get(&pos).and_then(|c| c.grids.grid(i as i32)).map(|g| if pass == 0 && g.item_id == src.item_id { (max - g.num).max(0) } else if pass == 1 && g.is_empty() { max } else { 0 }).unwrap_or(0);
+            if free == 0 {
+                continue;
+            }
+            let take = free.min(left);
+            slot_edit(e, 20000 + i as i32, |g| {
+                if g.is_empty() {
+                    g.set_item(src.item_id, take);
+                } else {
+                    g.num += take;
+                }
+            });
+            left -= take;
+        }
+    }
+    let moved = num.min(src.num) - left;
+    if moved > 0 {
+        slot_edit(e, grid, |g| {
+            g.num -= moved;
+            if g.num <= 0 {
+                g.set_item(0, 0);
+            }
+        });
+    }
+    moved > 0
+}
+
+/// `ClientPlayer::lootItem(grid, num)`: take up to `num` items of container
+/// grid `grid` into the backpack.
+fn loot_items(e: &mut Engine, grid: i32, num: i32) -> bool {
+    let Some(src) = slot_grid(e, grid) else { return false };
+    if src.is_empty() {
+        return false;
+    }
+    let take = num.min(src.num).max(0);
+    if !e.backpack.add_item(src.item_id, take, stack_max(e, src.item_id)) {
+        return false;
+    }
+    slot_edit(e, grid, |g| {
+        g.num -= take;
+        if g.num <= 0 {
+            g.set_item(0, 0);
+        }
+    });
+    true
+}
+
+/// Move up to `num` items from grid `from` into grid `to` (both may be
+/// backpack or container grids); returns whether anything moved.
+fn move_items(e: &mut Engine, from: i32, to: i32, num: i32) -> bool {
+    let (Some(src), Some(dst)) = (slot_grid(e, from), slot_grid(e, to)) else { return false };
+    if src.is_empty() {
+        return false;
+    }
+    let max = stack_max(e, src.item_id);
+    let room = if dst.is_empty() || dst.item_id == src.item_id { (max - dst.num).max(0) } else { 0 };
+    let take = room.min(num.min(src.num)).max(0);
+    if take == 0 {
+        return false;
+    }
+    slot_edit(e, to, |g| {
+        if g.is_empty() {
+            g.set_item(src.item_id, take);
+        } else {
+            g.num += take;
+        }
+    });
+    slot_edit(e, from, |g| {
+        g.num -= take;
+        if g.num <= 0 {
+            g.set_item(0, 0);
+        }
+    });
+    true
+}
+
 fn player(lua: &Lua, e: &mut Engine, module: &str, m: &str, a: &Args) -> Out {
     if matches!(module, "ActorAttrib" | "LivingAttrib" | "PlayerAttrib") {
         return player_attrib(e, m, a);
@@ -875,6 +1050,35 @@ fn player(lua: &Lua, e: &mut Engine, module: &str, m: &str, a: &Args) -> Out {
         }
         "setItem" => boolean(e.player.set_item(a.i32(0))),
         "getBackPack" => handle(lua, e, "BackPack", Object::BackPack),
+        // backpack ↔ the opened container (`storeItem` puts `num` items of a
+        // backpack grid into it, `lootItem` takes `num` items of a container
+        // grid out, `moveItem` moves between two grids, `discardItem` drops)
+        "storeItem" | "lootItem" | "moveItem" | "discardItem" => {
+            let (id, n) = (a.i32(0), a.i32(1));
+            let moved = match m {
+                "storeItem" => store_items(e, id, n),
+                "lootItem" => loot_items(e, id, n),
+                "moveItem" => move_items(e, id, n, a.i32(2)),
+                _ => {
+                    slot_edit(e, id, |g| {
+                        g.num = (g.num - n).max(0);
+                        if g.num == 0 {
+                            g.set_item(0, 0);
+                        }
+                    });
+                    true
+                }
+            };
+            if moved {
+                e.backpack.data_index += 1;
+                backpack_changed(e);
+            }
+            if m == "discardItem" {
+                Ok(Some(Vec::new()))
+            } else {
+                boolean(moved)
+            }
+        }
         "getCurCameraConfig" => handle(lua, e, "CameraConfig", Object::CameraConfig),
         "getCameraConfigFov" => floats(vec![e.camera.config.fov]),
         "getCameraConfigPosition" => floats(vec![e.camera.config.position.x, e.camera.config.position.y, e.camera.config.position.z]),
@@ -1486,6 +1690,25 @@ fn managers(lua: &Lua, e: &mut Engine, this: Option<u64>, module: &str, m: &str,
                     }
                     Ok(Some(Vec::new()))
                 }
+                // sensor settings (`WorldSensorContainer` / `WorldValueSensorContainer`):
+                // the distance / threshold slider and the "reverse" switch
+                "getSensorValue" => integer(e.world.container_at(pos).and_then(|c| c.attrib.get("sensor")).copied().unwrap_or(0)),
+                "setSensorValue" => {
+                    if let Some(c) = e.world.container_at(pos) {
+                        c.attrib.insert("sensor".into(), a.i32(0).clamp(0, 256));
+                    }
+                    Ok(Some(Vec::new()))
+                }
+                "getIsSensorRever" => boolean(e.world.container_at(pos).and_then(|c| c.attrib.get("sensor_rever")).copied().unwrap_or(0) != 0),
+                "setIsSensorRever" | "setSensorValueAndIsRever" => {
+                    if let Some(c) = e.world.container_at(pos) {
+                        if m == "setSensorValueAndIsRever" {
+                            c.attrib.insert("sensor".into(), a.i32(0).clamp(0, 256));
+                        }
+                        c.attrib.insert("sensor_rever".into(), a.bool(1) as i32);
+                    }
+                    Ok(Some(Vec::new()))
+                }
                 _ => Ok(None),
             }
         }),
@@ -1679,5 +1902,57 @@ mod tests {
         assert_eq!(const_at_lua(&lua, "hpmax"), Value::Number(100.0));
         assert_eq!(const_at_lua(&lua, "tili_action_jump"), Value::Number(1.0));
         assert_eq!(const_at_lua(&lua, "unknown"), Value::Number(1.0));
+    }
+
+
+    /// The emitter's grids live at `EMITTER_START_INDEX + i` of the UI's
+    /// `ClientBackpack` and refer to the container the player opened.
+    #[test]
+    fn emitter_container_grid_transfer() {
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets");
+        let data = std::env::temp_dir().join(format!("mw-container-{}", std::process::id()));
+        let mut e = Engine::new(&assets, &data, true, true);
+        let pos = IVec3::new(5, 20, 5);
+        assert!(e.world.set_block_all(5, 20, 5, 717, 1, &e.defs));
+        assert!(slot_grid(&e, 20000).is_none(), "nothing is open yet");
+        let h = e.open_container_handle(pos).unwrap();
+        assert!(matches!(e.object(h), Some(Object::Container(p)) if *p == pos));
+        assert!(e.open_container.is_none() || e.open_container == Some(pos));
+        e.open_container = Some(pos);
+        assert!(slot_grid(&e, 20000).unwrap().is_empty());
+        assert!(slot_grid(&e, 20009).is_some(), "10 emitter grids");
+        assert!(slot_grid(&e, 20010).is_none());
+
+        // store 20 of the 50 stones in backpack grid 0
+        e.backpack.pack.grid_mut(0).unwrap().set_item(104, 50);
+        assert!(store_items(&mut e, 0, 20));
+        let g = e.world.containers.get(&pos).unwrap().grids.grid(0).unwrap().clone();
+        assert_eq!((g.item_id, g.num), (104, 20));
+        assert_eq!(e.backpack.pack.grid(0).unwrap().num, 30);
+        // stacking onto the same grid, then the next ones
+        assert!(store_items(&mut e, 0, 60));
+        let c = e.world.containers.get(&pos).unwrap();
+        let total: i32 = (0..10).map(|i| c.grids.grid(i).unwrap().num).sum();
+        assert_eq!(total, 50, "all stones moved (the stack limit splits them)");
+        assert_eq!(e.backpack.pack.grid(0).unwrap().item_id, 0);
+        // the stone's stack limit decides whether the second store stacked
+        // onto the first grid or spilled into the next one
+        let max = stack_max(&e, 104);
+        let first = max.min(50);
+        assert_eq!(e.world.containers.get(&pos).unwrap().grids.grid(0).unwrap().num, first);
+        // take 5 back into the backpack
+        assert!(loot_items(&mut e, 20000, 5));
+        assert_eq!(e.world.containers.get(&pos).unwrap().grids.grid(0).unwrap().num, first - 5);
+        assert_eq!(e.backpack.count_of(104), 5);
+        // move 10 of the container's first grid into backpack grid 3
+        assert!(move_items(&mut e, 20000, 3, 10));
+        assert_eq!(e.world.containers.get(&pos).unwrap().grids.grid(0).unwrap().num, first - 15);
+        assert_eq!(e.backpack.pack.grid(3).unwrap().num, 10);
+        // a full target takes nothing more
+        let max = stack_max(&e, 104);
+        e.backpack.pack.grid_mut(3).unwrap().set_item(104, max);
+        assert!(!move_items(&mut e, 20000, 3, 10));
+        // container edits notify the circuit (the comparator next to an emitter)
+        assert!(e.world.circuit_dirty.contains(&pos));
     }
 }

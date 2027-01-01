@@ -426,6 +426,7 @@ mod tests {
 
     #[test]
     fn typed_helpers_and_nesting() {
+        #[allow(dead_code)]
         const INNER: MessageDesc = MessageDesc { name: "Inner", fields: &[FieldDesc { number: 1, name: "x", ty: FieldType::Sint32, repeated: false, type_name: "" }, FieldDesc { number: 2, name: "tag", ty: FieldType::String, repeated: false, type_name: "" }] };
         const OUTER: MessageDesc = MessageDesc {
             name: "Outer",

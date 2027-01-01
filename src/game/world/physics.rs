@@ -218,6 +218,17 @@ pub struct RayHit {
 
 /// DDA ray cast against solid (and optionally liquid) blocks.
 pub fn raycast_blocks(world: &mut World, defs: &DefManager, origin: Vec3, dir: Vec3, max_dist: f32, hit_liquid: bool) -> Option<RayHit> {
+    raycast_with(world, defs, origin, dir, max_dist, |_, c| c == Collide::Solid || (hit_liquid && c == Collide::Liquid))
+}
+
+/// The ray cast of a click: solid blocks, and the blocks the mouse can pick
+/// although the player walks through them (`ClickCollide`: wires, sensors,
+/// torches, plants …).
+pub fn raycast_click(world: &mut World, defs: &DefManager, origin: Vec3, dir: Vec3, max_dist: f32) -> Option<RayHit> {
+    raycast_with(world, defs, origin, dir, max_dist, |id, c| id != 0 && (c == Collide::Solid || defs.block(id).is_some_and(|b| b.click_collide != 0)))
+}
+
+fn raycast_with(world: &mut World, defs: &DefManager, origin: Vec3, dir: Vec3, max_dist: f32, hit_test: impl Fn(i32, Collide) -> bool) -> Option<RayHit> {
     let dir = dir.normalize();
     let mut x = (origin.x / BLOCK_SIZE).floor() as i32;
     let mut y = (origin.y / BLOCK_SIZE).floor() as i32;
@@ -241,7 +252,7 @@ pub fn raycast_blocks(world: &mut World, defs: &DefManager, origin: Vec3, dir: V
         guard += 1;
         let id = if y < 0 || y >= WORLD_HEIGHT { 0 } else { world.get_block_id(x, y, z, defs) };
         let c = collide_of(id, defs);
-        let hit = c == Collide::Solid || (hit_liquid && c == Collide::Liquid);
+        let hit = hit_test(id, c);
         if hit && dist > 0.0 || hit && (x, y, z) != (prev.x, prev.y, prev.z) {
             return Some(RayHit { block: IVec3::new(x, y, z), place: prev, face, hit_pos: origin + dir * dist, distance: dist, id });
         }
