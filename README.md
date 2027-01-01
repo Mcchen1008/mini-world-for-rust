@@ -51,12 +51,43 @@ miniworld-engine/
 ## 构建与运行
 
 需要较新的稳定版 Rust（本包在 rustc 1.101 上构建并测试）和 C 编译器（用于内置编译 LuaJIT）。
-桌面窗口在运行时需要 X11 或 Wayland 的客户端库与 `libxkbcommon`（X11 下还要 `libxkbcommon-x11`：Debian/Ubuntu 的 `libxkbcommon-x11-0`）；
-没有显示服务器时自动退化为 headless。
+
+* **Windows**：使用 MSVC 工具链（`stable-x86_64-pc-windows-msvc`），并安装 Visual Studio Build Tools 的
+  “使用 C++ 的桌面开发”工作负载（提供 `cl.exe` 和 MSVC 链接器）。桌面窗口直接使用 winit 的 Win32 后端，
+  不依赖 X11、Wayland、Xvfb 或 `libxkbcommon`。
+* **Linux**：桌面窗口在运行时需要 X11 或 Wayland 的客户端库与 `libxkbcommon`（X11 下还要 `libxkbcommon-x11`：
+  Debian/Ubuntu 的 `libxkbcommon-x11-0`）；没有显示服务器时自动退化为 headless。
+
+### Windows（PowerShell）
+
+在已安装 Rust MSVC 工具链和 Visual Studio Build Tools 的 PowerShell 中运行：
+
+```powershell
+cargo build --release --locked
+
+# 桌面窗口（Win32，原生窗口）
+.\target\release\miniworld.exe
+
+# 无窗口自动验证：启动、点击“进入游戏”进大厅，保存最后一帧
+.\target\release\miniworld.exe --headless --frames 120 --click 50:667,540 --screenshot .\out\lobby.png
+
+# 有窗口自动验证：跑 180 帧后退出并保存截图（脚本点击同样走窗口事件路径）
+.\target\release\miniworld.exe --frames 180 --click 50:667,540 --screenshot .\out\lobby.png
+```
+
+第一次构建会编译内置 LuaJIT，可执行文件生成在 `target\release\miniworld.exe`。默认资源目录按
+“当前目录 → 可执行文件所在目录及其上层目录”查找 `assets`，因此既可以在工程根目录用 `cargo run`，
+也可以直接双击或在资源管理器中启动 exe；对应的可写目录是工程根的 `data`（日志在 `log`）。
+也可用 `--assets` / `--data` 或 `MINIWORLD_ASSETS` / `MINIWORLD_DATA` 覆盖。
+
+Windows 默认把混音结果写入 `data\miniworld-audio.wav`，`MINIWORLD_AUDIO=null` 可静音；ALSA 与 PulseAudio
+后端只在 Linux 上编译，在 Windows 上若指定 `MINIWORLD_AUDIO=alsa` / `pulse`，程序会提示原因并回退到 WAV。
+
+### Linux（X11 / Wayland）
 
 ```sh
 cd miniworld-engine
-cargo build --release
+cargo build --release --locked
 
 # 无窗口启动：执行完整脚本栈、跑 200 帧、点击“进入游戏”进大厅，截图
 ./target/release/miniworld --headless --frames 200 --click 50:667,540 --screenshot /tmp/lobby.png
@@ -169,8 +200,8 @@ UI 图集精灵按"主题目录 → 公共皮肤 `texture0`"回退解析（见�
 （见"渲染补全"）。
 
 在 Xvfb 虚拟显示上的真窗口模式（winit + softbuffer，脚本点击与按键与真实输入走同一条
-`InputManager` 路径）实测通过；X11 下需要 `libxkbcommon-x11` 与 `libxcb-xkb`（Debian 的
-`libxkbcommon-x11-0`、`libxcb-xkb1` 两个包）。
+`InputManager` 路径）实测通过；Windows 上由 winit 的 Win32 后端起真实窗口。X11 下需要
+`libxkbcommon-x11` 与 `libxcb-xkb`（Debian 的 `libxkbcommon-x11-0`、`libxcb-xkb1` 两个包）。
 
 ### 网络传输层（`ogre::net`）
 
@@ -257,18 +288,20 @@ UI 图集精灵按"主题目录 → 公共皮肤 `texture0`"回退解析（见�
   （`1/z`、`u/z`、`v/z` 随屏幕坐标线性插值），每个三角形按自身的屏幕/贴图尺寸比选择 mip 级
   （`render::texture::Tex` 的 mip 链，最近邻采样）；面片由远到近绘制，被遮挡的像素在深度测试时即被剔除、不采样贴图。
 * 离屏自检：`cargo test --release --lib offscreen_scene -- --ignored` 在沙地水塘边渲染角色的背面（行走）与正面（待机）
-  和一组行走分解动作，输出 `/tmp/render/world_scene_{back,front,walk_strip}.png`。
+  和一组行走分解动作，输出到系统临时目录下的 `render/world_scene_{back,front,walk_strip}.png`（Linux 通常是
+  `/tmp/render/`，Windows 在 `%TEMP%\render\`）。
 
 ### 音频系统
 
 * **解码**：`OggVorbisDecoder`（lewton，纯 Rust）——资源里 1159 个音效/音乐全部是 `.ogg`，没有它整个游戏无声。
 * **挂接**：登录/大厅/世界 BGM（`ClientMgr:playMusic`）、UI 按钮点击音（原版由原生 UI 框架触发，这里在按钮命中时播放
   `sounds/ui/button/button_click.ogg`）、创造模式挖掘音（按方块材质族 `sounds/blocks/<grass|stone|wood|sand|snow|gravel|cloth>N.ogg`）。
-* **输出**：`AudioBackend` trait 可插拔。真实设备后端已接入：`MINIWORLD_AUDIO=alsa[:设备]` 走 `libasound.so.2`（运行时 dlopen，
-  不链接），`MINIWORLD_AUDIO=pulse[:sink]` 走 `libpulse-simple.so.0`；两者都由独立写线程持有设备，混音线程只往环形缓冲投递，
-  声卡卡住不会拖慢游戏。设备打不开时回退到把混音结果写入 `data/miniworld-audio.wav`（无 `MINIWORLD_AUDIO` 时的默认行为，
-  便于无音频设备的环境验证），`MINIWORLD_AUDIO=null` 静音。ALSA 后端对 `type null` 设备实测可播放（见
-  `sound::alsa::device_tests`）。
+* **输出**：`AudioBackend` trait 可插拔。Linux 上的真实设备后端已接入：`MINIWORLD_AUDIO=alsa[:设备]` 走
+  `libasound.so.2`（运行时 dlopen，不链接），`MINIWORLD_AUDIO=pulse[:sink]` 走 `libpulse-simple.so.0`；两者都由独立写线程
+  持有设备，混音线程只往环形缓冲投递，声卡卡住不会拖慢游戏。设备打不开时回退到把混音结果写入
+  `data/miniworld-audio.wav`（无 `MINIWORLD_AUDIO` 时的默认行为，便于无音频设备的环境验证），`MINIWORLD_AUDIO=null`
+  静音。ALSA 后端对 `type null` 设备实测可播放（见 `sound::alsa::device_tests`）。
+  ALSA/PulseAudio 模块仅在 Linux 上编译；Windows 默认输出到 `data\miniworld-audio.wav`，尚未接入 WASAPI 等系统音频设备。
 * 混音器按帧泵送（`SoundSystem::pump`），音乐/SFX 双总线、3D 距离衰减、声道重采样齐备。
 
 ### 性能（相对上一提交的基准）
@@ -712,8 +745,9 @@ UI 图集精灵按"主题目录 → 公共皮肤 `texture0`"回退解析（见�
   天气、界面里的 3D 角色预览已实现（见"渲染"一节）。**没有的**：着色器管线（`shadercache_ogl.dat` 的密钥未知）、
   视频播放、实时阴影贴图（只有面片朝向明暗与环境光遮蔽）、动作混合与四套以外的 `SEQ_*` 动作、原版 `.ent` 粒子定义
   （特效按名字用程序化粒子代替）。
-* **音频输出设备**：ALSA 与 PulseAudio 后端已接入（见"音频系统"），ALSA 对空设备实测可播放；沙箱里没有
-  PulseAudio 服务，PulseAudio 后端只验证了连接失败时的回退路径。部分特效（粒子、脚步声等）的音效触发点还不完整。
+* **音频输出设备**：Linux 的 ALSA 与 PulseAudio 后端已接入（见"音频系统"），ALSA 对空设备实测可播放；沙箱里没有
+  PulseAudio 服务，PulseAudio 后端只验证了连接失败时的回退路径。Windows 目前默认写入 WAV，尚无实时音频设备后端。
+  部分特效（粒子、脚步声等）的音效触发点还不完整。
 * **贴图格式**：PNG、JPEG 原生解码；KTX1 容器里的 **ETC1** 在引擎里直接解码（0.53.15 的 4,242 张 UI 图集都是这种格式，
 `x_alpha.ktx` 的红色通道作为 alpha 合并；颜色字节顺序为 R, G, B，与 0.30.0 包里同名 PNG 精灵逐个比对验证，
 见 `ogre::resource::decode_etc1`——此前按参考实现 `texture2ddecoder` 的 BGR 输出反推成了 B, G, R，整个 UI 红蓝互换）；

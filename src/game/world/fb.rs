@@ -211,8 +211,13 @@ impl FbBuilder {
                 vt_pos
             }
         };
-        // soffset at the table start: vtable position − table position
-        self.put_u32_at(table_end, vtable_pos - table_end);
+        // soffset at the table start: vtable position − table position.
+        // The format stores this as a signed offset: when an earlier vtable
+        // is reused, it lies before the current table and the difference is
+        // negative. Write its two's-complement bit pattern instead of
+        // panicking on unsigned subtraction in overflow-checked builds
+        // (debug/test builds, which are the default on Windows).
+        self.put_u32_at(table_end, vtable_pos.wrapping_sub(table_end));
         table_end
     }
 

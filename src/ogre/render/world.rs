@@ -1342,7 +1342,8 @@ mod tests {
     use crate::ogre::filesystem::FileSystem;
 
     /// Sand floor with a pool in front of the player; renders the back view
-    /// (walking) and the front view (idle) to `/tmp/render/world_scene_*.png`.
+    /// (walking) and the front view (idle) to
+    /// `<temp>/render/world_scene_*.png`.
     #[test]
     #[ignore = "writes /tmp/render/world_scene_*.png for visual inspection"]
     fn offscreen_scene() {
@@ -1373,7 +1374,8 @@ mod tests {
                 }
             }
         }
-        std::fs::create_dir_all("/tmp/render").unwrap();
+        let output = std::env::temp_dir().join("render");
+        std::fs::create_dir_all(&output).unwrap();
         world.set_time_ticks(crate::game::world::DAY_TICKS / 2);
         for (name, yaw, moving) in [("back", 0.0, true), ("front", 180.0, false)] {
             // the actor box is 180 units tall and centred 90 above the feet,
@@ -1409,7 +1411,7 @@ mod tests {
                 renderer.draw(&world, &camera, &defs, &mut canvas, &mut fs, &mut textures, i as f64 * 0.05, &actors);
             }
             canvas.end_depth();
-            std::fs::write(format!("/tmp/render/world_scene_{name}.png"), canvas.to_png().unwrap()).unwrap();
+            std::fs::write(output.join(format!("world_scene_{name}.png")), canvas.to_png().unwrap()).unwrap();
         }
         // the walk cycle of the side view, one strip
         let pos = Vec3::new(0.0, (FLOOR * 100 + 190) as f32, 0.0);
@@ -1432,6 +1434,6 @@ mod tests {
                 strip.draw_image(&img, Some(IntRect::new(490, 170, 300, 300)), IntRect::new((i / 2) * 300, 0, 300, 300), 1.0);
             }
         }
-        std::fs::write("/tmp/render/world_scene_walk_strip.png", strip.to_png().unwrap()).unwrap();
+        std::fs::write(output.join("world_scene_walk_strip.png"), strip.to_png().unwrap()).unwrap();
     }
 }

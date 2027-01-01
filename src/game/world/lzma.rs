@@ -534,8 +534,14 @@ fn encode_len(re: &mut RangeEncoder, p: &mut Probs, rep: bool, pos_state: usize,
 fn encode_dist(re: &mut RangeEncoder, p: &mut Probs, len: usize, dist: u32) {
     let len_state = (len - MATCH_LEN_MIN).min(DIST_STATES - 1);
     // slot = 2·floor(log2 dist) + ((dist >> (floor(log2 dist) - 1)) & 1); 0..3 are their own slots
-    let high = 31 - dist.leading_zeros() as usize;
-    let slot = if dist < 4 { dist as usize } else { (high << 1) + ((dist >> (high - 1)) & 1) as usize };
+    let slot = if dist < 4 {
+        dist as usize
+    } else {
+        // Only computed here: for dist 0 (a distance of one byte) the bit
+        // length is zero, which would underflow before being discarded.
+        let high = 31 - dist.leading_zeros() as usize;
+        (high << 1) + ((dist >> (high - 1)) & 1) as usize
+    };
     re.bit_tree(&mut p.pos_slot[(len_state << POS_SLOT_BITS)..], POS_SLOT_BITS, slot as u32);
     if slot < 4 {
         return;

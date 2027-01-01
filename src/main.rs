@@ -351,7 +351,11 @@ fn run_desktop(opts: Options, assets: &std::path::Path, data: &std::path::Path, 
         }
         Err(e) => {
             eprintln!("error: {}", e);
-            eprintln!("no display? use --headless");
+            if cfg!(target_os = "linux") {
+                eprintln!("no display? use --headless");
+            } else {
+                eprintln!("could not open a desktop window; use --headless for the windowless mode");
+            }
             std::process::exit(1);
         }
     }

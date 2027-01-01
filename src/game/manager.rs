@@ -15,6 +15,18 @@ pub const PLATFORM_ANDROID: i32 = 2;
 pub const PLATFORM_APPLE: i32 = 3;
 pub const PLATFORM_LINUXPC: i32 = 4;
 
+/// The original PC host the engine is currently running on. Scripts read this
+/// through `ClientMgr:getPlatform()` / `getPlatformStr()`.
+pub fn host_platform() -> i32 {
+    if cfg!(target_os = "windows") {
+        PLATFORM_WIN32
+    } else if cfg!(target_os = "macos") {
+        PLATFORM_APPLE
+    } else {
+        PLATFORM_LINUXPC
+    }
+}
+
 /// `GameData/Settinig` section of `iworld.cfg` (shared with `ClientMgr` setters).
 #[derive(Clone, Debug, PartialEq)]
 #[allow(non_snake_case)]
@@ -104,7 +116,7 @@ impl Default for ClientManager {
     fn default() -> Self {
         ClientManager {
             mode: MODE_NORMAL,
-            platform: PLATFORM_LINUXPC,
+            platform: host_platform(),
             is_pc: true,
             is_mobile: false,
             is_app_front: true,
@@ -534,7 +546,11 @@ mod tests {
         assert_eq!(m.settings.view_distance, 2);
         assert_eq!(m.settings.sensitivity, 50);
         assert!(m.is_pc && !m.is_mobile);
-        assert_eq!(m.platform_name(), "LinuxPC");
+        assert_eq!(m.platform, host_platform());
+        assert_eq!(
+            m.platform_name(),
+            if cfg!(target_os = "windows") { "Win32" } else if cfg!(target_os = "macos") { "Apple" } else { "LinuxPC" }
+        );
         assert!(!m.fullscreen && !m.pause);
     }
 

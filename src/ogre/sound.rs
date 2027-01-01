@@ -140,7 +140,13 @@ impl SoundDecoder for OggVorbisDecoder {
 
 /// Audio output: PCM16 interleaved frames. Implementors provide a device,
 /// a file writer, or nothing at all.
+///
+/// ALSA and PulseAudio are Linux-only system libraries, so their backends are
+/// compiled only on Linux. Other desktop hosts use the WAV recorder unless a
+/// native backend is supplied.
+#[cfg(target_os = "linux")]
 pub mod alsa;
+#[cfg(target_os = "linux")]
 pub mod pulse;
 
 /// The output device chosen through `MINIWORLD_AUDIO`:
@@ -149,23 +155,33 @@ pub mod pulse;
 /// * `pulse[:sink]` — PulseAudio through `libpulse-simple.so.0`
 /// * `wav` — the mixed output goes to `<data>/miniworld-audio.wav` (default
 ///   in window mode, so a machine without a sound stack still records what
-///   would be heard)
+///   would be heard; also the default on non-Linux hosts)
 /// * `null` — silent
 ///
-/// A device that cannot be opened falls back to the WAV file.
+/// Linux additionally accepts `alsa[:device]` and `pulse[:sink]`. A device
+/// that cannot be opened falls back to the WAV file.
 pub fn backend_from_env(data_dir: &std::path::Path) -> Option<Box<dyn AudioBackend>> {
     let setting = std::env::var("MINIWORLD_AUDIO").unwrap_or_default();
     let (kind, target) = match setting.split_once(':') {
         Some((k, t)) => (k.to_string(), Some(t.to_string())),
         None => (setting, None),
     };
+    #[cfg(not(target_os = "linux"))]
+    let _ = target;
     match kind.as_str() {
         "" | "wav" => Some(Box::new(WaveFileBackend::new(data_dir.join("miniworld-audio.wav")))),
         "null" | "none" | "silent" => None,
+        #[cfg(target_os = "linux")]
         "alsa" => Some(Box::new(alsa::AlsaBackend::new(target))),
+        #[cfg(target_os = "linux")]
         "pulse" | "pulseaudio" => Some(Box::new(pulse::PulseBackend::new(target))),
+        #[cfg(not(target_os = "linux"))]
+        "alsa" | "pulse" | "pulseaudio" => {
+            eprintln!("audio: ALSA and PulseAudio are only available on Linux; using the WAV file");
+            Some(Box::new(WaveFileBackend::new(data_dir.join("miniworld-audio.wav"))))
+        }
         other => {
-            eprintln!("audio: unknown MINIWORLD_AUDIO '{other}' (alsa, pulse, wav, null); using the WAV file");
+            eprintln!("audio: unknown MINIWORLD_AUDIO '{other}' ({}wav, null); using the WAV file", if cfg!(target_os = "linux") { "alsa, pulse, " } else { "" });
             Some(Box::new(WaveFileBackend::new(data_dir.join("miniworld-audio.wav"))))
         }
     }
@@ -628,4 +644,3 @@ mod tests {
         assert!(pcm.duration() > 5.0, "duration {}", pcm.duration());
     }
 }
-

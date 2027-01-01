@@ -1015,7 +1015,8 @@ mod tests {
             let nb = bad.iter().filter(|b| &b.0 == &k.0 && b.1 == k.1).count();
             format!("{}#{}:{}/{}", k.0, k.1, total[k] - nb, total[k])
         }).collect();
-        std::fs::write("/mnt/tmp/terrgen_bad.txt", bad.iter().map(|b| b.2.clone()).collect::<Vec<_>>().join("\n")).ok();
+        let report = std::env::temp_dir().join("terrgen_bad.txt");
+        std::fs::write(report, bad.iter().map(|b| b.2.clone()).collect::<Vec<_>>().join("\n")).ok();
         assert!(bad.is_empty(), "{} of {} mismatch\n{}\nfirst: {}", bad.len(), checked, summary.join(" "), bad[0].2);
     }
 

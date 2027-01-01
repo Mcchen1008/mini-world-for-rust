@@ -1,0 +1,8 @@
+# LuaJIT's MSVC build script compiles its static library against the static C
+# runtime (/MT), while Rust's MSVC target defaults to the dynamic CRT (/MD).
+# Linking both into one executable triggers LNK4098 and leaves two C runtimes
+# in the process. Build the Rust side with the static CRT as well; the
+# resulting `miniworld.exe` is also self-contained and does not need the
+# Visual C++ redistributable installed.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

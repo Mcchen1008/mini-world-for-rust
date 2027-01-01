@@ -84,11 +84,49 @@ pub fn key_code(named: &str, ch: Option<char>) -> KeyCode {
     }
 }
 
-/// Where a host reads assets and writes data.
-pub fn default_dirs() -> (std::path::PathBuf, std::path::PathBuf) {
-    let assets = std::env::var("MINIWORLD_ASSETS").map(std::path::PathBuf::from).unwrap_or_else(|_| std::path::PathBuf::from("assets"));
-    let data = std::env::var("MINIWORLD_DATA").map(std::path::PathBuf::from).unwrap_or_else(|_| std::path::PathBuf::from("data"));
+fn env_dir(name: &str) -> Option<PathBuf> {
+    std::env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from)
+}
+
+/// Directory that contains `assets/` and `data/` when launching a built
+/// executable directly (for example by double-clicking it on Windows).
+///
+/// The current directory wins so `cargo run` keeps using the checkout. Next
+/// comes an `assets` directory beside the executable, then the ancestors of
+/// the executable directory (the repository's `target/<profile>/miniworld.exe`
+/// layout). The upward search is bounded so an unrelated `assets` directory
+/// elsewhere on the drive is never picked up.
+fn project_root(current_dir: &Path, exe_dir: Option<&Path>) -> Option<PathBuf> {
+    if current_dir.join("assets").is_dir() {
+        return Some(current_dir.to_path_buf());
+    }
+    let exe_dir = exe_dir?;
+    for dir in exe_dir.ancestors().take(4) {
+        if dir.join("assets").is_dir() {
+            return Some(dir.to_path_buf());
+        }
+    }
+    None
+}
+
+fn resolve_default_dirs(assets_env: Option<PathBuf>, data_env: Option<PathBuf>, current_dir: &Path, exe_dir: Option<&Path>) -> (PathBuf, PathBuf) {
+    let root = if assets_env.is_none() { project_root(current_dir, exe_dir) } else { None };
+    let fallback = root.as_deref().unwrap_or(current_dir);
+    let assets = assets_env.unwrap_or_else(|| fallback.join("assets"));
+    let data = data_env.unwrap_or_else(|| fallback.join("data"));
     (assets, data)
+}
+
+/// Where a host reads assets and writes data.
+///
+/// `MINIWORLD_ASSETS` and `MINIWORLD_DATA` take precedence. Without them the
+/// directories are discovered relative to the current directory first and
+/// then relative to the executable, so the same binary works from a checkout
+/// (including `cargo run`) and when started directly from Explorer.
+pub fn default_dirs() -> (PathBuf, PathBuf) {
+    let current_dir = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+    let exe_dir = std::env::current_exe().ok();
+    resolve_default_dirs(env_dir("MINIWORLD_ASSETS"), env_dir("MINIWORLD_DATA"), &current_dir, exe_dir.as_deref().and_then(Path::parent))
 }
 
 /// One scripted click: window pixels at a given frame.
@@ -281,5 +319,43 @@ mod tests {
         assert_eq!(key_code("KeyA", Some('a')), KeyCode::Char('a'));
         assert_eq!(key_code("KeyA", Some('\u{1}')), KeyCode::Unknown(0));
         assert_eq!(key_code("ArrowLeft", None), KeyCode::Left);
+    }
+
+    #[test]
+    fn default_dirs_follow_checkout_and_executable_layouts() {
+        let base = std::env::temp_dir().join(format!("mw-platform-dirs-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let checkout = base.join("checkout");
+        std::fs::create_dir_all(checkout.join("assets")).unwrap();
+        let exe_dir = checkout.join("target").join("release");
+        std::fs::create_dir_all(&exe_dir).unwrap();
+
+        // Started from target/release (Explorer): find the checkout root.
+        let elsewhere = base.join("elsewhere");
+        std::fs::create_dir_all(&elsewhere).unwrap();
+        assert_eq!(resolve_default_dirs(None, None, &elsewhere, Some(&exe_dir)), (checkout.join("assets"), checkout.join("data")));
+
+        // Started from the checkout (cargo run): keep both directories there.
+        assert_eq!(resolve_default_dirs(None, None, &checkout, Some(&exe_dir)), (checkout.join("assets"), checkout.join("data")));
+
+        // Environment overrides are independent.
+        let custom_assets = base.join("custom-assets");
+        let custom_data = base.join("custom-data");
+        assert_eq!(
+            resolve_default_dirs(Some(custom_assets.clone()), None, &elsewhere, Some(&exe_dir)),
+            (custom_assets.clone(), elsewhere.join("data"))
+        );
+        assert_eq!(
+            resolve_default_dirs(None, Some(custom_data.clone()), &checkout, Some(&exe_dir)),
+            (checkout.join("assets"), custom_data)
+        );
+
+        // No checkout beside either starting location: retain the relative defaults.
+        let no_checkout = base.join("empty");
+        std::fs::create_dir_all(&no_checkout).unwrap();
+        let empty_exe = no_checkout.join("bin");
+        std::fs::create_dir_all(&empty_exe).unwrap();
+        assert_eq!(resolve_default_dirs(None, None, &no_checkout, Some(&empty_exe)), (no_checkout.join("assets"), no_checkout.join("data")));
+        let _ = std::fs::remove_dir_all(&base);
     }
 }

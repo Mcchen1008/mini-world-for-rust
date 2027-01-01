@@ -67,25 +67,45 @@ pub fn run(run: DesktopRun, on_exit: impl Fn(&App, &RunInfo) + Send + 'static) -
     host.finish()
 }
 
-/// The winit event loop. Its creation connects to the display server and
-/// panics (inside the X11 backend) when a system library is missing, so it
-/// is caught and reported as a regular error with the remedy.
+/// The winit event loop. Its creation connects to the desktop display server
+/// (X11/Wayland on Linux, the Windows desktop on Windows) and can panic when
+/// a system library is missing, so it is caught and reported as a regular
+/// error with the platform-appropriate remedy.
 fn new_event_loop() -> Result<EventLoop<()>, String> {
     let attempt = std::panic::catch_unwind(|| EventLoop::new().map_err(|e| format!("winit event loop: {e}")));
     match attempt {
         Ok(r) => r,
         Err(payload) => {
             let detail = payload.downcast_ref::<String>().cloned().or_else(|| payload.downcast_ref::<&str>().map(|s| s.to_string())).unwrap_or_default();
-            Err(format!(
-                "could not open the display ({}): {}\n\
-                 the window needs the X11 client libraries including libxkbcommon-x11: install libxkbcommon-x11-0 (Debian/Ubuntu), libxcb-xkb1 and libxkbcommon-x11-0 (Fedora: libxkbcommon-x11) — or run with --headless",
-                display_name(),
-                detail
-            ))
+            Err(window_open_error(&detail))
         }
     }
 }
 
+#[cfg(target_os = "linux")]
+fn window_open_error(detail: &str) -> String {
+    format!(
+        "could not open the display ({}): {}\n\
+         the window needs the X11 client libraries including libxkbcommon-x11: install libxkbcommon-x11-0 (Debian/Ubuntu), libxcb-xkb1 and libxkbcommon-x11-0 (Fedora: libxkbcommon-x11) — or run with --headless",
+        display_name(),
+        detail
+    )
+}
+
+#[cfg(target_os = "windows")]
+fn window_open_error(detail: &str) -> String {
+    format!(
+        "could not open a window on the Windows desktop: {detail}\n\
+         the desktop window needs an interactive Windows desktop session (it cannot be created from a service or a headless session) — run with --headless for the windowless mode"
+    )
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "windows")))]
+fn window_open_error(detail: &str) -> String {
+    format!("could not open the desktop display: {detail}\nrun with --headless for the windowless mode")
+}
+
+#[cfg(target_os = "linux")]
 fn display_name() -> String {
     match (std::env::var("WAYLAND_DISPLAY"), std::env::var("DISPLAY")) {
         (Ok(w), _) => format!("wayland display {w}"),

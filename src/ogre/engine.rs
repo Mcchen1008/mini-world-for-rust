@@ -348,7 +348,7 @@ impl Engine {
         let terrgen = fs.read_bytes("terrgen.xml").unwrap_or_default();
         let generator = ChunkGenerator::for_map_id(&defs, crate::game::map_id::GROUND, 1, &terrgen);
         let world = World::new(crate::game::world::WorldDesc::default(), generator);
-        let mut manager = ClientManager::with_platform(crate::game::manager::PLATFORM_LINUXPC, !headless);
+        let mut manager = ClientManager::with_platform(crate::game::manager::host_platform(), !headless);
         // MINIWORLD_NETWORK=1: report a live network to the scripts. Off by
         // default — with no server to answer, the scripts' requests would wait
         // for callbacks that never come instead of taking their offline branches.
@@ -1770,7 +1770,7 @@ mod tests {
         assert_eq!(e.objects.class(e.h_world), Some("World"));
         assert_eq!(e.objects.class(e.h_player), Some("PlayerControl"));
         assert_eq!(e.objects.class(e.h_backpack), Some("BackPack"));
-        assert_eq!(e.manager.platform, crate::game::manager::PLATFORM_LINUXPC);
+        assert_eq!(e.manager.platform, crate::game::manager::host_platform());
         assert_eq!(e.manager.settings.maxfps, 30);
         e.post_event(19, vec![("loadprogress".into(), EventValue::Table(vec![("progress".into(), EventValue::Int(40))]))]);
         assert_eq!(e.queue_len(), 1);
