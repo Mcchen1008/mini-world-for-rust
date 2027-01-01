@@ -1062,12 +1062,19 @@ fn mob(lua: &Lua, e: &mut Engine, id: u32, module: &str, m: &str, a: &Args) -> O
     }
     // AI task requests (`addAiTask*`, `addAI*`, `addAiMate`, …)
     if m.starts_with("addAiTask") || m.starts_with("addAI") || m.starts_with("addAi") {
+        // `addAiTask<Name>(priority, …)`: the behaviour runs in the engine's
+        // task executor (`game::actor::tasks`)
         let name = m.trim_start_matches("addAiTask").trim_start_matches("addAI").trim_start_matches("addAi");
-        let Some(x) = e.actors.get_mut(id) else { return nil() };
-        if x.ai.tasks.len() >= 64 {
-            x.ai.tasks.remove(0);
+        let args: Vec<crate::game::actor::tasks::TaskArg> = (0..a.len())
+            .map(|i| match a.get(i) {
+                Some(Value::Boolean(b)) => crate::game::actor::tasks::TaskArg::Bool(*b),
+                Some(Value::String(_)) => crate::game::actor::tasks::TaskArg::Str(a.str(i)),
+                _ => crate::game::actor::tasks::TaskArg::Num(a.f64(i)),
+            })
+            .collect();
+        if let Some(x) = e.actors.get_mut(id) {
+            crate::game::actor::tasks::add(&mut x.ai, name, &args);
         }
-        x.ai.tasks.push(name.to_string());
         return boolean(true);
     }
     match m {
@@ -1089,10 +1096,15 @@ fn mob(lua: &Lua, e: &mut Engine, id: u32, module: &str, m: &str, a: &Args) -> O
             noop()
         }
         "getTamedOwner" => nil(),
-        "getTamedOwnerID" => integer(e.actors.get(id).map(|x| x.ai.mob.tamed_owner).unwrap_or(0)),
-        "setTamedOwnerID" => {
+        "getTamedOwnerID" | "getTamedOwnerUin" => integer(e.actors.get(id).map(|x| x.ai.owner).unwrap_or(0)),
+        "setTamedOwnerID" | "setTamedOwnerUin" | "setTamedOwner" => {
             let u = a.int(0);
-            with_mob(e, id, |s| s.tamed_owner = u);
+            if let Some(x) = e.actors.get_mut(id) {
+                x.ai.owner = u;
+                if u != 0 {
+                    x.ai.mob.tamed = true;
+                }
+            }
             noop()
         }
         "isAdult" => boolean(e.actors.get(id).map(|x| x.ai.mob.adult).unwrap_or(true)),
@@ -1116,7 +1128,15 @@ fn mob(lua: &Lua, e: &mut Engine, id: u32, module: &str, m: &str, a: &Args) -> O
             noop()
         }
         "setGrowingAge" => {
-            with_mob(e, id, |s| s.growing_age = a.i32(0));
+            // babies grow up when their age passes the row's `GrowTime`
+            let age = a.i32(0);
+            if let Some(x) = e.actors.get_mut(id) {
+                x.ai.mob.growing_age = age;
+                let grow = x.ai.profile.grow_time;
+                if grow > 0 && age >= grow {
+                    x.ai.mob.adult = true;
+                }
+            }
             noop()
         }
         "getGrowingAge" => integer(e.actors.get(id).map(|x| x.ai.mob.growing_age).unwrap_or(0)),
@@ -1215,8 +1235,63 @@ fn mob(lua: &Lua, e: &mut Engine, id: u32, module: &str, m: &str, a: &Args) -> O
             with_mob(e, id, |s| s.invulnerable_prob = a.f32(0));
             noop()
         }
-        "mountActor" | "ClearMob" | "destroyBlock" | "showSkin" | "removeItemInNormalPack" | "onFeed" | "addInitEquip" | "shortcutItemUsed" | "tryMoveToXYZ" | "setCanPassClosedWoodenDoors" | "setCanPassOpenWoodenDoors" | "setCanSwimming" | "setBodyType" | "changeBodyTex" | "notifyPlayAnim2Tracking" | "onHurtByActor" | "setVision" | "setLocoMotion" => noop(),
-        "isBreedItem" => boolean(false),
+        "mountActor" => {
+            // the main player rides this mob
+            e.player.riding = Some(id);
+            e.player.set_mount(1);
+            if let Some(eid) = crate::game::event::event_id("GE_RIDING_CHANGE") {
+                e.post_event(eid, vec![("ridingchange".to_string(), EventValue::Table(vec![("objid".to_string(), EventValue::Int(id as i64)), ("isriding".to_string(), EventValue::Bool(true))]))]);
+            }
+            boolean(true)
+        }
+        "tryMoveToXYZ" => {
+            let dest = Vec3::new(a.f32(0), a.f32(1), a.f32(2));
+            let speed = a.f32(3).max(0.1);
+            if let Some(x) = e.actors.get_mut(id) {
+                x.ai.goto = Some((dest, speed));
+            }
+            boolean(true)
+        }
+        "setHome" => {
+            let home = Vec3::new(a.f32(0), a.f32(1), a.f32(2));
+            if let Some(x) = e.actors.get_mut(id) {
+                x.ai.home = home;
+            }
+            noop()
+        }
+        "setInLove" => {
+            let on = a.bool(0);
+            if let Some(x) = e.actors.get_mut(id) {
+                x.ai.love_ticks = if on { 600 } else { 0 };
+            }
+            noop()
+        }
+        "isInLove" => boolean(e.actors.get(id).map(|x| x.ai.love_ticks > 0).unwrap_or(false)),
+        "isBreedItem" | "canFeed" => {
+            let item = a.i32(0);
+            let def = e.actors.get(id).map(|x| x.def_id).unwrap_or(0);
+            boolean(e.actors.breeding_items.iter().any(|(d, i, _)| *i == item && *d == def))
+        }
+        "onFeed" => {
+            // feeding a breeding item puts the mob in love
+            let item = a.i32(0);
+            let def = e.actors.get(id).map(|x| x.def_id).unwrap_or(0);
+            if e.actors.breeding_items.iter().any(|(d, i, _)| *i == item && *d == def) {
+                if let Some(x) = e.actors.get_mut(id) {
+                    x.ai.love_ticks = 600;
+                }
+            }
+            noop()
+        }
+        "getNearbyMate" => {
+            let me = e.actors.get(id).map(|x| (x.def_id, x.pos)).unwrap_or((0, Vec3::splat(0.0)));
+            let mate = e.actors.actors.values().find(|x| x.id != id && x.def_id == me.0 && x.is_alive() && x.ai.love_ticks > 0 && x.pos.distance(me.1) < 1600.0).map(|x| x.id);
+            match mate {
+                Some(m) => handle(lua, e, "ClientMob", Object::Actor(m)),
+                None => nil(),
+            }
+        }
+        "ClearMob" | "destroyBlock" | "showSkin" | "removeItemInNormalPack" | "addInitEquip" | "shortcutItemUsed" | "setCanPassClosedWoodenDoors" | "setCanPassOpenWoodenDoors" | "setCanSwimming" | "setBodyType" | "changeBodyTex" | "notifyPlayAnim2Tracking" | "onHurtByActor" | "setVision" | "setLocoMotion" => noop(),
         "getEquipItem" => nil(),
         "playBlockPlaceSound" | "playBlockDigSound" | "playSound" | "playInteractionEffect" | "playTameEffect" | "playBodyEffect" | "stopBodyEffect" | "playParticles" | "playAvatarParticles" => {
             let name = a.str(0);
@@ -1323,11 +1398,20 @@ fn actor_extra(lua: &Lua, e: &mut Engine, id: u32, module: &str, m: &str, a: &Ar
                 }
                 noop()
             }
-            "playBodyEffect" | "stopBodyEffect" | "playParticles" | "playAvatarParticles" | "setCanPassClosedWoodenDoors" | "setCanPassOpenWoodenDoors" | "setCanSwimming" | "dropItem" | "findFarBlock" | "findNearestBlockFast" => noop(),
+            "playBodyEffect" | "stopBodyEffect" | "playParticles" | "playAvatarParticles" | "setCanPassClosedWoodenDoors" | "setCanPassOpenWoodenDoors" | "setCanSwimming" | "findFarBlock" | "findNearestBlockFast" => noop(),
+            "dropItem" => {
+                // `dropItem(itemId, num)`: the item appears at the actor and
+                // waits to be picked up
+                let (item, num) = (a.i32(0), a.i32(1).max(1));
+                if let Some(pos) = e.actors.get(id).map(|x| x.pos) {
+                    e.actors.drop_item(item, num, pos, &e.defs);
+                }
+                noop()
+            }
             "playSound" => {
                 let name = a.str(0);
                 let pos = e.actors.get(id).map(|x| x.pos).unwrap_or_default();
-                let _ = e.sound.play_3d(&name, pos, false, 1.0);
+                e.play_bank(&name, pos);
                 noop()
             }
             _ => Ok(None),
@@ -1668,7 +1752,30 @@ fn events(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
 
 fn world(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
     match m {
-        "ignoreSave" | "clearGmaeMakerEventScripts" | "createActorFirework" | "shootArrowAuto" | "shootImpulseAuto" | "shootProjectileAuto" | "throwItemAuto" | "spawnItem" => noop(),
+        "ignoreSave" | "clearGmaeMakerEventScripts" | "createActorFirework" => noop(),
+        "shootProjectileAuto" | "shootArrowAuto" | "shootImpulseAuto" | "throwItemAuto" => {
+            // (itemid?, posX, posY, posZ, dirX, dirY, dirZ, shooterHi, shooterLo)
+            let (item, base) = if m == "shootProjectileAuto" { (a.i32(0), 1) } else { (0, 0) };
+            let projectile = if item > 0 { e.projectile_for_item(item).unwrap_or(item) } else { 12051 };
+            let origin = Vec3::new(a.f32(base), a.f32(base + 1), a.f32(base + 2));
+            let dir = Vec3::new(a.f32(base + 3), a.f32(base + 4), a.f32(base + 5));
+            let owner = e.actors.main_player;
+            match crate::game::actor::projectile::launch(&mut e.actors, &e.defs, owner, origin, dir, projectile) {
+                Some(id) => handle(lua, e, "ClientActor", Object::Actor(id)),
+                None => nil(),
+            }
+        }
+        "spawnItem" => {
+            // (x, y, z, itemid, num) or (x, y, z)
+            let pos = Vec3::new(a.f32(0), a.f32(1), a.f32(2));
+            let (item, num) = (a.i32(3), a.i32(4).max(1));
+            if item > 0 {
+                let id = e.actors.drop_item(item, num, pos, &e.defs);
+                handle(lua, e, "ClientActor", Object::Actor(id))
+            } else {
+                noop()
+            }
+        }
         "getCustomCameraConfig" => nil(),
         _ => {
             let _ = (lua, e, m, a);

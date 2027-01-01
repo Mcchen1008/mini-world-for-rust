@@ -9,7 +9,7 @@
 use mlua::{Lua, Value};
 
 use super::{event_to_value, handle_value, new_record, Registry, R};
-use super::values::{def_table_of_class, value_to_event, Args};
+use super::values::{def_table_of_class, table_num, value_to_event, Args};
 use crate::game::actor::flag;
 use crate::game::event::{body_field_of_post, class_vars, event_id, event_of_post, EventValue};
 use crate::game::game::PlayerBriefInfo;
@@ -120,6 +120,17 @@ fn world(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
         "isBlockLiquid" => boolean(e.world.is_block_liquid(x, y, z, &e.defs)),
         "isBlockSolid" => boolean(e.world.is_block_solid(x, y, z, &e.defs)),
         "isBlockNormalCube" => boolean(e.world.is_block_normal_cube(x, y, z, &e.defs)),
+        // `getBlockPowerStatus(pos)`: the circuit state of the block
+        "getBlockPowerStatus" => {
+            let (px, py, pz) = match a.table(0) {
+                Some(t) => (table_num(&t, "x") as i32, table_num(&t, "y") as i32, table_num(&t, "z") as i32),
+                None => (x, y, z),
+            };
+            let mut circuit = std::mem::take(&mut e.world.circuit);
+            let on = circuit.block_power_status(&mut e.world, &e.defs, crate::ogre::math::IVec3::new(px, py, pz));
+            e.world.circuit = circuit;
+            boolean(on)
+        }
         "isBlockOpaqueCube" => boolean(e.world.is_block_opaque_cube(x, y, z, &e.defs)),
         "canPlaceBlockAt" => boolean(e.world.can_place_block_at(x, y, z, a.i32(3), &e.defs)),
         "canBlockSeeTheSky" => boolean(e.world.can_block_see_sky(x, y, z, &e.defs)),
@@ -505,6 +516,12 @@ fn actor_mgr(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
             let pos = Vec3::new(a.f32(1), a.f32(2), a.f32(3));
             let name = e.defs.prop_str("monsterdef", def, "Name");
             let id = e.actors.spawn_monster(def, &name, pos, &e.defs);
+            if let Some(a) = e.actors.get_mut(id) {
+                a.ai.home = pos;
+            }
+            // the script's behaviour for this mob (`F<def>_SetAi`)
+            let mob = e.alloc("ClientMob", Object::Actor(id));
+            e.queue_call(&format!("F{def}_SetAi"), vec![crate::ogre::script_vm::PendingValue::Handle(mob)]);
             handle(lua, e, "ClientActor", Object::Actor(id))
         }
         "clearMobs" => {

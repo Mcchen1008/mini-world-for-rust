@@ -414,6 +414,163 @@ class Emu:
         raw = self.uc.reg_read(UC_ARM64_REG_D0)
         return struct.unpack("<d", struct.pack("<Q", raw))[0], struct.unpack("<f", struct.pack("<I", raw & 0xFFFFFFFF))[0]
 
+    def _file_io(self, name, a):
+        """stdio + POSIX file calls on the host, rooted at $EMU_FS_ROOT (default
+        /tmp/emu_fs): the engine's relative paths (`./worlds/...`, `data/...`)
+        resolve inside that directory and nothing outside it is reachable."""
+        import os
+        root = os.path.normpath(os.environ.get("EMU_FS_ROOT", "/tmp/emu_fs"))
+        if not hasattr(self, "_files"):
+            self._files = {}
+            self._next_handle = 0x7F000000
+        files = self._files
+        NOT_FOUND = 0xFFFFFFFFFFFFFFFF
+
+        def host_path(p):
+            rel = self.cstr(p) if p else ""
+            rel = rel[2:] if rel.startswith("./") else rel
+            full = os.path.normpath(os.path.join(root, rel))
+            return full if full.startswith(root + os.sep) or full == root else None
+
+        def open_file(p, flags, mode):
+            full = host_path(p)
+            if full is None:
+                return -1
+            want = flags & 3
+            py_mode = {0: "rb", 1: "r+b", 2: "r+b"}.get(want, "rb")
+            try:
+                if flags & 0o100 and not os.path.exists(full):  # O_CREAT
+                    os.makedirs(os.path.dirname(full), exist_ok=True)
+                    f = open(full, "w+b")
+                else:
+                    f = open(full, py_mode)
+                if flags & 0o1000:  # O_TRUNC
+                    f.truncate(0)
+                if flags & 0o2000:  # O_APPEND
+                    f.seek(0, 2)
+            except OSError:
+                return -1
+            self._next_handle += 1
+            files[self._next_handle] = f
+            return self._next_handle
+
+        if name == "open":
+            return open_file(a[0], a[1] & 0xFFFFFFFF, a[2]) & 0xFFFFFFFFFFFFFFFF
+        if name == "fopen":
+            h = open_file(a[0], 2 if b"+" in self.rd(a[1], 4) else 0, 0)
+            return NOT_FOUND if h < 0 else h
+        if name == "read":
+            f = files.get(a[0])
+            if f is None:
+                return NOT_FOUND
+            data = f.read(a[2])
+            self.write(a[1], data)
+            return len(data)
+        if name == "fread":
+            f = files.get(a[3])
+            if f is None:
+                return NOT_FOUND
+            data = f.read(a[1] * a[2])
+            self.write(a[0], data)
+            return a[2] if a[1] else 0
+        if name == "write":
+            f = files.get(a[0])
+            if f is None:
+                return NOT_FOUND
+            f.write(self.rd(a[1], a[2]))
+            return a[2]
+        if name == "fwrite":
+            f = files.get(a[3])
+            if f is None:
+                return NOT_FOUND
+            f.write(self.rd(a[1], a[1] * a[2]))
+            return a[2] if a[1] else 0
+        if name == "lseek":
+            f = files.get(a[0])
+            if f is None:
+                return NOT_FOUND
+            off = struct.unpack("<i", struct.pack("<I", a[1] & 0xFFFFFFFF))[0] if a[1] & 0x80000000 else a[1]
+            f.seek(off, a[2])
+            return f.tell()
+        if name in ("fseek", "fseeko"):
+            f = files.get(a[0])
+            if f is None:
+                return NOT_FOUND
+            f.seek(a[1], a[2])
+            return 0
+        if name in ("close", "fclose"):
+            f = files.pop(a[0], None)
+            if f is None:
+                return NOT_FOUND
+            f.close()
+            return 0
+        if name in ("ftell", "ftello"):
+            f = files.get(a[0])
+            return f.tell() if f else NOT_FOUND
+        if name in ("fflush", "fsync"):
+            f = files.get(a[0])
+            if f:
+                f.flush()
+            return 0
+        if name == "ftruncate":
+            f = files.get(a[0])
+            if f is None:
+                return NOT_FOUND
+            f.truncate(a[1])
+            return 0
+        if name == "ferror":
+            return 0
+        if name == "feof":
+            return 0
+        if name == "fileno":
+            return a[0] & 0x7FFFFFFF
+        if name == "setvbuf":
+            return 0
+        if name in ("stat", "lstat", "fstat"):
+            # aarch64 `struct stat`: st_mode at 16, st_size at 48, st_blocks at 64
+            if name == "fstat":
+                f = files.get(a[0])
+                if f is None:
+                    return NOT_FOUND
+                size, mode = os.fstat(f.fileno()).st_size, 0o100644
+            else:
+                full = host_path(a[0])
+                if full is None or not os.path.exists(full):
+                    return NOT_FOUND
+                st = os.stat(full)
+                size, mode = st.st_size, (0o040755 if os.path.isdir(full) else 0o100644)
+            self.write(a[1], bytes(128))
+            self.write(a[1] + 16, struct.pack("<I", mode))
+            self.write(a[1] + 48, struct.pack("<Q", size))
+            self.write(a[1] + 56, struct.pack("<I", 4096))
+            self.write(a[1] + 64, struct.pack("<Q", (size + 511) // 512))
+            return 0
+        if name == "access":
+            full = host_path(a[0])
+            return 0 if full and os.path.exists(full) else NOT_FOUND
+        if name == "mkdir":
+            full = host_path(a[0])
+            try:
+                os.makedirs(full, exist_ok=True)
+                return 0
+            except OSError:
+                return NOT_FOUND
+        if name in ("remove", "unlink"):
+            full = host_path(a[0])
+            try:
+                os.remove(full)
+                return 0
+            except OSError:
+                return NOT_FOUND
+        if name == "rename":
+            src, dst = host_path(a[0]), host_path(a[1])
+            try:
+                os.replace(src, dst)
+                return 0
+            except OSError:
+                return NOT_FOUND
+        return NOT_FOUND
+
     def _do_import(self, name):
         uc = self.uc
         a = [uc.reg_read(UC_ARM64_REG_X0 + i) for i in range(8)]
@@ -452,6 +609,10 @@ class Emu:
         elif name == "memset" or name == "__memset_chk":
             self.write(a[0], bytes([a[1] & 0xFF]) * a[2])
             self._ret(a[0])
+        elif name == "memchr":
+            buf = self.rd(a[0], a[2])
+            idx = buf.find(bytes([a[1] & 0xFF]))
+            self._ret(0 if idx < 0 else a[0] + idx)
         elif name == "memcmp":
             x, y = self.rd(a[0], a[2]), self.rd(a[1], a[2])
             self._ret(0 if x == y else (1 if x > y else 0xFFFFFFFFFFFFFFFF))
@@ -491,8 +652,37 @@ class Emu:
             self._ret(0, math.tan(d), math.tan(s))
         elif name in ("atan2", "atan2f"):
             self._ret(0, math.atan2(d, self._f(1)[0]), math.atan2(s, self._f(1)[1]))
+        elif name in ("fopen", "fread", "fwrite", "fseek", "ftell", "fclose", "fflush", "fileno", "ferror", "feof", "setvbuf", "freopen",
+                      "open", "read", "write", "lseek", "close", "access", "mkdir", "remove", "rename", "unlink", "ftruncate", "fsync",
+                      "stat", "lstat", "fstat"):
+            # stdio / POSIX file access, rooted at $EMU_FS_ROOT (see _file_io)
+            self._ret(self._file_io(name, a))
         elif name == "__errno":
             self._ret(TLS + 0x100)
+        elif name in ("wctype", "iswctype", "iswspace", "iswalpha", "iswdigit", "iswupper", "iswlower", "iswprint", "iswcntrl", "towupper", "towlower"):
+            # wide-character classification: unknown class / false
+            self._ret(0)
+        elif name in ("btowc",):
+            self._ret(a[0] & 0xFF)
+        elif name in ("wctob",):
+            # not representable as a single byte (WEOF)
+            self._ret(0xFFFFFFFFFFFFFFFF)
+        elif name in ("__ctype_b_loc", "__ctype_tolower_loc", "__ctype_toupper_loc", "__ctype_n_loc"):
+            # every class test is false, case mapping is the identity
+            if not hasattr(self, "_ctype_tables"):
+                self._ctype_tables = {}
+            if name not in self._ctype_tables:
+                tbl = self.alloc(384 * 4)
+                self.write(tbl, bytes(384 * 4))
+                if name in ("__ctype_tolower_loc", "__ctype_toupper_loc"):
+                    self.write(tbl, b"".join(struct.pack("<i", i - 128) for i in range(384)))
+                slot = self.alloc(8)
+                self.write(slot, struct.pack("<Q", tbl + 128 * 4))
+                self._ctype_tables[name] = slot
+            self._ret(self._ctype_tables[name])
+        elif name in ("mbrtowc", "mbsrtowcs", "wcsrtombs", "wcrtomb", "mblen", "mbstowcs", "wcstombs"):
+            # no multibyte conversion in the emulator
+            self._ret(0xFFFFFFFFFFFFFFFF)
         elif name == "__EMUTEST__":
             self._ret(0, 1.5)
         elif name in ("__android_log_print", "__android_log_vprint"):

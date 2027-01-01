@@ -1,83 +1,15 @@
-//! Mob behaviour — replaces the original `AI*Task` classes
-//! (`AIIdleTask`, `AIWanderTask`, `AIAttackTask`, `AIFollowTask`,
-//! `AIFleeTask`, …, 70+ C++ classes registered with `AIStyle`).
-//!
-//! Every actor runs one task at a time; the task is re-evaluated every
-//! `TickPeriod` ticks of the `monsterdef` row using the row's `Nature`,
-//! `ActiveAtk`, `ViewDistance`, `AttackDistance`, `Speed` columns. Tasks are
-//! selected by name so scripts can force one (`setAiTask`), which is how the
-//! original exposed `ClientActor::setAIStyle`.
+//! Mob data: the `ClientMob` state the scripts set, the `monsterdef`
+//! parameters the behaviour works with, and spawn position search. The
+//! behaviour itself is the task list executor in [`super::tasks`].
 
-use super::ActorMgr;
 use crate::game::def::DefManager;
 use crate::game::world::{physics, World};
 use crate::ogre::math::Vec3;
-use crate::util::rng::RandomGenerator;
-
-#[derive(Clone, Debug, PartialEq)]
-pub enum AiTask {
-    Idle,
-    Wander,
-    Chase(u32),
-    Attack(u32),
-    Flee(u32),
-    Follow(u32),
-    GoHome,
-}
-
-impl AiTask {
-    pub fn name(&self) -> &'static str {
-        match self {
-            AiTask::Idle => "idle",
-            AiTask::Wander => "wander",
-            AiTask::Chase(_) => "chase",
-            AiTask::Attack(_) => "attack",
-            AiTask::Flee(_) => "flee",
-            AiTask::Follow(_) => "follow",
-            AiTask::GoHome => "gohome",
-        }
-    }
-    pub fn from_name(name: &str) -> Option<AiTask> {
-        Some(match name.trim().to_ascii_lowercase().as_str() {
-            "idle" => AiTask::Idle,
-            "wander" => AiTask::Wander,
-            "gohome" | "home" => AiTask::GoHome,
-            _ => return None,
-        })
-    }
-    pub fn target(&self) -> Option<u32> {
-        match self {
-            AiTask::Chase(t) | AiTask::Attack(t) | AiTask::Flee(t) | AiTask::Follow(t) => Some(*t),
-            _ => None,
-        }
-    }
-}
-
-/// Per-actor AI state.
-#[derive(Clone, Debug)]
-pub struct AiState {
-    pub task: AiTask,
-    pub timer: i64,
-    pub home: Vec3,
-    pub dest: Option<Vec3>,
-    /// Ticks to wait before the next attack.
-    pub cooldown: i64,
-    /// Set by scripts: run this task until cleared.
-    pub forced: Option<AiTask>,
-    /// Whether AI processing is enabled for the actor.
-    pub enabled: bool,
-    /// Script-issued AI tasks (`addAiTask*`) in issue order; the behaviour
-    /// of each task is not simulated, the record keeps the state readable.
-    pub tasks: Vec<String>,
-    /// Mob state the scripts set through `ClientMob`.
-    pub mob: MobState,
-}
 
 /// `ClientMob` state set from Lua.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct MobState {
     pub tamed: bool,
-    pub tamed_owner: i64,
     pub adult: bool,
     pub angry: bool,
     pub sheared: bool,
@@ -108,23 +40,42 @@ pub struct MobState {
     pub team: i32,
 }
 
+/// Per-actor AI state.
+#[derive(Clone, Debug)]
+pub struct AiState {
+    /// The script-registered task list (`addAiTask*`), by priority.
+    pub tasks: Vec<super::tasks::TaskEntry>,
+    pub home: Vec3,
+    /// Actor the mob is fighting.
+    pub target: Option<u32>,
+    /// Actor that hurt the mob last (for `TargetHurtee`).
+    pub hurt_by: Option<u32>,
+    pub hurt_ticks: i64,
+    pub panic_ticks: i64,
+    /// Ticks of "in love" (breeding).
+    pub love_ticks: i64,
+    /// `uin` of the taming player (0 = wild).
+    pub owner: i64,
+    pub can_swim: bool,
+    /// `tryMoveToXYZ`: walk there at this speed multiplier.
+    pub goto: Option<(Vec3, f32)>,
+    /// Set by scripts through `setAiTask`.
+    pub forced: Option<String>,
+    /// Whether AI processing is enabled for the actor.
+    pub enabled: bool,
+    /// Row parameters of the mob (`monsterdef`).
+    pub profile: AiProfile,
+    /// Mob state the scripts set through `ClientMob`.
+    pub mob: MobState,
+}
+
 impl Default for AiState {
     fn default() -> Self {
-        AiState { task: AiTask::Idle, timer: 20, home: Vec3::splat(0.0), dest: None, cooldown: 0, forced: None, enabled: true, tasks: Vec::new(), mob: MobState::default() }
+        AiState { tasks: Vec::new(), home: Vec3::splat(0.0), target: None, hurt_by: None, hurt_ticks: 0, panic_ticks: 0, love_ticks: 0, owner: 0, can_swim: false, goto: None, forced: None, enabled: true, profile: AiProfile::default(), mob: MobState::default() }
     }
 }
 
-impl AiState {
-    pub fn set_task(&mut self, task: AiTask) {
-        if self.task != task {
-            self.task = task;
-            self.timer = 0;
-            self.dest = None;
-        }
-    }
-}
-
-/// `monsterdef` AI parameters.
+/// `monsterdef` parameters the behaviour works with.
 #[derive(Clone, Debug)]
 pub struct AiProfile {
     pub hostile: bool,
@@ -135,17 +86,63 @@ pub struct AiProfile {
     pub tick_period: i64,
     pub active_atk: i32,
     pub tameable: bool,
+    pub breedable: bool,
+    pub rideable: bool,
     pub nature: i32,
     pub team: i32,
+    /// `Type`: 0 monster, 1 animal, 2 rare animal, 3 water, 4 vehicle, 5 villager, 6 boss, 7 npc, 8 flying, 9 ball, 10 new villager.
+    pub mob_type: i32,
+    /// Entity model directory (`Model` column).
+    pub model: String,
+    pub name: String,
+    pub height: f32,
+    pub width: f32,
+    pub max_hp: i32,
+    pub armor_melee: i32,
+    pub armor_range: i32,
+    /// 0 melee, 1 ranged, 2 explosive.
+    pub attack_type: i32,
+    pub attack_ticks: i64,
+    pub spawn_max_light: i32,
+    pub spawn_sun_light: bool,
+    pub spawn_min_height: i32,
+    pub spawn_max_height: i32,
+    pub pack_num: i32,
+    pub drop_group: [i32; 2],
+    pub drop_group_odds: [i32; 2],
+    /// (item, odds in 1/10000, count)
+    pub drop_items: Vec<(i32, i32, i32)>,
+    pub drop_exp: i32,
+    pub baby_id: i32,
+    pub grow_time: i32,
+    pub hurt_sound: String,
+    pub death_sound: String,
+    pub say_sound: String,
+    pub step_sound: String,
+    pub attack_sound: String,
+}
+
+impl Default for AiProfile {
+    fn default() -> Self {
+        AiProfile { hostile: false, view_distance: 1600.0, attack_distance: 160.0, attack: 1, speed: 200.0, tick_period: 20, active_atk: 0, tameable: false, breedable: false, rideable: false, nature: 0, team: 0, mob_type: 0, model: String::new(), name: String::new(), height: 180.0, width: 60.0, max_hp: 100, armor_melee: 0, armor_range: 0, attack_type: 0, attack_ticks: 20, spawn_max_light: 15, spawn_sun_light: false, spawn_min_height: 1, spawn_max_height: 250, pack_num: 1, drop_group: [0; 2], drop_group_odds: [0; 2], drop_items: Vec::new(), drop_exp: 0, baby_id: 0, grow_time: 0, hurt_sound: String::new(), death_sound: String::new(), say_sound: String::new(), step_sound: String::new(), attack_sound: String::new() }
+    }
 }
 
 impl AiProfile {
     pub fn of(defs: &DefManager, def_id: i32) -> AiProfile {
         let num = |c: &str| defs.prop_i32("monsterdef", def_id, c);
+        let txt = |c: &str| defs.prop_str("monsterdef", def_id, c);
         let nature = num("Nature");
         let active = num("ActiveAtk");
+        let mut drop_items = Vec::new();
+        for i in 1..=3 {
+            let (id, odds, n) = (num(&format!("DropItem{i}")), num(&format!("DropItemOdds{i}")), num(&format!("DropItemNum{i}")));
+            if id > 0 {
+                drop_items.push((id, odds, n.max(1)));
+            }
+        }
         AiProfile {
-            hostile: nature == 2 || nature == 3 || active > 0,
+            hostile: matches!(nature, 2 | 3 | 4 | 5) || (active > 0 && nature != 1),
             view_distance: (num("ViewDistance").max(1) * 100) as f32,
             attack_distance: (num("AttackDistance").max(1) * 100) as f32,
             attack: num("Attack").max(1),
@@ -153,178 +150,67 @@ impl AiProfile {
             tick_period: num("TickPeriod").max(5) as i64,
             active_atk: active,
             tameable: num("CanTame") == 1,
+            // animals breed through the scripts' `MobAddBreedingItem`; a baby
+            // form is what makes a mob breedable in practice
+            breedable: num("CanBreed") == 1 || num("BabyID") > 0,
+            rideable: num("CanRide") == 1,
             nature,
             team: num("TeamID"),
+            mob_type: num("Type"),
+            model: txt("Model"),
+            name: txt("Name"),
+            height: num("Height").max(1) as f32,
+            width: num("Width").max(1) as f32,
+            max_hp: num("Life").max(1),
+            armor_melee: num("ArmorPunch"),
+            armor_range: num("ArmorRange"),
+            attack_type: num("AttackType"),
+            attack_ticks: num("AttackAnimTicks").max(10) as i64,
+            spawn_max_light: num("SpawnMaxLight"),
+            spawn_sun_light: num("SpawnSunLight") == 1,
+            spawn_min_height: num("SpawnMinHeight").max(1),
+            spawn_max_height: num("SpawnMaxHeight").min(250),
+            pack_num: num("PackNum").max(1),
+            drop_group: [num("DropGroup1"), num("DropGroup2")],
+            drop_group_odds: [num("DropGroupOdds1"), num("DropGroupOdds2")],
+            drop_items,
+            drop_exp: num("DropExp"),
+            baby_id: num("BabyID"),
+            grow_time: num("GrowTime"),
+            hurt_sound: txt("HurtSound"),
+            death_sound: txt("DeathSound"),
+            say_sound: txt("SaySound"),
+            step_sound: txt("StepSound"),
+            attack_sound: txt("AttackSound"),
         }
     }
 }
 
-fn pick_task(mgr: &ActorMgr, actor: &super::Actor, p: &AiProfile, rng: &mut RandomGenerator) -> AiTask {
-    let enemy = mgr.nearest(actor.eye_pos(), 0, p.view_distance, Some(actor.id)).filter(|other| {
-        other.is_player() && other.is_alive() && (p.team == 0 || other.attrib.team != p.team)
-    });
-    if let Some(e) = enemy {
-        if actor.attrib.hp * 4 < actor.attrib.max_hp && !p.hostile {
-            return AiTask::Flee(e.id);
-        }
-        if actor.distance_to(e) <= p.attack_distance {
-            return AiTask::Attack(e.id);
-        }
-        if actor.attrib.hp * 4 < actor.attrib.max_hp && p.hostile && p.active_atk == 0 {
-            return AiTask::Flee(e.id);
-        }
-        return AiTask::Chase(e.id);
-    }
-    match rng.below(10) {
-        0..=3 => AiTask::Idle,
-        4..=8 => AiTask::Wander,
-        _ => AiTask::GoHome,
-    }
-}
-
-/// Run AI for one actor for `ticks` world ticks.
-pub fn tick(mgr: &mut ActorMgr, world: &mut World, defs: &DefManager, rng: &mut RandomGenerator, id: u32, ticks: i64) {
-    let (is_player, def_id, pos, home, mut state) = match mgr.get(id) {
-        Some(a) => (a.is_player(), a.def_id, a.pos, a.ai.home, a.ai.clone()),
-        None => return,
-    };
-    if is_player || !state.enabled {
-        return;
-    }
-    let p = AiProfile::of(defs, def_id);
-    state.timer -= ticks;
-    if state.timer <= 0 {
-        state.timer = p.tick_period;
-        let task = match state.forced.clone() {
-            Some(t) => t,
-            None => {
-                let actor = mgr.get(id).unwrap();
-                pick_task(mgr, actor, &p, rng)
-            }
-        };
-        if task != state.task {
-            state.set_task(task.clone());
-            if let Some(a) = mgr.get_mut(id) {
-                let anim = match &task {
-                    AiTask::Idle => "stand",
-                    AiTask::Attack(_) => "attack",
-                    AiTask::Chase(_) | AiTask::Follow(_) => "run",
-                    AiTask::Flee(_) => "run",
-                    _ => "walk",
-                };
-                a.play_anim(anim);
-            }
-        }
-    }
-    let mut step = Vec3::splat(0.0);
-    let mut moved = false;
-    let mut attack = None;
-    let speed = p.speed.min(600.0);
-    match state.task {
-        AiTask::Idle => {}
-        AiTask::Wander => {
-            if state.dest.is_none() {
-                let (dx, dz) = (rng.range_f32(-8.0, 8.0), rng.range_f32(-8.0, 8.0));
-                state.dest = Some(Vec3::new(home.x + dx * 100.0, pos.y, home.z + dz * 100.0));
-            }
-            moved = step_towards(&mut state, pos, speed * 0.6, &mut step);
-        }
-        AiTask::GoHome => {
-            if pos.distance(home) < 150.0 {
-                state.dest = None;
-                state.set_task(AiTask::Idle);
-            } else {
-                state.dest = Some(home);
-                moved = step_towards(&mut state, pos, speed * 0.8, &mut step);
-            }
-        }
-        AiTask::Chase(t) | AiTask::Follow(t) => {
-            if let Some(other) = mgr.get(t).filter(|o| o.is_alive()) {
-                let d = pos.distance(other.pos);
-                if matches!(state.task, AiTask::Chase(_)) && d <= p.attack_distance {
-                    state.set_task(AiTask::Attack(t));
-                } else {
-                    let stop = if matches!(state.task, AiTask::Follow(_)) { 250.0 } else { p.attack_distance * 0.7 };
-                    if d > stop {
-                        state.dest = Some(other.pos);
-                        moved = step_towards(&mut state, pos, speed, &mut step);
-                    } else {
-                        state.dest = None;
-                    }
-                }
-            } else {
-                state.set_task(AiTask::Idle);
-            }
-        }
-        AiTask::Attack(t) => {
-            if state.cooldown > 0 {
-                state.cooldown -= ticks;
-            }
-            match mgr.get(t).filter(|o| o.is_alive()) {
-                Some(other) if pos.distance(other.pos) <= p.attack_distance * 1.1 => {
-                    if state.cooldown <= 0 {
-                        attack = Some((t, p.attack));
-                        state.cooldown = 20;
-                    }
-                }
-                Some(_) => state.set_task(AiTask::Chase(t)),
-                None => state.set_task(AiTask::Idle),
-            }
-        }
-        AiTask::Flee(t) => {
-            if let Some(other) = mgr.get(t).filter(|o| o.is_alive()) {
-                let away = Vec3::new(pos.x - other.pos.x, 0.0, pos.z - other.pos.z).normalize();
-                let dest = pos + away * 600.0;
-                state.dest = Some(dest);
-                moved = step_towards(&mut state, pos, speed, &mut step);
-            } else {
-                state.set_task(AiTask::Idle);
-            }
-        }
-    }
-    if let Some(a) = mgr.get_mut(id) {
-        a.ai = state;
-        if moved {
-            let d = a.ai.dest.unwrap() - a.pos;
-            if d.length_sq() > 1.0 {
-                a.yaw = d.y.atan2(d.x).to_degrees();
-            }
-            a.move_in_world(world, defs, step);
-        }
-    }
-    if let Some((target, dmg)) = attack {
-        if let Some(victim) = mgr.get_mut(target) {
-            if !victim.attrib.invulnerable {
-                victim.attrib.add_hp(-dmg);
-            }
-        }
-    }
-}
-
-fn step_towards(state: &mut AiState, pos: Vec3, speed: f32, step: &mut Vec3) -> bool {
-    let Some(dest) = state.dest else { return false };
-    let d = Vec3::new(dest.x - pos.x, 0.0, dest.z - pos.z);
-    let len = d.length();
-    if len < 40.0 {
-        state.dest = None;
-        return false;
-    }
-    *step = d * (speed.min(len) / len);
-    step.y = -300.0;
-    true
-}
-
-/// Where a mob of `def_id` may spawn: on the surface within
-/// `SpawnMinHeight..SpawnMaxHeight` and not in the player's view distance.
-pub fn spawn_position(world: &mut World, defs: &DefManager, cx: i32, cz: i32, def_id: i32) -> Option<crate::ogre::math::IVec3> {
-    let min_h = defs.prop_i32("monsterdef", def_id, "SpawnMinHeight").max(1);
-    let max_h = defs.prop_i32("monsterdef", def_id, "SpawnMaxHeight").min(250);
+/// Where a mob of `def_id` may spawn in chunk `(cx, cz)`: on the surface
+/// within `SpawnMinHeight..SpawnMaxHeight` and on a block the mob type
+/// suits (land: not liquid; water: liquid; flying: anywhere above ground).
+pub fn spawn_position(world: &mut World, defs: &DefManager, cx: i32, cz: i32, p: &AiProfile) -> Option<crate::ogre::math::IVec3> {
     for dx in 0..16 {
         for dz in 0..16 {
             let (x, z) = (cx * 16 + dx, cz * 16 + dz);
             let y = world.surface_y(x, z, defs);
-            if y >= min_h && y <= max_h && !physics::is_liquid(world.get_block_id(x, y, z, defs), defs) {
-                return Some(crate::ogre::math::IVec3::new(x, y + 1, z));
+            if y < p.spawn_min_height || y > p.spawn_max_height {
+                continue;
+            }
+            let ground = world.get_block_id(x, y - 1, z, defs);
+            let liquid = physics::is_liquid(ground, defs);
+            match p.mob_type {
+                3 => {
+                    if liquid {
+                        return Some(crate::ogre::math::IVec3::new(x, y, z));
+                    }
+                }
+                8 => return Some(crate::ogre::math::IVec3::new(x, (y + 6).min(250), z)),
+                _ => {
+                    if !liquid {
+                        return Some(crate::ogre::math::IVec3::new(x, y, z));
+                    }
+                }
             }
         }
     }
@@ -336,21 +222,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn task_names_and_targets() {
-        assert_eq!(AiTask::from_name("Wander"), Some(AiTask::Wander));
-        assert_eq!(AiTask::from_name("nope"), None);
-        assert_eq!(AiTask::Chase(7).name(), "chase");
-        assert_eq!(AiTask::Follow(3).target(), Some(3));
-        assert_eq!(AiTask::Idle.target(), None);
-        let mut s = AiState::default();
-        s.set_task(AiTask::Wander);
-        assert_eq!(s.timer, 0);
-        s.timer = 9;
-        s.set_task(AiTask::Wander);
-        assert_eq!(s.timer, 9, "same task keeps the timer");
-    }
-
-    #[test]
     fn profile_from_defs() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets");
         let mut fs = crate::ogre::filesystem::FileSystem::new(root, std::env::temp_dir().join("mw-ai-data"));
@@ -359,22 +230,21 @@ mod tests {
         if d.num("monsterdef") == 0 {
             return;
         }
-        // 3001 is the blacksmith NPC of the first rows: player-like, not hostile
-        let npc = AiProfile::of(&d, 3001);
-        assert_eq!(npc.nature, 0);
-        assert!(!npc.hostile);
-        assert!(npc.view_distance > 0.0);
-        // find a savage monster and check it is hostile
-        let mut found = false;
-        for id in d.table("monsterdef").unwrap().ids() {
-            let p = AiProfile::of(&d, id);
-            if p.nature == 2 {
-                assert!(p.hostile);
-                found = true;
-                break;
-            }
-        }
-        assert!(found, "no Nature=2 monster in the table");
-        assert!(npc.tick_period >= 5);
+        // 3101 is the 野人 (savage): a hostile monster with a model folder
+        let savage = AiProfile::of(&d, 3101);
+        assert!(savage.hostile, "nature {}", savage.nature);
+        assert_eq!(savage.model, "100026");
+        assert_eq!(savage.mob_type, 0);
+        assert_eq!(savage.max_hp, 100);
+        assert_eq!(savage.hurt_sound, "ent.3101.hit");
+        assert!(savage.view_distance > 0.0);
+        assert!(!savage.drop_items.is_empty(), "the savage drops something");
+        // 3400 is the chicken: a breedable animal with a baby id
+        let chicken = AiProfile::of(&d, 3400);
+        assert!(!chicken.hostile);
+        assert_eq!(chicken.mob_type, 1);
+        assert_eq!(chicken.baby_id, 3813);
+        assert!(chicken.speed > 0.0);
+        assert!(chicken.breedable);
     }
 }

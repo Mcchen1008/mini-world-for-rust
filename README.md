@@ -264,8 +264,11 @@ UI 图集精灵按"主题目录 → 公共皮肤 `texture0`"回退解析（见�
 * **解码**：`OggVorbisDecoder`（lewton，纯 Rust）——资源里 1159 个音效/音乐全部是 `.ogg`，没有它整个游戏无声。
 * **挂接**：登录/大厅/世界 BGM（`ClientMgr:playMusic`）、UI 按钮点击音（原版由原生 UI 框架触发，这里在按钮命中时播放
   `sounds/ui/button/button_click.ogg`）、创造模式挖掘音（按方块材质族 `sounds/blocks/<grass|stone|wood|sand|snow|gravel|cloth>N.ogg`）。
-* **输出**：`AudioBackend` trait 可插拔——桌面模式把混音结果写入 `data/miniworld-audio.wav`（便于无音频设备的环境验证），
-  真实设备后端（ALSA/PulseAudio）尚未接入。
+* **输出**：`AudioBackend` trait 可插拔。真实设备后端已接入：`MINIWORLD_AUDIO=alsa[:设备]` 走 `libasound.so.2`（运行时 dlopen，
+  不链接），`MINIWORLD_AUDIO=pulse[:sink]` 走 `libpulse-simple.so.0`；两者都由独立写线程持有设备，混音线程只往环形缓冲投递，
+  声卡卡住不会拖慢游戏。设备打不开时回退到把混音结果写入 `data/miniworld-audio.wav`（无 `MINIWORLD_AUDIO` 时的默认行为，
+  便于无音频设备的环境验证），`MINIWORLD_AUDIO=null` 静音。ALSA 后端对 `type null` 设备实测可播放（见
+  `sound::alsa::device_tests`）。
 * 混音器按帧泵送（`SoundSystem::pump`），音乐/SFX 双总线、3D 距离衰减、声道重采样齐备。
 
 ### 性能（相对上一提交的基准）
@@ -285,14 +288,26 @@ UI 图集精灵按"主题目录 → 公共皮肤 `texture0`"回退解析（见�
 `draw_image_tinted` 逐像素着色（去掉每次调用整图 clone）、三角形光栅化行内增量（去掉逐像素边函数重算）、
 世界采集按整行跳过空气。
 
-### 存档
+### 存档（与原版字节级互通）
 
-* 目录结构与原版一致：`worlds/w<owid>/m0/x{cx}z{cz}.r`；进入世界时加载已有区域文件，游戏中每
-  600 tick 与退出时自动保存脏块。
-* `.r` 载荷目前用本移植的 `MWR1` 容器（头 + zlib 压缩的 id/data 数组）。原版客户端的区域数据带
-  其二进制内的密钥（样本看起来是混淆/加密的），没有密钥无法逐字节互通——拿到原版密钥后只需替换
-  `Chunk::encode/decode`。
-* `wdesc.fb` / `wglobal.fb` 是 FlatBuffers（原版样本可解析出版本串与种子串），写方向尚未实现。
+区域文件、记录、FlatBuffers 表与 LZMA 流都按原版二进制（`ChunkRegionFile` / `Chunk::saveDBBuffer` /
+`Chunk::loadFromBuffer` / `Ogre::CompressTool`）逆向后重写（`game::world::savefmt`、`fb`、`lzma`）：
+
+* **布局**：`<可写根>/w<owid>/m<map>/x{rx}z{rz}.r`，一张区域文件装 32×32 个区块（`rx = floor(cx / 32)`）。文件头是两张
+  4096 字节的表（条目、时间戳，下标 `x + z·32`），条目 = `扇区数<<24 | 0x800000 | (扇区 ^ key[i % 16]) & 0x7FFFFF`，
+  `key` 是 `ChunkIOMgr::getEncryptMd5(createtime)`（世界创建时间 → drand48 → MD5）；创建时间为 0/1 的世界不加扰。
+* **记录**：`[u32 压缩长度][u32 类型<<28 | 原长][5 字节 LZMA 属性 + 流]`，补齐到 4096 字节扇区；载荷是 FlatBuffers 1.6.0 的
+  `FBSave::ChunkSave`（16×16 生物群系、16 个 `SectionSave`：u16 方块 id / u8 数据各 4096）。
+* **验证**（仿真环境运行原版 `libAppPlayJNI.so`）：对 4 组区块，原版 `Chunk::saveDBBuffer` 的输出与端口 `build_flatbuffer`
+  逐字节相同；`tools/re/verify_record.py` 用原版解压器读端口写出的记录，`tools/re/verify_region.py` 用原版
+  `ChunkRegionFile::openFileWithPath` + `loadChunk` 打开端口写出的区域文件、按密钥解出条目、读回记录并解压，结果与端口
+  的载荷一致，缺失的区块正确报告为空。
+* **创建时间**：区域密钥的种子。原版世界从 `data/w<owid>/wdesc.fb`（`FBSave::WorldDesc` 第 13 个字段）读取；端口自己建的
+  世界在首次进入时把当前时间写入 `w<owid>/port.desc`，之后保持不变。
+* 进入世界时加载出生点周围已保存的区块（优先原版区域文件，兼容本移植早期的 `worlds/w<owid>/m0/x{cx}z{cz}.r` 单区块
+  MWR1 文件），游戏中每 600 tick 与退出时把脏区块写回其区域文件（同文件的其他区块保留）。
+* 未做：`wglobal.fb`（背包、时间、规则等世界全局数据）与 `wdesc.fb` 的写入、区块里的容器 / 定时器 / 生物向量
+  （`SectionActor`、`ChunkContainer`、`BlockSchedule`）——这些子系统在端口里另有存储，尚未映射到原版表。
 
 ### 自检修复（2026-12-28，复查整套流程后）
 
@@ -378,7 +393,7 @@ UI 图集精灵按"主题目录 → 公共皮肤 `texture0`"回退解析（见�
   * `<ModelView>` 预览控件的方法（`setActorPosition`、`setCameraLookAt`、`setCameraWidthFov`、`setRotateAngle`、
     `attachUIModelView`、`playActorAnim`、`addBackgroundEffect`…）：参数保存在 frame 上（`UiFrame::model`），
     预览由 `Engine::draw_model_views` 用角色模型渲染（见"渲染补全"）。
-  * `ClientMob` 的 100 多个 `addAiTask*` / `addAI*`：记录在 `ai::AiState::tasks` 上（可读回），**任务行为本身没有模拟**；
+  * `ClientMob` 的 100 多个 `addAiTask*` / `addAI*`：登记在 `ai::AiState::tasks` 上（可读回），由引擎的任务执行器按优先级运行（见"生物 / AI / 战斗"）；
     驯服、年龄、颜色、项圈、奶量、氧气、着火时间、免火、可骑乘等状态在 `ai::MobState`；`ActorHorse` / `ActorGiant` /
     `ActorHalfGiant` / `ActorBall` / `ActorBoat` / `ActorRocket` / `ActorTrainCar` / `ActorRiverLantern` 的成员。
   * `ModEditorManager` 的 `getXxxDefById` / `getXxxKey` 直接查已加载的 `csvdef` 表；编辑器的 `add*` / `copy*` /
@@ -559,6 +574,65 @@ UI 图集精灵按"主题目录 → 公共皮肤 `texture0`"回退解析（见�
   `oracle_chunknoise.py`（高度场）、`oracle_surface.py`（表面层）；需要 unicorn、capstone、pyelftools
   （可用环境变量 `MW_PY` 指向它们的目录）。
 
+### 生物 / AI / 战斗（2027-01-01）
+
+此前 `spawn_monster` / `MonsterDef` 只有数据和入口，世界是空场，`ACTORFLAG_AI_*` 没有驱动方。这次补上引擎侧的玩法：
+
+* **自然生成**：按 `monsterbiomedef.csv`（行 = 生物 id，列 = 群系，值 = 权重）在玩家周围 2–3 个区块里选点，
+  再按表列条件过滤（`SpawnMaxLight` / `SpawnSunLight` / `SpawnMinHeight` / `MaxHeight`：怕光的生物白天要地下，
+  喜光的要白天），按 `PackNum` 成群生成；上限 36 只，离玩家 96 格以外的消失。真窗口里实测到
+  `spawned 2 x 3507 (福球)`、`spawned 4 x 3407 (狼)`。
+* **AI**：`mobs.lua` 的 `F<def>_SetAi` 登记 `actor:addAiTask<Name>(priority, …)`，引擎把任务按优先级排队，
+  每刻选能运行的一个执行：闲逛 / 随机看 / 注视最近者 / 恐惧逃跑 / 跟随主人 / 跟随父母 / 讨食 / 游泳 / 躲太阳 /
+  配偶 / 下蛋 / 吃草 / 近战攻击（按 `AttackAnimTicks` 与 `AttackDistance`）/ 远程攻击 / 自爆 / 坐下。
+  `TargetNearest` 一类选目标任务是即时的，不占用运行中的任务。
+* **战斗与掉落**：伤害经 `ArmorPunch` / `ArmorRange` 减免，带击退与仇恨（`hurt_by`）；死亡按 `DropGroup1/2` 的概率和
+  `DropItem1–3` 的数量掉落，`DropExp` 给经验；动物受伤会恐慌。
+* **驯服 / 繁殖 / 骑乘**：`mobTamed` 记录主人（`getTamedOwner`），`isBreedItem` / `onFeed` / `setInLove` 之后
+  `getNearbyMate` 配对、`LayEggs` / 产崽走 `BabyID` 与 `GrowTime`；可骑乘的生物用 E 键骑上、R 键下来，玩家位置跟随坐骑。
+* **弹射物**：弓 / 枪 / 炸弹按 `gundef.BulletID → projectiledef`（初速、重力、衰减、触发条件、破裂）飞行，命中生物或方块后
+  结算伤害或爆炸（`combat::explode`，会炸坏方块并伤害范围内的生物）。
+* **渲染**：生物按表列宽高与模型渲染，动作 id 100100（待机）/ 100101（走）/ 100102（跑）/ 100103（跳）/ 100105（攻击）/
+  100107（受伤）/ 106（死亡）/ 111（坐下）随状态切换。
+* **验证**：`cargo test --lib actor`（4 个行为测试：闲逛移动、追击攻击、掉落、繁殖）；完整套件 214 项全部通过；真窗口流程
+  里生物自然生成并执行 AI，`F3101_SetAi` 一类脚本错误为 0。
+
+### 电路方块（2027-01-01，逆向 `BlockMaterial` 的电能接口）
+
+原版的电路全部走 `BlockMaterial` 的虚接口：`canProvidePower`、`outputWeakEnergy(world, pos, dir)`（方块给某个方向的电能）、
+`outputStrongEnergy`、`onNotify`（邻居变了）、`blockTick`（计划刻到期，`BlockTickMgr`）、`onTrigger`（玩家点击）；世界层用
+`World::getIndirectPowerLevelTo`（**普通立方体不导电**——"普通"= 不透明且自身不是电源，所以电能块虽然是立方体也能供电）、
+`isBlockIndirectlyGettingPowered`、`getStrongestIndirectPower`（六个邻居给入的最大值，封顶 15）查询。方向顺序是原版的
+`g_DirectionCoord`（-x, +x, -z, +z, -y, +y），方块 data 的位布局与原版一致（每块 4 位）。
+
+* **`src/game/world/circuit.rs`**：`set_block_all` / `set_block_data` 把改动位置和邻居写进脏位置缓冲，每刻分轮刷新
+  （一轮里每个方块只处理一次，一轮内的改动起下一轮；每刻预算 4096 次，其余留到下一刻）；计划刻队列按 (位置, 类型) 去重。
+  电路引擎修改方块时借用了世界，所以钩子不直接进电路状态，而是经缓冲转交。
+* **已实现的方块**（按 `blockdef.csv` 的 `Type`）：
+  * 电源：电能块 415 / 1104（恒 15）、开关 724（点击翻转，data 第 3 位）、按钮 715 / 716（按下 20 / 30 刻后弹起，
+    触摸按钮有生物压住时不弹起）、压力板 711–713（有生物站上时通电，每 4 / 20 刻轮询）、电能产生器 701（朝附着方向以外供电）。
+  * 电线 706 / 1009：`data` 就是电平 0–15，从电源取 15、每格 -1，支持上下斜坡连接；按原版的"方向表"只给连接方向供电
+    （直线只供电给两端、孤立的电线给四个水平方向……）——这张表是把原版 `BlockHardwire::outputWeakEnergy` 里的辅助函数
+    放进模拟器执行、对 64 种连接 × 6 个方向逐个导出的（`tools/re/circuit_oracle.py` → `tools/re/wire_dir_connected.txt`），
+    测试逐项比对。
+  * 电能增幅器 702 / 703（输入侧通电后延迟 (档位 + 1) × 2 刻切换到 703，向前输出 15；点击换档）、电能比较器 704 / 705
+    （输入侧的电平 ≥ 两侧通电的中继器时把输入电平从前方输出；点击切到随机模式：在三路输入里随机取一）。
+  * 电能信号灯 707 / 708（通电变成 708，断电 4 刻后变回 707）、门 812 / 814、活板门、窗（通电开、断电关，门的两半同步）。
+  * 炸药包 834 / 835 与炸弹方块 1014–1017：通电或放下即点燃（消失并响起引信声），80 刻后 `combat::explode`（半径 4）。
+  * 推拉机械臂 718 / 机械臂 719 / 范围机械臂 1023 / 1024：通电时把前方最多 13 格可推动的方块推一格并伸出臂头 840
+    （带容器的方块、臂头、已伸出的机械臂推不动；范围机械臂按电平决定伸出的格数），断电缩回，718 会把前方的方块拉回来。
+  * 弹簧 842 / 844（通电时把站在上面的生物弹起）、发射装置 717 / 投掷器 720（通电或点击时把容器里的第一件物品沿朝向射出，
+    箭类走弹射物）、感应块 1032（3 格内有生物时朝向输出端供电 10 刻）。
+* **接入**：`Engine::tick` 每刻把生物所在的格子交给电路（压力板 / 感应块 / 弹簧），处理电路事件（`misc.click` / `misc.fuse` /
+  `misc.explode` 音效、发射、爆炸、弹簧）；点击方块先走 `World::trigger_block`（开关、按钮、门、比较器、增幅器、发射装置、炸药），
+  没有交互才打开容器或挖掘。Lua 新增 `World:getBlockPowerStatus(pos)`。
+* **验证**：11 个单元测试（电源 → 电线 → 信号灯、开关 / 按钮翻转、压力板跟随生物、粘性机械臂推拉、炸药包引信、增幅器与比较器、
+  门、方向表与模拟器导出的 64 × 6 真值表逐项一致、没有电路方块的世界零改动）；Xvfb 真窗口流程用 `tools/circuit_exercise.lua`
+  在玩家旁搭好电路，`circuit_check.lua` 读回：电线电平 15 / 14、信号灯 708；`circuit_toggle.lua` 翻转开关后机械臂
+  data 1 → 9、前方出现臂头 840，再翻转复位；紧贴电能块的炸药包 4 秒后 `[Circuit] explosion at …` 并炸出一个坑。
+* **没有的**：机械臂的移动动画（原版用 `WorldContainerHydarm` 容器逐刻推动，这里瞬间到位）、红外 / 光照 / 高度 / 速度感应器
+  （1168–1171）、电阻（`eresist`）与运算器（`arithmatic`）、发射装置的容器界面、引信燃烧期间显示炸弹角色。
+
 ### 贴图渲染阶段修掉的问题（2026-12-28）
 
 * **地表装饰密度**：`Decoration` 的注释写明"每区块尝试次数 = 列值 / 100"，但代码直接把列值当尝试次数，
@@ -608,8 +682,8 @@ UI 图集精灵按"主题目录 → 公共皮肤 `texture0`"回退解析（见�
 **未实现或替代实现**（调用时按成员记入 `stubs:`，返回 nil，不中断脚本）：
 
 * **游戏协议**：HTTP / WebSocket / UDP 的传输层已有（见"网络传输层"），但 RakNet 的帧格式与加密、服务器地址（原版服务器早已下线）、protobuf 消息定义（`proto_*.meta` 加密）都没有，所以登录 / 房间 / 联机 / 热更新这些 `request*` 仍然只更新本地状态或走离线分支；登录与进入世界走离线路径（见上），多人/联机大厅不可用。TLS（`https://` / `wss://`）也未接入。
-* **存档字节级兼容**：目录结构和读写流程已按原版（见"存档"），但 `.r` 载荷是本移植的 `MWR1` 容器，
-  与原版客户端的加密载荷不互通（需要原版二进制里的密钥）；`wdesc.fb` 只读不写。
+* **存档字节级兼容**：区块区域文件已与原版逐字节互通（见"存档"）。未做的是 `wglobal.fb`（世界全局数据）与
+  `wdesc.fb` 的写入，以及区块内容器 / 定时器 / 生物向量的映射。
 * **原生加载阶段**：进世界的地形加载已是真实进度（见"地形加载"）；原版的资源后台加载线程（模型、贴图预载）没有重建，启动阶段仍由宿主投递 `GE_LOAD_PROGRESS(-1)`。
 * **热更新内容**：0.53.15 的基础包是热更新之前的版本，一部分界面控件、贴图（如存档列表的部分底图、`iconNNNN` 物品图标图集）、
   常量和全局函数只存在于热更新服务器下发的文件里。`assets/ui/mobile/offline_patch.lua` 为这些缺口提供离线替身
@@ -618,15 +692,17 @@ UI 图集精灵按"主题目录 → 公共皮肤 `texture0`"回退解析（见�
   天气、界面里的 3D 角色预览已实现（见"渲染"一节）。**没有的**：着色器管线（`shadercache_ogl.dat` 的密钥未知）、
   视频播放、实时阴影贴图（只有面片朝向明暗与环境光遮蔽）、动作混合与四套以外的 `SEQ_*` 动作、原版 `.ent` 粒子定义
   （特效按名字用程序化粒子代替）。
-* **音频输出设备**：Vorbis 解码与混音已完成（见"音频系统"），但桌面窗口只是把混音结果写成 WAV，
-  还没有接 ALSA/PulseAudio 后端；部分特效（粒子、脚步声等）的音效触发点也还不完整。
+* **音频输出设备**：ALSA 与 PulseAudio 后端已接入（见"音频系统"），ALSA 对空设备实测可播放；沙箱里没有
+  PulseAudio 服务，PulseAudio 后端只验证了连接失败时的回退路径。部分特效（粒子、脚步声等）的音效触发点还不完整。
 * **贴图格式**：PNG、JPEG 原生解码；KTX1 容器里的 **ETC1** 在引擎里直接解码（0.53.15 的 4,242 张 UI 图集都是这种格式，
 `x_alpha.ktx` 的红色通道作为 alpha 合并；颜色字节顺序为 R, G, B，与 0.30.0 包里同名 PNG 精灵逐个比对验证，
 见 `ogre::resource::decode_etc1`——此前按参考实现 `texture2ddecoder` 的 BGR 输出反推成了 B, G, R，整个 UI 红蓝互换）；
 XML 里写的 `x.png` 不存在时自动改读同名的 `x.ktx`，`ui/mobile/textureN/` 各画质目录之间也互相回退。
 WEBP / PVR / DDS 仍显示为品红占位图。
 * **目录的完整性**：目录由原二进制 `tolua_*_open` 注册函数的符号化跟踪重建，少数成员跟踪不到（已手工补上脚本会调用的 `LayoutFrame.GetScale/SetScale`、`ClientGame.setOperateUI`、`ClientGame.getMainPlayer/getMainPlayerAttrib`、UI 根的 `UpdateLayout`、`ClientAccountMgr.requestEnterGame(ByOpenstring)` 等）；若脚本调用仍缺的成员，会得到 `attempt to call method 'X' (a nil value)` 并记入 `recent lua errors`。
-* **模拟深度**：`ClientMob:addAiTask*` 只记录任务、不模拟行为；语音、广告、支付、联机服务器相关的调用是带状态的离线应答（见"Lua API 补全"）。
+* **模拟深度**：生物的 `addAiTask*` 任务由引擎执行（见"生物 / AI / 战斗"），但少数任务（跳到方块上、踢开、变身等）
+  只映射到相近的通用行为；电路方块（见"电路方块"）里机械臂没有移动动画、四种感应器（红外 / 光照 / 高度 / 速度）、电阻与运算器没有实现；
+  语音、广告、支付、联机服务器相关的调用是带状态的离线应答（见"Lua API 补全"）。
 * **平台 SDK**：广告、支付、统计、分享、语音等 SDK 调用均为空操作。
 
 **原版脚本自带的问题**（不是移植缺陷）：`login.xml` 的 `OnLoad` 调用了资源里任何地方都没有定义的 `ImageCarouselFrame_OnLoad`，原版同样会报这个错。
@@ -731,6 +807,10 @@ WEBP / PVR / DDS 仍显示为品红占位图。
 | `ui_stress_run.py` | 在运行中的引擎里依次 `pcall` 一串界面处理函数（`Xxx_OnClick`），统计 Lua 错误与桩 |
 | `ui_stress_all.py` | 提取全部 `*_OnClick` 处理函数并分批调用（见上一节“UI 按钮遍历”），报告失败处理器 |
 | `api_exercise.lua` | 进世界后用真实参数逐组调用原生绑定的自检脚本（`--lua-at` 执行，返回 `api-exercise: all ok`） |
+| `circuit_exercise.lua` / `circuit_check.lua` / `circuit_toggle.lua` | 在玩家旁搭一条电路（电能块 → 电线 → 信号灯、开关 → 粘性机械臂、炸药包）、读回状态、翻转开关（`--lua-at` 执行，见"电路方块"）|
+| `re/verify_record.py` / `re/verify_region.py` | 用原版的 `CompressTool::decompress` / `ChunkRegionFile` 读移植写出的区块记录与区域文件（见"存档"）|
+| `re/circuit_oracle.py` | 在 unicorn 里执行原版电线的方向判断函数，导出 64 × 6 的真值表 `re/wire_dir_connected.txt` |
+| `re/vt.py` | 列出虚函数表的槽位、按地址打印数据与字符串引用（配合 `re/mwdis.py`）|
 | `gen_gbk_table.py` | 生成 `src/util/gbk_table.rs`（GBK → Unicode）|
 | `ktx_to_png.py` | 把安卓版的 KTX（ETC1）贴图转成同名 PNG（需 Pillow、numpy、texture2ddecoder）|
 | `re/emu.py` | 在 unicorn 里执行 `libAppPlayJNI.so` 的原函数（aarch64），作为重写时的参照答案（需 unicorn、pyelftools）|

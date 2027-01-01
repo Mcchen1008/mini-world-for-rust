@@ -13,9 +13,13 @@
 //! replaces PhysX for block interaction (see [`physics`]).
 
 pub mod chunk;
+pub mod circuit;
 pub mod chunkgen;
+pub mod fb;
+pub mod lzma;
 pub mod noise;
 pub mod physics;
+pub mod savefmt;
 pub mod terrgen;
 pub mod worldgen;
 
@@ -27,6 +31,7 @@ use crate::ogre::math::IVec3;
 use crate::util::rng::RandomGenerator;
 
 pub use chunk::{CHUNK_SIZE, Chunk, WORLD_HEIGHT};
+pub use savefmt::{ChunkRecord, RegionFile};
 pub use physics::{sweep_aabb, MoveResult, RayHit};
 pub use terrgen::TerrainIdGenerator;
 pub use worldgen::{ChunkGenerator, BiomeInfo, TerrainLayers};
@@ -80,6 +85,12 @@ impl GameMode {
 
 /// Save-file header written by [`World::save_region`].
 pub const REGION_MAGIC: &[u8; 4] = b"MWR1";
+/// Chunks per edge of a region file (`ChunkRegionFile`).
+pub const REGION: i32 = 32;
+
+fn now_timestamp() -> u32 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as u32).unwrap_or(0)
+}
 
 #[derive(Clone, Debug, Default)]
 pub struct WorldDesc {
@@ -94,6 +105,9 @@ pub struct WorldDesc {
     pub seed_str: String,
     pub game_mode: GameMode,
     pub creator: String,
+    /// `createtime` of the original's world descriptor: the seed of the
+    /// region-file key (`WorldDesc+0x24`).
+    pub create_time: u32,
 }
 
 /// `World` — one loaded map (Lua globals `CurWorld` / `world`).
@@ -111,6 +125,10 @@ pub struct World {
     pub last_player_pos: IVec3,
     /// Container blocks (chests, furnaces …) keyed by block position.
     pub containers: HashMap<IVec3, crate::game::item::Container>,
+    /// Circuit blocks: scheduled ticks, neighbour notifications (`circuit`).
+    pub circuit: circuit::Circuit,
+    /// Blocks changed since the last circuit flush (`circuit::Circuit::block_changed`).
+    pub circuit_dirty: Vec<IVec3>,
     dirty_chunks: Vec<(i32, i32)>,
     pub block_changes: u64,
     pub seed_rand: RandomGenerator,
@@ -131,6 +149,8 @@ impl World {
             weather: 0,
             last_player_pos: IVec3::new(0, 70, 0),
             containers: HashMap::new(),
+            circuit: circuit::Circuit::new(),
+            circuit_dirty: Vec::new(),
             dirty_chunks: Vec::new(),
             block_changes: 0,
             seed_rand: RandomGenerator::from_seed(seed as u32),
@@ -212,6 +232,7 @@ impl World {
         if id == 0 {
             self.containers.remove(&IVec3::new(x, y, z));
         }
+        circuit::Circuit::block_changed(&self.chunks, &mut self.circuit_dirty, defs, IVec3::new(x, y, z), id);
         true
     }
 
@@ -242,8 +263,10 @@ impl World {
             self.chunks.insert((cx, cz), c);
         }
         let c = self.chunks.get_mut(&(cx, cz)).unwrap();
+        let id = c.get(x.rem_euclid(CHUNK_SIZE) as usize, y as usize, z.rem_euclid(CHUNK_SIZE) as usize) as i32;
         c.set_data(x.rem_euclid(CHUNK_SIZE) as usize, y as usize, z.rem_euclid(CHUNK_SIZE) as usize, data as u16);
         self.mark_dirty(cx, cz);
+        circuit::Circuit::block_changed(&self.chunks, &mut self.circuit_dirty, defs, IVec3::new(x, y, z), id);
         true
     }
 
@@ -431,30 +454,51 @@ impl World {
         n
     }
 
-    /// Save a chunk in the original client's directory layout:
-    /// `<dir>/m0/x{cx}z{cz}.r` (one region file per chunk column). The chunk
-    /// payload uses the port's MWR1 container — the original client encrypts
-    /// its region data with a key from its binary, so cross-compatibility of
-    /// the `.r` payload needs that key (see README).
-    pub fn save_region_file(&mut self, fs: &mut FileSystem, dir: &str, cx: i32, cz: i32) -> bool {
+    /// `w<owid>/m<map>/x{rx}z{rz}.r` (relative to the writable root): the
+    /// original's region file of the chunk, 32 × 32 chunks per file.
+    pub fn region_path(&self, cx: i32, cz: i32) -> String {
+        format!("w{}/m{}/x{}z{}.r", self.desc.owid, self.desc.map_id, cx.div_euclid(REGION), cz.div_euclid(REGION))
+    }
+
+    /// The key the original scrambles region table entries with (`None` for
+    /// a world whose create time is 0 or 1, as in the original).
+    pub fn region_key(&self) -> Option<[u32; 16]> {
+        savefmt::world_key(self.desc.create_time)
+    }
+
+    /// Write a chunk into its region file in the original's format and
+    /// layout (`ChunkRegionFile::saveChunk`); the other chunks of the region
+    /// are kept.
+    pub fn save_chunk_to_region(&mut self, fs: &mut FileSystem, cx: i32, cz: i32) -> bool {
         let Some(c) = self.chunks.get(&(cx, cz)) else { return false };
-        let path = format!("{}/m0/x{}z{}.r", dir, cx, cz);
-        fs.write_bytes(&path, &c.encode()).is_ok()
+        let path = self.region_path(cx, cz);
+        let key = self.region_key();
+        let mut region = match fs.read_bytes(&path) {
+            Some(bytes) => match RegionFile::parse(&bytes, key.as_ref()) {
+                Some(r) => r,
+                None => return false, // never clobber a file we cannot read
+            },
+            None => RegionFile::new(),
+        };
+        let record = ChunkRecord::from_chunk(c, self.desc.map_id as u16, self.desc.owid as u64).encode_record();
+        let i = RegionFile::index(cx, cz);
+        region.entries[i] = Some((0, record));
+        region.timestamps[i] = now_timestamp();
+        fs.write_bytes(&path, &region.serialise(key.as_ref())).is_ok()
     }
 
-    /// Load a chunk region file from the original layout.
-    pub fn load_region_file(&mut self, fs: &mut FileSystem, dir: &str, cx: i32, cz: i32) -> bool {
-        let path = format!("{}/m0/x{}z{}.r", dir, cx, cz);
-        match fs.read_bytes(&path).and_then(|b| Chunk::decode(&b)) {
-            Some(c) => {
-                self.insert_chunk(c);
-                true
-            }
-            None => false,
-        }
+    /// Read a chunk from its region file (the original's format).
+    pub fn load_chunk_from_region(&mut self, fs: &mut FileSystem, cx: i32, cz: i32) -> Option<Chunk> {
+        let bytes = fs.read_bytes(&self.region_path(cx, cz))?;
+        let region = RegionFile::parse(&bytes, self.region_key().as_ref())?;
+        let (_, record) = region.entries.get(RegionFile::index(cx, cz))?.as_ref()?;
+        let mut chunk = Chunk::new(cx, cz);
+        ChunkRecord::decode_record(record)?.apply_to(&mut chunk);
+        Some(chunk)
     }
 
-    /// Load a chunk from disk if present.
+    /// Load a chunk from one of the port's own MWR1 chunk files
+    /// (`<dir>/region/c.{cx}.{cz}.mwr`, see [`World::save_dirty`]).
     pub fn load_chunk(&mut self, fs: &mut FileSystem, dir: &str, cx: i32, cz: i32) -> bool {
         let path = format!("{}/region/c.{}.{}.mwr", dir, cx, cz);
         match fs.read_bytes(&path).and_then(|b| Chunk::decode(&b)) {
@@ -465,6 +509,23 @@ impl World {
             None => false,
         }
     }
+
+    /// Load a chunk from disk: the original's region file, else the port's
+    /// earlier per-chunk files (`worlds/w<owid>/m0/x{cx}z{cz}.r`, MWR1 payload).
+    pub fn load_chunk_any(&mut self, fs: &mut FileSystem, cx: i32, cz: i32) -> bool {
+        let loaded = self.load_chunk_from_region(fs, cx, cz).or_else(|| {
+            let path = format!("worlds/w{}/m0/x{}z{}.r", self.desc.owid, cx, cz);
+            fs.read_bytes(&path).and_then(|b| Chunk::decode(&b))
+        });
+        match loaded {
+            Some(c) => {
+                self.insert_chunk(c);
+                true
+            }
+            None => false,
+        }
+    }
+
     /// Unload far chunks (memory pressure); dirty ones are saved first.
     pub fn unload_beyond(&mut self, center: (i32, i32), radius: i32) -> usize {
         let mut n = 0;
@@ -478,8 +539,27 @@ impl World {
         n
     }
     pub fn tick(&mut self, defs: &DefManager) {
+        self.tick_with(defs, &|_| false);
+    }
+
+    /// One game tick; `occupied(pos)` tells whether an actor's bounding box
+    /// overlaps the block cell `pos` (pressure plates, sensors, springs).
+    pub fn tick_with(&mut self, defs: &DefManager, occupied: &dyn Fn(IVec3) -> bool) {
         self.advance_time(1);
         self.tick_containers(defs);
+        // the circuit borrows the world while it edits blocks
+        let mut circuit = std::mem::take(&mut self.circuit);
+        circuit.tick(self, defs, occupied);
+        self.circuit = circuit;
+    }
+
+    /// A click on the block at `pos` (`BlockMaterial::onTrigger`): levers,
+    /// buttons, doors, comparators … react; `false` = no interaction.
+    pub fn trigger_block(&mut self, defs: &DefManager, pos: IVec3) -> bool {
+        let mut circuit = std::mem::take(&mut self.circuit);
+        let hit = circuit.trigger(self, defs, pos);
+        self.circuit = circuit;
+        hit
     }
 
     // ---- containers ----------------------------------------------------------
@@ -587,6 +667,39 @@ mod tests {
         assert_eq!(w2.get_block_data(300, 90, -77, &d), 3);
         assert_eq!(w2.get_block_id(300, 91, -77, &d), 817);
         assert!(!w2.load_chunk(&mut fs, "worlds/test", 99, 99));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn save_and_load_original_region() {
+        let (mut w, d) = world();
+        w.desc.owid = 7;
+        w.desc.create_time = 1_700_000_000;
+        w.set_block_all(300, 90, -77, 104, 3, &d); // chunk (18, -5)
+        w.set_block_all(310, 60, -77, 100, 0, &d); // chunk (19, -5), same region file
+        w.set_block_all(-33, 40, 720, 817, 200, &d); // chunk (-3, 45), another region
+        let dir = std::env::temp_dir().join(format!("mw-region-orig-{}", std::process::id()));
+        let mut fs = FileSystem::new(std::path::PathBuf::from("."), dir.clone());
+        for (cx, cz) in [(18, -5), (19, -5), (-3, 45)] {
+            assert!(w.save_chunk_to_region(&mut fs, cx, cz), "save {cx},{cz}");
+        }
+        // the original's directory layout: one file per 32 × 32 chunks
+        assert!(dir.join("w7/m0/x0z-1.r").is_file(), "{:?}",
+            std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().path()).collect::<Vec<_>>());
+        assert!(dir.join("w7/m0/x-1z1.r").is_file());
+        let mut w2 = World::new(w.desc.clone(), w.generator.clone());
+        assert!(w2.load_chunk_any(&mut fs, 18, -5));
+        assert_eq!(w2.get_block_id(300, 90, -77, &d), 104);
+        assert_eq!(w2.get_block_data(300, 90, -77, &d), 3);
+        assert!(w2.load_chunk_any(&mut fs, 19, -5));
+        assert!(w2.load_chunk_any(&mut fs, -3, 45));
+        assert_eq!(w2.get_block_id(-33, 40, 720, &d), 817);
+        assert_eq!(w2.get_block_data(-33, 40, 720, &d), 200);
+        assert!(!w2.load_chunk_any(&mut fs, 5, 5));
+        // a world with another create time cannot find the chunks (other key)
+        let mut w3 = World::new(w.desc.clone(), w.generator.clone());
+        w3.desc.create_time = 1_700_000_001;
+        assert!(!w3.load_chunk_any(&mut fs, 18, -5));
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

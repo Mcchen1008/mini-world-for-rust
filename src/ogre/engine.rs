@@ -313,6 +313,8 @@ pub struct Engine {
     pub seed_rand: crate::util::rng::RandomGenerator,
     // well-known handles
     pub h_world: u64,
+    /// Action keys held at the previous tick (edge detection).
+    pub action_keys: std::collections::HashSet<crate::ogre::input::KeyCode>,
     pub h_player: u64,
     pub h_backpack: u64,
     pub h_player_attrib: u64,
@@ -360,12 +362,21 @@ impl Engine {
         let mut sound = SoundSystem::new(None, 44100, 2);
         sound.add_decoder(Box::new(crate::ogre::sound::OggVorbisDecoder));
         if !cfg.silent && !headless {
-            let wav = data.join("miniworld-audio.wav");
-            sound.set_backend(Some(Box::new(crate::ogre::sound::WaveFileBackend::new(wav))));
+            // the device picked by MINIWORLD_AUDIO (ALSA / PulseAudio / WAV);
+            // a device that fails to open falls back to the WAV recording
+            if let Some(mut backend) = crate::ogre::sound::backend_from_env(data) {
+                if backend.start(sound.sample_rate, sound.out_channels) {
+                    backend.stop();
+                    sound.set_backend(Some(backend));
+                } else {
+                    eprintln!("audio: falling back to the WAV file");
+                    sound.set_backend(Some(Box::new(crate::ogre::sound::WaveFileBackend::new(data.join("miniworld-audio.wav")))));
+                }
+            }
         }
-        let _ = sound.init();
         let mut objects = HandleStore::default();
         let h_world = objects.alloc("World", Object::World);
+        let action_keys = std::collections::HashSet::new();
         let h_player = objects.alloc("PlayerControl", Object::Player);
         let h_backpack = objects.alloc("BackPack", Object::BackPack);
         let h_player_attrib = objects.alloc("PlayerAttrib", Object::Class("PlayerAttrib"));
@@ -435,6 +446,7 @@ impl Engine {
             lua_globals: Vec::new(),
             seed_rand: crate::util::rng::RandomGenerator::from_seed(1),
             h_world,
+            action_keys,
             h_player,
             h_backpack,
             h_player_attrib,
@@ -803,7 +815,7 @@ impl Engine {
     /// Enter (or create and enter) a world: the original did this natively —
     /// load the map, report loading progress, switch to the `SurviveGame`
     /// stage, drop the player at the spawn and notify the scripts. Chunks
-    /// already saved under `worlds/w<owid>` replace the generated ones.
+    /// already saved (`w<owid>/m<map>/x{rx}z{rz}.r`) replace the generated ones.
     pub fn enter_world(&mut self, desc: &crate::game::world::WorldDesc) {
         let terrgen = self.fs.read_bytes("terrgen.xml").unwrap_or_default();
         // the 地形码 picks both `WorldCreateData` seeds (0/0 → the default seed)
@@ -817,14 +829,13 @@ impl Engine {
         // `SurviveGame_Enter` is queued here and runs after the events below
         // have been delivered (the host drains events before pending calls)
         self.switch_stage("SurviveGame");
-        // world saves live in the original's directory layout; existing
-        // regions around the spawn replace generated chunks
-        // saved regions replace the generated chunks around the spawn
-        let save_dir = format!("worlds/w{}", desc.owid);
+        // saved chunks around the spawn replace the generated ones (the
+        // original's region files under the writable root, `w<owid>/m<map>/`)
+        self.world.desc.create_time = crate::game::world::savefmt::load_create_time(&mut self.fs, desc.owid);
         let spawn = self.world.chunk_proper_spawn_pos(0, 0, &self.defs);
         let spawn_chunk = (spawn.x.div_euclid(16), spawn.z.div_euclid(16));
         for (cx, cz) in TerrainLoader::ring(spawn_chunk.0, spawn_chunk.1, 2) {
-            self.world.load_region_file(&mut self.fs, &save_dir, cx, cz);
+            self.world.load_chunk_any(&mut self.fs, cx, cz);
         }
         // the loading screen now follows the real work: the chunks around the
         // spawn are prepared a few per tick (`pump_terrain`), progress 0..100
@@ -917,7 +928,12 @@ impl Engine {
         self.cutscenes.tick((dt * 1000.0) as i64);
         self.player.tick_cooldowns(1);
         if self.game.stage == crate::game::game::Stage::Survive {
-            self.world.tick(&self.defs);
+            // the cells the actors stand in (pressure plates, sensors, springs)
+            let mut cells: Vec<IVec3> = self.actors.actors.values().flat_map(|a| [a.block_pos(), crate::ogre::math::coord_div_block(a.pos + Vec3::new(0.0, a.half.y * 2.0 - 1.0, 0.0))]).collect();
+            cells.sort_unstable();
+            cells.dedup();
+            self.world.tick_with(&self.defs, &|p| cells.binary_search(&p).is_ok());
+            self.handle_circuit_events();
             self.control_main_player(dt);
             self.save_tick += 1;
             if self.save_tick >= 600 {
@@ -925,18 +941,341 @@ impl Engine {
                 self.save_world();
             }
         }
-        let expired = self.actors.tick(&mut self.world, &self.defs, &mut self.seed_rand);
-        for (actor, buffs) in expired {
-            let ids: String = buffs.iter().map(|b| b.to_string()).collect::<Vec<_>>().join(",");
-            let body = vec![("buffchange".to_string(), EventValue::Table(vec![("actorid".into(), EventValue::Int(actor as i64)), ("buffids".into(), EventValue::Str(ids))]))];
-            self.post_event(51, body);
-        }
+        let events = self.actors.tick(&mut self.world, &self.defs, &mut self.seed_rand);
+        self.handle_actor_events(events);
         if let Some(p) = self.actors.main_player() {
             self.player.on_ground = p.is_on_ground();
             self.player.attrib = p.attrib.clone();
             self.camera.target = p.pos + Vec3::new(0.0, 70.0, 0.0);
         }
+        // the held item and the mount follow the script-driven player state
+        let (held, riding) = (self.player.cur_item, self.player.riding);
+        let mount = riding.filter(|m| self.actors.get(*m).is_some_and(|m| m.is_alive()));
+        let mount_pose = mount.and_then(|m| self.actors.get(m)).map(|m| (m.pos, m.half, m.yaw));
+        if let Some(p) = self.actors.main_player_mut() {
+            p.held_item = Some(held);
+            p.attrib.exp = self.player.attrib.exp;
+            if let Some((mpos, mhalf, myaw)) = mount_pose {
+                p.pos = Vec3::new(mpos.x, mpos.y + mhalf.y * 2.0, mpos.z);
+                p.yaw = myaw;
+                p.set_flag(crate::game::actor::flag::ONGROUND, true);
+                self.camera.target = p.pos + Vec3::new(0.0, 70.0, 0.0);
+            }
+        }
         self.camera.update();
+    }
+
+    /// Report what the circuit blocks did (`circuit::CircuitEvent`):
+    /// sounds, item shots, explosions, popped attachments, spring pushes.
+    fn handle_circuit_events(&mut self) {
+        use crate::game::world::circuit::CircuitEvent as C;
+        let events = std::mem::take(&mut self.world.circuit.events);
+        for ev in events {
+            match ev {
+                C::Sound(bank, pos) => {
+                    let c = crate::ogre::math::block_center(pos);
+                    self.play_bank(bank, c);
+                }
+                C::Explode(pos, radius) => {
+                    let c = crate::ogre::math::block_center(pos);
+                    let crate::ogre::engine::Engine { actors, world, defs, .. } = &mut *self;
+                    let _ = crate::game::actor::combat::explode(actors, world, defs, c, radius, 60, None, true);
+                    self.effect("world", &[c.x, c.y, c.z], Some("explode"));
+                    self.play_bank("misc.explode1", c);
+                    self.root.logger.info("Circuit", format!("explosion at {:?} (radius {radius})", pos));
+                }
+                C::Launch { pos, dir, item, num, thrower } => {
+                    let c = crate::ogre::math::block_center(pos) + Vec3::new(dir.x as f32 * 60.0, dir.y as f32 * 60.0 + 20.0, dir.z as f32 * 60.0);
+                    let d = Vec3::new(dir.x as f32, dir.y as f32, dir.z as f32);
+                    if thrower {
+                        let id = self.actors.drop_item(item, num, c, &self.defs);
+                        if let Some(a) = self.actors.get_mut(id) {
+                            a.velocity = d * 12.0 + Vec3::new(0.0, 3.0, 0.0);
+                        }
+                        self.play_bank("misc.switch1", c);
+                    } else if let Some(projectile) = self.projectile_for_item(item) {
+                        crate::game::actor::projectile::launch(&mut self.actors, &self.defs, 0, c, d, projectile);
+                        self.play_bank("misc.switch1", c);
+                    } else {
+                        let id = self.actors.drop_item(item, num, c, &self.defs);
+                        if let Some(a) = self.actors.get_mut(id) {
+                            a.velocity = d * 20.0;
+                        }
+                        self.play_bank("misc.switch1", c);
+                    }
+                }
+                C::Drop(pos, id) => {
+                    self.block_broken(pos.x, pos.y, pos.z, id);
+                }
+                C::Push(pos) => {
+                    let c = crate::ogre::math::block_center(pos);
+                    for a in self.actors.actors.values_mut() {
+                        if a.block_pos() == pos + IVec3::new(0, 1, 0) || (a.pos.y / 100.0) as i32 == pos.y + 1 && crate::ogre::math::coord_div_block(a.pos).x == pos.x && crate::ogre::math::coord_div_block(a.pos).z == pos.z {
+                            a.velocity.y = 14.0;
+                            a.set_flag(crate::game::actor::flag::ONGROUND, false);
+                        }
+                    }
+                    self.play_bank("misc.switch1", c);
+                }
+            }
+        }
+    }
+
+    /// Report what the actors did: sounds, particles, pickups, script hooks.
+    fn handle_actor_events(&mut self, events: Vec<crate::game::actor::ActorEvent>) {
+        use crate::game::actor::ActorEvent as E;
+        use crate::ogre::script_vm::PendingValue;
+        for ev in events {
+            match ev {
+                E::Hurt { victim, sound, .. } => {
+                    let (pos, bank) = self.actors.get(victim).map(|a| (a.pos, a.ai.profile.hurt_sound.clone())).unwrap_or_default();
+                    if !bank.is_empty() {
+                        self.play_bank(&bank, pos);
+                    } else if !sound.is_empty() {
+                        self.play_bank(&sound, pos);
+                    }
+                    if victim == self.actors.main_player {
+                        self.player.attrib = self.actors.get(victim).map(|a| a.attrib.clone()).unwrap_or_default();
+                    }
+                }
+                E::Death { def_id, pos, exp, killer, sound, .. } => {
+                    if !sound.is_empty() {
+                        self.play_bank(&sound, pos);
+                    }
+                    if exp > 0 && killer.is_some() && killer == Some(self.actors.main_player) {
+                        let e = self.player.add_exp(exp);
+                        if let Some(p) = self.actors.main_player_mut() {
+                            p.attrib.exp = e;
+                        }
+                    }
+                    self.effect("world", &[pos.x, pos.y, pos.z], Some("mob.die"));
+                    let _ = def_id;
+                }
+                E::Exploded { pos, radius } => {
+                    self.effect("world", &[pos.x, pos.y, pos.z], Some("explode"));
+                    self.play_bank("misc.explode1", pos);
+                    let _ = radius;
+                }
+                E::Projectile(p) => {
+                    if !p.sound.is_empty() {
+                        self.play_bank(&p.sound, p.pos);
+                    }
+                    if p.exploded {
+                        self.effect("world", &[p.pos.x, p.pos.y, p.pos.z], Some("explode"));
+                    }
+                }
+                E::Spawned(ids) => {
+                    if let Some(first) = self.actors.get(ids[0]) {
+                        self.root.logger.info("ActorMgr", format!("spawned {} x {} ({}) near {:?}", ids.len(), first.def_id, first.ai.profile.name, first.pos));
+                    }
+                    for id in ids {
+                        let Some(def_id) = self.actors.get(id).map(|a| a.def_id) else { continue };
+                        // the scripts register the behaviour of the mob
+                        let h = self.alloc("ClientMob", Object::Actor(id));
+                        self.queue_call(&format!("F{def_id}_SetAi"), vec![PendingValue::Handle(h)]);
+                    }
+                }
+                E::Mated { parent, .. } => {
+                    let pos = self.actors.get(parent).map(|a| a.pos).unwrap_or_default();
+                    self.effect("world", &[pos.x, pos.y + 100.0, pos.z], Some("heart"));
+                }
+                E::Egg { pos, .. } => self.effect("world", &[pos.x, pos.y + 50.0, pos.z], Some("smoke")),
+                E::PickedUp { player, item, num } => {
+                    if player == self.actors.main_player {
+                        let stack = self.defs.item(item).map(|d| d.stack_max).filter(|n| *n > 0).unwrap_or(64);
+                        if self.backpack.add_item(item, num, stack) {
+                            if let Some(eid) = crate::game::event::event_id("GE_BACKPACK_CHANGE") {
+                                self.post_event(eid, vec![("backpackchange".to_string(), EventValue::Table(vec![("grid_index".to_string(), EventValue::Int(-1))]))]);
+                            }
+                        }
+                    }
+                }
+                E::BuffExpired { actor, ids } => {
+                    let ids: String = ids.iter().map(|b| b.to_string()).collect::<Vec<_>>().join(",");
+                    let body = vec![("buffchange".to_string(), EventValue::Table(vec![("actorid".into(), EventValue::Int(actor as i64)), ("buffids".into(), EventValue::Str(ids))]))];
+                    self.post_event(51, body);
+                }
+            }
+        }
+    }
+
+    /// Play a sound bank name of the data tables (`ent.3101.hit` →
+    /// `sounds/ent/3101/hit.ogg`, or the numbered variants) at `pos`.
+    pub fn play_bank(&mut self, bank: &str, pos: Vec3) {
+        let (dir, name) = match bank.rsplit_once('.') {
+            Some((d, n)) => (d.replace('.', "/"), n.to_string()),
+            None => (String::from("misc"), bank.to_string()),
+        };
+        for candidate in [format!("{name}.ogg"), format!("{name}1.ogg"), format!("{name}2.ogg"), format!("{name}3.ogg")] {
+            let path = format!("sounds/{dir}/{candidate}");
+            if self.sound.ensure_loaded(&mut self.fs, &path) {
+                let _ = self.sound.play_3d(&path, pos, false, 1.0);
+                return;
+            }
+        }
+    }
+
+    // ---- interaction with actors ---------------------------------------------
+
+    /// The living actor under the ray from `eye` along `dir`, within
+    /// `max_dist` units and not behind a block.
+    pub fn aim_actor(&mut self, eye: Vec3, dir: Vec3, max_dist: f32) -> Option<u32> {
+        let block_hit = crate::game::world::physics::raycast_blocks(&mut self.world, &self.defs, eye, dir, max_dist, false).map(|h| h.distance).unwrap_or(max_dist);
+        let dir = dir.normalize();
+        let mut best: Option<(f32, u32)> = None;
+        for a in self.actors.actors.values() {
+            if !a.is_alive() || a.is_player() {
+                continue;
+            }
+            // ray vs. axis-aligned box
+            let lo = a.pos - a.half;
+            let hi = a.pos + a.half;
+            let mut tmin = 0.0f32;
+            let mut tmax = block_hit;
+            for (o, d, l, h) in [(eye.x, dir.x, lo.x, hi.x), (eye.y, dir.y, lo.y, hi.y), (eye.z, dir.z, lo.z, hi.z)] {
+                if d.abs() < 1e-6 {
+                    if o < l || o > h {
+                        tmin = f32::MAX;
+                        break;
+                    }
+                    continue;
+                }
+                let (t1, t2) = ((l - o) / d, (h - o) / d);
+                tmin = tmin.max(t1.min(t2));
+                tmax = tmax.min(t1.max(t2));
+            }
+            if tmin <= tmax && tmin < best.map(|b| b.0).unwrap_or(f32::MAX) {
+                best = Some((tmin, a.id));
+            }
+        }
+        best.map(|b| b.1)
+    }
+
+    /// Melee damage of the main player's held item (`tooldef.Attack`, the
+    /// bare hand is 5).
+    pub fn held_attack(&self) -> i32 {
+        let item = self.player.cur_item;
+        if item > 0 && self.defs.table("tooldef").is_some_and(|t| t.exists(item)) {
+            self.defs.prop_i32("tooldef", item, "Attack").max(1)
+        } else {
+            self.defs.prop_i32("tooldef", 11000, "Attack").max(1)
+        }
+    }
+
+    /// The main player hits `victim` with the held item (a bow or gun fires
+    /// its projectile instead when `ranged` is asked for).
+    pub fn attack_actor(&mut self, victim: u32) -> Option<crate::game::actor::combat::HurtEvent> {
+        let item = self.player.cur_item;
+        if self.projectile_for_item(item).is_some() {
+            self.use_held_item()?;
+        }
+        let attacker = self.actors.main_player;
+        let damage = self.held_attack();
+        let e = crate::game::actor::combat::hurt(&mut self.actors, &self.defs, victim, damage, Some(attacker), false);
+        if let Some(a) = self.actors.get_mut(attacker) {
+            a.play_anim("attack");
+        }
+        Some(e)
+    }
+
+    /// The projectile an item fires: a gun's bullet, a throwable item, or
+    /// an arrow for bows (`tooldef.AttackType` 1).
+    pub fn projectile_for_item(&self, item: i32) -> Option<i32> {
+        if item <= 0 {
+            return None;
+        }
+        if self.defs.table("gundef").is_some_and(|t| t.exists(item)) {
+            let bullet = self.defs.prop_i32("gundef", item, "BulletID");
+            if bullet > 0 {
+                return Some(bullet);
+            }
+        }
+        if self.defs.table("projectiledef").is_some_and(|t| t.exists(item)) {
+            return Some(item);
+        }
+        if self.defs.table("tooldef").is_some_and(|t| t.exists(item)) && self.defs.prop_i32("tooldef", item, "AttackType") == 1 {
+            return Some(12051);
+        }
+        None
+    }
+
+    /// Fire the held item (bow / gun / throwable) along the look direction.
+    pub fn use_held_item(&mut self) -> Option<u32> {
+        let projectile = self.projectile_for_item(self.player.cur_item)?;
+        let (origin, dir) = (self.camera.eye, self.camera.dir);
+        let owner = self.actors.main_player;
+        crate::game::actor::projectile::launch(&mut self.actors, &self.defs, owner, origin + dir * 80.0, dir, projectile)
+    }
+
+    /// Use the held item the way the original does: projectile items
+    /// (bows, guns, throwables) fly straight from the engine; other items go
+    /// to the script's `<Key>_Auto` handler (mob eggs, tools …) when the
+    /// scripts define one.
+    pub fn use_item(&mut self) -> bool {
+        use crate::ogre::script_vm::PendingValue;
+        let item = self.player.cur_item;
+        let (eye, dir) = (self.camera.eye, self.camera.dir);
+        if self.use_held_item().is_some() {
+            return true;
+        }
+        if item > 0 {
+            let key = self.defs.item(item).map(|d| d.key.clone()).unwrap_or_default();
+            if !key.is_empty() {
+                let (pos, d) = ([eye.x, eye.y, eye.z], [dir.x, dir.y, dir.z]);
+                let args = vec![
+                    PendingValue::Handle(self.h_world),
+                    PendingValue::Handle(self.h_backpack),
+                    PendingValue::Num(pos[0] as f64),
+                    PendingValue::Num(pos[1] as f64),
+                    PendingValue::Num(pos[2] as f64),
+                    PendingValue::Num(d[0] as f64),
+                    PendingValue::Num(d[1] as f64),
+                    PendingValue::Num(d[2] as f64),
+                    PendingValue::Int(0),
+                    PendingValue::Int(0),
+                    PendingValue::Int(0),
+                ];
+                self.queue_call(&format!("{key}_Auto"), args);
+                return true;
+            }
+        }
+        false
+    }
+
+    /// Interact with the mob under the crosshair (feed / tame / ride).
+    pub fn interact_aimed(&mut self) -> bool {
+        let (eye, dir) = (self.camera.eye, self.camera.dir);
+        match self.aim_actor(eye, dir, 5.0 * crate::game::world::physics::BLOCK_SIZE) {
+            Some(id) => self.interact_actor(id),
+            None => false,
+        }
+    }
+
+    /// Right click on a mob: the scripts handle feeding, taming and trading
+    /// in `F<def>_Interact(mob, player)`; riding is the engine's part.
+    pub fn interact_actor(&mut self, id: u32) -> bool {
+        let (def_id, rideable) = self.actors.get(id).map(|a| (a.def_id, a.ai.profile.rideable)).unwrap_or((0, false));
+        let mob = self.alloc("ClientMob", Object::Actor(id));
+        let player = self.actor_handle(self.actors.main_player);
+        self.queue_call(&format!("F{def_id}_Interact"), vec![crate::ogre::script_vm::PendingValue::Handle(mob), crate::ogre::script_vm::PendingValue::Handle(player)]);
+        if rideable && self.player.riding.is_none() {
+            self.player.riding = Some(id);
+            self.player.set_mount(1);
+            if let Some(eid) = crate::game::event::event_id("GE_RIDING_CHANGE") {
+                self.post_event(eid, vec![("ridingchange".to_string(), EventValue::Table(vec![("objid".to_string(), EventValue::Int(id as i64)), ("isriding".to_string(), EventValue::Bool(true))]))]);
+            }
+            return true;
+        }
+        false
+    }
+
+    /// Leave the mount.
+    pub fn dismount(&mut self) {
+        self.player.riding = None;
+        self.player.set_mount(0);
+        if let Some(eid) = crate::game::event::event_id("GE_RIDING_CHANGE") {
+            self.post_event(eid, vec![("ridingchange".to_string(), EventValue::Table(vec![("objid".to_string(), EventValue::Int(0)), ("isriding".to_string(), EventValue::Bool(false))]))]);
+        }
     }
 
     /// Keyboard-driven main player: WASD walks relative to the camera, the
@@ -961,6 +1300,25 @@ impl Engine {
         let strafe = (self.input.is_key_down(KeyCode::Char('d')) as i32 - self.input.is_key_down(KeyCode::Char('a')) as i32) as f32;
         let forward = (self.input.is_key_down(KeyCode::Char('w')) as i32 - self.input.is_key_down(KeyCode::Char('s')) as i32) as f32;
         let jump = self.input.is_key_down(KeyCode::Space);
+        // one-shot action keys (edge triggered): F use item, E interact
+        // with the aimed mob, R leave the mount
+        for (key, action) in [(KeyCode::Char('f'), 0), (KeyCode::Char('e'), 1), (KeyCode::Char('r'), 2)] {
+            let down = self.input.is_key_down(key);
+            let was = self.action_keys.insert(key);
+            if down && was {
+                match action {
+                    0 => {
+                        self.use_item();
+                    }
+                    1 => {
+                        self.interact_aimed();
+                    }
+                    _ => self.dismount(),
+                }
+            } else if !down {
+                self.action_keys.remove(&key);
+            }
+        }
         let Some(p) = self.actors.main_player_mut() else { return };
         p.yaw = self.camera.yaw;
         p.pitch = self.camera.pitch;
@@ -1010,20 +1368,31 @@ impl Engine {
                 .filter(|a| a.is_alive())
                 .map(|a| {
                     let is_player = a.is_player() || a.id == main;
+                    // one-shot sequences of `animmap.csv` keyed by the
+                    // action name the behaviour asked for
+                    let anim = match a.anim.as_str() {
+                        "attack" => Some(100_105),
+                        "behurt" => Some(100_107),
+                        "die" => Some(100_106),
+                        "sitdown" => Some(100_111),
+                        "idleaction" | "idleaction2" => Some(100_104),
+                        _ => None,
+                    };
+                    let moved = (a.pos.x - a.last_pos.x).abs() + (a.pos.z - a.last_pos.z).abs() > 1.0;
                     crate::ogre::render::actor::ActorDraw {
                         id: a.id,
-                        anim: None,
+                        anim,
                         pos: a.pos,
                         yaw: a.yaw,
                         pitch: if a.id == main { pitch } else { a.pitch },
                         height: (a.half.y * 2.0).max(10.0),
-                        moving: a.has_flag(crate::game::actor::flag::RUN),
-                        running: false,
+                        moving: moved && !a.has_flag(crate::game::actor::flag::RUN),
+                        running: moved && a.has_flag(crate::game::actor::flag::RUN),
                         // `is_on_ground` is only maintained by the movement step, so
                         // before the first step (spawn) the fall speed decides
                         airborne: if a.id == main { !a.is_on_ground() && fall != 0.0 } else { !a.is_on_ground() },
-                        model: if is_player { "player".to_string() } else { a.def_id.to_string() },
-                        state_time: 0.0,
+                        model: if is_player { "player".to_string() } else { a.model() },
+                        state_time: (a.play_ticks as f32) / 20.0,
                         tint: [1.0, 1.0, 1.0],
                     }
                 })
@@ -1252,14 +1621,13 @@ impl Engine {
         self.ui.set_screen(w.max(1), h.max(1));
     }
 
-    /// Persist modified chunks of the current world (original directory
-    /// layout `worlds/w<owid>/m0/x{cx}z{cz}.r`).
+    /// Persist modified chunks of the current world in the original's format
+    /// and directory layout (`w<owid>/m<map>/x{rx}z{rz}.r`, region files of
+    /// 32 × 32 chunks under the writable root).
     pub fn save_world(&mut self) {
         if self.game.stage != crate::game::game::Stage::Survive {
             return;
         }
-        let owid = self.world.desc.owid;
-        let dir = format!("worlds/w{}", owid);
         let dirty = self.world.dirty_count();
         if dirty == 0 {
             return;
@@ -1267,12 +1635,12 @@ impl Engine {
         let mut saved = 0;
         let coords: Vec<(i32, i32)> = self.world.dirty_chunk_list();
         for (cx, cz) in coords {
-            if self.world.save_region_file(&mut self.fs, &dir, cx, cz) {
+            if self.world.save_chunk_to_region(&mut self.fs, cx, cz) {
                 saved += 1;
             }
         }
         if saved > 0 {
-            self.root.logger.info("World", format!("autosaved {} chunks to {}", saved, dir));
+            self.root.logger.info("World", format!("autosaved {} chunks to w{}/m{}", saved, self.world.desc.owid, self.world.desc.map_id));
         }
     }
 
@@ -1287,12 +1655,13 @@ impl Engine {
 
     pub fn stats_line(&self) -> String {
         format!(
-            "frames={} events={} impl_calls={} stub_calls={} stub_members={}",
+            "frames={} events={} impl_calls={} stub_calls={} stub_members={} actors={}",
             self.manager.frame_count,
             self.stats.events_posted,
             self.stats.impl_calls,
             self.stats.stub_calls,
-            self.stats.stub_members
+            self.stats.stub_members,
+            self.actors.num_actors()
         )
     }
 }
@@ -1512,7 +1881,7 @@ mod tests {
         assert!(!e.terrain.loading_screen, "queue drained");
         assert!(e.terrain.queue.is_empty());
         assert_eq!(seen.last(), Some(&-2), "hide event last: {seen:?}");
-        assert!(seen.iter().filter(|p| **p >= 0 && **p < 100).all(|p| seen.iter().filter(|q| **q >= 0 && **q < 100).collect::<Vec<_>>().windows(2).all(|w| w[0] <= w[1])), "monotonic: {seen:?}");
+        assert!(seen.iter().filter(|p| **p >= 0 && **p < 100).all(|_| seen.iter().filter(|q| **q >= 0 && **q < 100).collect::<Vec<_>>().windows(2).all(|w| w[0] <= w[1])), "monotonic: {seen:?}");
         assert!(e.world.chunk(3, 3).is_some() && e.world.chunk(-3, -3).is_some(), "whole ring prepared");
         assert!(e.world.chunk(4, 0).is_none(), "outside the ring stays unloaded");
     }

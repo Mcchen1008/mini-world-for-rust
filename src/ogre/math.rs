@@ -660,6 +660,12 @@ impl Add for IVec3 {
         IVec3::new(self.x + o.x, self.y + o.y, self.z + o.z)
     }
 }
+impl AddAssign for IVec3 {
+    fn add_assign(&mut self, o: IVec3) {
+        *self = *self + o;
+    }
+}
+
 impl Sub for IVec3 {
     type Output = IVec3;
     fn sub(self, o: IVec3) -> IVec3 {

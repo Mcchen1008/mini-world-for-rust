@@ -4,6 +4,12 @@
 //! state machine in [`ai`]).
 
 pub mod ai;
+pub mod combat;
+pub mod projectile;
+pub mod spawn;
+pub mod tasks;
+
+use spawn::MobSpawner;
 
 use std::collections::BTreeMap;
 
@@ -116,12 +122,47 @@ impl LivingAttrib {
     }
 }
 
+/// What an actor is besides its `monsterdef` row.
+#[derive(Clone, Debug, PartialEq)]
+pub enum ActorKind {
+    Mob,
+    Player,
+    /// An item lying on the ground waiting to be picked up.
+    Item { item_id: i32, num: i32 },
+    /// An arrow / bullet / bomb in flight.
+    Projectile(projectile::Projectile),
+}
+
+impl Default for ActorKind {
+    fn default() -> Self {
+        ActorKind::Mob
+    }
+}
+
+/// Something the actor tick did that the engine has to tell the scripts /
+/// the sound system about.
+#[derive(Clone, Debug, PartialEq)]
+pub enum ActorEvent {
+    Hurt { victim: u32, attacker: Option<u32>, damage: i32, killed: bool, sound: String },
+    Death { actor: u32, def_id: i32, pos: Vec3, drops: Vec<(i32, i32)>, exp: i32, killer: Option<u32>, sound: String },
+    BuffExpired { actor: u32, ids: Vec<i32> },
+    Exploded { pos: Vec3, radius: i32 },
+    Projectile(projectile::ProjectileEvent),
+    Spawned(Vec<u32>),
+    Mated { parent: u32, baby: u32 },
+    Egg { item: i32, num: i32, pos: Vec3 },
+    PickedUp { player: u32, item: i32, num: i32 },
+}
+
 /// One entity of the world (player, mob, item drop, vehicle …).
 #[derive(Clone, Debug)]
 pub struct Actor {
     pub id: u32,
     /// `monsterdef` id; 0 for players.
     pub def_id: i32,
+    pub kind: ActorKind,
+    /// Item in the hand of a player (`PlayerControl:setItem`).
+    pub held_item: Option<i32>,
     pub name: String,
     pub pos: Vec3,
     pub yaw: f32,
@@ -148,6 +189,8 @@ impl Actor {
         let mut a = Actor {
             id,
             def_id,
+            kind: if def_id == 0 { ActorKind::Player } else { ActorKind::Mob },
+            held_item: None,
             name: name.to_string(),
             pos,
             yaw: 0.0,
@@ -169,14 +212,30 @@ impl Actor {
             last_pos: pos,
         };
         if def_id != 0 {
-            a.attrib.max_hp = defs.prop_i32("monsterdef", def_id, "HP").max(1);
+            a.ai.profile = ai::AiProfile::of(defs, def_id);
+            a.attrib.max_hp = a.ai.profile.max_hp;
             a.attrib.hp = a.attrib.max_hp;
-            a.half = Vec3::new(40.0, 50.0, 40.0);
+            a.attrib.team = a.ai.profile.team;
+            a.ai.mob.adult = true;
+            if a.name.is_empty() {
+                a.name = a.ai.profile.name.clone();
+            }
+            a.half = Vec3::new(a.ai.profile.width * 0.5, a.ai.profile.height * 0.5, a.ai.profile.width * 0.5);
         }
         a
     }
     pub fn is_player(&self) -> bool {
-        self.def_id == 0
+        matches!(self.kind, ActorKind::Player)
+    }
+    /// Entity model directory of the mob (`Model` column).
+    pub fn model(&self) -> String {
+        if self.is_player() {
+            "player".to_string()
+        } else if self.ai.profile.model.is_empty() {
+            self.def_id.to_string()
+        } else {
+            self.ai.profile.model.clone()
+        }
     }
     pub fn is_alive(&self) -> bool {
         self.attrib.is_alive()
@@ -233,11 +292,26 @@ pub struct ActorMgr {
     pub actors: BTreeMap<u32, Actor>,
     pub next_id: u32,
     pub main_player: u32,
+    /// Natural spawning around the main player.
+    pub spawner: MobSpawner,
+    /// `MobAddBreedingItem(def, item, count)`: what feeds a mob into love.
+    pub breeding_items: Vec<(i32, i32, i32)>,
 }
 
 impl ActorMgr {
     pub fn new() -> ActorMgr {
-        ActorMgr { actors: BTreeMap::new(), next_id: 1, main_player: 0 }
+        ActorMgr { actors: BTreeMap::new(), next_id: 1, main_player: 0, spawner: MobSpawner::default(), breeding_items: Vec::new() }
+    }
+
+    /// Drop an item on the ground at `pos` (what `ClientMob:dropItem` and
+    /// the death drops become).
+    pub fn drop_item(&mut self, item_id: i32, num: i32, pos: Vec3, defs: &DefManager) -> u32 {
+        let mut a = Actor::new(0, 0, "item", pos, defs);
+        a.kind = ActorKind::Item { item_id, num };
+        a.half = Vec3::splat(25.0);
+        a.attrib.hp = 1;
+        a.attrib.max_hp = 1;
+        self.spawn(a)
     }
 
     pub fn spawn(&mut self, mut actor: Actor) -> u32 {
@@ -250,6 +324,7 @@ impl ActorMgr {
 
     pub fn spawn_player(&mut self, uin: i64, name: &str, pos: Vec3, main: bool, defs: &DefManager) -> u32 {
         let mut a = Actor::new(0, 0, name, pos, defs);
+        a.kind = ActorKind::Player;
         a.player_uin = uin;
         a.is_main_player = main;
         a.half = Vec3::new(30.0, 90.0, 30.0);
@@ -319,31 +394,384 @@ impl ActorMgr {
             .filter(|a| a.pos.distance(pos) <= radius)
             .min_by(|a, b| (a.pos - pos).length_sq().partial_cmp(&(b.pos - pos).length_sq()).unwrap_or(std::cmp::Ordering::Equal))
     }
-    /// Advance AI, physics and buff timers of every actor. Returns the
-    /// (actor, expired buff ids) pairs for `GE_BUFF_CHANGE` notifications.
-    pub fn tick(&mut self, world: &mut World, defs: &DefManager, rng: &mut RandomGenerator) -> Vec<(u32, Vec<i32>)> {
-        let ids = self.ids();
-        let mut expired_all = Vec::new();
-        for id in ids {
-            ai::tick(self, world, defs, rng, id, 1);
+    /// Advance AI, physics, projectiles and buff timers of every actor and
+    /// run the natural spawner. Returns what happened (hurts, deaths,
+    /// explosions …) for the engine to report.
+    pub fn tick(&mut self, world: &mut World, defs: &DefManager, rng: &mut RandomGenerator) -> Vec<ActorEvent> {
+        let mut events = Vec::new();
+        let player = self.main_player().map(|p| p.pos).unwrap_or(Vec3::splat(0.0));
+        // natural spawning around the player (not while the game is paused)
+        if self.main_player != 0 {
+            let mut spawner = std::mem::take(&mut self.spawner);
+            let spawned = spawner.tick(self, world, defs, rng, player, world.is_daytime());
+            self.spawner = spawner;
+            if !spawned.is_empty() {
+                events.push(ActorEvent::Spawned(spawned));
+            }
         }
+        // behaviour
+        let ids = self.ids();
+        for id in ids {
+            let goto = self.get(id).filter(|a| !a.is_player()).and_then(|a| a.ai.goto);
+            if let Some((dest, mult)) = goto {
+                let speed = self.get(id).map(|a| a.ai.profile.speed).unwrap_or(200.0) * mult;
+                if self.get(id).map(|a| a.pos.distance(dest) < 60.0).unwrap_or(true) {
+                    if let Some(a) = self.get_mut(id) {
+                        a.ai.goto = None;
+                    }
+                } else {
+                    tasks::walk(self, world, defs, id, dest, speed);
+                    if let Some(a) = self.get_mut(id) {
+                        a.play_anim(if speed > 300.0 { "run" } else { "walk" });
+                    }
+                }
+            }
+            let out = tasks::tick(self, world, defs, rng, id);
+            if let Some(dest) = out.dest {
+                if let Some(speed) = out.speed {
+                    tasks::walk(self, world, defs, id, dest, speed);
+                }
+            }
+            if let Some(look) = out.look_at {
+                if let Some(a) = self.get_mut(id) {
+                    let d = look - a.pos;
+                    if d.length_sq() > 1.0 {
+                        a.yaw = d.y.atan2(d.x).to_degrees();
+                    }
+                }
+            }
+            if let Some(victim) = out.attack {
+                let (attack, sound, attacker) = self.get(id).map(|a| (a.ai.profile.attack, a.ai.profile.attack_sound.clone(), a.id)).unwrap_or((1, String::new(), id));
+                let e = combat::hurt(self, defs, victim, attack, Some(attacker), false);
+                events.push(ActorEvent::Hurt { victim, attacker: Some(attacker), damage: e.damage, killed: e.killed, sound });
+            }
+            if let Some((victim, def)) = out.ranged {
+                let origin = self.get(id).map(|a| a.pos + Vec3::new(0.0, a.half.y, 0.0)).unwrap_or_default();
+                let dir = self.get(victim).map(|v| (v.pos + Vec3::new(0.0, 60.0, 0.0)) - origin).unwrap_or_else(|| Vec3::splat(0.0));
+                projectile::launch(self, defs, id, origin, dir, def);
+            }
+            if out.boom {
+                let (pos, attack) = self.get(id).map(|a| (a.pos, a.ai.profile.attack)).unwrap_or((Vec3::splat(0.0), 0));
+                let mine = id;
+                combat::explode(self, world, defs, pos, 3, attack.max(40), Some(mine), true);
+                self.actors.remove(&mine);
+                events.push(ActorEvent::Exploded { pos, radius: 3 });
+            }
+            if let Some(l) = out.mate_with {
+                events.extend(self.mate(id, l, defs));
+            }
+            if let Some((item, num)) = out.lay_egg {
+                let pos = self.get(id).map(|a| a.pos).unwrap_or_default();
+                self.drop_item(item, num, pos, defs);
+                events.push(ActorEvent::Egg { item, num, pos });
+            }
+        }
+        // projectiles
+        for e in projectile::tick(self, world, defs) {
+            events.push(ActorEvent::Projectile(e));
+        }
+        // physics, timers, pickups, deaths
         let mut dead = Vec::new();
+        let mut pickups = Vec::new();
+        let mut expired_all = Vec::new();
         for a in self.actors.values_mut() {
             a.ticks_lived += 1;
+            a.play_ticks += 1;
             if a.fire_ticks > 0 {
                 a.fire_ticks -= 1;
             }
             let expired = a.attrib.tick(1);
             if !expired.is_empty() {
-                expired_all.push((a.id, expired));
+                expired_all.push(ActorEvent::BuffExpired { actor: a.id, ids: expired });
+            }
+            if !a.is_player() && !matches!(a.kind, ActorKind::Projectile(_)) {
+                // gravity and knockback velocity
+                let vel = a.velocity;
+                let step = Vec3::new(vel.x * 0.6, if a.is_on_ground() { -50.0 } else { vel.y - 320.0 }, vel.z * 0.6);
+                let r = physics::sweep_aabb(world, defs, a.pos, a.half, step);
+                a.last_pos = a.pos;
+                a.pos = r.position;
+                a.set_flag(flag::ONGROUND, r.on_ground);
+                if r.on_ground || r.blocked[0] || r.blocked[2] {
+                    a.velocity = Vec3::new(0.0, 0.0, 0.0);
+                } else {
+                    a.velocity = Vec3::new(vel.x * 0.6, step.y, vel.z * 0.6);
+                }
+                a.set_flag(flag::INFUSE, r.in_liquid);
+            }
+            if let ActorKind::Item { item_id, num } = &a.kind {
+                let (item, num, pos) = (*item_id, *num, a.pos);
+                pickups.push((a.id, item, num, pos));
             }
             if !a.is_alive() && !a.is_player() {
                 dead.push(a.id);
             }
         }
-        for d in dead {
-            self.actors.remove(&d);
+        // players pick up drops they touch
+        let players: Vec<(u32, Vec3)> = self.players().iter().map(|p| (p.id, p.pos)).collect();
+        for (item_actor, item, num, pos) in pickups {
+            if self.actors.contains_key(&item_actor) && self.actors.get(&item_actor).is_some_and(|a| a.ticks_lived > 10) {
+                if let Some((p, _)) = players.iter().find(|(_, ppos)| ppos.distance(pos) < 180.0) {
+                    self.actors.remove(&item_actor);
+                    events.push(ActorEvent::PickedUp { player: *p, item, num });
+                }
+            }
         }
-        expired_all
+        for d in dead {
+            let Some(a) = self.actors.get(&d) else { continue };
+            let (def_id, pos, kind) = (a.def_id, a.pos, a.kind.clone());
+            if let ActorKind::Item { .. } = kind {
+                self.actors.remove(&d);
+                continue;
+            }
+            let p = &a.ai.profile;
+            let drops = combat::drops(defs, p, rng);
+            let (exp, sound, killer) = (p.drop_exp, p.death_sound.clone(), a.ai.hurt_by);
+            self.actors.remove(&d);
+            for (item, num) in &drops {
+                self.drop_item(*item, *num, pos, defs);
+            }
+            events.push(ActorEvent::Death { actor: d, def_id, pos, drops, exp, killer, sound });
+        }
+        events.extend(expired_all);
+        events
+    }
+
+    /// Breeding: two mobs in love produce a baby of `BabyID` next to `parent`.
+    fn mate(&mut self, parent: u32, other: u32, defs: &DefManager) -> Vec<ActorEvent> {
+        let Some(a) = self.get(parent) else { return Vec::new() };
+        let baby_id = a.ai.profile.baby_id;
+        let pos = a.pos;
+        let mut ev = Vec::new();
+        for id in [parent, other] {
+            if let Some(a) = self.get_mut(id) {
+                a.ai.love_ticks = 0;
+                a.ai.mob.adult = true;
+            }
+        }
+        if baby_id > 0 {
+            let mut baby = Actor::new(0, baby_id, "", pos + Vec3::new(80.0, 0.0, 0.0), defs);
+            baby.ai.mob.adult = false;
+            baby.ai.home = pos;
+            let b = self.spawn(baby);
+            ev.push(ActorEvent::Mated { parent, baby: b });
+        }
+        ev
+    }
+}
+
+#[cfg(test)]
+mod behaviour_tests {
+    use super::*;
+    use crate::game::world::ChunkGenerator;
+    use crate::ogre::filesystem::FileSystem;
+    use crate::ogre::math::IVec3;
+    use crate::ogre::script_vm::PendingValue;
+    use tasks::{TaskArg, TaskKind};
+
+    fn setup() -> (ActorMgr, World, DefManager, RandomGenerator) {
+        let mut defs = DefManager::new();
+        let mut fs = FileSystem::new(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets"), std::env::temp_dir().join("mw-actor-data"));
+        defs.load_all(&mut fs);
+        let mut desc = crate::game::world::WorldDesc::default();
+        desc.seed = 42;
+        let gen = ChunkGenerator::from_defs(&defs, 42, &[]);
+        let mut world = World::new(desc, gen);
+        for cx in -2..=2 {
+            for cz in -2..=2 {
+                world.ensure_chunk(cx, cz, &defs);
+            }
+        }
+        (ActorMgr::new(), world, defs, RandomGenerator::from_seed(7))
+    }
+
+    /// Spawn a mob on the surface column and let it settle on the ground
+    /// (`surface_y` may be a tree top the box does not fit in).
+    fn place(mgr: &mut ActorMgr, world: &mut World, defs: &DefManager, def_id: i32, x: i32, z: i32) -> u32 {
+        let y = world.surface_y(x, z, defs);
+        let id = mgr.spawn_monster(def_id, "", Vec3::new(x as f32 * 100.0 + 50.0, y as f32 * 100.0 + 1.0, z as f32 * 100.0 + 50.0), defs);
+        let mut rng = RandomGenerator::from_seed(1);
+        for _ in 0..40 {
+            mgr.tick(world, defs, &mut rng);
+        }
+        mgr.get_mut(id).unwrap().ai.home = mgr.get(id).unwrap().pos;
+        id
+    }
+
+    #[test]
+    fn savage_chases_and_hurts_the_player() {
+        let (mut mgr, mut world, defs, mut rng) = setup();
+        let spawn = world.chunk_proper_spawn_pos(0, 0, &defs);
+        // both on the same column height so the chase is about the chase
+        let savage = place(&mut mgr, &mut world, &defs, 3101, 12, 0);
+        let sy = mgr.get(savage).unwrap().pos.y;
+        let player = mgr.spawn_player(1, "me", Vec3::new(4.0 * 100.0 + 50.0, sy, 50.0), true, &defs);
+        let _ = spawn;
+        // the 野人's script tasks: target the nearest player, hit it, wander
+        tasks::add(&mut mgr.get_mut(savage).unwrap().ai, "TargetNearest", &[TaskArg::Num(1.0), TaskArg::Num(0.0), TaskArg::Bool(true), TaskArg::Num(0.5)]);
+        tasks::add(&mut mgr.get_mut(savage).unwrap().ai, "Atk", &[TaskArg::Num(3.0), TaskArg::Num(0.0), TaskArg::Bool(false), TaskArg::Num(1.0)]);
+        tasks::add(&mut mgr.get_mut(savage).unwrap().ai, "Wander", &[TaskArg::Num(7.0), TaskArg::Num(1.0)]);
+        let start = mgr.get(savage).unwrap().pos;
+        let mut hurt_seen = false;
+        for _ in 0..600 {
+            let events = mgr.tick(&mut world, &defs, &mut rng);
+            for ev in events {
+                if let ActorEvent::Hurt { victim, damage, .. } = ev {
+                    if victim == player && damage > 0 {
+                        hurt_seen = true;
+                    }
+                }
+            }
+            if hurt_seen {
+                break;
+            }
+        }
+        let end = mgr.get(savage).unwrap().pos;
+        assert!((start - end).length() > 500.0, "the savage moved toward the player: {start:?} -> {end:?}");
+        assert!(hurt_seen, "the savage reached and hit the player");
+        assert!(mgr.get(player).unwrap().attrib.hp < mgr.get(player).unwrap().attrib.max_hp);
+        assert_eq!(mgr.get(savage).unwrap().ai.target, Some(player));
+    }
+
+    #[test]
+    fn hurt_panic_drops_and_baby() {
+        let (mut mgr, mut world, defs, mut rng) = setup();
+        let chicken = place(&mut mgr, &mut world, &defs, 3400, 5, 5);
+        tasks::add(&mut mgr.get_mut(chicken).unwrap().ai, "Panic", &[TaskArg::Num(1.0), TaskArg::Num(3.0)]);
+        tasks::add(&mut mgr.get_mut(chicken).unwrap().ai, "Wander", &[TaskArg::Num(7.0), TaskArg::Num(1.0)]);
+        let hp0 = mgr.get(chicken).unwrap().attrib.hp;
+        let e = combat::hurt(&mut mgr, &defs, chicken, 10, None, false);
+        assert_eq!(e.damage, 10);
+        assert_eq!(mgr.get(chicken).unwrap().attrib.hp, hp0 - 10);
+        assert!(mgr.get(chicken).unwrap().ai.panic_ticks > 0, "animals panic when hurt");
+        // the next ticks run the panic task: the chicken runs
+        let before = mgr.get(chicken).unwrap().pos;
+        for _ in 0..10 {
+            mgr.tick(&mut world, &defs, &mut rng);
+        }
+        assert!(mgr.get(chicken).unwrap().ai.tasks.iter().any(|t| t.kind == TaskKind::Panic && t.running));
+        assert!(mgr.get(chicken).unwrap().pos.distance(before) > 50.0);
+        // breeding: two chickens in love produce a chick (BabyID 3813)
+        let mate = place(&mut mgr, &mut world, &defs, 3400, 6, 5);
+        tasks::add(&mut mgr.get_mut(chicken).unwrap().ai, "Mate", &[TaskArg::Num(2.0), TaskArg::Num(1.0)]);
+        for id in [chicken, mate] {
+            mgr.get_mut(id).unwrap().ai.love_ticks = 600;
+        }
+        let mut baby = None;
+        for _ in 0..400 {
+            for ev in mgr.tick(&mut world, &defs, &mut rng) {
+                if let ActorEvent::Mated { baby: b, .. } = ev {
+                    baby = Some(b);
+                }
+            }
+        }
+        let baby = baby.expect("a chick was born");
+        let b = mgr.get(baby).unwrap();
+        assert_eq!(b.def_id, 3813);
+        assert!(!b.ai.mob.adult);
+        // killing the chicken drops its items and reports the death
+        let mut deaths = Vec::new();
+        for ev in mgr.tick(&mut world, &defs, &mut rng) {
+            if let ActorEvent::Death { actor, .. } = ev {
+                deaths.push(actor);
+            }
+        }
+        let _ = deaths;
+        let hp = mgr.get(chicken).unwrap().attrib.hp;
+        combat::hurt(&mut mgr, &defs, chicken, hp + 5, Some(mate), false);
+        let mut death = None;
+        for ev in mgr.tick(&mut world, &defs, &mut rng) {
+            if let ActorEvent::Death { actor, drops, .. } = ev {
+                if actor == chicken {
+                    death = Some(drops);
+                }
+            }
+        }
+        assert!(mgr.get(chicken).is_none());
+        assert!(death.is_some());
+        let items: Vec<_> = mgr.actors.values().filter(|a| matches!(a.kind, ActorKind::Item { .. })).collect();
+        assert_eq!(items.len(), death.as_ref().map(|d| d.len()).unwrap_or(0));
+    }
+
+    #[test]
+    fn spawner_populates_the_plains_and_despawns_far_mobs() {
+        let (mut mgr, mut world, defs, mut rng) = setup();
+        let spawn = world.chunk_proper_spawn_pos(0, 0, &defs);
+        let at = Vec3::new(spawn.x as f32 * 100.0 + 50.0, spawn.y as f32 * 100.0 + 1.0, spawn.z as f32 * 100.0 + 50.0);
+        mgr.spawn_player(1, "me", at, true, &defs);
+        mgr.spawner.interval = 20;
+        mgr.spawner.attempts = 6;
+        for _ in 0..400 {
+            mgr.tick(&mut world, &defs, &mut rng);
+        }
+        let mobs: Vec<(i32, Vec3)> = mgr.actors.values().filter(|a| !a.is_player() && !matches!(a.kind, ActorKind::Item { .. })).map(|a| (a.ai.profile.mob_type, a.pos)).collect();
+        assert!(!mobs.is_empty(), "mobs spawned around the player");
+        assert!(mobs.len() <= mgr.spawner.max_mobs, "{} mobs", mobs.len());
+        for (mob_type, pos) in &mobs {
+            assert!(matches!(mob_type, 0 | 1 | 2 | 3 | 8), "type {mob_type}");
+            assert!(pos.y >= 0.0 && pos.y <= 25_600.0, "spawned inside the world: {pos:?}");
+            // spawned on solid ground, not inside a block
+            let b = crate::ogre::math::coord_div_block(*pos);
+            assert!(!crate::game::world::physics::is_solid(world.get_block_id(b.x, b.y, b.z, &defs), &defs), "{pos:?} inside block");
+        }
+        // walking 150 blocks away despawns the wild mobs left behind
+        if let Some(p) = mgr.main_player_mut() {
+            p.pos.x += 15_000.0;
+        }
+        let far = Vec3::new(at.x + 15_000.0, at.y, at.z);
+        let spawner = std::mem::take(&mut mgr.spawner);
+        spawner.despawn_far(&mut mgr, far);
+        mgr.spawner = spawner;
+        let left = mgr.actors.values().filter(|a| !a.is_player()).count();
+        assert!(left < mobs.len(), "{left} mobs left of {}", mobs.len());
+    }
+
+    #[test]
+    fn projectiles_fly_and_explode() {
+        let (mut mgr, mut world, defs, mut rng) = setup();
+        let spawn = world.chunk_proper_spawn_pos(0, 0, &defs);
+        let eye = Vec3::new(spawn.x as f32 * 100.0 + 50.0, spawn.y as f32 * 100.0 + 200.0, spawn.z as f32 * 100.0 + 50.0);
+        let player = mgr.spawn_player(1, "me", eye, true, &defs);
+        let target = place(&mut mgr, &mut world, &defs, 3101, spawn.x + 6, spawn.z);
+        let origin = eye + Vec3::new(0.0, 0.0, 0.0);
+        let dir = (mgr.get(target).unwrap().pos + Vec3::new(0.0, 50.0, 0.0) - origin).normalize();
+        let arrow = projectile::launch(&mut mgr, &defs, player, origin, dir, 12051).unwrap();
+        let hp0 = mgr.get(target).unwrap().attrib.hp;
+        let mut hit = false;
+        for _ in 0..120 {
+            let before = mgr.actors.contains_key(&arrow);
+            mgr.tick(&mut world, &defs, &mut rng);
+            if before && !mgr.actors.contains_key(&arrow) {
+                hit = true;
+            }
+        }
+        assert!(hit, "the arrow was spent");
+        assert!(mgr.get(target).unwrap().attrib.hp < hp0, "the arrow hurt the savage");
+        // a bomb explodes and breaks blocks
+        let bomb_pos = Vec3::new(spawn.x as f32 * 100.0 + 50.0, (spawn.y + 3) as f32 * 100.0, spawn.z as f32 * 100.0 + 50.0);
+        let ground = crate::ogre::math::coord_div_block(bomb_pos - Vec3::new(0.0, 300.0, 0.0));
+        let solid_before = crate::game::world::physics::is_solid(world.get_block_id(ground.x, ground.y, ground.z, &defs), &defs);
+        let mut bomb = Actor::new(0, 15003, "bomb", bomb_pos, &defs);
+        bomb.kind = ActorKind::Projectile(projectile::Projectile { def_id: 15003, owner: player, velocity: Vec3::new(0.0, -50.0, 0.0), ticks_left: 300, attack: 60, explosive: true, gravity: 0.5, decay: 1.0, trigger: 3, break_blocks: true, sound: String::new() });
+        bomb.half = Vec3::splat(15.0);
+        let bomb = mgr.spawn(bomb);
+        let mut exploded = false;
+        for _ in 0..200 {
+            for ev in mgr.tick(&mut world, &defs, &mut rng) {
+                if let ActorEvent::Projectile(p) = ev {
+                    if p.exploded {
+                        exploded = true;
+                    }
+                }
+            }
+        }
+        assert!(exploded, "the bomb exploded on the ground");
+        assert!(!mgr.actors.contains_key(&bomb));
+        if solid_before {
+            let broken = !crate::game::world::physics::is_solid(world.get_block_id(ground.x, ground.y, ground.z, &defs), &defs);
+            assert!(broken, "the explosion broke the ground block");
+        }
+        let _ = IVec3::new(0, 0, 0);
+        let _ = PendingValue::Nil;
     }
 }

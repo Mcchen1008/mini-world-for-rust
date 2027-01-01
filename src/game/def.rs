@@ -318,11 +318,42 @@ pub struct DefManager {
     /// the world renderer query this per block, a CSV round trip per call is
     /// far too slow.
     collide_cache: std::cell::RefCell<Vec<i8>>,
+    /// Circuit facts per block id (`kind == 0xff` = not computed yet), see
+    /// `world::circuit::CircuitInfo`.
+    circuit_cache: std::cell::RefCell<Vec<crate::game::world::circuit::CircuitInfo>>,
 }
 
 impl DefManager {
     pub fn new() -> DefManager {
-        DefManager { tables: HashMap::new(), language: Language::ZhCn, loaded: Vec::new(), missing: Vec::new(), collide_cache: std::cell::RefCell::new(Vec::new()) }
+        DefManager { tables: HashMap::new(), language: Language::ZhCn, loaded: Vec::new(), missing: Vec::new(), collide_cache: std::cell::RefCell::new(Vec::new()), circuit_cache: std::cell::RefCell::new(Vec::new()) }
+    }
+
+    /// Circuit properties of a block id, derived from its `Type`, `Key`,
+    /// `PowerState` and `ConvertID` columns and cached per id
+    /// (the circuit engine queries them for every neighbour of every block).
+    pub fn circuit_info(&self, id: i32) -> crate::game::world::circuit::CircuitInfo {
+        use crate::game::world::circuit::CircuitInfo;
+        if id < 0 {
+            return CircuitInfo::default();
+        }
+        {
+            let cache = self.circuit_cache.borrow();
+            if let Some(v) = cache.get(id as usize) {
+                if v.kind != 0xff {
+                    return *v;
+                }
+            }
+        }
+        let v = match self.tables.get("blockdef").and_then(|t| t.row_of(id).map(|row| (t, row))) {
+            Some((t, row)) => CircuitInfo::from_type(t.csv.get(row, "Type"), t.csv.get(row, "Key"), t.get_i32(id, "PowerState") != 0, t.get_i32(id, "ConvertID")),
+            None => CircuitInfo::default(),
+        };
+        let mut cache = self.circuit_cache.borrow_mut();
+        if cache.len() <= id as usize {
+            cache.resize(id as usize + 1, CircuitInfo { kind: 0xff, ..CircuitInfo::default() });
+        }
+        cache[id as usize] = v;
+        v
     }
 
     /// `MoveCollide` value of a block id (0 air … 2 liquid, see
