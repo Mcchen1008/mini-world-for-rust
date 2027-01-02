@@ -63,6 +63,9 @@ pub const SINGLETONS: &[(&str, &str)] = &[
     ("HttpDownloader", "HttpDownloadMgr"),
     ("HttpFileUpDownMgr", "HttpFileUpDownMgr"),
     ("SnapshotMgr", "SnapshotMgr"),
+    // the scripts reach the snapshot manager through the bare global
+    // `Snapshot` (`GameSnapshot()` in uicommon.lua)
+    ("Snapshot", "SnapshotMgr"),
     ("WorldContainerMgr", "WorldContainerMgr"),
     ("LuaInterface", "LuaInterface"),
 ];

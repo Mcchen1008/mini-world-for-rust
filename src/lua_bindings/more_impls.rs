@@ -309,6 +309,10 @@ fn root(lua: &Lua, e: &mut Engine, this: Option<u64>, m: &str, a: &Args) -> Out 
                 noop()
             }
             "getModelView" | "GetModelView" => integer(1),
+            // `view:getActorbody()` — the preview body attached to a
+            // `<ModelView>` frame (skin editor, lobby role view, shop). The
+            // offline body is the shared empty ActorBody object.
+            "getActorbody" | "getUIViewBody" => handle(lua, e, "ActorBody", Object::Class("ActorBody")),
             // display offset of the frame (drag feedback of sliding lists)
             "SetDispPos" | "setDispPos" => {
                 if let Some(x) = e.ui.frame_mut(f) {
@@ -2015,6 +2019,8 @@ fn home_chest(lua: &Lua, e: &mut Engine, m: &str, _a: &Args) -> Out {
     match m {
         "getSelfChestTreeInfo" => empty_table(lua),
         "getBuddyChestTreeLevel" => integer(0),
+        // server request (家园宝箱树)：offline the tree is the empty table above
+        "requestChestTreeReq" => Ok(Some(Vec::new())),
         _ => {
             let _ = e;
             Ok(None)

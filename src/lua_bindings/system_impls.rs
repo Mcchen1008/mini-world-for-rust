@@ -213,11 +213,26 @@ fn client_manager(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
             e.pause(a.bool(0));
             Ok(Some(Vec::new()))
         }
-        "getVersionParamInt" | "getVersionParamIntNoCheck" => match cm.version_param(&a.str(0)) {
-            EventValue::Str(s) => integer(s.trim().parse::<i64>().unwrap_or(0)),
-            v => integer(v.as_i64()),
-        },
-        "getVersionParamStr" | "getVersionParamStrNoCheck" => string(lua, &cm.version_param(&a.str(0)).as_str()),
+        "getVersionParamInt" | "getVersionParamIntNoCheck" => {
+            // `getVersionParamInt(name, default)`: the fallback counts when
+            // the server params do not carry the name (`FeedBack` toggles the
+            // settings menu feedback buttons)
+            let v = cm.version_param(&a.str(0));
+            let parsed = match &v {
+                EventValue::Str(s) if s.trim().is_empty() => None,
+                EventValue::Str(s) => s.trim().parse::<i64>().ok(),
+                other => Some(other.as_i64()),
+            };
+            integer(parsed.unwrap_or_else(|| if a.len() > 1 { a.int(1) } else { 0 }))
+        }
+        "getVersionParamStr" | "getVersionParamStrNoCheck" => {
+            let v = cm.version_param(&a.str(0));
+            let s = match &v {
+                EventValue::Str(s) if s.trim().is_empty() && a.len() > 1 => a.str(1),
+                other => other.as_str(),
+            };
+            string(lua, &s)
+        }
         "setVersionParam" => {
             let name = a.str(0);
             cm.set_version_param(&name, iv(a.values().get(1).unwrap_or(&Value::Nil)));
@@ -403,6 +418,8 @@ fn client_manager(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
         "getGameNoiceBrief" | "getGameNoticeContent" => string(lua, ""),
         "getGameHotkey2" => Ok(None),
         "gameExit" | "appalyGameSetData" | "loadGameCfgXml" | "initGameDataStep" | "setDownloadOrder" | "setDownloadStop" => Ok(None),
+        // loads the developer games list for the mail page (offline: nothing)
+        "loadDeveloperGame" => Ok(Some(Vec::new())),
         "isDebug" => boolean(cm.is_debug),
         "gFunc_setAppMode2" => Ok(None),
         _ => Ok(None),
@@ -658,6 +675,8 @@ fn account(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
             Ok(Some(vec![Value::Integer(0), Value::Table(t)]))
         }
         "avatar_seat_cfg" => one(Value::Table(lua.create_table()?)),
+        // number of owned avatar skins / parts: the offline account owns none
+        "avatar_skin_count" => integer(0),
         // account age (days since first login): the offline account is new
         "get_active_days" => integer(1),
         // every skin of the shipped table is usable offline

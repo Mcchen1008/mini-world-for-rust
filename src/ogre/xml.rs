@@ -143,10 +143,13 @@ impl XmlNode {
     }
 
     pub fn children_named(&self, name: &str) -> Vec<&XmlNode> {
-        self.children.iter().filter(|c| c.name == name).collect()
+        // the shipped UI files mix tag cases (`<size>` vs `<Size>`,
+        // `<texture>` vs `<Texture>`); the original TiXml-based engine
+        // accepted both
+        self.children.iter().filter(|c| c.name.eq_ignore_ascii_case(name)).collect()
     }
     pub fn first_child(&self, name: &str) -> Option<&XmlNode> {
-        self.children.iter().find(|c| c.name == name)
+        self.children.iter().find(|c| c.name.eq_ignore_ascii_case(name))
     }
     pub fn child_text(&self, name: &str) -> Option<&str> {
         self.first_child(name).map(|c| c.text_trim())

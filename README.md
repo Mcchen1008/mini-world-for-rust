@@ -531,6 +531,43 @@ UI 图集精灵按"主题目录 → 公共皮肤 `texture0`"回退解析（见�
   * **构建 0 警告**（上次提交还有 13 个：多余 `mut`、未用变量、重复的 match 分支、死代码）。
 * 单元测试 165 个通过（`cargo test --release --lib`）。
 
+### UI 布局修复（2027-01-02，对照原版逐屏复查后）
+
+对照原版截图逐屏复查（登录 → 大厅 → 存档页 → 选模式 → 商店/好友/邮件/工坊/个人中心 → 游戏内 → 背包 →
+齿轮菜单），修掉一批"内容消失 / 塌缩 / 品红块 / 标签没字"的布局缺陷：
+
+* **Layer 区域只解析第一个 `<Anchor>`**：`<Layer>` 里的 Texture / FontString 带多个锚点时（好友左侧
+  标签的 `left`+`right`、商店推荐面板 `ShopCommendBg` 的对角锚），第二个锚被丢弃，宽度/高度算成 0，
+  整块内容消失。现在按 `collect_platform_children` 全量解析；按钮的 NormalTexture 等角色贴图同样处理。
+* **布局收敛**：`layout()` 原来只跑两遍，而 `ShopCommendArea1` 锚到**后创建的** `ShopCommendArea3` 的左
+  边——第二遍时 Area3 还没算对，推荐面板仍然塌缩。改为有界不动点迭代（≤6 遍、无变化提前退出），
+  全量与增量路径一致。
+* **无 `<Size>` 贴图的两种语义**：九宫格 / 切片底板无论锚点在哪都撑满父容器（商店内容板是 `topright`
+  锚的 `board_white`）；普通精灵按图集精灵的原始尺寸绘制、按锚点边定位（设置页行内的图标、分隔线）。
+  FontString 没有 `<Size>` 时高度取字体行高、宽度按锚定（左右锚成对时）否则取父宽——好友标签文字、
+  工坊左侧标签因此恢复。
+* **XML 标签大小写**：资产里混用 `<size>` / `<texture>` / `<Fontstring>` / `TOPLEFT` 锚点名
+  （`miniworks.xml` 左侧标签底板是 `<size>`，共 100+ 处）；`XmlNode::first_child` / `children_named`
+  改为大小写不敏感（原 TiXml 引擎同样接受），区域种类匹配按小写比较。
+* **按钮的直接 `<FontString>` 子元素**：`TemplateBtn13` 一族的标签写在 `<Button>` 下、不在 `<Layers>`
+  里（全部资产 917 处）——此前根本不解析，`SetText` 落到 frame.text 上且从不绘制（邮件"一键领取"空
+  按钮、设置菜单按钮全没字）。现在与 Layer 子元素同路解析。
+* **`GetTextExtentWidth(str)` 带参测量**：原版在 `SetText` 之前用传入字符串量宽（`tips.lua` 的气泡在
+  SetSize 时文本还是空的）；此前测的是区域当前文本恒 0，导致"网络连接不稳定"提示缩成一个字。
+* **缺贴图不再画品红**：`data/http/…`（下载服务器内容，离线必缺——商城轮播图）与空文件名贴图（存档
+  封面，由脚本 `SetTexture` 后填）直接不画，不再出现拉成大块的品红占位。
+* **`getVersionParamInt(name, default)` 的缺省值**：参数表没有该名字时应返回 default——`FeedBack` 开关
+  控制"建议反馈"两个按钮的显隐，此前恒 0，两个按钮同时显示叠在一起（商城齿轮菜单）。
+* **全局单例 `Snapshot`**：脚本用裸全局 `Snapshot:loadMyWorldThumb(...)`（类是 SnapshotMgr）；缺了它
+  `SetMenuFrame_OnShow` 在 `GameSnapshot()` 处中断，菜单后续显隐逻辑（举报地图、返回主菜单、反馈按钮）
+  全都不执行。补上单例别名。
+* **绑定补漏**：`ClientAccountMgr:avatar_skin_count()`（个人中心 init 依赖，离线返回 0——修复前
+  个人中心打不开）、`ModelView:getActorbody` / 根级 `getActorbody`（皮肤/大厅预览-body 句柄）、
+  `ClientMgr:loadDeveloperGame()`（邮件页跳转）、`HomeChestMgr:requestChestTreeReq()`（"我的家园"入口，
+  离线空请求）、LayoutFrame 家族的 `GetParentFrame()`（个人中心作品列表行，此前 14 次落到桩）。
+* 单元测试 223 个通过（`cargo test --release --lib`）；商店 / 好友 / 邮件 / 工坊 / 个人中心 / 设置菜单
+  / 游戏内齿轮菜单逐屏截图核对，全部页面 0 Lua 错误、0 桩调用。
+
 ### 启动欢迎弹窗与角色模型修复（2026-12-31）
 
 * **启动时的改版作者弹窗**：`ui/mobile/login.lua` 在登录页加载完成后被插入了一段

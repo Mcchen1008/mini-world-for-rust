@@ -1084,10 +1084,14 @@ impl FrameManager {
             for f in ctx.frames.iter_mut() {
                 f.rect_dirty = false;
             }
-            // two passes: frames reference regions and regions reference
-            // frames, the second pass settles the cross references (the old
-            // code relied on callers running layout twice)
-            for _ in 0..2 {
+            // bounded fixpoint: frames reference regions and regions reference
+            // frames, and a frame may anchor to a *later* sibling
+            // (`ShopCommendArea1` spans down to `ShopCommendArea3`'s left
+            // edge), so iterate until the rects settle — the old code relied
+            // on callers running layout twice and still left cross-wise
+            // dependencies collapsed
+            for pass in 0..6 {
+                let mut changed = false;
                 for i in 0..ctx.frames.len() {
                     let f = &ctx.frames[i];
                     let mut rect = ctx.compute_rect(&f.anchors, &f.size, f.parent, Some(i as FrameId));
@@ -1095,14 +1099,23 @@ impl FrameManager {
                     if dx != 0.0 || dy != 0.0 {
                         rect = rect.translated(dx.round() as i32, dy.round() as i32);
                     }
-                    ctx.frames[i].rect = rect;
+                    if ctx.frames[i].rect != rect {
+                        ctx.frames[i].rect = rect;
+                        changed = true;
+                    }
                 }
                 for r in 0..ctx.regions.len() {
                     let reg = &ctx.regions[r];
                     let (dx, dy) = ctx.frames.get(reg.owner as usize).filter(|f| f.is_scroll_frame()).map(|f| (f.scroll_x, f.scroll_y)).unwrap_or((0.0, 0.0));
                     let mut rect = ctx.compute_rect(&reg.anchors, &reg.size, Some(reg.owner), None);
                     rect = rect.translated(dx.round() as i32, dy.round() as i32);
-                    ctx.regions[r].rect = rect;
+                    if ctx.regions[r].rect != rect {
+                        ctx.regions[r].rect = rect;
+                        changed = true;
+                    }
+                }
+                if !changed && pass > 0 {
+                    break;
                 }
             }
         }
@@ -1146,7 +1159,10 @@ impl FrameManager {
             }
             dirty.sort_unstable();
             dirty.dedup();
-            for _ in 0..2 {
+            // same bounded fixpoint as the full layout: a dirty frame may
+            // anchor to a later sibling that is not itself dirty
+            for pass in 0..6 {
+                let mut changed = false;
                 for &i in &dirty {
                     let f = &ctx.frames[i as usize];
                     let mut rect = ctx.compute_rect(&f.anchors, &f.size, f.parent, Some(i));
@@ -1154,7 +1170,10 @@ impl FrameManager {
                     if dx != 0.0 || dy != 0.0 {
                         rect = rect.translated(dx.round() as i32, dy.round() as i32);
                     }
-                    ctx.frames[i as usize].rect = rect;
+                    if ctx.frames[i as usize].rect != rect {
+                        ctx.frames[i as usize].rect = rect;
+                        changed = true;
+                    }
                 }
                 for r in 0..ctx.regions.len() {
                     let reg = &ctx.regions[r];
@@ -1164,7 +1183,13 @@ impl FrameManager {
                     let (dx, dy) = ctx.frames.get(reg.owner as usize).filter(|f| f.is_scroll_frame()).map(|f| (f.scroll_x, f.scroll_y)).unwrap_or((0.0, 0.0));
                     let mut rect = ctx.compute_rect(&reg.anchors, &reg.size, Some(reg.owner), None);
                     rect = rect.translated(dx.round() as i32, dy.round() as i32);
-                    ctx.regions[r].rect = rect;
+                    if ctx.regions[r].rect != rect {
+                        ctx.regions[r].rect = rect;
+                        changed = true;
+                    }
+                }
+                if !changed && pass > 0 {
+                    break;
                 }
             }
             for &i in &dirty {
@@ -1316,6 +1341,72 @@ impl FrameManager {
         }
         Self::parse_slices(&mut t, node);
         t
+    }
+
+    /// One `<Texture>` / `<FontString>` inside a `<Layer>` — or directly
+    /// under the frame (the `TemplateBtn13` label) — becomes a region.
+    fn create_layer_region(&mut self, reg: &XmlNode, id: FrameId, name: &str, level: i32) {
+        let (kind, rname) = match reg.name.to_ascii_lowercase().as_str() {
+            "texture" => {
+                let merged = self.merge_template(reg, true);
+                let rn = merged.as_ref().unwrap_or(reg);
+                let tex = Self::parse_texture(rn);
+                let nm = rn.attr("name").map(|n| n.replace("$parent", name)).unwrap_or_default();
+                (RegionKind::Texture(tex), nm)
+            }
+            "fontstring" | "richtext" | "text" => {
+                let mut fsn = Self::parse_font_string(reg);
+                fsn.text = fsn.text.replace("$parent", name);
+                let nm = reg.attr("name").map(|n| n.replace("$parent", name)).unwrap_or_default();
+                (RegionKind::FontString(fsn), nm)
+            }
+            _ => return,
+        };
+        let mut r = Region { id: 0, name: rname, owner: id, kind, anchors: vec![Anchor::topleft()], size: Size::default(), rect: IntRect::default(), shown: !reg.attr_bool("hidden", false), layer: level, role: String::new() };
+        let node_for_size = reg.first_child("Anchors").is_none().then(|| reg).unwrap_or(reg);
+        r.size = Self::parse_size(node_for_size);
+        // every `<Anchor>` counts: a FontString pinned with
+        // `left` + `right` spans that width, a Texture pinned with
+        // `topleft` + `bottomright` fills it (the friend tabs, the
+        // shop recommend panel …). Only the first anchor used to
+        // be parsed and the rest of the extents collapsed to 0.
+        let mut region_anchor_nodes: Vec<&XmlNode> = Vec::new();
+        collect_platform_children(node_for_size, "Anchors", "Anchor", &mut region_anchor_nodes);
+        let region_anchors: Vec<Anchor> = region_anchor_nodes.iter().map(|n| Self::parse_anchor(n)).collect();
+        if !region_anchors.is_empty() {
+            r.anchors = region_anchors;
+        }
+        // a texture without size fills its frame
+        if !r.size.explicit && matches!(r.kind, RegionKind::Texture(_)) && r.anchors[0].point.is_empty() {
+            r.size = Size::fill();
+        } else if !r.size.explicit && matches!(r.kind, RegionKind::Texture(_)) && r.anchors.len() == 1 && r.anchors[0].relative_point == "topleft" && r.anchors[0].point == "topleft" {
+            r.size = Size::fill();
+        }
+        // a nine-square / sliced board without a size always
+        // stretches over its frame, whatever anchor places it
+        // (`ShopCommendBg` is anchored `topright` and is the whole
+        // shop content board)
+        if !r.size.explicit && matches!(r.kind, RegionKind::Texture(_)) && r.anchors[0].point != "topleft" {
+            let stretch = matches!(&r.kind, RegionKind::Texture(t) if t.nine.is_some() || matches!(t.draw_type.as_str(), "ninesquare" | "ninesquare_center") || t.slices.iter().any(|s| s.w > 0.0 && s.h > 0.0));
+            if stretch {
+                r.size = Size::fill();
+            }
+        }
+        // a label without a `<Size>`: its own height is the font
+        // line height and its width follows the anchors when they
+        // pin both edges, else the parent's width
+        if matches!(r.kind, RegionKind::FontString(_)) && !r.size.explicit {
+            let font = match &r.kind {
+                RegionKind::FontString(f) => f.font.clone(),
+                _ => String::new(),
+            };
+            let px = self.fonts.get(&font).map(|d| d.px).unwrap_or(16) as f32;
+            let has_lr = r.anchors.iter().any(|a| sides_raw(&a.point).0 == Some(Side::Left)) && r.anchors.iter().any(|a| sides_raw(&a.point).0 == Some(Side::Right));
+            r.size = Size { w: 0.0, h: px, rel_w: if has_lr { 0.0 } else { 1.0 }, rel_h: 0.0, explicit: false };
+        }
+        r.id = self.regions.len() as RegionId;
+        self.push_region(r);
+        self.frames[id as usize].regions.push(self.regions.len() as RegionId - 1);
     }
 
     fn parse_font_string(node: &XmlNode) -> FontString {
@@ -1556,8 +1647,11 @@ impl FrameManager {
                 if rn.first_child("Size").is_some() || rn.has_attr("abs_x") || rn.has_attr("abs_y") {
                     r.size = Self::parse_size(rn);
                 }
-                if let Some(a) = tn.first_child("Anchors").and_then(|an| an.first_child("Anchor")) {
-                    r.anchors = vec![Self::parse_anchor(a)];
+                let mut role_anchor_nodes: Vec<&XmlNode> = Vec::new();
+                collect_platform_children(rn, "Anchors", "Anchor", &mut role_anchor_nodes);
+                let role_anchors: Vec<Anchor> = role_anchor_nodes.iter().map(|n| Self::parse_anchor(n)).collect();
+                if !role_anchors.is_empty() {
+                    r.anchors = role_anchors;
                 }
                 r.id = self.regions.len() as RegionId;
                 self.push_region(r);
@@ -1590,38 +1684,24 @@ impl FrameManager {
                         layer_views.push(reg);
                         continue;
                     }
-                    let (kind, rname) = match reg.name.as_str() {
-                        "Texture" | "texture" => {
-                            let merged = self.merge_template(reg, true);
-                            let rn = merged.as_ref().unwrap_or(reg);
-                            let tex = Self::parse_texture(rn);
-                            let nm = rn.attr("name").map(|n| n.replace("$parent", &name)).unwrap_or_default();
-                            (RegionKind::Texture(tex), nm)
-                        }
-                        "FontString" | "RichText" | "text" => {
-                            let mut fsn = Self::parse_font_string(reg);
-                            fsn.text = fsn.text.replace("$parent", &name);
-                            let nm = reg.attr("name").map(|n| n.replace("$parent", &name)).unwrap_or_default();
-                            (RegionKind::FontString(fsn), nm)
-                        }
-                        _ => continue,
-                    };
-                    let mut r = Region { id: 0, name: rname, owner: id, kind, anchors: vec![Anchor::topleft()], size: Size::default(), rect: IntRect::default(), shown: !reg.attr_bool("hidden", false), layer: level, role: String::new() };
-                    let node_for_size = reg.first_child("Anchors").is_none().then(|| reg).unwrap_or(reg);
-                    r.size = Self::parse_size(node_for_size);
-                    if let Some(a) = reg.first_child("Anchors").and_then(|an| an.first_child("Anchor")) {
-                        r.anchors = vec![Self::parse_anchor(a)];
-                    }
-                    // a texture without size fills its frame
-                    if !r.size.explicit && matches!(r.kind, RegionKind::Texture(_)) && r.anchors[0].point.is_empty() {
-                        r.size = Size::fill();
-                    } else if !r.size.explicit && matches!(r.kind, RegionKind::Texture(_)) && r.anchors.len() == 1 && r.anchors[0].relative_point == "topleft" && r.anchors[0].point == "topleft" {
-                        r.size = Size::fill();
-                    }
-                    r.id = self.regions.len() as RegionId;
-                    self.push_region(r);
-                    self.frames[id as usize].regions.push(self.regions.len() as RegionId - 1);
+                    self.create_layer_region(reg, id, &name, level);
                 }
+            }
+        }
+        // a button label can also be a direct `<FontString>` child of the
+        // frame (`TemplateBtn13`-style buttons, 900+ usages): parse it like a
+        // Layer child so it draws above the button texture and `SetText`
+        // finds it
+        for reg in node_ref.children.iter() {
+            if !platform_ok(reg) {
+                continue;
+            }
+            match reg.name.to_ascii_lowercase().as_str() {
+                "fontstring" | "richtext" | "text" => {
+                    self.create_layer_region(reg, id, &name, 1);
+                }
+                "modelview" => layer_views.push(reg),
+                _ => {}
             }
         }
         // child frames
@@ -1793,6 +1873,31 @@ impl FrameManager {
         Some((t.file.clone(), t.sub))
     }
 
+    /// The natural texel size of a texture: the atlas sprite it names, or
+    /// the loaded image's own size. Used by the no-`<Size>` draw fallback.
+    fn texture_natural_size(&mut self, fs: &mut FileSystem, textures: &mut TextureCache, t: &Texture) -> Option<(i32, i32)> {
+        if t.file.is_empty() {
+            return None;
+        }
+        let lower = t.file.to_ascii_lowercase();
+        if lower.ends_with(".xml") || lower.ends_with(".txt") {
+            if t.uvname.is_empty() {
+                let (_, _, w, h) = t.sub.filter(|(_, _, w, h)| *w > 0.0 && *h > 0.0)?; // explicit texels already carry a size
+                return Some((w as i32, h as i32));
+            }
+            let (_, _, sub) = self.atlas_sprite(fs, &t.file, &t.uvname)?;
+            return Some((sub.2 as i32, sub.3 as i32));
+        }
+        if let Some((x, y, w, h)) = t.sub {
+            if w > 0.0 && h > 0.0 {
+                let _ = (x, y);
+                return Some((w as i32, h as i32));
+            }
+        }
+        let img = textures.load(fs, &t.file)?;
+        Some((img.width as i32, img.height as i32))
+    }
+
     /// Start / restart a UV animation on texture region `r` (`SetUVAnimation`).
     pub fn set_uv_animation(&mut self, r: RegionId, interval_ms: u32, is_loop: bool) {
         self.uv_anim.insert(r, UvAnim { start: std::time::Instant::now(), interval_ms, is_loop });
@@ -1949,9 +2054,42 @@ impl FrameManager {
         if !region.shown || !self.is_shown_chain(region.owner) {
             return 0;
         }
-        let dst = IntRect::new((region.rect.x as f32 * scale.0).round() as i32, (region.rect.y as f32 * scale.1).round() as i32, (region.rect.w as f32 * scale.0).round() as i32, (region.rect.h as f32 * scale.1).round() as i32);
+        let mut dst = IntRect::new((region.rect.x as f32 * scale.0).round() as i32, (region.rect.y as f32 * scale.1).round() as i32, (region.rect.w as f32 * scale.0).round() as i32, (region.rect.h as f32 * scale.1).round() as i32);
         if dst.is_empty() {
-            return 0;
+            // A texture without a `<Size>` whose anchors do not pin both
+            // extents (e.g. a lone `center` / `top` anchor) used to collapse
+            // to a zero rect and never draw. Draw it at the sprite's natural
+            // size, positioned by its anchor side.
+            match &region.kind {
+                RegionKind::Texture(t) if !region.size.explicit => {
+                    let Some((natural_w, natural_h)) = self.texture_natural_size(fs, textures, t) else { return 0 };
+                    let (aw, ah) = ((natural_w as f32 * scale.0).round() as i32, (natural_h as f32 * scale.1).round() as i32);
+                    let a0 = region.anchors.first().map(|a| a.point.as_str()).unwrap_or("");
+                    let (hs, vs) = sides_raw(a0);
+                    let x = region.rect.x as f32 * scale.0;
+                    let y = region.rect.y as f32 * scale.1;
+                    let nx = if dst.w > 0 {
+                        dst.x
+                    } else {
+                        (match hs {
+                            Some(Side::Right) => x - aw as f32,
+                            Some(Side::Center) => x - aw as f32 / 2.0,
+                            _ => x,
+                        }).round() as i32
+                    };
+                    let ny = if dst.h > 0 {
+                        dst.y
+                    } else {
+                        (match vs {
+                            Some(Side::Bottom) => y - ah as f32,
+                            Some(Side::Center) => y - ah as f32 / 2.0,
+                            _ => y,
+                        }).round() as i32
+                    };
+                    dst = IntRect::new(nx, ny, if dst.w > 0 { dst.w } else { aw }, if dst.h > 0 { dst.h } else { ah });
+                }
+                _ => return 0,
+            }
         }
         let a = alpha.clamp(0.0, 1.0);
         match &region.kind {
@@ -1960,6 +2098,12 @@ impl FrameManager {
                     Some(img) => {
                         if textures.info(&image_path).map(|i| i.placeholder).unwrap_or(false) {
                             self.missing(&image_path);
+                            // `data/http/…` files are download-server content:
+                            // offline they are simply absent, so show nothing
+                            // instead of a stretched magenta placeholder
+                            if image_path.starts_with("data/http/") || image_path.starts_with("http/") {
+                                return 0;
+                            }
                         }
                         let a = a * t.alpha;
                         if a <= 0.0 {
@@ -2001,14 +2145,22 @@ impl FrameManager {
                     }
                     None => {
                         self.missing(&image_path);
+                        // `data/http/…` / remote files are download-server
+                        // content: offline they are simply absent, so show
+                        // nothing instead of a magenta placeholder block
+                        if image_path.starts_with("data/http/") || image_path.starts_with("http/") {
+                            return 0;
+                        }
                         canvas.fill_rect_alpha(dst, Color::new(1.0, 0.0, 1.0, 0.25), a);
                         1
                     }
                 },
                 None => {
                     // an atlas whose sprite the scripts have not named yet
-                    // is blank, not missing
-                    let blank = t.uvname.is_empty() && (t.file.to_ascii_lowercase().ends_with(".xml") || t.file.to_ascii_lowercase().ends_with(".txt"));
+                    // is blank, not missing — and so is a texture with no
+                    // file at all (the archive-cover box the snapshot script
+                    // fills in with `SetTexture` later)
+                    let blank = (t.uvname.is_empty() && (t.file.to_ascii_lowercase().ends_with(".xml") || t.file.to_ascii_lowercase().ends_with(".txt"))) || t.file.is_empty();
                     if !blank {
                         self.missing(&t.file);
                     }

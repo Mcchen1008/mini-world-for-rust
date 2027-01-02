@@ -464,7 +464,11 @@ fn region_call(lua: &Lua, e: &mut Engine, r: crate::game::ui::RegionId, m: &str,
         "GetTextExtentWidth" => {
             let (text, font, px) = text_metrics(e, r);
             let _ = px;
-            floats(vec![measure_text(e, &font, &text, px)])
+            // the original measures the string passed as an argument
+            // (`text:GetTextExtentWidth(tipsText)` sizes a toast box before
+            // `SetText` stores the text)
+            let measured = a.opt_str(0).filter(|s| !s.is_empty()).unwrap_or(text);
+            floats(vec![measure_text(e, &font, &measured, px)])
         }
         // wrapped line count of the text at the region width
         "GetTextLines" => {
@@ -835,6 +839,12 @@ fn frame_generic(lua: &Lua, e: &mut Engine, f: crate::game::ui::FrameId, m: &str
                 _ => r.h,
             })
         }
+        // the LayoutFrame family reaches the parent object the same way
+        // (`PlayerExhibitionCenter` list rows: `this:GetParentFrame():GetClientID()`)
+        "GetParentFrame" => match e.ui.frame(f).and_then(|x| x.parent) {
+            Some(p) => handle(lua, e, handles::frame(p)),
+            None => Ok(None),
+        },
         // `SetDispPosX/Y` display offset (scrolling ticker texts, …)
         "GetDispPosX" => floats(vec![e.ui.frame(f).map(|x| x.disp.0).unwrap_or(0.0)]),
         "GetDispPosY" => floats(vec![e.ui.frame(f).map(|x| x.disp.1).unwrap_or(0.0)]),
@@ -951,10 +961,6 @@ fn frame_generic(lua: &Lua, e: &mut Engine, f: crate::game::ui::FrameId, m: &str
         // `GetParent()` is the parent's *name* in the scripts
         // (`this:GetParent().."Bar"`); the object is `GetParentFrame()`
         "GetParent" => string(lua, &e.ui.frame(f).and_then(|x| x.parent).and_then(|p| e.ui.frame(p).map(|pf| pf.name.clone())).unwrap_or_default()),
-        "GetParentFrame" => match e.ui.frame(f).and_then(|x| x.parent) {
-            Some(p) => handle(lua, e, handles::frame(p)),
-            None => Ok(None),
-        },
         "getRootFrameName" => string(lua, crate::game::ui::ROOT_NAME),
         "setInputTransparent" => {
             if let Some(x) = e.ui.frame_mut(f) {
@@ -1409,7 +1415,9 @@ fn font_string(lua: &Lua, e: &mut Engine, this: Option<u64>, m: &str, a: &Args) 
         }
         "GetTextExtentWidth" => {
             let (text, font, px) = text_metrics(e, r);
-            floats(vec![measure_text(e, &font, &text, px)])
+            // same argument-measuring semantics as the region above
+            let measured = a.opt_str(0).filter(|s| !s.is_empty()).unwrap_or(text);
+            floats(vec![measure_text(e, &font, &measured, px)])
         }
         _ => region_call(lua, e, r, m, a),
     }
