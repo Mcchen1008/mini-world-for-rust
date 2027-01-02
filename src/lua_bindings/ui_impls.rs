@@ -1131,6 +1131,12 @@ fn frame(lua: &Lua, e: &mut Engine, this: Option<u64>, m: &str, a: &Args) -> Out
 fn button(_lua: &Lua, e: &mut Engine, this: Option<u64>, m: &str, a: &Args) -> Out {
     let Some(f) = frame_of(e, this) else { return Ok(None) };
     match m {
+        // `this:GetParentFrame():GetClientID()` on template-instantiated rows
+        // (personal centre photo / works lists)
+        "GetParentFrame" => match e.ui.frame(f).and_then(|x| x.parent) {
+            Some(p) => handle(_lua, e, handles::frame(p)),
+            None => Ok(None),
+        },
         "Enable" | "Disable" => {
             if let Some(x) = e.ui.frame_mut(f) {
                 x.enabled = m == "Enable";
