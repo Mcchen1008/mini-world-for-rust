@@ -31,10 +31,11 @@ use crate::game::world::{World, WORLD_HEIGHT};
 use crate::ogre::filesystem::FileSystem;
 use crate::ogre::math::{IVec3, Vec2, Vec3};
 use crate::ogre::render::actor::{push_actor, ActorDraw, ActorLight, ModelCache};
+use crate::ogre::render::display::{FrameUniforms, MeshFace, Pass, SectionMesh};
 use crate::ogre::render::light::{self, LightGrid};
 use crate::ogre::render::particles::ParticleSystem;
 use crate::ogre::render::texture::Tex;
-use crate::ogre::render::{Canvas, Color, IntRect};
+use crate::ogre::render::{Canvas, CloudParams, Color, IntRect};
 use crate::ogre::resource::TextureCache;
 
 /// Sky colour at the top of the screen and at the horizon.
@@ -47,8 +48,14 @@ const NIGHT_HORIZON: Color = Color::new(0.05, 0.07, 0.14, 1.0);
 const CHUNK_RADIUS: i32 = 2;
 /// Vertical window (in blocks) scanned around the camera each frame.
 const Y_WINDOW: i32 = 28;
-/// Safety cap on faces per frame.
+/// Safety cap on faces of the dynamic draws of a frame.
 const MAX_FACES: usize = 90_000;
+/// Safety cap on faces of one terrain section.
+const MAX_SECTION_FACES: usize = 24_000;
+/// Terrain sections (16³ blocks) whose meshes are cached beyond the visible ones.
+const MAX_SECTIONS: usize = 600;
+/// Section edge in blocks.
+const SECTION: i32 = 16;
 /// Block ids below this are classified through per-frame tables.
 const LIQUID_TABLE: usize = 4096;
 /// Liquid surfaces sit at 14/16 of the block height, as in the original.
@@ -151,8 +158,18 @@ pub struct WorldRenderer {
     cloud: Option<[bool; CLOUD_TILE * CLOUD_TILE]>,
     walk_phase: f32,
     last_time: Option<f64>,
-    /// Per-chunk light grids with the chunk `dirty` flag they were computed for.
-    lights: HashMap<(i32, i32), (bool, std::rc::Rc<LightGrid>)>,
+    /// Per-chunk light grids with the chunk versions of their 3x3
+    /// neighbourhood they were computed for.
+    lights: HashMap<(i32, i32), ([u32; 9], std::rc::Rc<LightGrid>)>,
+    /// Chunk the light grids are kept around (the camera's).
+    light_center: (i32, i32),
+    /// Terrain meshes by (chunk x, section y, chunk z), rebuilt when a block
+    /// of their 3x3 chunk neighbourhood changes.
+    sections: HashMap<(i32, i32, i32), SectionEntry>,
+    next_mesh_id: u64,
+    frame_no: u64,
+    /// Ids of dropped sections whose GPU buffers go with them.
+    retired: Vec<u64>,
     atten: HashMap<i32, u8>,
     /// face-covering mode per block id (0 never, 1 always, 2 same id only)
     cover: HashMap<i32, u8>,
@@ -296,11 +313,6 @@ impl Dir {
 
 const ALL_DIRS: [Dir; 6] = [Dir::PosY, Dir::NegY, Dir::PosX, Dir::NegX, Dir::PosZ, Dir::NegZ];
 
-/// Block read for the light sampling (0 outside the loaded chunks).
-fn sample_block(world: &World, x: i32, y: i32, z: i32) -> i32 {
-    chunk_block(world, x, y, z)
-}
-
 /// Immutable block read for the renderer (chunks in range are ensured first).
 fn chunk_block(world: &World, x: i32, y: i32, z: i32) -> i32 {
     if y < 0 || y >= WORLD_HEIGHT {
@@ -352,6 +364,11 @@ impl WorldRenderer {
             walk_phase: 0.0,
             last_time: None,
             lights: HashMap::new(),
+            light_center: (i32::MIN, i32::MIN),
+            sections: HashMap::new(),
+            next_mesh_id: 1,
+            frame_no: 0,
+            retired: Vec::new(),
             atten: HashMap::new(),
             cover: HashMap::new(),
             models: ModelCache::new(),
@@ -556,30 +573,25 @@ impl WorldRenderer {
         a
     }
 
-    /// Light grid of a chunk, recomputed when the chunk changed.
+    /// Light grid of a chunk, recomputed when a block of its 3x3
+    /// neighbourhood changed (light crosses chunk borders).
     fn light_of(&mut self, world: &World, defs: &DefManager, cx: i32, cz: i32) -> Option<std::rc::Rc<LightGrid>> {
-        let dirty = world.chunk(cx, cz).map(|c| c.dirty).unwrap_or(false);
-        if let Some((d, g)) = self.lights.get(&(cx, cz)) {
-            if *d == dirty {
+        let key = Self::chunk_versions(world, cx, cz);
+        if let Some((k, g)) = self.lights.get(&(cx, cz)) {
+            if *k == key {
                 return Some(g.clone());
             }
         }
         let grid = std::rc::Rc::new(light::compute(world, defs, cx, cz));
-        self.lights.insert((cx, cz), (dirty, grid.clone()));
+        self.lights.insert((cx, cz), (key, grid.clone()));
         Some(grid)
     }
 
-    /// Colour of a light sample: sky light times the ambient colour plus the
-    /// warm torch light, both with a gamma so that low levels stay visible.
-    #[inline]
-    fn light_color(sky: u8, torch: u8, ambient: [f32; 3]) -> [f32; 3] {
-        let s = (sky as f32 / 15.0).powf(1.4);
-        let t = (torch as f32 / 15.0).powf(1.6);
-        [ambient[0] * s + 1.0 * t, ambient[1] * s + 0.82 * t, ambient[2] * s + 0.55 * t]
-    }
-
-    /// Draw the world behind the UI: sky, then every surface face in range.
+    /// Draw the world behind the UI: sky, then the terrain (cached per
+    /// 16³ section), the actors and the particles.
     pub fn draw(&mut self, world: &World, camera: &CameraManager, defs: &DefManager, canvas: &mut Canvas, fs: &mut FileSystem, textures: &mut TextureCache, time_secs: f64, actors: &[ActorDraw]) {
+        let prof = std::env::var_os("MW_PROFILE").is_some();
+        let t_all = std::time::Instant::now();
         let (w, h) = (canvas.width, canvas.height);
         let basis = camera.basis();
         let dt: f32 = match self.last_time {
@@ -587,6 +599,7 @@ impl WorldRenderer {
             None => 0.0,
         };
         self.last_time = Some(time_secs);
+        self.frame_no += 1;
         let time = time_secs as f32;
 
         // time of day drives the ambient light, the sky and the fog
@@ -603,307 +616,107 @@ impl WorldRenderer {
         horizon.r += 0.25 * dusk_tint * day.max(0.2);
         horizon.g -= 0.08 * dusk_tint;
         horizon.b -= 0.12 * dusk_tint;
-        self.draw_sky(canvas, w, h, camera, &basis, fs, textures, time, day, sky_day, sky_top, horizon, hour);
         // fog: the far faces fade into the horizon colour
         let fog_color = [horizon.r, horizon.g, horizon.b];
         let fog_reach = (CHUNK_RADIUS as f32 * 16.0 + 8.0) * BLOCK_SIZE * (1.0 - 0.6 * self.fog_boost.clamp(0.0, 1.0));
         let fog_start = fog_reach * 0.7;
         let fog_end = fog_reach;
+        // the light of the frame: the cached terrain faces carry light
+        // levels, their colour follows the time of day (per frame, or in the
+        // GPU's vertex shader)
+        let light = FrameLight { ambient, torch: [1.0, 0.82, 0.55], fog_color, fog_start, fog_end, anim_time: time };
 
+        // what the GPU needs to project and shade the terrain itself
+        canvas.set_frame(FrameUniforms {
+            viewport: [w as f32, h as f32],
+            _pad0: [0.0; 2],
+            eye: [basis.eye.x, basis.eye.y, basis.eye.z],
+            tan_x_aspect: basis.tan_x * w as f32 / h.max(1) as f32,
+            fwd: [basis.fwd.x, basis.fwd.y, basis.fwd.z],
+            tan_y: basis.tan_y,
+            right: [basis.right.x, basis.right.y, basis.right.z],
+            time,
+            up: [basis.up.x, basis.up.y, basis.up.z],
+            fog_start,
+            fog_end,
+            fog_color,
+            ambient,
+            anim_fps: ANIM_FPS,
+            cloud0: [0.0; 4],
+            cloud1: [0.0; 4],
+        });
+        let t_sky = std::time::Instant::now();
+        self.draw_sky(canvas, w, h, camera, &basis, fs, textures, time, day, sky_day, sky_top, horizon, hour);
+
+        // the terrain sections around the camera target, near to far and
+        // without the ones outside the view; built once per change
+        let t_terrain = std::time::Instant::now();
         let target = camera.target;
         let eye = camera.eye;
-        // one liquid table per frame: the face loop below asks it for every
-        // block and every neighbour
-        let mut liquid_id = vec![false; LIQUID_TABLE];
-        for (id, l) in liquid_id.iter_mut().enumerate() {
-            *l = defs.move_collide(id as i32) == 2;
-        }
-        let is_liq = |id: i32| match usize::try_from(id) {
-            Ok(i) if i < LIQUID_TABLE => liquid_id[i],
-            _ => is_liquid(id, defs),
-        };
-        // a neighbouring block hides a face only when it covers it (`cover_mode`):
-        // plants, torches, leaves and partial blocks never cover, so the ground
-        // under a plant stays visible
-        let mut cover_cache = std::mem::take(&mut self.cover);
         let (chunk_x, chunk_z) = ((target.x / BLOCK_SIZE / 16.0).floor() as i32, (target.z / BLOCK_SIZE / 16.0).floor() as i32);
         let eye_block_y = (eye.y / BLOCK_SIZE).floor() as i32;
         let y_min = (eye_block_y - Y_WINDOW).max(0);
         let y_max = (eye_block_y + Y_WINDOW).min(WORLD_HEIGHT - 1);
-        let frame_of = |frames: u32| if frames <= 1 { 0 } else { ((time * ANIM_FPS) as u32) % frames };
+        let sections = self.visible_sections(world, defs, fs, textures, chunk_x, chunk_z, y_min, y_max, &basis, w, h);
+        if prof {
+            eprintln!("[mw]   w-sky {} us", t_sky.elapsed().as_micros() - t_terrain.elapsed().as_micros());
+        }
         let sun_dir = SUN_DIR.normalize();
 
-        // projected quad helper: corners → screen quad + depth, `None` when a
-        // corner is behind the camera or the quad is fully off screen
-        let project = |corners: [Vec3; 4]| -> Option<([Vec2; 4], [f32; 4])> {
-            let mut quad = [Vec2::new(0.0, 0.0); 4];
-            let mut z = [0.0f32; 4];
-            for (i, c) in corners.into_iter().enumerate() {
-                let (px, py, pz) = basis.project(c, w, h);
-                if px.is_nan() {
-                    return None;
-                }
-                quad[i] = Vec2::new(px, py);
-                z[i] = pz;
-            }
-            let (mut l, mut r, mut t, mut b) = (true, true, true, true);
-            for q in &quad {
-                if q.x >= 0.0 {
-                    l = false;
-                }
-                if q.x <= w as f32 {
-                    r = false;
-                }
-                if q.y >= 0.0 {
-                    t = false;
-                }
-                if q.y <= h as f32 {
-                    b = false;
-                }
-            }
-            if l || r || t || b {
-                return None;
-            }
-            Some((quad, z))
-        };
-
+        // faces of the frame that are not cached: the terrain seen by the
+        // software canvas, moving piston arms, actors
         let mut faces: Vec<Face> = Vec::new();
-        // light grids of the visible chunks and their neighbours (reference
-        // counted: the inner loops must not borrow the renderer)
-        let mut grids: HashMap<(i32, i32), std::rc::Rc<LightGrid>> = HashMap::new();
-        for gx in chunk_x - CHUNK_RADIUS - 1..=chunk_x + CHUNK_RADIUS + 1 {
-            for gz in chunk_z - CHUNK_RADIUS - 1..=chunk_z + CHUNK_RADIUS + 1 {
-                if let Some(g) = self.light_of(world, defs, gx, gz) {
-                    grids.insert((gx, gz), g);
-                }
-            }
-        }
-        let mut atten_cache = std::mem::take(&mut self.atten);
-        for chx in chunk_x - CHUNK_RADIUS..=chunk_x + CHUNK_RADIUS {
-            for chz in chunk_z - CHUNK_RADIUS..=chunk_z + CHUNK_RADIUS {
-                // chunks are prepared by the engine's terrain loader
-                // (`Engine::pump_terrain`); the renderer never generates one
-                // mid-frame, so a chunk that is not there yet is simply not drawn
-                let Some(chunk) = world.chunk(chx, chz) else { continue };
-                let ids = &chunk.ids;
-                // the light grid of a chunk covers 18x18 columns with a one
-                // block margin; cells outside are looked up in the neighbour
-                // grids through `sample_light`
-                let sample_light = |wx: i32, wy: i32, wz: i32, which: u8| -> u8 {
-                    let (cx, cz) = (wx.div_euclid(16), wz.div_euclid(16));
-                    let Some(g) = grids.get(&(cx, cz)) else { return 0 };
-                    let (lx, lz) = (wx - cx * 16, wz - cz * 16);
-                    if which == 0 { g.sky_at(lx, wy, lz) } else { g.torch_at(lx, wy, lz) }
-                };
-                for ly in y_min..=y_max {
-                    let y = ly;
-                    let y_base = (y as usize * 16) * 16;
-                    for lz in 0..16i32 {
-                        let z = chz * 16 + lz;
-                        let z_local = lz as usize;
-                        // whole rows of air are common: skip them with one scan
-                        let row = &ids[y_base + z_local * 16..y_base + z_local * 16 + 16];
-                        if row.iter().all(|&v| v == 0) {
-                            continue;
-                        }
-                        for lx in 0..16i32 {
-                            let x = chx * 16 + lx;
-                            let x_local = lx as usize;
-                            let id = ids[y_base + z_local * 16 + x_local] as i32;
-                            if id == 0 {
-                                continue;
-                            }
-                            let liquid = is_liq(id);
-                            let bt = self.block_tex(id, defs, fs, textures);
-                            let (wx, wy, wz) = (x as f32 * BLOCK_SIZE, y as f32 * BLOCK_SIZE, z as f32 * BLOCK_SIZE);
-                            // a piston arm in motion slides from the base to the cell in
-                            // front (`Circuit::arm_offset`); while it is still inside
-                            // the base it is not drawn
-                            let (wx, wy, wz) = match world.circuit.arm_offset(IVec3::new(x, y, z)) {
-                                Some((facing, t)) if t > -0.999 => {
-                                    let d = crate::game::world::circuit::dir_vec(facing);
-                                    (wx + d.x as f32 * t * BLOCK_SIZE, wy + d.y as f32 * t * BLOCK_SIZE, wz + d.z as f32 * t * BLOCK_SIZE)
-                                }
-                                Some(_) => continue,
-                                None => (wx, wy, wz),
-                            };
-                            let base = block_color(id);
-                            // light of the block cell itself for plants and liquids
-                            let cell_light = Self::light_color(sample_light(x, y, z, 0), sample_light(x, y, z, 1), ambient);
-                            // light sources get a flame / spark emitter
-                            if !liquid || id == 5 || id == 6 {
-                                let src = defs.block(id).map(|b| b.light_src).unwrap_or(0);
-                                if src >= 10 && defs.block(id).map(|b| b.move_collide != 1).unwrap_or(false) {
-                                    self.effects.source(x, y, z, if liquid { 1 } else if id == 500 { 2 } else { 0 }, time_secs);
-                                }
-                            }
-
-                            // plants: two diagonal cut-out quads
-                            if let Some(bt) = &bt {
-                                if bt.cross {
-                                    let Some(tex) = bt.side.as_ref().or(bt.top.as_ref()) else { continue };
-                                    let rect = strip_rect(bt.frames, frame_of(bt.frames));
-                                    let uv = Dir::NegZ.unit_uv().map(|[fu, fv]| [rect.u0 + fu * (rect.u1 - rect.u0), rect.v0 + fv * (rect.v1 - rect.v0)]);
-                                    let s = BLOCK_SIZE;
-                                    let diagonals: [[Vec3; 4]; 2] = [
-                                        [Vec3::new(wx, wy, wz), Vec3::new(wx + s, wy, wz + s), Vec3::new(wx + s, wy + s, wz + s), Vec3::new(wx, wy + s, wz)],
-                                        [Vec3::new(wx + s, wy, wz), Vec3::new(wx, wy, wz + s), Vec3::new(wx, wy + s, wz + s), Vec3::new(wx + s, wy + s, wz)],
-                                    ];
-                                    let d = ((eye - Vec3::new(wx + s / 2.0, wy + s / 2.0, wz + s / 2.0)).length() - fog_start) / (fog_end - fog_start);
-                                    let f = d.clamp(0.0, 1.0);
-                                    let shade = [cell_light[0] * 0.95 * (1.0 - f), cell_light[1] * 0.95 * (1.0 - f), cell_light[2] * 0.95 * (1.0 - f)];
-                                    for d in diagonals {
-                                        if faces.len() >= MAX_FACES {
-                                            break;
-                                        }
-                                        let Some((quad, z)) = project(d) else { continue };
-                                        faces.push(Face { z, quad, color: base, shade: [shade; 4], add: [fog_color[0] * f, fog_color[1] * f, fog_color[2] * f], tri: false, tex: Some(FaceTexture { tex: tex.clone(), uv, mode: FaceMode::Cutout }) });
-                                    }
-                                    continue;
-                                }
-                            }
-
-                            for dir in ALL_DIRS {
-                                let n = dir.offset();
-                                // neighbours inside the chunk are array reads (the
-                                // chunk stores its full column, so vertical
-                                // neighbours included); only chunk borders fall
-                                // back to the world lookup
-                                let nid = if (0..16).contains(&(lx + n.x)) && (0..16).contains(&(lz + n.z)) {
-                                    // the neighbour is inside this chunk: index the
-                                    // column array directly (i32 arithmetic — a plain
-                                    // `x_local + n.x as usize` overflows in debug builds)
-                                    let ny = y + n.y;
-                                    if ny >= 0 && ny < WORLD_HEIGHT {
-                                        let ux = (lx + n.x) as usize;
-                                        let uz = (lz + n.z) as usize;
-                                        ids[(ny as usize * 16 + uz) * 16 + ux] as i32
-                                    } else {
-                                        0
-                                    }
-                                } else {
-                                    chunk_block(world, x + n.x, y + n.y, z + n.z)
-                                };
-                                // a face is visible when the neighbour does not
-                                // cover it: air, liquids seen from solids, and
-                                // every block that is not a full opaque cube
-                                let covers = match Self::cover_mode(&mut cover_cache, nid, defs) {
-                                    1 => true,
-                                    2 => nid == id,
-                                    _ => false,
-                                };
-                                let visible = if liquid { nid == 0 || (!is_liq(nid) && !covers) } else { nid == 0 || is_liq(nid) || !covers };
-                                if !visible || faces.len() >= MAX_FACES {
-                                    continue;
-                                }
-                                let mut corners = dir.corners(wx, wy, wz);
-                                if liquid {
-                                    // the surface of a liquid sits below the top of its block
-                                    for c in &mut corners {
-                                        if (c.y - (wy + BLOCK_SIZE)).abs() < 1e-3 {
-                                            c.y = wy + BLOCK_SIZE * LIQUID_HEIGHT;
-                                        }
-                                    }
-                                }
-                                let Some((quad, depth)) = project(corners) else { continue };
-                                let s = face_shade(dir);
-                                // smooth lighting: every corner averages the light
-                                // of the four cells that meet there (the cell in
-                                // front of the face, its two side neighbours and
-                                // the diagonal); solid cells darken the corner
-                                let mut shade = [[0.0f32; 3]; 4];
-                                let (fx, fy, fz) = (x + n.x, y + n.y, z + n.z);
-                                let center = Vec3::new(wx + BLOCK_SIZE / 2.0, wy + BLOCK_SIZE / 2.0, wz + BLOCK_SIZE / 2.0);
-                                for (k, c) in corners.iter().enumerate() {
-                                    let (mut dx, mut dy, mut dz) = (0, 0, 0);
-                                    // which side of the block the corner is on, per axis
-                                    if n.x == 0 {
-                                        dx = if c.x > center.x { 1 } else { -1 };
-                                    }
-                                    if n.y == 0 {
-                                        dy = if c.y > center.y { 1 } else { -1 };
-                                    }
-                                    if n.z == 0 {
-                                        dz = if c.z > center.z { 1 } else { -1 };
-                                    }
-                                    let mut acc = [0.0f32; 3];
-                                    let mut count = 0.0f32;
-                                    let mut solid = 0;
-                                    for (ux, uy, uz) in [(0, 0, 0), (dx, 0, 0), (0, dy, 0), (0, 0, dz), (dx, dy, dz)] {
-                                        let (bx, by, bz) = (fx + ux, fy + uy, fz + uz);
-                                        let bid = if ux == 0 && uy == 0 && uz == 0 { nid } else { sample_block(world, bx, by, bz) };
-                                        let a = Self::atten(&mut atten_cache, bid, defs);
-                                        if a >= 15 {
-                                            solid += 1;
-                                            continue;
-                                        }
-                                        let c = Self::light_color(sample_light(bx, by, bz, 0), sample_light(bx, by, bz, 1), ambient);
-                                        acc[0] += c[0];
-                                        acc[1] += c[1];
-                                        acc[2] += c[2];
-                                        count += 1.0;
-                                    }
-                                    let ao = 1.0 - 0.16 * (solid.min(3) as f32);
-                                    if count > 0.0 {
-                                        for ch in 0..3 {
-                                            shade[k][ch] = acc[ch] / count * ao * s;
-                                        }
-                                    } else {
-                                        for ch in 0..3 {
-                                            shade[k][ch] = ambient[ch] * 0.4 * s;
-                                        }
-                                    }
-                                }
-                                // liquids are lit by the cell in front of the surface only
-                                if liquid {
-                                    let c = Self::light_color(sample_light(fx, fy, fz, 0), sample_light(fx, fy, fz, 1), ambient);
-                                    for k in 0..4 {
-                                        for ch in 0..3 {
-                                            shade[k][ch] = c[ch] * s;
-                                        }
-                                    }
-                                }
-                                // fog
-                                let dist = (Vec3::new(wx + BLOCK_SIZE / 2.0, wy + BLOCK_SIZE / 2.0, wz + BLOCK_SIZE / 2.0) - eye).length();
-                                let f = ((dist - fog_start) / (fog_end - fog_start)).clamp(0.0, 1.0);
-                                for sh in shade.iter_mut() {
-                                    for ch in 0..3 {
-                                        sh[ch] *= 1.0 - f;
-                                    }
-                                }
-                                let add = [fog_color[0] * f, fog_color[1] * f, fog_color[2] * f];
-                                let mut color = base;
-                                if liquid {
-                                    color.a = LIQUID_ALPHA;
-                                }
-                                // texture: top / side / bottom of the block, one frame of an animated strip
-                                let tex = bt.as_ref().and_then(|bt| {
-                                    let t = match dir {
-                                        Dir::PosY => bt.top.as_ref().or(bt.side.as_ref()),
-                                        Dir::NegY => bt.bottom.as_ref().or(bt.side.as_ref()),
-                                        _ => bt.side.as_ref().or(bt.top.as_ref()),
-                                    }?;
-                                    let rect = strip_rect(bt.frames, frame_of(bt.frames));
-                                    let unit = dir.unit_uv();
-                                    let uv = unit.map(|[fu, fv]| [rect.u0 + fu * (rect.u1 - rect.u0), rect.v0 + fv * (rect.v1 - rect.v0)]);
-                                    Some(FaceTexture { tex: t.clone(), uv, mode: bt.mode })
-                                });
-                                if tex.is_none() {
-                                    for sh in shade.iter_mut() {
-                                        for ch in 0..3 {
-                                            sh[ch] *= [color.r, color.g, color.b][ch];
-                                        }
-                                    }
-                                }
-                                faces.push(Face { z: depth, quad, color, shade, add, tri: false, tex });
-                            }
-                        }
+        let gpu = canvas.is_recording();
+        if gpu {
+            let solid: Vec<std::rc::Rc<SectionMesh>> = sections.iter().filter(|s| s.solid > 0).map(|s| s.mesh.clone()).collect();
+            canvas.terrain_solid(&solid);
+        } else {
+            for s in &sections {
+                for mf in &s.mesh.faces {
+                    if let Some(f) = project_face(mf, &light, &basis, w, h) {
+                        faces.push(f);
                     }
                 }
             }
         }
-        self.atten = atten_cache;
-        self.cover = cover_cache;
+        if prof {
+            eprintln!("[mw]   w-terrain {} us ({} sections, {} cached faces, {} projected)", t_terrain.elapsed().as_micros(), sections.len(), sections.iter().map(|s| s.mesh.faces.len()).sum::<usize>(), faces.len());
+        }
+        let n_projected = faces.len();
+
+        let t_faces = std::time::Instant::now();
+        // piston arms in motion slide from the base to the cell in front
+        // (`Circuit::arm_offset`); they are not part of the cached sections
+        let arms: Vec<IVec3> = world.circuit.arms.iter().map(|a| a.head).collect();
+        if !arms.is_empty() {
+            let mut cover_cache = std::mem::take(&mut self.cover);
+            let mut atten_cache = std::mem::take(&mut self.atten);
+            let mut dyn_faces: Vec<MeshFace> = Vec::new();
+            for head in &arms {
+                let Some((facing, t)) = world.circuit.arm_offset(*head) else { continue };
+                if t <= -0.999 {
+                    continue;
+                }
+                let id = chunk_block(world, head.x, head.y, head.z);
+                if id == 0 {
+                    continue;
+                }
+                let d = crate::game::world::circuit::dir_vec(facing);
+                let origin = Vec3::new((head.x as f32 + d.x as f32 * t) * BLOCK_SIZE, (head.y as f32 + d.y as f32 * t) * BLOCK_SIZE, (head.z as f32 + d.z as f32 * t) * BLOCK_SIZE);
+                let (cx, cz) = (head.x.div_euclid(16), head.z.div_euclid(16));
+                let grids = self.grids_around(world, defs, cx, cz);
+                let liquid = Self::liquid_table(defs);
+                let ctx = BuildCtx { world, defs, cx0: cx, cz0: cz, grids, liquid: &liquid };
+                self.block_faces(&ctx, fs, textures, &mut cover_cache, &mut atten_cache, &mut dyn_faces, head.x, head.y, head.z, id, origin);
+            }
+            self.cover = cover_cache;
+            self.atten = atten_cache;
+            for mf in &dyn_faces {
+                if let Some(f) = project_face(mf, &light, &basis, w, h) {
+                    faces.push(f);
+                }
+            }
+        }
 
         // actors: the real models (fallback: a shaded box)
         for actor in actors {
@@ -954,42 +767,326 @@ impl WorldRenderer {
                 push_entity_box(&mut faces, &a, &basis, w, h, &alit);
             }
         }
+        if prof {
+            eprintln!("[mw]   w-faces {} us ({} dynamic faces)", t_faces.elapsed().as_micros(), faces.len() - n_projected);
+        }
 
-        // Opaque and cut-out faces go in near-to-far order: a pixel covered by
-        // something nearer fails the depth test before it is sampled, so the
-        // overdraw of the painter's algorithm costs no texture reads. Liquids
-        // are drawn afterwards far-to-near, blending over everything solid.
-        let avg = |f: &Face| f.z.iter().sum::<f32>() / if f.tri { 3.0 } else { 4.0 };
-        faces.sort_by(|a, b| {
-            let (la, lb) = (a.is_liquid(), b.is_liquid());
-            let ord = la.partial_cmp(&lb).unwrap_or(std::cmp::Ordering::Equal);
-            if ord != std::cmp::Ordering::Equal {
-                return ord;
-            }
-            let cmp = avg(a).partial_cmp(&avg(b)).unwrap_or(std::cmp::Ordering::Equal);
-            if la {
-                cmp.reverse()
-            } else {
-                cmp
-            }
-        });
-        for f in faces {
-            match &f.tex {
-                Some(ft) => {
-                    let cutout = ft.mode == FaceMode::Cutout;
-                    // liquids blend with the face's liquid alpha, the rest use the texels' own alpha
-                    let alpha = if ft.mode == FaceMode::Blend { f.color.a } else { 1.0 };
-                    canvas.textured_poly_g(f.quad, f.z, ft.uv, &ft.tex, f.shade, f.add, alpha, cutout, f.tri);
+        let t_draw = std::time::Instant::now();
+        if gpu {
+            // the GPU's depth buffer orders everything solid; the dynamic
+            // faces need no sort, the liquids follow everything solid
+            for f in &faces {
+                if !f.is_liquid() {
+                    draw_face(canvas, f);
                 }
-                None => {
-                    let c = f.shade[0];
-                    canvas.fill_quad_d(f.quad, f.z, Color::new(c[0] + f.add[0], c[1] + f.add[1], c[2] + f.add[2], f.color.a));
+            }
+            let mut liquid: Vec<std::rc::Rc<SectionMesh>> = sections.iter().filter(|s| s.liquid > 0).map(|s| s.mesh.clone()).collect();
+            liquid.reverse();
+            canvas.terrain_liquid(&liquid);
+            for f in &faces {
+                if f.is_liquid() {
+                    draw_face(canvas, f);
                 }
+            }
+        } else {
+            // Opaque and cut-out faces go in near-to-far order: a pixel covered by
+            // something nearer fails the depth test before it is sampled, so the
+            // overdraw of the painter's algorithm costs no texture reads. Liquids
+            // are drawn afterwards far-to-near, blending over everything solid.
+            let t_sort = std::time::Instant::now();
+            let avg = |f: &Face| f.z.iter().sum::<f32>() / if f.tri { 3.0 } else { 4.0 };
+            faces.sort_by(|a, b| {
+                let (la, lb) = (a.is_liquid(), b.is_liquid());
+                let ord = la.partial_cmp(&lb).unwrap_or(std::cmp::Ordering::Equal);
+                if ord != std::cmp::Ordering::Equal {
+                    return ord;
+                }
+                let cmp = avg(a).partial_cmp(&avg(b)).unwrap_or(std::cmp::Ordering::Equal);
+                if la {
+                    cmp.reverse()
+                } else {
+                    cmp
+                }
+            });
+            if prof {
+                eprintln!("[mw]   w-sort {} us", t_sort.elapsed().as_micros());
+            }
+            let t_rast = std::time::Instant::now();
+            for f in &faces {
+                draw_face(canvas, f);
+            }
+            if prof {
+                eprintln!("[mw]   w-raster {} us (draw calls {})", t_rast.elapsed().as_micros(), canvas.draw_calls());
             }
         }
+        if prof {
+            eprintln!("[mw]   w-record {} us", t_draw.elapsed().as_micros());
+            eprintln!("[mw]   w-total {} us", t_all.elapsed().as_micros());
+        }
+        // sections the cache dropped take their GPU buffers with them
+        let retired = std::mem::take(&mut self.retired);
+        canvas.retire_sections(&retired);
         // particles last: they blend over everything and only test the depth
         self.effects.update(dt, time_secs, eye);
         self.effects.draw(canvas, &basis, w, h, ambient);
+    }
+
+    /// Light grids of the 3x3 chunks around (`cx`, `cz`), `None` where a
+    /// chunk is missing.
+    fn grids_around(&mut self, world: &World, defs: &DefManager, cx: i32, cz: i32) -> [Option<std::rc::Rc<LightGrid>>; 9] {
+        let mut grids: [Option<std::rc::Rc<LightGrid>>; 9] = Default::default();
+        for dx in -1..=1 {
+            for dz in -1..=1 {
+                grids[((dx + 1) * 3 + (dz + 1)) as usize] = self.light_of(world, defs, cx + dx, cz + dz);
+            }
+        }
+        grids
+    }
+
+    /// The liquid table (ids below `LIQUID_TABLE`), as the face loop asks it.
+    fn liquid_table(defs: &DefManager) -> Vec<bool> {
+        let mut liquid_id = vec![false; LIQUID_TABLE];
+        for (id, l) in liquid_id.iter_mut().enumerate() {
+            *l = defs.move_collide(id as i32) == 2;
+        }
+        liquid_id
+    }
+
+    /// The terrain sections around the chunk (`chunk_x`, `chunk_z`) between
+    /// the block rows `y_min` and `y_max`, near to far and without the ones
+    /// outside the view. A section is built on first use and rebuilt when a
+    /// block of its 3x3 chunk neighbourhood changed (the light grids follow
+    /// the same key).
+    fn visible_sections(&mut self, world: &World, defs: &DefManager, fs: &mut FileSystem, textures: &mut TextureCache, chunk_x: i32, chunk_z: i32, y_min: i32, y_max: i32, basis: &CameraBasis, w: u32, h: u32) -> Vec<Section> {
+        let mut result: Vec<Section> = Vec::new();
+        let (sy0, sy1) = (y_min.div_euclid(SECTION), y_max.div_euclid(SECTION));
+        for chx in chunk_x - CHUNK_RADIUS..=chunk_x + CHUNK_RADIUS {
+            for chz in chunk_z - CHUNK_RADIUS..=chunk_z + CHUNK_RADIUS {
+                if world.chunk(chx, chz).is_none() {
+                    // chunks are prepared by the engine's terrain loader
+                    // (`Engine::pump_terrain`); the renderer never generates
+                    // one mid-frame, so a chunk that is not there yet is
+                    // simply not drawn
+                    continue;
+                }
+                for sy in sy0..=sy1 {
+                    if !section_visible(basis, chx * SECTION, sy * SECTION, chz * SECTION, w, h) {
+                        continue;
+                    }
+                    let key = Self::chunk_versions(world, chx, chz);
+                    let id = (chx, sy, chz);
+                    let entry = match self.sections.get_mut(&id) {
+                        Some(e) if e.key == key => e,
+                        _ => {
+                            let grids = self.grids_around(world, defs, chx, chz);
+                            let faces = build_section(self, world, defs, fs, textures, grids, chx, sy, chz);
+                            let (solid, liquid) = (faces.iter().filter(|f| f.pass != Pass::Liquid).count(), faces.len() - faces.iter().filter(|f| f.pass != Pass::Liquid).count());
+                            let mesh = std::rc::Rc::new(SectionMesh::new(self.next_mesh_id, Vec3::new((chx * SECTION + 8) as f32 * BLOCK_SIZE, (sy * SECTION + 8) as f32 * BLOCK_SIZE, (chz * SECTION + 8) as f32 * BLOCK_SIZE), faces));
+                            self.next_mesh_id += 1;
+                            self.sections.insert(id, SectionEntry { key, mesh: mesh.clone(), used: 0, solid, liquid });
+                            self.sections.get_mut(&id).expect("just inserted")
+                        }
+                    };
+                    entry.used = self.frame_no;
+                    result.push(Section { mesh: entry.mesh.clone(), solid: entry.solid, liquid: entry.liquid });
+                }
+            }
+        }
+        // near to far: the software rasteriser then rejects overdrawn faces
+        // before sampling them
+        result.sort_by(|a, b| {
+            let d = |s: &Section| (s.mesh.center - basis.eye).length();
+            d(a).partial_cmp(&d(b)).unwrap_or(std::cmp::Ordering::Equal)
+        });
+        self.evict_sections();
+        self.trim_lights(chunk_x, chunk_z);
+        result
+    }
+
+    /// Drop the sections that were not drawn for the longest time once the
+    /// cache grows beyond `MAX_SECTIONS`.
+    fn evict_sections(&mut self) {
+        if self.sections.len() <= MAX_SECTIONS {
+            return;
+        }
+        let mut ages: Vec<(u64, (i32, i32, i32))> = self.sections.iter().map(|(k, e)| (e.used, *k)).collect();
+        ages.sort();
+        let drop = ages.len() - MAX_SECTIONS;
+        for (_, k) in ages.into_iter().take(drop) {
+            if let Some(e) = self.sections.remove(&k) {
+                self.retired.push(e.mesh.id);
+            }
+        }
+    }
+
+    /// Keep the light grids of the chunks around the camera only.
+    fn trim_lights(&mut self, chunk_x: i32, chunk_z: i32) {
+        if self.light_center == (chunk_x, chunk_z) {
+            return;
+        }
+        self.light_center = (chunk_x, chunk_z);
+        let r = CHUNK_RADIUS + 2;
+        self.lights.retain(|&(cx, cz), _| (cx - chunk_x).abs() <= r && (cz - chunk_z).abs() <= r);
+    }
+
+    /// `version` of the 3x3 chunks around (`cx`, `cz`); a missing chunk
+    /// reads as `u32::MAX` so that its arrival is a change.
+    fn chunk_versions(world: &World, cx: i32, cz: i32) -> [u32; 9] {
+        let mut key = [u32::MAX; 9];
+        for dx in -1..=1 {
+            for dz in -1..=1 {
+                if let Some(c) = world.chunk(cx + dx, cz + dz) {
+                    key[((dx + 1) * 3 + (dz + 1)) as usize] = c.version;
+                }
+            }
+        }
+        key
+    }
+
+    /// Faces of the block `id` at block coordinates (`x`, `y`, `z`), drawn
+    /// at `origin` (world units), appended to `out`. Shared by the section
+    /// builder and the moving piston arms; `cover` and `atten` are the
+    /// per-id caches of the renderer.
+    #[allow(clippy::too_many_arguments)]
+    fn block_faces(&mut self, ctx: &BuildCtx, fs: &mut FileSystem, textures: &mut TextureCache, cover: &mut HashMap<i32, u8>, atten: &mut HashMap<i32, u8>, out: &mut Vec<MeshFace>, x: i32, y: i32, z: i32, id: i32, origin: Vec3) {
+        let defs = ctx.defs;
+        let liquid = ctx.is_liquid(id);
+        let bt = self.block_tex(id, defs, fs, textures);
+        let base = block_color(id);
+        let (wx, wy, wz) = (origin.x, origin.y, origin.z);
+        // plants: two diagonal cut-out quads, lit by the cell they stand in
+        if let Some(bt) = &bt {
+            if bt.cross {
+                let Some(tex) = bt.side.as_ref().or(bt.top.as_ref()) else { return };
+                let uv = strip_uv(bt.frames, Dir::NegZ.unit_uv());
+                let s = BLOCK_SIZE;
+                let diagonals: [[Vec3; 4]; 2] = [
+                    [Vec3::new(wx, wy, wz), Vec3::new(wx + s, wy, wz + s), Vec3::new(wx + s, wy + s, wz + s), Vec3::new(wx, wy + s, wz)],
+                    [Vec3::new(wx + s, wy, wz), Vec3::new(wx, wy, wz + s), Vec3::new(wx, wy + s, wz + s), Vec3::new(wx + s, wy + s, wz)],
+                ];
+                let cell = ctx.light(x, y, z);
+                let sky = [(cell.0 as f32 / 15.0).powf(1.4) * 0.95; 4];
+                let torch = [(cell.1 as f32 / 15.0).powf(1.6) * 0.95; 4];
+                let center = Vec3::new(wx + s / 2.0, wy + s / 2.0, wz + s / 2.0);
+                for d in diagonals {
+                    out.push(MeshFace { corners: d, uv, tex: Some(tex.clone()), frames: bt.frames, sky, torch, color: base, pass: Pass::Cutout, center, y });
+                }
+                return;
+            }
+        }
+        let ids = ctx.world.chunk(x.div_euclid(16), z.div_euclid(16)).map(|c| &c.ids);
+        let (lx, lz) = (x.rem_euclid(16), z.rem_euclid(16));
+        for dir in ALL_DIRS {
+            let n = dir.offset();
+            // neighbours inside the chunk are array reads (the chunk stores
+            // its full column); only chunk borders fall back to the world
+            // lookup
+            let nid = if (0..16).contains(&(lx + n.x)) && (0..16).contains(&(lz + n.z)) {
+                let ny = y + n.y;
+                if ny >= 0 && ny < WORLD_HEIGHT {
+                    ids.map(|v| v[(ny as usize * 16 + (lz + n.z) as usize) * 16 + (lx + n.x) as usize] as i32).unwrap_or(0)
+                } else {
+                    0
+                }
+            } else {
+                chunk_block(ctx.world, x + n.x, y + n.y, z + n.z)
+            };
+            // a face is visible when the neighbour does not cover it: air,
+            // liquids seen from solids, and every block that is not a full
+            // opaque cube
+            let covers = match Self::cover_mode(cover, nid, defs) {
+                1 => true,
+                2 => nid == id,
+                _ => false,
+            };
+            let visible = if liquid { nid == 0 || (!ctx.is_liquid(nid) && !covers) } else { nid == 0 || ctx.is_liquid(nid) || !covers };
+            if !visible {
+                continue;
+            }
+            let mut corners = dir.corners(wx, wy, wz);
+            if liquid {
+                // the surface of a liquid sits below the top of its block
+                for c in &mut corners {
+                    if (c.y - (wy + BLOCK_SIZE)).abs() < 1e-3 {
+                        c.y = wy + BLOCK_SIZE * LIQUID_HEIGHT;
+                    }
+                }
+            }
+            let s = face_shade(dir);
+            // smooth lighting: every corner averages the light of the four
+            // cells that meet there (the cell in front of the face, its two
+            // side neighbours and the diagonal); solid cells darken the corner.
+            // Sky and torch light are averaged separately so that the colour
+            // (which depends on the time of day) can be applied per frame.
+            let mut sky = [0.0f32; 4];
+            let mut torch = [0.0f32; 4];
+            let (fx, fy, fz) = (x + n.x, y + n.y, z + n.z);
+            let center = Vec3::new(wx + BLOCK_SIZE / 2.0, wy + BLOCK_SIZE / 2.0, wz + BLOCK_SIZE / 2.0);
+            for (k, c) in corners.iter().enumerate() {
+                let (mut dx, mut dy, mut dz) = (0, 0, 0);
+                // which side of the block the corner is on, per axis
+                if n.x == 0 {
+                    dx = if c.x > center.x { 1 } else { -1 };
+                }
+                if n.y == 0 {
+                    dy = if c.y > center.y { 1 } else { -1 };
+                }
+                if n.z == 0 {
+                    dz = if c.z > center.z { 1 } else { -1 };
+                }
+                let (mut acc_s, mut acc_t, mut count) = (0.0f32, 0.0f32, 0.0f32);
+                let mut solid = 0;
+                for (ux, uy, uz) in [(0, 0, 0), (dx, 0, 0), (0, dy, 0), (0, 0, dz), (dx, dy, dz)] {
+                    let (bx, by, bz) = (fx + ux, fy + uy, fz + uz);
+                    let bid = if ux == 0 && uy == 0 && uz == 0 { nid } else { chunk_block(ctx.world, bx, by, bz) };
+                    let a = Self::atten(atten, bid, defs);
+                    if a >= 15 {
+                        solid += 1;
+                        continue;
+                    }
+                    let l = ctx.light(bx, by, bz);
+                    acc_s += (l.0 as f32 / 15.0).powf(1.4);
+                    acc_t += (l.1 as f32 / 15.0).powf(1.6);
+                    count += 1.0;
+                }
+                let ao = 1.0 - 0.16 * (solid.min(3) as f32);
+                if count > 0.0 {
+                    sky[k] = acc_s / count * ao * s;
+                    torch[k] = acc_t / count * ao * s;
+                } else {
+                    sky[k] = 0.4 * s;
+                    torch[k] = 0.0;
+                }
+            }
+            // liquids are lit by the cell in front of the surface only
+            if liquid {
+                let l = ctx.light(fx, fy, fz);
+                sky = [(l.0 as f32 / 15.0).powf(1.4) * s; 4];
+                torch = [(l.1 as f32 / 15.0).powf(1.6) * s; 4];
+            }
+            let mut color = base;
+            if liquid {
+                color.a = LIQUID_ALPHA;
+            }
+            // texture: top / side / bottom of the block, frame 0 of an
+            // animated strip (the frame is chosen per frame of the game)
+            let (tex, uv, frames, cutout) = match &bt {
+                Some(bt) => {
+                    let t = match dir {
+                        Dir::PosY => bt.top.as_ref().or(bt.side.as_ref()),
+                        Dir::NegY => bt.bottom.as_ref().or(bt.side.as_ref()),
+                        _ => bt.side.as_ref().or(bt.top.as_ref()),
+                    };
+                    match t {
+                        Some(t) => (Some(t.clone()), strip_uv(bt.frames, dir.unit_uv()), bt.frames, bt.mode == FaceMode::Cutout),
+                        None => (None, [[0.0, 0.0]; 4], 1, false),
+                    }
+                }
+                None => (None, [[0.0, 0.0]; 4], 1, false),
+            };
+            let pass = if liquid { Pass::Liquid } else if cutout { Pass::Cutout } else { Pass::Solid };
+            out.push(MeshFace { corners, uv, tex, frames, sky, torch, color, pass, center, y });
+        }
     }
 
     /// Fragment burst for a broken block at `(x, y, z)` (block coordinates).
@@ -1107,47 +1204,243 @@ impl WorldRenderer {
         let cell = CLOUD_CELL_BLOCKS * BLOCK_SIZE;
         let drift = time * CLOUD_DRIFT;
         let (eye_x, eye_z) = (basis.eye.x / cell, basis.eye.z / cell);
-        let pixels = &mut canvas.pixels;
-        let stride = canvas.width as usize * 4;
-        // one sample per 2x2 pixel block: a cloud cell covers tens of pixels
-        for y in (0..split).step_by(2) {
-            let py = y as f32 + 1.0;
-            for x in (0..w as i32).step_by(2) {
-                let dir = basis.dir_at(x as f32 + 1.0, py, w, h);
-                if dir.y <= 0.02 {
+        canvas.draw_clouds(
+            basis,
+            &tile,
+            &CloudParams { cloud_y, cell, eye_x, eye_z, drift, split, alpha: CLOUD_ALPHA * (0.25 + 0.75 * day), grey: 0.35 + 0.65 * day },
+        );
+    }
+}
+
+/// One cached terrain section and the chunk versions it was built for.
+struct SectionEntry {
+    key: [u32; 9],
+    mesh: std::rc::Rc<SectionMesh>,
+    /// Frame the section was last drawn (eviction order).
+    used: u64,
+    solid: usize,
+    liquid: usize,
+}
+
+/// A terrain section drawn in the current frame.
+struct Section {
+    mesh: std::rc::Rc<SectionMesh>,
+    solid: usize,
+    liquid: usize,
+}
+
+/// The light of one frame: the cached faces carry light levels, the colour
+/// (time of day) and the fog are applied when they are drawn.
+struct FrameLight {
+    ambient: [f32; 3],
+    /// Colour of full torch light.
+    torch: [f32; 3],
+    fog_color: [f32; 3],
+    fog_start: f32,
+    fog_end: f32,
+    /// Seconds of the game clock (the frame of animated texture strips).
+    anim_time: f32,
+}
+
+/// Inputs of a section build that stay fixed while it runs.
+struct BuildCtx<'a> {
+    world: &'a World,
+    defs: &'a DefManager,
+    /// Chunk (`cx0`, `cz0`) the 3x3 `grids` are around.
+    cx0: i32,
+    cz0: i32,
+    grids: [Option<std::rc::Rc<LightGrid>>; 9],
+    /// Liquid table of the ids below `LIQUID_TABLE`.
+    liquid: &'a [bool],
+}
+
+impl BuildCtx<'_> {
+    fn is_liquid(&self, id: i32) -> bool {
+        match usize::try_from(id) {
+            Ok(i) if i < LIQUID_TABLE => self.liquid[i],
+            _ => is_liquid(id, self.defs),
+        }
+    }
+
+    /// Sky and torch light (0..15) of a block cell; cells outside the 3x3
+    /// chunks (or of a missing chunk) read as dark.
+    fn light(&self, wx: i32, wy: i32, wz: i32) -> (u8, u8) {
+        let (cx, cz) = (wx.div_euclid(16), wz.div_euclid(16));
+        let i = (cx - self.cx0 + 1) * 3 + (cz - self.cz0 + 1);
+        if !(0..9).contains(&i) {
+            return (0, 0);
+        }
+        let Some(g) = &self.grids[i as usize] else { return (0, 0) };
+        let (lx, lz) = (wx - cx * 16, wz - cz * 16);
+        (g.sky_at(lx, wy, lz), g.torch_at(lx, wy, lz))
+    }
+}
+
+/// Unit uv of a face scaled to frame 0 of a strip with `frames` frames.
+fn strip_uv(frames: u32, unit: [[f32; 2]; 4]) -> [[f32; 2]; 4] {
+    let rect = strip_rect(frames, 0);
+    unit.map(|[fu, fv]| [rect.u0 + fu * (rect.u1 - rect.u0), rect.v0 + fv * (rect.v1 - rect.v0)])
+}
+
+/// Faces of the 16³ block section (`cx`, `sy`, `cz`): every visible block
+/// face in world space with its per-corner light.
+fn build_section(r: &mut WorldRenderer, world: &World, defs: &DefManager, fs: &mut FileSystem, textures: &mut TextureCache, grids: [Option<std::rc::Rc<LightGrid>>; 9], cx: i32, sy: i32, cz: i32) -> Vec<MeshFace> {
+    let liquid = WorldRenderer::liquid_table(defs);
+    let ctx = BuildCtx { world, defs, cx0: cx, cz0: cz, grids, liquid: &liquid };
+    let mut cover = std::mem::take(&mut r.cover);
+    let mut atten = std::mem::take(&mut r.atten);
+    let mut faces: Vec<MeshFace> = Vec::new();
+    let ids = &world.chunk(cx, cz).expect("checked by the caller").ids;
+    'outer: for ly in 0..SECTION {
+        let y = sy * SECTION + ly;
+        if y >= WORLD_HEIGHT {
+            break;
+        }
+        for lz in 0..SECTION {
+            let z = cz * SECTION + lz;
+            // whole rows of air are common: skip them with one scan
+            let row = &ids[(y as usize * 16 + lz as usize) * 16..][..16];
+            if row.iter().all(|&v| v == 0) {
+                continue;
+            }
+            for lx in 0..SECTION {
+                let id = row[lx as usize] as i32;
+                if id == 0 {
                     continue;
                 }
-                let t = (cloud_y - basis.eye.y) / dir.y;
-                let cx = (eye_x + dir.x * t / cell + drift).floor() as i64;
-                let cz = (eye_z + dir.z * t / cell).floor() as i64;
-                if !tile[(cx.rem_euclid(CLOUD_TILE as i64) * CLOUD_TILE as i64 + cz.rem_euclid(CLOUD_TILE as i64)) as usize] {
+                let x = cx * SECTION + lx;
+                // a piston arm in motion is drawn per frame at its offset
+                if world.circuit.arm_offset(IVec3::new(x, y, z)).is_some() {
                     continue;
                 }
-                // thin out towards the horizon where the cells get dense
-                let fade = ((dir.y - 0.02) / 0.10).min(1.0);
-                let a = (CLOUD_ALPHA * 255.0 * fade * (0.25 + 0.75 * day)) as u32;
-                let cloud_rgb = (255.0 * (0.35 + 0.65 * day)) as u32;
-                let ia = 255 - a;
-                for yy in 0..2 {
-                    let row = (y + yy) as usize;
-                    if row >= canvas.height as usize {
-                        break;
+                r.block_faces(&ctx, fs, textures, &mut cover, &mut atten, &mut faces, x, y, z, id, Vec3::new(x as f32 * BLOCK_SIZE, y as f32 * BLOCK_SIZE, z as f32 * BLOCK_SIZE));
+                if faces.len() >= MAX_SECTION_FACES {
+                    break 'outer;
+                }
+            }
+        }
+    }
+    r.cover = cover;
+    r.atten = atten;
+    faces
+}
+
+/// A cached world-space face brought into the frame: projected to screen
+/// space and coloured with the frame's light and fog (`None` when a corner
+/// is behind the camera or the face is fully off screen).
+fn project_face(mf: &MeshFace, light: &FrameLight, basis: &CameraBasis, w: u32, h: u32) -> Option<Face> {
+    let mut quad = [Vec2::new(0.0, 0.0); 4];
+    let mut z = [0.0f32; 4];
+    for (i, c) in mf.corners.iter().enumerate() {
+        let (px, py, pz) = basis.project(*c, w, h);
+        if px.is_nan() {
+            return None;
+        }
+        quad[i] = Vec2::new(px, py);
+        z[i] = pz;
+    }
+    let (mut l, mut r, mut t, mut b) = (true, true, true, true);
+    for q in &quad {
+        if q.x >= 0.0 {
+            l = false;
+        }
+        if q.x <= w as f32 {
+            r = false;
+        }
+        if q.y >= 0.0 {
+            t = false;
+        }
+        if q.y <= h as f32 {
+            b = false;
+        }
+    }
+    if l || r || t || b {
+        return None;
+    }
+    let f = ((mf.center - basis.eye).length() - light.fog_start) / (light.fog_end - light.fog_start);
+    let f = f.clamp(0.0, 1.0);
+    let mut shade = [[0.0f32; 3]; 4];
+    for k in 0..4 {
+        for ch in 0..3 {
+            shade[k][ch] = (light.ambient[ch] * mf.sky[k] + light.torch[ch] * mf.torch[k]) * (1.0 - f);
+        }
+    }
+    let add = [light.fog_color[0] * f, light.fog_color[1] * f, light.fog_color[2] * f];
+    let mut color = mf.color;
+    if mf.pass != Pass::Liquid {
+        color.a = 1.0;
+    }
+    let tex = match &mf.tex {
+        Some(t) => {
+            let shift = if mf.frames <= 1 { 0.0 } else { (((light.anim_time * ANIM_FPS) as u32) % mf.frames) as f32 / mf.frames as f32 };
+            let uv = mf.uv.map(|[u, v]| [u, v + shift]);
+            let mode = match mf.pass {
+                Pass::Liquid => FaceMode::Blend,
+                Pass::Cutout => FaceMode::Cutout,
+                Pass::Solid => FaceMode::Opaque,
+            };
+            Some(FaceTexture { tex: t.clone(), uv, mode })
+        }
+        None => {
+            for sh in shade.iter_mut() {
+                for ch in 0..3 {
+                    sh[ch] *= [color.r, color.g, color.b][ch];
+                }
+            }
+            None
+        }
+    };
+    Some(Face { z, quad, color, shade, add, tri: false, tex })
+}
+
+/// Draw one screen-space face.
+fn draw_face(canvas: &mut Canvas, f: &Face) {
+    match &f.tex {
+        Some(ft) => {
+            let cutout = ft.mode == FaceMode::Cutout;
+            // liquids blend with the face's liquid alpha, the rest use the texels' own alpha
+            let alpha = if ft.mode == FaceMode::Blend { f.color.a } else { 1.0 };
+            canvas.textured_poly_g(f.quad, f.z, ft.uv, &ft.tex, f.shade, f.add, alpha, cutout, f.tri);
+        }
+        None => {
+            let c = f.shade[0];
+            canvas.fill_quad_d(f.quad, f.z, Color::new(c[0] + f.add[0], c[1] + f.add[1], c[2] + f.add[2], f.color.a));
+        }
+    }
+}
+
+/// Whether the block section with the corner (`x0`, `y0`, `z0`) (block
+/// coordinates) can touch the view: a section is skipped when all its
+/// corners are behind the camera or outside the same side of the frustum.
+fn section_visible(basis: &CameraBasis, x0: i32, y0: i32, z0: i32, w: u32, h: u32) -> bool {
+    let (tx, ty) = (basis.tan_x * w as f32 / h.max(1) as f32, basis.tan_y);
+    // behind, left, right, above, below: true while every corner is outside
+    let mut outside = [true; 5];
+    for bx in [x0, x0 + SECTION] {
+        for by in [y0, y0 + SECTION] {
+            for bz in [z0, z0 + SECTION] {
+                let d = Vec3::new(bx as f32 * BLOCK_SIZE, by as f32 * BLOCK_SIZE, bz as f32 * BLOCK_SIZE) - basis.eye;
+                let z = d.dot(basis.fwd);
+                if z > 0.0 {
+                    outside[0] = false;
+                    let (xr, yu) = (d.dot(basis.right), d.dot(basis.up));
+                    if xr >= -z * tx {
+                        outside[1] = false;
                     }
-                    for xx in 0..2 {
-                        let px = x as usize + xx;
-                        if px >= canvas.width as usize {
-                            break;
-                        }
-                        let i = row * stride + px * 4;
-                        let d = &mut pixels[i..i + 4];
-                        d[0] = ((cloud_rgb * a + d[0] as u32 * ia + 127) / 255) as u8;
-                        d[1] = ((cloud_rgb * a + d[1] as u32 * ia + 127) / 255) as u8;
-                        d[2] = ((cloud_rgb * a + d[2] as u32 * ia + 127) / 255) as u8;
+                    if xr <= z * tx {
+                        outside[2] = false;
+                    }
+                    if yu <= z * ty {
+                        outside[3] = false;
+                    }
+                    if yu >= -z * ty {
+                        outside[4] = false;
                     }
                 }
             }
         }
     }
+    !outside.iter().any(|o| *o)
 }
 
 /// Rectangle of the 512x512 skin atlas, in pixels.
@@ -1430,7 +1723,7 @@ mod tests {
             renderer.draw(&world, &camera, &defs, &mut canvas, &mut fs, &mut textures, i as f64 * 0.05, &actors);
             canvas.end_depth();
             if i % 2 == 1 {
-                let img = crate::ogre::resource::Image::from_rgba(1280, 720, canvas.rgba8().to_vec());
+                let img = std::sync::Arc::new(crate::ogre::resource::Image::from_rgba(1280, 720, canvas.rgba8().to_vec()));
                 strip.draw_image(&img, Some(IntRect::new(490, 170, 300, 300)), IntRect::new((i / 2) * 300, 0, 300, 300), 1.0);
             }
         }

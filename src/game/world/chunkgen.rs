@@ -333,7 +333,7 @@ mod tests {
         while let Some(line) = lines.next() {
             let p: Vec<&str> = line.split_whitespace().collect();
             assert_eq!(p[0], "case");
-            let (s1, s2, cx, cz) = (p[1].parse().unwrap(), p[2].parse().unwrap(), p[3].parse().unwrap(), p[4].parse().unwrap());
+            let (s1, s2, cx, cz): (u32, u32, i32, i32) = (p[1].parse().unwrap(), p[2].parse().unwrap(), p[3].parse().unwrap(), p[4].parse().unwrap());
             let mut grid = Vec::new();
             let mut minmax = HashMap::new();
             let mut arrays: HashMap<String, Vec<f64>> = HashMap::new();
@@ -442,7 +442,7 @@ mod tests {
         while let Some(line) = lines.next() {
             let p: Vec<&str> = line.split_whitespace().collect();
             assert_eq!(p[0], "surface");
-            let (s1, s2, cx, cz) = (p[1].parse().unwrap(), p[2].parse().unwrap(), p[3].parse().unwrap(), p[4].parse().unwrap());
+            let (s1, s2, cx, cz): (u32, u32, i32, i32) = (p[1].parse().unwrap(), p[2].parse().unwrap(), p[3].parse().unwrap(), p[4].parse().unwrap());
             let height: Vec<i32> = lines.next().unwrap().split_whitespace().skip(1).map(|w| w.parse().unwrap()).collect();
             let hash = u64::from_str_radix(lines.next().unwrap().split_whitespace().nth(1).unwrap(), 16).unwrap();
             let first: Vec<u16> = lines.next().unwrap().split_whitespace().skip(1).map(|w| w.parse().unwrap()).collect();

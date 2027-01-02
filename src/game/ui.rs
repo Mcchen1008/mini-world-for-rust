@@ -11,6 +11,7 @@
 
 use std::borrow::Cow;
 use std::collections::HashMap;
+use std::sync::Arc;
 
 use crate::game::def::DefManager;
 use crate::game::event::GameEvent;
@@ -670,6 +671,13 @@ pub struct FrameManager {
     structure_dirty: bool,
     /// Frames whose rect needs recompute (incremental layout).
     dirty_frames: Vec<FrameId>,
+    /// suffix name resolutions (`BackpackFrameRoleFrame` → `RoleFrame`) that
+    /// stay valid until the next change to `by_name`; recomputed for every
+    /// layout call they cost a scan of all names per unresolved anchor.
+    suffix_cache: HashMap<String, Option<FrameId>>,
+    /// per-frame shown-chain state of the last draw pass: parents come first
+    /// in `draw_order`, so each frame needs one lookup, not a chain walk
+    chain_shown: Vec<bool>,
     pub stats: UiStats,
     pub errors: Vec<String>,
     /// Running UV animations by texture region (`SetUVAnimation`).
@@ -700,6 +708,8 @@ impl FrameManager {
             layout_dirty: true,
             structure_dirty: true,
             dirty_frames: Vec::new(),
+            suffix_cache: HashMap::new(),
+            chain_shown: Vec::new(),
             stats: UiStats::default(),
             errors: Vec::new(),
             uv_anim: HashMap::new(),
@@ -729,6 +739,7 @@ impl FrameManager {
         let id = f.id;
         if register && !f.name.is_empty() {
             self.by_name.insert(f.name.clone(), id);
+            self.suffix_cache.clear();
         }
         self.frames.push(f);
         self.structure_dirty = true;
@@ -825,6 +836,7 @@ impl FrameManager {
     pub fn rename_frame(&mut self, id: FrameId, old_name: &str) {
         if old_name != self.frame(id).map(|f| f.name.as_str()).unwrap_or("") {
             self.by_name.remove(old_name);
+            self.suffix_cache.clear();
             if let Some(f) = self.frame(id) {
                 self.by_name.insert(f.name.clone(), id);
             }
@@ -889,6 +901,7 @@ impl FrameManager {
                 f.children.clear();
             }
         }
+        self.suffix_cache.clear();
         self.cur_edit_box = self.cur_edit_box.filter(|c| !doomed.contains(c));
         if let Some(p) = parent {
             self.frames[p as usize].children.retain(|c| *c != id);
@@ -1084,7 +1097,7 @@ impl FrameManager {
         // per-item work goes through the borrow-split context: no anchors /
         // size clones (millions of allocations during boot otherwise)
         {
-            let Self { frames, regions, by_name, regions_by_name, design_w, design_h, .. } = self;
+            let Self { frames, regions, by_name, regions_by_name, design_w, design_h, suffix_cache, .. } = self;
             let ctx = LayoutCtx {
                 frames: &mut **frames,
                 regions,
@@ -1092,7 +1105,7 @@ impl FrameManager {
                 regions_by_name,
                 design_w: *design_w,
                 design_h: *design_h,
-                suffix_cache: std::cell::RefCell::new(HashMap::new()),
+                suffix_cache: std::cell::RefCell::new(suffix_cache),
             };
             for f in ctx.frames.iter_mut() {
                 f.rect_dirty = false;
@@ -1151,9 +1164,11 @@ impl FrameManager {
     /// rect change to the whole subtree; a second pass settles frame ↔ region
     /// cross references (the same convergence the full pass gets for free).
     fn layout_incremental(&mut self) {
+        let prof = std::env::var_os("MW_PROFILE").is_some();
+        let t0 = std::time::Instant::now();
         let mut dirty: Vec<FrameId> = std::mem::take(&mut self.dirty_frames);
         {
-            let Self { frames, regions, by_name, regions_by_name, design_w, design_h, .. } = self;
+            let Self { frames, regions, by_name, regions_by_name, design_w, design_h, suffix_cache, .. } = self;
             let ctx = LayoutCtx {
                 frames: &mut **frames,
                 regions,
@@ -1161,7 +1176,7 @@ impl FrameManager {
                 regions_by_name,
                 design_w: *design_w,
                 design_h: *design_h,
-                suffix_cache: std::cell::RefCell::new(HashMap::new()),
+                suffix_cache: std::cell::RefCell::new(suffix_cache),
             };
             // propagate down the parent chains (ascending ids: parents first)
             for i in 0..ctx.frames.len() {
@@ -1173,6 +1188,10 @@ impl FrameManager {
             }
             dirty.sort_unstable();
             dirty.dedup();
+            let t_prop = std::time::Instant::now();
+            let mut t1 = t_prop;
+            let (mut t_frames, mut t_regions) = (std::time::Duration::ZERO, std::time::Duration::ZERO);
+            let mut passes = 0u32;
             // same bounded fixpoint as the full layout: a dirty frame may
             // anchor to a later sibling that is not itself dirty
             for pass in 0..6 {
@@ -1189,25 +1208,49 @@ impl FrameManager {
                         changed = true;
                     }
                 }
-                for r in 0..ctx.regions.len() {
-                    let reg = &ctx.regions[r];
-                    if !ctx.frames.get(reg.owner as usize).map(|f| f.rect_dirty).unwrap_or(false) {
-                        continue;
-                    }
-                    let (dx, dy) = ctx.frames.get(reg.owner as usize).filter(|f| f.is_scroll_frame()).map(|f| (f.scroll_x, f.scroll_y)).unwrap_or((0.0, 0.0));
-                    let mut rect = ctx.compute_rect(&reg.anchors, &reg.size, Some(reg.owner), None);
-                    rect = rect.translated(dx.round() as i32, dy.round() as i32);
-                    if ctx.regions[r].rect != rect {
-                        ctx.regions[r].rect = rect;
-                        changed = true;
+                let t2 = std::time::Instant::now();
+                t_frames += t2 - t1;
+                t1 = t2;
+                // every region is listed on its owner (`create_region`, the XML
+                // loader), so walk the dirty frames' regions instead of all
+                // ~200k of them per pass
+                for &i in &dirty {
+                    for &r in &ctx.frames[i as usize].regions {
+                        let Some(reg) = ctx.regions.get(r as usize) else { continue };
+                        let owner = reg.owner;
+                        let Some(of) = ctx.frames.get(owner as usize) else { continue };
+                        let (dx, dy) = if of.is_scroll_frame() { (of.scroll_x, of.scroll_y) } else { (0.0, 0.0) };
+                        let mut rect = ctx.compute_rect(&reg.anchors, &reg.size, Some(owner), None);
+                        rect = rect.translated(dx.round() as i32, dy.round() as i32);
+                        if ctx.regions[r as usize].rect != rect {
+                            ctx.regions[r as usize].rect = rect;
+                            changed = true;
+                        }
                     }
                 }
+                passes += 1;
+                t_regions += std::time::Instant::now() - t1;
+                t1 = std::time::Instant::now();
                 if !changed && pass > 0 {
                     break;
                 }
             }
             for &i in &dirty {
                 ctx.frames[i as usize].rect_dirty = false;
+            }
+            if prof {
+                let total = t0.elapsed();
+                eprintln!(
+                    "[mw]   ui-layout: {} of {} frames dirty ({} regions, {} passes) propagate {:?} frames {:?} regions {:?} total {:?}",
+                    dirty.len(),
+                    ctx.frames.len(),
+                    ctx.regions.len(),
+                    passes,
+                    t_prop - t0,
+                    t_frames,
+                    t_regions,
+                    total
+                );
             }
         }
     }
@@ -2002,12 +2045,20 @@ impl FrameManager {
         }
         let t_dlayout = t_d0.elapsed();
         let (sx, sy) = (self.screen_scale_x(), self.screen_scale_y());
-        let order = self.draw_order.clone();
+        if self.chain_shown.len() < self.frames.len() {
+            self.chain_shown.resize(self.frames.len(), false);
+        }
         let mut visible = 0u32;
         let mut calls = 0u64;
-        for id in order {
+        for k in 0..self.draw_order.len() {
+            let id = self.draw_order[k];
             let Some(f) = self.frames.get(id as usize) else { continue };
-            if f.parent.is_none() || !self.is_shown_chain(id) {
+            // parents precede children in the draw order: a frame is on screen
+            // when it and its parent are (instead of walking the whole chain
+            // again for each of the ~50k frames)
+            let shown = f.shown && f.parent.map(|p| self.chain_shown.get(p as usize).copied().unwrap_or(false)).unwrap_or(true);
+            self.chain_shown[id as usize] = shown;
+            if f.parent.is_none() || !shown {
                 continue;
             }
             visible += 1;
@@ -2201,7 +2252,7 @@ impl FrameManager {
     /// the layout). The four corners keep their size, the edges stretch along
     /// their axis and the centre fills the rest. Drawn centre → edges →
     /// corners so the corners are never covered by a stretched edge.
-    fn draw_nine_square(&self, img: &Image, src: IntRect, dst: IntRect, canvas: &mut Canvas, a: f32, grid: (f32, f32, f32, f32), scale: (f32, f32)) -> u64 {
+    fn draw_nine_square(&self, img: &Arc<Image>, src: IntRect, dst: IntRect, canvas: &mut Canvas, a: f32, grid: (f32, f32, f32, f32), scale: (f32, f32)) -> u64 {
         let (ox, oy, tw, th) = grid;
         let (gx, gy) = (src.x + ox as i32, src.y + oy as i32);
         let (gw, gh) = (src.right() - gx, src.bottom() - gy);
@@ -2241,7 +2292,7 @@ impl FrameManager {
     /// stretches. The centre is placed between the *edge* slices (a
     /// `Left 45 / Center 91 / Right 46` button used to start its centre at
     /// x = 91 and collapse it to a line).
-    fn draw_nine_slice(&self, img: &Image, t: &Texture, src: IntRect, dst: IntRect, canvas: &mut Canvas, a: f32) -> u64 {
+    fn draw_nine_slice(&self, img: &Arc<Image>, t: &Texture, src: IntRect, dst: IntRect, canvas: &mut Canvas, a: f32) -> u64 {
         let mut n = 0;
         let size = |name: &str, w: bool| t.slices.iter().find(|s| s.name.eq_ignore_ascii_case(name)).map(|s| if w { s.w } else { s.h }).unwrap_or(0.0) as i32;
         let (left_w, right_w) = (size("Left", true).min(dst.w / 2), size("Right", true).min(dst.w / 2));
@@ -2278,7 +2329,7 @@ impl FrameManager {
 
     /// `DrawType="height"`: a full-width top band and bottom band keep their
     /// height, the band between them is stretched vertically.
-    fn draw_height_slices(&self, img: &Image, t: &Texture, src: IntRect, dst: IntRect, canvas: &mut Canvas, a: f32) -> u64 {
+    fn draw_height_slices(&self, img: &Arc<Image>, t: &Texture, src: IntRect, dst: IntRect, canvas: &mut Canvas, a: f32) -> u64 {
         let mut n = 0;
         let band = |name: &str, t: &Texture| t.slices.iter().find(|s| s.name.eq_ignore_ascii_case(name)).map(|s| (s.offset_y as i32 + src.y, s.h as i32));
         let (top, bottom) = (band("top", t), band("bottom", t));
@@ -2617,8 +2668,8 @@ struct LayoutCtx<'a> {
     design_w: u32,
     design_h: u32,
     /// memo of the suffix name resolutions (`BackpackFrameRoleFrame` →
-    /// `RoleFrame`) within one layout pass
-    suffix_cache: std::cell::RefCell<HashMap<String, Option<FrameId>>>,
+    /// `RoleFrame`); the manager's own table, valid until `by_name` changes
+    suffix_cache: std::cell::RefCell<&'a mut HashMap<String, Option<FrameId>>>,
 }
 
 impl<'a> LayoutCtx<'a> {
@@ -3598,6 +3649,7 @@ mod tests {
         img.set_pixel(1, 0, [0, 255, 0, 255]);
         img.set_pixel(0, 1, [0, 0, 255, 255]);
         img.set_pixel(1, 1, [255, 255, 255, 255]);
+        let img = Arc::new(img);
         let mut c = Canvas::new(2, 2);
         let draw = |c: &mut Canvas, fx: bool, fy: bool, rot: u8| {
             c.clear(Color::new(0.0, 0.0, 0.0, 0.0));

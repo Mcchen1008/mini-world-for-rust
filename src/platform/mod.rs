@@ -29,6 +29,28 @@ use std::time::{Duration, Instant};
 use crate::ogre::app::App;
 use crate::ogre::input::KeyCode;
 
+/// How the desktop window renders its frames.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RenderMode {
+    /// The GPU when a hardware adapter works, the software renderer otherwise.
+    Auto,
+    /// The GPU, even a software adapter (lavapipe, WARP) when that is all there is.
+    Gpu,
+    /// The software renderer (`softbuffer`), as before.
+    Cpu,
+}
+
+impl RenderMode {
+    pub fn parse(s: &str) -> Option<RenderMode> {
+        match s {
+            "auto" => Some(RenderMode::Auto),
+            "gpu" => Some(RenderMode::Gpu),
+            "cpu" => Some(RenderMode::Cpu),
+            _ => None,
+        }
+    }
+}
+
 /// What a host did before the engine stopped (for the end-of-run report).
 #[derive(Debug, Default)]
 pub struct RunInfo {
