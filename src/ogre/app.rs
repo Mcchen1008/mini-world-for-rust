@@ -425,6 +425,7 @@ impl App {
 
     /// Run one Lua file of the assets (`load_toc` entry or `<Script file>`).
     fn load_lua(&self, path: &str) -> mlua::Result<bool> {
+        trace(&format!("lua: {}", path));
         let mut vm = self.vm.borrow_mut();
         vm.load_package(|p| self.engine.borrow_mut().fs.read_bytes(p), path)
     }
@@ -566,7 +567,12 @@ impl App {
             loop {
                 let more = {
                     let mut e = self.engine.borrow_mut();
-                    let job = if let Some(job) = e.pending_onload.pop() { Some(Job::Onload(job)) } else { e.pending_xml.pop().map(Job::Scripts) };
+                    // `parseLuaFileInXml` keeps the push order (FIFO): the
+                    // original drains its load queue front-first, and the
+                    // last writer of a doubly-defined handler must be the
+                    // toc's later file (`roleattr.lua` over
+                    // `backpack.lua`), not the reverse
+                    let job = if let Some(job) = e.pending_onload.pop_front() { Some(Job::Onload(job)) } else { e.pending_xml.pop_front().map(Job::Scripts) };
                     job
                 };
                 let Some(job) = more else { break };

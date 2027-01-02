@@ -287,7 +287,7 @@ fn client_manager(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
                 let r = e.ui.load_xml(&mut fs, &path);
                 e.fs = fs;
                 match r {
-                    Ok(load) => e.pending_onload.push((path, load)),
+                    Ok(load) => e.pending_onload.push_back((path, load)),
                     Err(err) => e.log().error("ui", format!("parseUIInXml {path}: {err}")),
                 }
             }
@@ -296,7 +296,7 @@ fn client_manager(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
         "parseLuaFileInXml" => {
             let path = a.str(0);
             if !path.is_empty() {
-                e.pending_xml.push(path);
+                e.pending_xml.push_back(path);
             }
             Ok(Some(Vec::new()))
         }

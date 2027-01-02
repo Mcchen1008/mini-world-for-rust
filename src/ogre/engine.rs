@@ -264,14 +264,14 @@ pub struct Engine {
     pub pending: Rc<PMutex<Vec<PendingCall>>>,
     /// XML documents whose `<Script file>` entries Lua asked to load
     /// (`ClientMgr:parseLuaFileInXml`); run by [`crate::ogre::app::App::drain`].
-    pub pending_xml: Vec<String>,
+    pub pending_xml: std::collections::VecDeque<String>,
     /// UI handlers to run on the next drain (script-triggered button clicks)
     pub pending_ui_calls: Vec<crate::game::ui::UiCall>,
     /// Frames created by `ClientMgr:parseUIInXml`: the XML is parsed and the
     /// frames exist before the call returns (the scripts look them up right
     /// away), while their `<Script>` files and `OnLoad` handlers need the VM,
     /// which is busy inside the binding — they run at the next drain.
-    pub pending_onload: Vec<(String, crate::game::ui::UiLoad)>,
+    pub pending_onload: std::collections::VecDeque<(String, crate::game::ui::UiLoad)>,
     /// Native calls per (module, member); only counted when `MW_PROFILE` is set.
     pub impl_counts: std::collections::HashMap<(String, String), u64>,
     pub stub_counts: HashMap<(String, String), u32>,
@@ -420,9 +420,9 @@ impl Engine {
             input: InputManager::new(),
             objects,
             pending: Rc::new(PMutex::new(Vec::new())),
-            pending_xml: Vec::new(),
+            pending_xml: std::collections::VecDeque::new(),
             pending_ui_calls: Vec::new(),
-            pending_onload: Vec::new(),
+            pending_onload: std::collections::VecDeque::new(),
             stub_counts: HashMap::new(),
             impl_counts: HashMap::new(),
             stats: EngineStats::default(),

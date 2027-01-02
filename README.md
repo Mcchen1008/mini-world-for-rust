@@ -565,6 +565,15 @@ UI 图集精灵按"主题目录 → 公共皮肤 `texture0`"回退解析（见�
   个人中心打不开）、`ModelView:getActorbody` / 根级 `getActorbody`（皮肤/大厅预览-body 句柄）、
   `ClientMgr:loadDeveloperGame()`（邮件页跳转）、`HomeChestMgr:requestChestTreeReq()`（"我的家园"入口，
   离线空请求）、LayoutFrame 家族的 `GetParentFrame()`（个人中心作品列表行，此前 14 次落到桩）。
+* **按后缀解析 UI 名字**：脚本大量用整链名字（`BackpackFrameRoleFrameEquipGrid1`）而 xml 只注册了
+  叶子名（`RoleFrameEquipGrid1`）——`GetUIFrame`/`FindLayoutFrame` 与锚点 `relativeTo` 现在在精确匹配
+  失败后按"最长的、被请求名结尾的注册名"解析（与原版 `IsMatchPathKey` 的 `string.find` 语义一致）。
+  修复前这些查找全部落到 `EmptyFrame` 占位：角色页 6 个装备格、背包格、快捷栏格全叠在父容器左上角。
+* **`parseLuaFileInXml` 队列按 FIFO 排空**：登录页的 `InitXmlPathList` 把全部 UI 脚本入队，此前用
+  `pop()` 逆序执行——`backpack.lua` 晚于 `roleattr.lua` 覆盖了同一个 `RoleFrame_OnLoad`（两个文件都
+  定义了它），装备格因此被摆成一行而不是围绕角色的两排三列，且 `PlayerBaseAttrSetter:Init()` 没跑
+  （属性面板报 `GroupList` nil）。改为 `VecDeque` + `pop_front`，与原版的入队顺序一致。
+* 单元测试 223 个通过；角色页（背包）在无窗口与 Xvfb 真窗口下均为 0 Lua 错误、0 桩。
 * 单元测试 223 个通过（`cargo test --release --lib`）；商店 / 好友 / 邮件 / 工坊 / 个人中心 / 设置菜单
   / 游戏内齿轮菜单逐屏截图核对，全部页面 0 Lua 错误、0 桩调用。
 

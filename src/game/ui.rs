@@ -784,7 +784,19 @@ impl FrameManager {
         self.regions.get_mut(id as usize).filter(|r| r.id == id)
     }
     pub fn find(&self, name: &str) -> Option<FrameId> {
-        self.by_name.get(name).copied()
+        if let Some(id) = self.by_name.get(name).copied() {
+            return Some(id);
+        }
+        // the original name lookup matches by suffix (`IsMatchPathKey` /
+        // `string.find`): the scripts address `RoleFrame` through its full
+        // path (`BackpackFrameRoleFrame`, `BackpackFrameRoleFrameEquipGrid1`)
+        // while the shipped xml registers the leaf name only. The longest
+        // registered name that the key ends with wins.
+        self.by_name
+            .iter()
+            .filter(|(n, _)| !n.is_empty() && name.len() > n.len() && name.ends_with(n.as_str()))
+            .max_by_key(|(n, _)| n.len())
+            .map(|(_, id)| *id)
     }
     /// Frames by kind, in creation order.
     pub fn frames_of_kind(&self, kind: &str) -> Vec<FrameId> {
@@ -1080,6 +1092,7 @@ impl FrameManager {
                 regions_by_name,
                 design_w: *design_w,
                 design_h: *design_h,
+                suffix_cache: std::cell::RefCell::new(HashMap::new()),
             };
             for f in ctx.frames.iter_mut() {
                 f.rect_dirty = false;
@@ -1148,6 +1161,7 @@ impl FrameManager {
                 regions_by_name,
                 design_w: *design_w,
                 design_h: *design_h,
+                suffix_cache: std::cell::RefCell::new(HashMap::new()),
             };
             // propagate down the parent chains (ascending ids: parents first)
             for i in 0..ctx.frames.len() {
@@ -2602,6 +2616,9 @@ struct LayoutCtx<'a> {
     regions_by_name: &'a HashMap<String, RegionId>,
     design_w: u32,
     design_h: u32,
+    /// memo of the suffix name resolutions (`BackpackFrameRoleFrame` →
+    /// `RoleFrame`) within one layout pass
+    suffix_cache: std::cell::RefCell<HashMap<String, Option<FrameId>>>,
 }
 
 impl<'a> LayoutCtx<'a> {
@@ -2631,6 +2648,21 @@ impl<'a> LayoutCtx<'a> {
         if let Some(&id) = self.by_name.get(name) {
             return self.frames[id as usize].rect;
         }
+        // suffix match, mirroring `FrameManager::find`: the scripts anchor to
+        // full-path names (`BackpackFrameRoleFrame`) whose xml only registers
+        // the leaf (`RoleFrame`)
+        let cached = { self.suffix_cache.borrow().get(name).copied() };
+        let resolved = match cached {
+            Some(hit) => hit,
+            None => {
+                let hit = self.suffix_frame(name);
+                self.suffix_cache.borrow_mut().insert(name.to_string(), hit);
+                hit
+            }
+        };
+        if let Some(id) = resolved {
+            return self.frames[id as usize].rect;
+        }
         // regions (`$parentChenDi` of a texture) can be the relative frame too
         if let Some(&id) = self.regions_by_name.get(name) {
             return self.regions[id as usize].rect;
@@ -2643,6 +2675,16 @@ impl<'a> LayoutCtx<'a> {
             }
         }
         default
+    }
+
+    /// The longest registered frame name that `name` ends with (full-path
+    /// lookups against leaf-registered names, see `find`).
+    fn suffix_frame(&self, name: &str) -> Option<FrameId> {
+        self.by_name
+            .iter()
+            .filter(|(n, _)| !n.is_empty() && name.len() > n.len() && name.ends_with(n.as_str()))
+            .max_by_key(|(n, _)| n.len())
+            .map(|(_, id)| *id)
     }
 
     /// Absolute rect from anchors and size.

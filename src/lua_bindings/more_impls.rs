@@ -654,7 +654,7 @@ fn account(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
                 e.fs = fs;
                 match r {
                     Ok(load) => {
-                        e.pending_onload.push((path, load));
+                        e.pending_onload.push_back((path, load));
                     }
                     Err(err) => e.log().error("xml", format!("{}: {}", path, err)),
                 }
@@ -664,7 +664,7 @@ fn account(lua: &Lua, e: &mut Engine, m: &str, a: &Args) -> Out {
         "parseLuaFileInXml" => {
             let path = a.str(0);
             if !path.is_empty() {
-                e.pending_xml.push(path);
+                e.pending_xml.push_back(path);
             }
             noop()
         }
