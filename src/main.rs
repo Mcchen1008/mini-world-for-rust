@@ -1,11 +1,16 @@
 //! `miniworld` — the engine executable.
 //!
 //! ```
-//! miniworld                       # desktop window (needs a display)
+//! miniworld                       # desktop window (needs a display), frames as fast as they render
 //! miniworld --headless            # boot the full script stack and run 30 frames
 //! miniworld --headless --frames 120 --screenshot out.png
 //! miniworld --assets ../assets --data ./data --size 960x540 --max-fps 30
 //! ```
+//!
+//! `--max-fps` caps the frame rate of a window; 0 (the default) means no cap.
+//! The simulation always steps 30 times per second (the `iworld.cfg` setting)
+//! whatever the frame rate, and `--headless` simulates exactly those 30 frames
+//! per second of game time.
 
 use std::path::PathBuf;
 use std::time::Instant;
@@ -15,12 +20,17 @@ use miniworld_engine::ogre::app::App;
 use miniworld_engine::platform::Automation;
 use miniworld_engine::platform::RunInfo;
 
+/// Simulation frames per second of `--headless` (and of `--max-fps 0` there).
+const HEADLESS_FPS: i32 = 30;
+
 /// Command line options (mirrors the Android intent extras the Java host read).
 #[derive(Debug)]
 struct Options {
     headless: bool,
-    /// `--frames`: stop after N frames (headless default: 30).
+    /// `--frames`: stop after N frames (headless default: 30; 0 = no limit).
     frames: Option<u64>,
+    /// `--max-fps`: frame rate cap of a window, 0 = none (the default in a
+    /// window); the simulated frame rate of `--headless` (default 30).
     max_fps: i32,
     size: (u32, u32),
     assets: Option<PathBuf>,
@@ -48,7 +58,9 @@ fn value<'a>(args: &'a [String], i: usize, name: &str) -> Result<&'a str, String
 
 fn parse(args: &[String]) -> Result<Options, String> {
     let (mut assets, mut data) = default_dirs();
-    let mut o = Options { headless: false, frames: None, max_fps: 30, size: (1280, 720), assets: None, data: None, screenshot: None, shot_every: 0, quiet: false, quit_on_esc: false, clicks: Vec::new(), lua: Vec::new(), lua_after: Vec::new(), keys: Vec::new(), lua_at: Vec::new() };
+    // `--max-fps` given? Otherwise a window renders uncapped and --headless simulates 30 fps
+    let mut max_fps: Option<i32> = None;
+    let mut o = Options { headless: false, frames: None, max_fps: 0, size: (1280, 720), assets: None, data: None, screenshot: None, shot_every: 0, quiet: false, quit_on_esc: false, clicks: Vec::new(), lua: Vec::new(), lua_after: Vec::new(), keys: Vec::new(), lua_at: Vec::new() };
     let mut i = 0;
     while i < args.len() {
         let a = args[i].as_str();
@@ -94,8 +106,9 @@ fn parse(args: &[String]) -> Result<Options, String> {
                 let v = value(args, i, a)?.to_string();
                 i += 1;
                 match a {
-                    "--frames" => o.frames = Some(v.parse().map_err(|_| "frames: number expected")?),
-                    "--max-fps" => o.max_fps = v.parse().map_err(|_| "max-fps: number expected")?,
+                    // 0 = no frame limit (like a window without --frames)
+                    "--frames" => o.frames = Some(v.parse::<u64>().map_err(|_| "frames: number expected")?),
+                    "--max-fps" => max_fps = Some(v.parse().map_err(|_| "max-fps: number expected")?),
                     "--size" | "--screen" => {
                         let (w, h) = v.split_once('x').ok_or("size: use WIDTHxHEIGHT")?;
                         o.size = (w.parse().map_err(|_| "size: bad width")?, h.parse().map_err(|_| "size: bad height")?);
@@ -113,6 +126,9 @@ fn parse(args: &[String]) -> Result<Options, String> {
     }
     o.assets = Some(assets);
     o.data = Some(data);
+    // a window renders without a cap (0); --headless has no frames to spare,
+    // it simulates the iworld.cfg rate
+    o.max_fps = max_fps.unwrap_or(if o.headless { HEADLESS_FPS } else { 0 });
     Ok(o)
 }
 
@@ -127,13 +143,15 @@ USAGE:
 
 OPTIONS:
     --headless            run without a window (script boot, ticks, rendering)
-    --frames N            stop after N frames (headless default: 30, a window: until closed)
+    --frames N            stop after N frames (headless default: 30, a window: until closed; 0 = no limit)
     --screenshot FILE     write the last rendered frame as PNG
     --shot-every N        save every N-th frame under <data>/frames
     --assets DIR          asset root (default: ./assets, or $MINIWORLD_ASSETS)
     --data DIR            writable data dir (default: ./data, or $MINIWORLD_DATA)
     --size WxH            render size (default 1280x720, the iworld.cfg window)
-    --max-fps N           frame cap (default 30, the iworld.cfg setting)
+    --max-fps N           frame rate cap of the window, 0 = no cap (default 0);
+                          --headless simulates 30 frames per second (the iworld.cfg setting)
+                          whatever the cap; the simulation always steps 30 times a second
     --click [F:]X,Y        click at window pixels X,Y at frame F (default 20; repeatable)
     --lua CODE            run Lua CODE after the boot (repeatable); results are printed
     --lua-after CODE      run Lua CODE after the last frame (repeatable)
@@ -158,8 +176,10 @@ fn main() {
     };
     let assets = opts.assets.clone().unwrap_or_default();
     let data = opts.data.clone().unwrap_or_default();
-    // headless: 30 frames by default; a window runs until closed
-    let stop_frame = opts.frames.or(if opts.headless { Some(30) } else { None });
+    // `--frames N` stops after N simulation steps, 0 = no limit; without it
+    // headless runs 30 steps and a window runs until closed
+    let requested = opts.frames.unwrap_or(if opts.headless { 30 } else { 0 });
+    let stop_frame = (requested > 0).then_some(requested);
     let auto = Automation::new(stop_frame, &data).with_clicks(opts.clicks.clone()).with_shots(opts.screenshot.clone(), opts.shot_every).with_lua(opts.lua.clone(), opts.lua_after.clone()).with_keys(opts.keys.clone()).with_lua_at(opts.lua_at.clone());
     let started = Instant::now();
     if opts.headless || !display_available() {
@@ -172,6 +192,12 @@ fn main() {
 /// End-of-run report (headless runs and `--frames` window runs).
 pub fn report(app: &App, info: &RunInfo, started: Instant) {
     println!("{}", app.summary());
+    if app.renders != app.frames {
+        // the window loop renders faster than the simulation steps
+        let loop_secs = (started.elapsed().as_millis() as u64).saturating_sub(info.boot_ms as u64) as f64 / 1000.0;
+        let fps = if loop_secs > 0.0 { app.renders as f64 / loop_secs } else { 0.0 };
+        println!("frames rendered: {} ({:.0} fps over the frame loop; simulation steps: {})", app.renders, fps, app.frames);
+    }
     println!("boot: {} toc entries, {} ui files, {} boot errors, {} ms", info.toc, info.ui_files, info.errors.len(), info.boot_ms);
     println!("lua: {}", app.vm.borrow().stats_line());
     let recent_n = std::env::var("MW_RECENT").ok().and_then(|v| v.parse::<usize>().ok()).filter(|n| *n > 0).unwrap_or(25);
@@ -294,7 +320,10 @@ fn run_headless(opts: Options, assets: &std::path::Path, data: &std::path::Path,
     };
     host.app.quit_on_esc = false;
     host.app.engine.borrow_mut().reset_render(opts.size.0, opts.size.1);
-    host.app.engine.borrow_mut().root.config.max_fps = opts.max_fps;
+    // without a window the frames run as fast as they render: `--max-fps` is
+    // the rate that is simulated (the time step of a frame), 0 = the default
+    let sim_fps = if opts.max_fps > 0 { opts.max_fps } else { HEADLESS_FPS };
+    host.app.engine.borrow_mut().root.config.max_fps = sim_fps;
     let t0 = Instant::now();
     let boot = host.app.boot();
     let mut info = RunInfo { boot_ms: t0.elapsed().as_millis(), ..Default::default() };
@@ -307,12 +336,13 @@ fn run_headless(opts: Options, assets: &std::path::Path, data: &std::path::Path,
         Err(e) => info.errors = vec![e.clone()],
     }
     if boot.is_ok() {
-        let n = auto.stop_frame.unwrap_or(30);
+        // no limit (`--frames 0`): until the scripts quit the engine
+        let n = auto.stop_frame.unwrap_or(u64::MAX);
         let mut out = std::io::stdout();
         auto.after_boot(&mut host.app, &mut out);
-        for _ in 0..n + 2 {
+        for _ in 0..n.saturating_add(2) {
             auto.before_frame(&mut host.app);
-            host.app.on_frame(1.0 / opts.max_fps.max(1) as f64);
+            host.app.on_frame(1.0 / sim_fps as f64);
             auto.after_frame(&mut host.app);
             if host.app.quit {
                 break;
@@ -381,6 +411,23 @@ mod tests {
         assert!(parse(&v(&["--size", "ax360"])).is_err());
         assert!(parse(&v(&["--bogus"])).is_err());
         assert_eq!(parse(&v(&[])).unwrap().frames, None, "no limit unless given");
+        assert_eq!(parse(&v(&["--frames", "0"])).unwrap().frames, Some(0), "0 frames = no limit, in both modes");
         assert!(!usage().is_empty());
+    }
+
+    #[test]
+    fn max_fps_defaults() {
+        // a window renders uncapped; --headless simulates the iworld.cfg rate
+        assert_eq!(parse(&v(&[])).unwrap().max_fps, 0);
+        assert_eq!(parse(&v(&["--frames", "10"])).unwrap().max_fps, 0);
+        assert_eq!(parse(&v(&["--headless"])).unwrap().max_fps, HEADLESS_FPS);
+        // an explicit cap wins in both modes
+        assert_eq!(parse(&v(&["--max-fps", "60"])).unwrap().max_fps, 60);
+        assert_eq!(parse(&v(&["--headless", "--max-fps", "20"])).unwrap().max_fps, 20);
+        assert_eq!(parse(&v(&["--max-fps", "0"])).unwrap().max_fps, 0);
+        // 0 stays 0 here; run_headless simulates the default rate for it
+        assert_eq!(parse(&v(&["--headless", "--max-fps", "0"])).unwrap().max_fps, 0);
+        assert!(parse(&v(&["--max-fps"])).is_err());
+        assert!(parse(&v(&["--max-fps", "x"])).is_err());
     }
 }

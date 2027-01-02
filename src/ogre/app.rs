@@ -97,6 +97,11 @@ pub struct App {
     pub headless: bool,
     pub quiet: bool,
     pub frames: u64,
+    /// Frames rendered (more than `frames` when the window loop renders
+    /// faster than the simulation steps).
+    pub renders: u64,
+    /// Real time not yet covered by a simulation step (the window loop).
+    sim_lag: f64,
     pub max_frames: Option<u64>,
     pub quit: bool,
     pub quit_on_esc: bool,
@@ -129,6 +134,38 @@ pub fn trace(msg: &str) {
     }
 }
 
+/// Simulation step of the desktop frame loop ([`App::on_frame_timed`]). The
+/// engine's logic counts steps rather than seconds — actors walk a fixed
+/// distance per step, skill cooldowns and the autosave counter tick per step,
+/// scripts see `getCurTick` grow by one — so it always advances in steps of
+/// this length: 30 per second, the frame rate every host ran at while the
+/// window was capped to 30 fps (`iworld.cfg` `Settinig maxfps="30"`), however
+/// fast frames are rendered.
+pub const SIM_STEP: f64 = 1.0 / 30.0;
+/// Longest frame the simulation catches up with (a stalled window, a frame
+/// held in the debugger); steps beyond it are dropped, not replayed.
+pub const MAX_FRAME_SECS: f64 = 0.25;
+
+/// Add the real time of a frame (`dt` seconds) to the pending `lag` and
+/// return how many fixed [`SIM_STEP`]s are due; `lag` keeps the remainder.
+pub fn fixed_steps(lag: &mut f64, dt: f64) -> usize {
+    *lag = (*lag + dt.max(0.0)).min(MAX_FRAME_SECS);
+    let mut steps = 0;
+    while *lag >= SIM_STEP {
+        *lag -= SIM_STEP;
+        steps += 1;
+    }
+    steps
+}
+
+/// `MW_PROFILE`: time of the loop's stages, one line per stage per frame.
+fn lap(what: &str, t0: &mut std::time::Instant, prof: bool) {
+    if prof {
+        eprintln!("[mw]   {:<10} {} us", what, t0.elapsed().as_micros());
+    }
+    *t0 = std::time::Instant::now();
+}
+
 impl App {
     pub fn new(assets: &Path, data: &Path, headless: bool, quiet: bool) -> Result<App, String> {
         trace("engine: create");
@@ -146,6 +183,8 @@ impl App {
             headless,
             quiet,
             frames: 0,
+            renders: 0,
+            sim_lag: 0.0,
             max_frames: None,
             quit: false,
             quit_on_esc: false,
@@ -657,22 +696,48 @@ impl App {
         }
     }
 
-    /// One frame: timer, simulation, `__tick__`, input, Lua drains, rendering.
+    /// One frame of the headless host: timer, one simulation step of `dt`
+    /// seconds, input, Lua drains, rendering.
     pub fn on_frame(&mut self, dt: f64) {
         if self.quit {
             return;
         }
+        self.engine.borrow_mut().root.frame_begin();
+        self.simulate(dt);
+        self.render();
+    }
+
+    /// One frame of the desktop window loop. The engine's logic counts steps,
+    /// not seconds (actors walk a fixed distance per step, skill cooldowns and
+    /// the autosave counter tick per step, scripts see `getCurTick` grow by
+    /// one), so the real time of the frame — `dt` seconds since the previous
+    /// frame began — is turned into that many fixed [`SIM_STEP`]s however fast
+    /// frames come, and one frame is rendered. `before_step` runs before every
+    /// step (the host's scripted input, keyed to the step number). Returns the
+    /// number of steps run.
+    pub fn on_frame_timed(&mut self, dt: f64, mut before_step: impl FnMut(&mut App)) -> usize {
+        if self.quit {
+            return 0;
+        }
+        self.engine.borrow_mut().root.frame_begin();
+        let steps = fixed_steps(&mut self.sim_lag, dt);
+        for _ in 0..steps {
+            if self.quit {
+                break;
+            }
+            before_step(self);
+            self.simulate(SIM_STEP);
+        }
+        self.render();
+        steps
+    }
+
+    /// One simulation step of `dt` seconds: logic, `__tick__`, input, UI
+    /// updates and the Lua they queue.
+    fn simulate(&mut self, dt: f64) {
         trace(&format!("frame {} begin", self.frames + 1));
         let prof = std::env::var_os("MW_PROFILE").is_some();
         let mut t0 = std::time::Instant::now();
-        let lap = |what: &str, t0: &mut std::time::Instant, prof: bool| {
-            if prof {
-                let us = t0.elapsed().as_micros();
-                eprintln!("[mw]   {:<10} {} us", what, us);
-            }
-            *t0 = std::time::Instant::now();
-        };
-        self.engine.borrow_mut().root.frame_begin();
         self.engine.borrow_mut().tick(dt);
         lap("tick", &mut t0, prof);
         {
@@ -696,19 +761,26 @@ impl App {
         self.drain();
         lap("drain2", &mut t0, prof);
         self.frames += 1;
+        if let Some(max) = self.max_frames {
+            if self.frames >= max {
+                self.quit = true;
+            }
+        }
+    }
+
+    /// Render the frame and write the screenshots requested for it.
+    fn render(&mut self) {
+        let prof = std::env::var_os("MW_PROFILE").is_some();
+        let mut t0 = std::time::Instant::now();
         self.engine.borrow_mut().render();
         lap("render", &mut t0, prof);
+        self.renders += 1;
         let requests = std::mem::take(&mut self.screenshot_requests);
         for path in requests {
             let save = if path.is_absolute() { path } else { self.engine.borrow().fs.data_dir().join(&path) };
             let _ = std::fs::create_dir_all(save.parent().unwrap_or(&save));
             if let Some(bytes) = self.png() {
                 let _ = std::fs::write(&save, bytes);
-            }
-        }
-        if let Some(max) = self.max_frames {
-            if self.frames >= max {
-                self.quit = true;
             }
         }
     }
@@ -974,6 +1046,33 @@ impl App {
         drop(vm);
         self.drain();
         self.engine.borrow_mut().term();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fixed_steps_follow_real_time() {
+        // 30 steps per second whatever the frame rate
+        let mut lag = 0.0;
+        assert_eq!(fixed_steps(&mut lag, 0.0), 0, "no time, no step");
+        assert_eq!(fixed_steps(&mut lag, -1.0), 0, "a negative delta is ignored");
+        assert_eq!(fixed_steps(&mut lag, 0.05), 1, "1.5 steps: one, half kept");
+        assert!(lag > 0.016 && lag < 0.017, "lag {lag}");
+        assert_eq!(fixed_steps(&mut lag, 0.02), 1, "the kept half completes a step");
+        assert!(lag < SIM_STEP, "lag {lag}");
+        assert_eq!(fixed_steps(&mut lag, 0.2), 6);
+        assert_eq!(fixed_steps(&mut lag, 10.0), 7, "a long stall catches up at most 0.25 s");
+        assert!(lag < SIM_STEP, "lag {lag}");
+        // two seconds at each of these frame rates: 60 steps, give or take rounding
+        for fps in [200.0, 100.0, 45.0, 30.0, 7.0] {
+            let mut lag = 0.0;
+            let frames = (fps * 2.0) as usize;
+            let steps: usize = (0..frames).map(|_| fixed_steps(&mut lag, 1.0 / fps)).sum();
+            assert!((59..=60).contains(&steps), "{fps} fps: {steps} steps in two seconds");
+        }
     }
 }
 
