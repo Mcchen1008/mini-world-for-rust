@@ -30,6 +30,9 @@ pub struct Chunk {
     pub dirty: bool,
     pub generated: bool,
     pub light_sky: Vec<u8>,
+    /// Counts the edits of the chunk: caches keyed on it (light grids,
+    /// terrain meshes of the renderer) rebuild once a block changed.
+    pub version: u32,
 }
 
 impl Chunk {
@@ -43,6 +46,7 @@ impl Chunk {
             dirty: false,
             generated: false,
             light_sky: vec![0; LX * LX],
+            version: 0,
         }
     }
 
@@ -57,13 +61,16 @@ impl Chunk {
         self.ids[i] = id;
         self.data[i] = data;
         self.dirty = true;
+        self.version = self.version.wrapping_add(1);
     }
     pub fn set_data(&mut self, x: usize, y: usize, z: usize, data: u16) {
         self.data[index(x, y, z)] = data;
         self.dirty = true;
+        self.version = self.version.wrapping_add(1);
     }
     pub fn set_id(&mut self, x: usize, y: usize, z: usize, id: u16) {
         self.ids[index(x, y, z)] = id;
+        self.version = self.version.wrapping_add(1);
     }
     pub fn biome(&self, x: usize, z: usize) -> &str {
         &self.biomes[z * LX + x]
@@ -166,7 +173,7 @@ impl Chunk {
         let biomes: Vec<String> = text.split('\n').map(|s| s.to_string()).collect();
         let mut biomes = if biomes.len() >= LX * LX { biomes } else { vec![String::new(); LX * LX] };
         biomes.truncate(LX * LX);
-        Some(Chunk { cx, cz, ids, data, biomes, dirty: false, generated: true, light_sky: vec![0; LX * LX] })
+        Some(Chunk { cx, cz, ids, data, biomes, dirty: false, generated: true, light_sky: vec![0; LX * LX], version: 0 })
     }
 }
 

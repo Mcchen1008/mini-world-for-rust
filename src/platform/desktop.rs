@@ -1,16 +1,28 @@
-//! Desktop host — a winit window whose pixels come from the engine's
-//! software renderer (softbuffer).
+//! Desktop host — a winit window that shows the engine's frames.
+//!
+//! With a working graphics adapter the engine thread *records* every frame as
+//! a display list ([`crate::ogre::render::DisplayList`]) and the window thread
+//! replays it on the GPU with wgpu ([`crate::ogre::render::gpu::Presenter`]):
+//! rasterisation, texturing, the depth test and the terrain shading run on
+//! the GPU, the engine thread only walks the scene and the UI. Without an
+//! adapter (`--render cpu`, no driver) the window falls back to the software
+//! renderer: the engine rasterises into an RGBA buffer and the window blits
+//! it through softbuffer, as before.
 //!
 //! The engine (creation, boot, frame loop) runs on its own thread, so the
 //! window thread never blocks on it: while the boot reports its steps the
 //! window shows the startup screen ([`super::splash`]: black, the centred
 //! title, a live progress bar), then it presents the frames the engine thread
-//! sends. Keyboard, mouse, touch and IME events are forwarded to
+//! sends. In GPU mode the engine waits for the window thread to take a frame
+//! before recording the next one (one frame in flight), so the loop runs at
+//! the display's rate under vsync instead of rendering frames nobody sees.
+//! Keyboard, mouse, touch and IME events are forwarded to
 //! [`crate::ogre::input::InputManager`] through a channel, exactly like the
 //! Java layer did on Android.
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Mutex;
 use std::sync::mpsc::{Receiver, Sender, TryRecvError};
 use std::sync::Arc;
 use std::thread::JoinHandle;
@@ -25,7 +37,9 @@ use winit::window::{Window, WindowAttributes, WindowId};
 
 use crate::ogre::app::{App, BootProgress};
 use crate::ogre::input::{KeyCode, Modifiers};
-use crate::platform::{key_code, Automation, FramePacer, RunInfo, Splash};
+use crate::ogre::render::DisplayList;
+use crate::ogre::render::gpu::Presenter;
+use crate::platform::{key_code, Automation, FramePacer, RenderMode, RunInfo, Splash};
 
 /// Title of the main window.
 pub const WINDOW_TITLE: &str = "MiniWorld 0.30.0 (Rust)";
@@ -53,6 +67,13 @@ pub struct DesktopRun {
     pub quit_on_esc: bool,
     /// Scripted input / stop conditions (`--frames`, `--click`, ...).
     pub auto: Automation,
+    /// Software renderer or GPU (`--render`).
+    pub render: RenderMode,
+    /// Present at the display's refresh rate (`--vsync`); off = as fast as
+    /// the frames come, like the software path.
+    pub vsync: bool,
+    /// Set by the host once the window exists: a GPU presenter works.
+    pub gpu: bool,
 }
 
 /// Report of a run, run on the engine thread once it stopped.
@@ -158,6 +179,78 @@ struct Shared {
     booting: AtomicBool,
     /// Boot steps for the startup screen.
     progress: Arc<BootProgress>,
+    /// GPU mode: the recorded frame waiting for the window thread (one at
+    /// most; the engine thread blocks while it is taken).
+    display: Mutex<Option<Box<DisplayList>>>,
+    display_taken: std::sync::Condvar,
+    /// The window thread stopped presenting: a waiting engine thread leaves.
+    display_closed: AtomicBool,
+    /// Screenshot request of the engine thread (GPU mode): the window thread
+    /// answers with the pixels of the last frame.
+    readback: Mutex<Option<std::sync::mpsc::Sender<()>>>,
+    readback_reply: (Mutex<Option<Option<Vec<u8>>>>, std::sync::Condvar),
+}
+
+impl Shared {
+    fn new(progress: Arc<BootProgress>) -> Arc<Shared> {
+        Arc::new(Shared {
+            close: AtomicBool::new(false),
+            booting: AtomicBool::new(true),
+            progress,
+            display: Mutex::new(None),
+            display_taken: std::sync::Condvar::new(),
+            display_closed: AtomicBool::new(false),
+            readback: Mutex::new(None),
+            readback_reply: (Mutex::new(None), std::sync::Condvar::new()),
+        })
+    }
+
+    /// Pixels of the last presented frame (GPU mode), `None` when the window
+    /// thread does not answer.
+    fn request_readback(&self) -> Option<Vec<u8>> {
+        let sender = self.readback.lock().unwrap().clone();
+        let _ = sender?.send(());
+        let (lock, cv) = &self.readback_reply;
+        let mut reply = lock.lock().unwrap();
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while reply.is_none() {
+            let left = deadline.saturating_duration_since(std::time::Instant::now());
+            if left.is_zero() {
+                return None;
+            }
+            reply = cv.wait_timeout(reply, left).unwrap().0;
+        }
+        reply.take().expect("some")
+    }
+
+    /// Answer a pending screenshot request with `rgba`.
+    fn answer_readback(&self, rgba: Option<Vec<u8>>) {
+        if self.readback.lock().unwrap().is_none() {
+            return;
+        }
+        *self.readback_reply.0.lock().unwrap() = Some(rgba);
+        self.readback_reply.1.notify_all();
+    }
+
+    /// Hand a recorded frame to the window thread; waits until the previous
+    /// one was taken so that one frame is in flight at most.
+    fn put_display(&self, list: Box<DisplayList>) {
+        let mut slot = self.display.lock().unwrap();
+        while slot.is_some() && !self.display_closed.load(Ordering::Acquire) {
+            slot = self.display_taken.wait(slot).unwrap();
+        }
+        if self.display_closed.load(Ordering::Acquire) {
+            return;
+        }
+        *slot = Some(list);
+    }
+
+    /// The recorded frame, if the engine thread produced one.
+    fn take_display(&self) -> Option<Box<DisplayList>> {
+        let list = self.display.lock().unwrap().take();
+        self.display_taken.notify_all();
+        list
+    }
 }
 
 /// The engine thread and its channels.
@@ -166,6 +259,8 @@ struct Engine {
     input: Sender<Input>,
     out: Receiver<FromEngine>,
     shared: Arc<Shared>,
+    /// Screenshot requests of the engine thread.
+    readback: Receiver<()>,
 }
 
 /// A rendered frame waiting to be presented.
@@ -179,6 +274,10 @@ struct DesktopHost {
     window: Option<Arc<Window>>,
     context: Option<softbuffer::Context<Arc<Window>>>,
     surface: Option<softbuffer::Surface<Arc<Window>, Arc<Window>>>,
+    /// The GPU presenter once the window is up and an adapter works.
+    gpu: Option<Presenter>,
+    /// The last recorded frame, shown again when the window is resized.
+    last_display: Option<Box<DisplayList>>,
     splash: Splash,
     /// The run parameters, kept until the window exists and the engine starts.
     pending: Option<DesktopRun>,
@@ -217,6 +316,8 @@ impl DesktopHost {
             window: None,
             context: None,
             surface: None,
+            gpu: None,
+            last_display: None,
             splash,
             pending: Some(run),
             on_exit: Some(on_exit),
@@ -253,6 +354,12 @@ impl DesktopHost {
     fn finish(mut self) -> Result<RunInfo, String> {
         let mut info = self.info.take();
         let engine = self.engine.take();
+        if let Some(engine) = &engine {
+            // an engine thread waiting for the window to take its frame leaves
+            engine.shared.display_closed.store(true, Ordering::Release);
+            engine.shared.display_taken.notify_all();
+            engine.shared.answer_readback(None);
+        }
         if let Some(engine) = engine {
             if !engine.shared.booting.load(Ordering::Acquire) {
                 if let Some(thread) = engine.thread {
@@ -280,7 +387,7 @@ impl DesktopHost {
         }
         let Some(on_exit) = self.on_exit.take() else { return };
         let Some(run) = self.pending.take() else { return };
-        let shared = Arc::new(Shared { close: AtomicBool::new(false), booting: AtomicBool::new(true), progress: Arc::new(BootProgress::new()) });
+        let shared = Shared::new(Arc::new(BootProgress::new()));
         let (input, input_rx) = std::sync::mpsc::channel();
         let (out, out_rx) = std::sync::mpsc::channel();
         let spawned = std::thread::Builder::new()
@@ -291,8 +398,10 @@ impl DesktopHost {
                     engine_main(run, shared, input_rx, out, on_exit);
                 }
             });
+        let (readback_tx, readback_rx) = std::sync::mpsc::channel();
+        *shared.readback.lock().unwrap() = Some(readback_tx);
         match spawned {
-            Ok(thread) => self.engine = Some(Engine { thread: Some(thread), input, out: out_rx, shared }),
+            Ok(thread) => self.engine = Some(Engine { thread: Some(thread), input, out: out_rx, shared, readback: readback_rx }),
             Err(e) => self.fail(format!("engine thread: {e}")),
         }
     }
@@ -307,7 +416,20 @@ impl DesktopHost {
 
     /// Take what the engine thread sent since the last look.
     fn poll(&mut self) {
-        let Some(out) = self.engine.as_ref().map(|e| &e.out) else { return };
+        let Some(shared) = self.engine.as_ref().map(|e| e.shared.clone()) else { return };
+        // GPU mode: a recorded frame handed over by the engine thread is
+        // replayed right away (the engine thread waits until it is taken)
+        let taken = shared.take_display();
+        if let (Some(gpu), Some(list)) = (self.gpu.as_mut(), taken) {
+            let fresh = gpu.present(&list);
+            self.last_display = Some(list);
+            self.fresh = fresh;
+            self.ime = false;
+        }
+        let out = self.engine.as_ref().map(|e| &e.out).expect("engine");
+        // a screenshot asked for after the last frame was handed over: the
+        // frame is presented first, then read back
+        let readback = self.engine.as_ref().and_then(|e| e.readback.try_recv().ok());
         loop {
             match out.try_recv() {
                 Ok(FromEngine::Frame { rgba, w, h, ime }) => {
@@ -346,11 +468,33 @@ impl DesktopHost {
                 }
             }
         }
+        if let Some(shared) = self.engine.as_ref().map(|e| e.shared.clone()) {
+            if readback.is_some() {
+                let rgba = match (self.gpu.as_mut(), self.last_display.as_deref()) {
+                    (Some(gpu), Some(list)) => gpu.render_to_rgba(list).ok(),
+                    _ => None,
+                };
+                shared.answer_readback(rgba);
+            }
+        }
     }
 
     /// Present: the latest engine frame once the boot is over, else the
     /// startup screen with the progress reported so far.
     fn paint(&mut self) {
+        if self.gpu.is_some() {
+            // the GPU presenter owns the window once the engine records
+            // frames; the startup screen still goes through softbuffer
+            if self.booted && self.error.is_none() {
+                if let Some(list) = self.last_display.take() {
+                    let fresh = self.gpu.as_mut().expect("checked").present(&list);
+                    self.last_display = Some(list);
+                    self.dirty = false;
+                    self.fresh = fresh;
+                }
+                return;
+            }
+        }
         let (progress, label, error) = (self.progress(), self.label(), self.error.clone());
         let (Some(window), Some(surface)) = (self.window.clone(), self.surface.as_mut()) else { return };
         let size = window.inner_size();
@@ -433,7 +577,7 @@ impl DesktopHost {
 /// [`BootProgress`]), then run the frame loop until the window closes, the
 /// engine quits or the [`Automation`] stops it.
 fn engine_main(run: DesktopRun, shared: Arc<Shared>, input: Receiver<Input>, out: Sender<FromEngine>, on_exit: Report) {
-    let DesktopRun { assets, data, width, height, max_fps, quiet, quit_on_esc, mut auto } = run;
+    let DesktopRun { assets, data, width, height, max_fps, quiet, quit_on_esc, mut auto, gpu, .. } = run;
     let scripted = auto.stop_frame.is_some() || auto.screenshot.is_some() || !auto.lua.is_empty();
     let mut app = match App::new(&assets, &data, false, quiet) {
         Ok(a) => a,
@@ -442,6 +586,13 @@ fn engine_main(run: DesktopRun, shared: Arc<Shared>, input: Receiver<Input>, out
             return;
         }
     };
+    if gpu {
+        // the window thread replays the frames on the GPU; screenshots come
+        // back from it
+        app.engine.borrow_mut().set_gpu_rendering(true);
+        let shared_png = shared.clone();
+        app.engine.borrow_mut().set_frame_reader(move || shared_png.request_readback());
+    }
     app.max_frames = auto.stop_frame;
     app.quit_on_esc = quit_on_esc;
     app.set_screen(width, height);
@@ -500,16 +651,26 @@ fn engine_main(run: DesktopRun, shared: Arc<Shared>, input: Receiver<Input>, out
         if app.quit {
             break;
         }
-        // the frame goes to the window; the engine keeps its own copy for
-        // screenshots
-        let frame = {
-            let e = app.engine.borrow();
-            Frame { rgba: e.target.frame.clone(), w: e.target.width, h: e.target.height }
-        };
         let ime = app.ime_wanted();
         let title = (steps > 0 && app.frames % 30 == 1).then(|| app.summary_short());
-        if out.send(FromEngine::Frame { rgba: frame.rgba, w: frame.w, h: frame.h, ime }).is_err() {
-            break;
+        if gpu {
+            // the recorded frame goes to the window thread (one in flight)
+            if let Some(list) = app.engine.borrow_mut().take_display() {
+                shared.put_display(list);
+            }
+            if shared.close.load(Ordering::Acquire) {
+                break;
+            }
+        } else {
+            // the frame goes to the window; the engine keeps its own copy for
+            // screenshots
+            let frame = {
+                let e = app.engine.borrow();
+                Frame { rgba: e.target.frame.clone(), w: e.target.width, h: e.target.height }
+            };
+            if out.send(FromEngine::Frame { rgba: frame.rgba, w: frame.w, h: frame.h, ime }).is_err() {
+                break;
+            }
         }
         if let Some(status) = title {
             let _ = out.send(FromEngine::Title(status));
@@ -584,6 +745,19 @@ impl ApplicationHandler for DesktopHost {
         if self.exiting {
             return;
         }
+        let (mode, vsync) = self.pending.as_ref().map(|r| (r.render, r.vsync)).unwrap_or((RenderMode::Cpu, false));
+        if mode != RenderMode::Cpu {
+            match Presenter::new(self.window.as_ref().expect("window").clone(), (w, h), vsync, mode == RenderMode::Gpu) {
+                Ok(p) => {
+                    eprintln!("[mw] gpu: {} ({:?})", p.info.name, p.info.backend);
+                    self.gpu = Some(p);
+                }
+                Err(e) => eprintln!("[mw] gpu unavailable, software renderer: {e}"),
+            }
+        }
+        if let Some(run) = self.pending.as_mut() {
+            run.gpu = self.gpu.is_some();
+        }
         // the window is up: the engine starts loading behind the startup screen
         self.start_engine();
     }
@@ -599,7 +773,13 @@ impl ApplicationHandler for DesktopHost {
                 event_loop.exit();
             }
             // expose / resize: repaint what is on screen (splash or the last frame)
-            WindowEvent::RedrawRequested | WindowEvent::Resized(_) => self.paint(),
+            WindowEvent::RedrawRequested => self.paint(),
+            WindowEvent::Resized(size) => {
+                if let Some(gpu) = self.gpu.as_mut() {
+                    gpu.resize(size.width, size.height);
+                }
+                self.paint();
+            }
             WindowEvent::KeyboardInput { event, .. } => {
                 let down = event.state == ElementState::Pressed;
                 self.send(DesktopHost::key_events(&event.logical_key, event.text.as_ref().map(|t| t.as_str()), down, self.modifiers));

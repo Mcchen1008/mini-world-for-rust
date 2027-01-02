@@ -31,7 +31,7 @@ use crate::game::ui::{FrameId, FrameManager, RegionId};
 use crate::game::world::{ChunkGenerator, World};
 use crate::ogre::input::InputManager;
 use crate::ogre::math::{Color, IVec3, Vec2, Vec3};
-use crate::ogre::render::{Canvas, MemoryTarget, RenderTarget};
+use crate::ogre::render::{Canvas, DisplayList, MemoryTarget, RenderTarget};
 use crate::ogre::root::{AppConfig, Root};
 use crate::ogre::script_vm::{PendingCall, PendingValue};
 use crate::ogre::sound::SoundSystem;
@@ -301,6 +301,15 @@ pub struct Engine {
     pub user_data_str: String,
     pub tip_cache: Vec<String>,
     pub target: MemoryTarget,
+    /// GPU rendering: frames are recorded as display lists for the window
+    /// thread (`display`) instead of rasterised into `target`.
+    pub gpu: bool,
+    /// The recorded frame of the last `render()` (GPU mode); the host takes it.
+    pub display: Option<Box<DisplayList>>,
+    /// Pixels of the presented frame in GPU mode (read back by the host).
+    frame_reader: Option<Box<dyn Fn() -> Option<Vec<u8>>>>,
+    /// GPU handles of the textures, shared by the recorded frames.
+    gpu_textures: std::rc::Rc<std::cell::RefCell<crate::ogre::render::TextureRegistry>>,
     /// `get_lua_const` table name cache.
     pub const_language: String,
     /// `DefManager:setCurAccordEnchants` state.
@@ -442,6 +451,10 @@ impl Engine {
             user_data_str: String::new(),
             tip_cache: Vec::new(),
             target: MemoryTarget::default(),
+            gpu: false,
+            display: None,
+            frame_reader: None,
+            gpu_textures: std::rc::Rc::new(std::cell::RefCell::new(crate::ogre::render::TextureRegistry::new())),
             const_language: "ZhCn".into(),
             accord_enchants: Vec::new(),
             script_vars: [0.0; 16],
@@ -1385,7 +1398,7 @@ impl Engine {
     pub fn render(&mut self) {
         let t_r = std::time::Instant::now();
         let (w, h) = self.screen_size();
-        let mut canvas = Canvas::new(w, h);
+        let mut canvas = if self.gpu { Canvas::new_recording_with(w, h, self.gpu_textures.clone()) } else { Canvas::new(w, h) };
         if self.game.stage == crate::game::game::Stage::Survive {
             canvas.begin_depth(w, h);
             // every actor is drawn with its model: players use the skin
@@ -1444,7 +1457,23 @@ impl Engine {
         }
         self.stats.frames += 1;
         self.stats.ui_handlers = self.ui.scripts_count() as u64;
-        self.target.present(canvas.rgba8(), canvas.width, canvas.height);
+        if canvas.is_recording() {
+            self.display = Some(Box::new(canvas.finish()));
+        } else {
+            self.target.present(canvas.rgba8(), canvas.width, canvas.height);
+        }
+    }
+
+    /// Switch between the software renderer and GPU recording (the host
+    /// decides once it knows whether a graphics adapter works).
+    pub fn set_gpu_rendering(&mut self, on: bool) {
+        self.gpu = on;
+        self.display = None;
+    }
+
+    /// Take the recorded frame of the last `render()` (GPU mode).
+    pub fn take_display(&mut self) -> Option<Box<DisplayList>> {
+        self.display.take()
     }
 
     /// `<ModelView>` frames with an attached actor: the player model drawn
@@ -1625,7 +1654,21 @@ impl Engine {
 
     /// PNG of the last rendered frame (screenshots are taken on request,
     /// encoding every frame would dominate the frame time).
+    /// In GPU mode the pixels live on the window thread: `read` returns the
+    /// last presented frame as RGBA8 rows (or `None`).
+    pub fn set_frame_reader(&mut self, read: impl Fn() -> Option<Vec<u8>> + 'static) {
+        self.frame_reader = Some(Box::new(read));
+    }
+
     pub fn png(&self) -> Option<Vec<u8>> {
+        if let Some(read) = &self.frame_reader {
+            let rgba = read()?;
+            let (w, h) = self.screen_size();
+            if rgba.len() < (w * h * 4) as usize {
+                return None;
+            }
+            return crate::ogre::resource::Image::from_rgba(w, h, rgba).to_png().ok();
+        }
         if self.target.width == 0 || self.target.height == 0 || self.target.frame.len() < (self.target.width * self.target.height * 4) as usize {
             return None;
         }

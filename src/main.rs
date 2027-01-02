@@ -15,7 +15,7 @@
 use std::path::PathBuf;
 use std::time::Instant;
 
-use miniworld_engine::platform::{default_dirs, desktop, display_available, headless::HeadlessHost};
+use miniworld_engine::platform::{default_dirs, desktop, display_available, headless::HeadlessHost, RenderMode};
 use miniworld_engine::ogre::app::App;
 use miniworld_engine::platform::Automation;
 use miniworld_engine::platform::RunInfo;
@@ -49,6 +49,10 @@ struct Options {
     keys: Vec<miniworld_engine::platform::KeyHold>,
     /// Lua run at a frame (`--lua-at F:CODE`, repeatable).
     lua_at: Vec<(u64, String)>,
+    /// `--render auto|gpu|cpu`: who rasterises the window's frames.
+    render: RenderMode,
+    /// `--vsync`: present at the display's refresh rate (off: uncapped).
+    vsync: bool,
 }
 
 /// Value following option `i` in `args`.
@@ -60,7 +64,7 @@ fn parse(args: &[String]) -> Result<Options, String> {
     let (mut assets, mut data) = default_dirs();
     // `--max-fps` given? Otherwise a window renders uncapped and --headless simulates 30 fps
     let mut max_fps: Option<i32> = None;
-    let mut o = Options { headless: false, frames: None, max_fps: 0, size: (1280, 720), assets: None, data: None, screenshot: None, shot_every: 0, quiet: false, quit_on_esc: false, clicks: Vec::new(), lua: Vec::new(), lua_after: Vec::new(), keys: Vec::new(), lua_at: Vec::new() };
+    let mut o = Options { headless: false, frames: None, max_fps: 0, size: (1280, 720), assets: None, data: None, screenshot: None, shot_every: 0, quiet: false, quit_on_esc: false, clicks: Vec::new(), lua: Vec::new(), lua_after: Vec::new(), keys: Vec::new(), lua_at: Vec::new(), render: RenderMode::Auto, vsync: false };
     let mut i = 0;
     while i < args.len() {
         let a = args[i].as_str();
@@ -101,6 +105,13 @@ fn parse(args: &[String]) -> Result<Options, String> {
                 o.clicks.push(miniworld_engine::platform::Click { frame, x: x.parse().map_err(|_| "click: bad x")?, y: y.parse().map_err(|_| "click: bad y")? });
             }
             "--quit-on-esc" => o.quit_on_esc = true,
+            "--vsync" => o.vsync = true,
+            "--no-vsync" => o.vsync = false,
+            "--render" => {
+                let v = value(args, i, a)?;
+                o.render = RenderMode::parse(v).ok_or("render: auto, gpu or cpu")?;
+                i += 1;
+            }
             "--help" | "-h" => return Err(String::new()),
             "--frames" | "--max-fps" | "--size" | "--screen" | "--assets" | "--data" | "--screenshot" | "--screenshot-at" | "--shot-every" => {
                 let v = value(args, i, a)?.to_string();
@@ -157,6 +168,11 @@ OPTIONS:
     --lua-after CODE      run Lua CODE after the last frame (repeatable)
     --lua-at F:CODE       run Lua CODE when frame F begins (repeatable)
     --keys KEY:FROM-TO    hold KEY over that frame range (repeatable; w a s d space up down left right shift)
+    --render MODE        auto (default): the GPU rasterises the frames when a graphics adapter
+                          works, else the software renderer; gpu: the GPU even on a software
+                          adapter (lavapipe / WARP); cpu: the software renderer
+    --vsync               present at the display's refresh rate (default: as fast as frames come)
+    --no-vsync            present every frame without waiting for the display
     --quiet               only warnings and errors on the console
     --quit-on-esc         Escape closes the window
     -h, --help            show this help"
@@ -369,7 +385,7 @@ fn run_desktop(opts: Options, assets: &std::path::Path, data: &std::path::Path, 
     // the window shows the startup screen while the engine boots on its own
     // thread; a failed startup is shown there, and the window stays up until
     // the user closes it (scripted runs leave at once)
-    let run = desktop::DesktopRun { assets: assets.to_path_buf(), data: data.to_path_buf(), width: opts.size.0, height: opts.size.1, max_fps: opts.max_fps, quiet: opts.quiet, quit_on_esc: opts.quit_on_esc, auto };
+    let run = desktop::DesktopRun { assets: assets.to_path_buf(), data: data.to_path_buf(), width: opts.size.0, height: opts.size.1, max_fps: opts.max_fps, quiet: opts.quiet, quit_on_esc: opts.quit_on_esc, auto, render: opts.render, vsync: opts.vsync, gpu: false };
     // the report is printed for scripted runs only (the host decides); an
     // interactive session ends silently as before
     match desktop::run(run, move |app, info| report(app, info, started)) {

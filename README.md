@@ -38,7 +38,7 @@ miniworld-engine/
 | `Ogre::Root`、`Ogre::Timer`、`Ogre::Log`      | `ogre::root`、`ogre::timer`、`ogre::log`            |
 | `Ogre::FileSystem`（APK 资源 + 存档目录）     | `ogre::filesystem`（含 zip 读取）                   |
 | `Ogre::ResourceManager`、lodepng、TiXml       | `ogre::resource`（png / jpeg 解码）、`ogre::xml`    |
-| Ogre 渲染（GLES2）、`Ogre::FontManager`        | `ogre::render`（tiny-skia 软件光栅）、ab_glyph       |
+| Ogre 渲染（GLES2）、`Ogre::FontManager`        | `ogre::render`（wgpu GPU 渲染：`render::display` 显示列表 + `render::gpu` 回放；无 GPU 时回退 tiny-skia 软件光栅）、ab_glyph |
 | FMOD Designer（`Ogre::SoundSystem`）           | `ogre::sound`（软件混音器，可插拔后端/解码器）      |
 | PhysX 3.4（`Ogre::PhysXManager`）             | 体素碰撞 `game::world::physics`（`MoveCollide` 语义）|
 | RakNet / protobuf（`GameNetManager` …）            | `game::net`（会话状态机）+ `ogre::net`（HTTP / WebSocket / UDP 传输、protobuf 线格式；**RakNet 帧格式未移植**） |
@@ -115,6 +115,8 @@ Xvfb :99 -screen 0 1280x720x24 & DISPLAY=:99 ./target/release/miniworld --frames
 | `--lua-at F:CODE` | （可重复）第 F 帧开始时执行一段 Lua（结果打印为 `lua[F]> …`，测试联网回调等异步流程用） |
 | `--assets DIR` / `--data DIR` | 资源根目录 / 可写数据目录（默认 `./assets` / `./data`，或环境变量 `MINIWORLD_ASSETS` / `MINIWORLD_DATA`）|
 | `--size WxH` / `--max-fps N` | 渲染尺寸（默认 1280x720，即 `iworld.cfg` 的窗口）/ 窗口帧率上限，`0` = 不限帧（窗口默认 0；`--headless` 默认按 30 帧/秒模拟）。模拟始终每秒步进 30 次，与帧率无关 |
+| `--render auto\|gpu\|cpu` | 渲染方式（窗口模式，默认 `auto`）：有可用的 GPU（Vulkan / DX12 / Metal / OpenGL）就用 wgpu 在 GPU 上光栅化；`gpu` 强制 GPU（找不到适配器时回退软件渲染并打印原因）；`cpu` 用软件光栅。无头模式始终软件渲染 |
+| `--vsync` / `--no-vsync` | GPU 渲染时是否与显示器垂直同步（默认关：`--max-fps 0` 不限帧时帧率不受显示器刷新率约束） |
 | `--quiet` / `--quit-on-esc` | 只输出警告 / Esc 关闭窗口 |
 
 运行时环境变量：
@@ -122,11 +124,13 @@ Xvfb :99 -screen 0 1280x720x24 & DISPLAY=:99 ./target/release/miniworld --frames
 | 变量 | 作用 |
 |---|---|
 | `MW_TRACE` | 启动进度（toc、`__init__`、绑定安装…）|
-| `MW_PROFILE` | 每帧各阶段耗时（tick / `__tick__` / drain / ui_update / render）|
+| `MW_PROFILE` | 每帧各阶段耗时（tick / `__tick__` / drain / ui_update / render，以及 UI 布局 `ui-layout` / `draw:layout`、世界 pass 的 `w-*`）|
 | `MW_DUMP_UI` | 结束时打印可见 UI 树（frame / region 的矩形、文本、字体）|
 | `MW_PCALL_DEBUG` | 打印每一次失败的 `pcall` 及出错位置的调用栈 |
 | `MW_RECENT=N` | 结束时列出的"最近 Lua 错误"条数（默认 25；排查长尾错误时调大） |
 | `MW_ERRTRACE=1` | 打印 `__index` / 原生调用出错时 Rust 一侧的原因 |
+| `MW_GPU_NO_MIPS=1` | GPU 渲染不为贴图生成 mipmap（远处贴图取原图，与软件渲染一致；默认生成，远处不再闪烁） |
+| `MW_GPU_DEBUG=1` | GPU 渲染每帧打印纹理 / 地形段的上传与释放计数 |
 | `MINIWORLD_CLIENT_MODE=api` | 以“api 模式”（`ClientMgr:mode()` 为 0，脚本服务走嵌入式路径）启动；默认是普通客户端模式（1） |
 | `MINIWORLD_LUA_JIT=1` | 打开 LuaJIT 编译器（默认关闭：计数钩子不会在 JIT 轨迹里触发，关闭后指令预算看门狗才生效）|
 | `MINIWORLD_NETWORK=1` | 向脚本报告"网络可用"（`ClientMgr:getNetworkState()` 返回 1）。默认不设置：没有服务器应答时，脚本的请求会等待永不到来的回调，而不是走离线分支 |
@@ -199,7 +203,7 @@ UI 图集精灵按"主题目录 → 公共皮肤 `texture0`"回退解析（见�
 月亮与星空；玩家与怪物是原版 `.omod` 骨骼模型（带骨骼动画），挖方块有碎屑，火把有火苗，可下雨 / 下雪
 （见"渲染补全"）。
 
-在 Xvfb 虚拟显示上的真窗口模式（winit + softbuffer，脚本点击与按键与真实输入走同一条
+在 Xvfb 虚拟显示上的真窗口模式（winit + wgpu，无 GPU 时回退 softbuffer；脚本点击与按键与真实输入走同一条
 `InputManager` 路径）实测通过；Windows 上由 winit 的 Win32 后端起真实窗口。X11 下需要
 `libxkbcommon-x11` 与 `libxcb-xkb`（Debian 的 `libxkbcommon-x11-0`、`libxcb-xkb1` 两个包）。
 
@@ -599,10 +603,51 @@ UI 图集精灵按"主题目录 → 公共皮肤 `texture0`"回退解析（见�
   背包 → 行走的完整流程在两种模式下结束状态相同（玩家坐标、`getCurTick`、生物数一致）。游戏内渲染本身
   约 68–140 ms/帧（沙箱里约 7 fps），帧率上限不是瓶颈，不限帧前后相同。单元测试 224 个通过
   （`cargo test --release --lib`）。
-* **说明**：GPU 占用为 0 是因为本引擎是 CPU 软件渲染（softbuffer），与帧率上限无关；帧率上限只决定渲染
+* **说明**：GPU 占用为 0 是因为当时本引擎是 CPU 软件渲染（softbuffer），与帧率上限无关（2027-01-02 起窗口模式
+  默认改为 wgpu GPU 渲染，见下一节）；帧率上限只决定渲染
   循环跑多快，实际帧率取决于 CPU 渲染一帧的时间。解除上限后窗口模式会占满一个核心（需要时用
   `--max-fps N` 恢复限帧）。画面里世界的运动仍由每秒 30 步的模拟决定；要让运动本身更平滑，需要把按步
   计数的逻辑改为按时间推进，本次未做。
+
+### GPU 渲染（wgpu）+ 地形网格缓存 + UI 布局提速（2027-01-02）
+
+窗口模式下帧率只有 40~50 fps、GPU 占用为 0，原因是整个画面（地形、角色、UI）都由 CPU 软件光栅化：每一帧都要
+重新枚举并计算约 5 万个面的光照（沙箱里约 300 ms），再逐个面画到帧缓冲（约 400 ms）。这次把渲染改成
+"引擎线程录制显示列表，窗口线程用 wgpu 在 GPU 上回放"：
+
+* **GPU 渲染管线（`ogre::render::display`、`ogre::render::gpu`）**：`Canvas` 在录制模式下不再画像素，而是把每个绘制
+  调用记成带顶点 / 纹理 / 混合 / 裁剪状态的顶点段，`finish()` 得到一份 `DisplayList`；窗口线程的 `Presenter`
+  （wgpu 24，Vulkan / DX12 / Metal / OpenGL 之一）回放它：先画到离屏 RGBA8 + 深度缓冲，再拷到交换链。
+  深度约定与软件路径一致（裁剪空间 `w` = 视深，深度缓冲存 `1/z`），所以两种渲染器可以逐像素对比（见下）。
+  纹理由 `TextureRegistry` 统一编号并只上传一次（整局游戏内编号稳定），每帧只更新相机 / 时间 / 雾 / 环境光常量。
+* **地形按 16×16×16 段缓存成 GPU 网格（`SectionMesh`）**：每段只在所属区块（及其 3×3 邻域，用于光照）的方块
+  变化时重建（`Chunk::version` 递增触发），顶点里带每个角的天空光 / 火把光，投影、昼夜环境光、雾和动画贴图
+  （水、岩浆）的条带偏移全部在顶点着色器里按帧计算；视锥外的段不画，缓存上限 600 段（LRU）。活动的活塞臂、
+  角色、玩家、掉落物、粒子等每帧变化的内容仍按帧录制。
+* **UI 增量布局提速**：进入世界后每帧有 242 个 UI 帧需要重新布局，原实现里每个解析不到的锚点名都要扫描全部
+  5 万个名字（每次布局重来一遍），并且每一轮都遍历全部 20 万个区域。现在后缀名解析结果在名字表变化前一直
+  复用，区域只沿"脏帧 → 它的区域"遍历。
+* **软件渲染保留为回退**：`--render cpu`、无头模式和找不到 GPU 适配器时仍用 tiny-skia 软件光栅（同一份录制接口，
+  地形缓存同样生效）；`--render gpu` 强制 GPU。GPU 渲染默认不与垂直同步（`--vsync` 打开），`--screenshot`
+  在 GPU 模式下通过读回离屏缓冲实现，脚本化测试不受影响。`MW_GPU_NO_MIPS=1` 让 GPU 路径不生成 mipmap
+  （远处贴图取原图，与软件渲染逐像素一致；默认生成 mipmap，远处不再闪烁）。
+* **实测**（2 核沙箱、1280x720，`MW_PROFILE=1`；GPU 路径用 Mesa lavapipe——用 CPU 模拟的 Vulkan，帧率数字
+  **不代表真实显卡**）：
+
+  | 阶段（引擎线程，游戏内每帧） | 之前（main，软件渲染） | 现在（GPU 路径） |
+  |---|---|---|
+  | 世界 pass（地形 / 角色 / 天空的录制） | 704–714 ms | **0.57–0.64 ms**（其中地形 34–57 µs：36 段、约 7.5 万个缓存面无需重新枚举和光照） |
+  | UI 增量布局 | 95–119 ms | **1.9 ms**（大厅：14–17 ms → 0.7 ms） |
+  | UI 绘制 | 12 ms | **1.5–1.8 ms** |
+  | render 阶段合计 | ≈ 810 ms | **6.8–13 ms** |
+
+  也就是说，引擎线程每帧的工作量降到原来的约 1/60–1/120，光栅化全部移到了 GPU。真实显卡上的帧率和 GPU 占用
+  无法在沙箱里测量（沙箱没有 GPU；lavapipe 下 3–5 fps 是 CPU 模拟的结果）。
+* **验证**：`cargo build --release` 0 警告；`cargo test --release --lib` 226 个通过、0 失败；两个 GPU 对比测试
+  （`--ignored`，lavapipe 下运行）通过：录制帧与软件画布逐像素一致（平均通道差 0.000），世界帧平均通道差 3.53
+  （来自 mipmap，`MW_GPU_NO_MIPS=1` 时与软件一致）；Xvfb 虚拟显示上的真窗口流程（登录 → 大厅 → 创建世界 →
+  进入世界 → 行走）在 `--render gpu` 下 0 个 wgpu 校验错误、0 个 Lua 错误、0 个桩调用，大厅与游戏内截图正确；
+  运行中修改方块（`World:setBlockAll` / `World:destroyBlock`）后地形段正常重建。
 
 ### 启动欢迎弹窗与角色模型修复（2026-12-31）
 

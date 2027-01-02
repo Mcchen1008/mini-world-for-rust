@@ -11,7 +11,9 @@
 //! * [`font`]          — TTF loading and cached glyph rasterisation
 
 pub mod actor;
+mod display;
 pub mod font;
+pub mod gpu;
 pub mod light;
 pub mod model;
 pub mod particles;
@@ -21,9 +23,31 @@ pub mod world;
 use std::sync::Arc;
 
 use crate::ogre::math::{Color, Vec2};
+use display::{Blend, DrawState, Op, Pass, Recorder, TexId, Vertex, WHITE};
+pub use display::{DisplayList, FrameUniforms, GpuMesh, ListStats, MeshFace, Range, SectionMesh, SectionVertex, TextureRegistry};
 use texture::Tex;
 
 pub use font::FontManager;
+
+/// Parameters of the cloud layer ([`Canvas::draw_clouds`]): the view ray of
+/// every sky pixel meets the cloud plane at height `cloud_y` once; the cell it
+/// hits is looked up in the 64x64 coverage tile, offset by the wind drift.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CloudParams {
+    /// Height of the cloud plane above the ground (engine units).
+    pub cloud_y: f32,
+    /// Blocks per cloud cell times the block size.
+    pub cell: f32,
+    /// Eye position in cells (x, z) and the drift in cells.
+    pub eye_x: f32,
+    pub eye_z: f32,
+    pub drift: f32,
+    /// Last row of the sky (the horizon row).
+    pub split: i32,
+    /// Opacity at full fade and the grey level of the clouds.
+    pub alpha: f32,
+    pub grey: f32,
+}
 
 /// Integer rectangle in pixels (UI coordinate space, origin top-left).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -125,6 +149,10 @@ impl RenderTarget for MemoryTarget {
 
 /// CPU pixel buffer with a clip stack. Public drawing API is integer-based
 /// (UI space) and clipping is exact.
+///
+/// In recording mode ([`Canvas::new_recording`]) the same API produces a
+/// [`DisplayList`] for the GPU instead of pixels ([`Canvas::finish`]); the
+/// software renderer is unchanged for the other hosts.
 pub struct Canvas {
     /// Per-pixel view depth for the world pass (`None` for UI drawing).
     pub depth: Option<Vec<f32>>,
@@ -136,12 +164,40 @@ pub struct Canvas {
     /// Additive blending (`Texture alphamode="add"`): lit pixels are added
     /// to the background instead of replacing it.
     additive: bool,
+    /// GPU recording mode: draws become display-list operations and the
+    /// pixel buffer stays empty.
+    pub(crate) rec: Option<Box<Recorder>>,
+    /// Depth test on for the recorded draws (`begin_depth` / `end_depth`).
+    depth_on: bool,
 }
 
 impl Canvas {
     pub fn new(width: u32, height: u32) -> Canvas {
         let (w, h) = (width.max(1), height.max(1));
-        Canvas { width: w, height: h, pixels: vec![0; (w * h * 4) as usize], depth: None, clip: vec![IntRect::new(0, 0, w as i32, h as i32)], draw_calls: 0, additive: false }
+        Canvas { width: w, height: h, pixels: vec![0; (w * h * 4) as usize], depth: None, clip: vec![IntRect::new(0, 0, w as i32, h as i32)], draw_calls: 0, additive: false, rec: None, depth_on: false }
+    }
+
+    /// A canvas that records its draws for the GPU ([`Canvas::finish`]) with
+    /// its own texture handles (one-off frames, tests).
+    pub fn new_recording(width: u32, height: u32) -> Canvas {
+        Canvas::new_recording_with(width, height, std::rc::Rc::new(std::cell::RefCell::new(display::TextureRegistry::new())))
+    }
+
+    /// A canvas that records its draws for the GPU, sharing `registry` (the
+    /// engine's texture handles) with the other frames.
+    pub fn new_recording_with(width: u32, height: u32, registry: std::rc::Rc<std::cell::RefCell<display::TextureRegistry>>) -> Canvas {
+        let (w, h) = (width.max(1), height.max(1));
+        Canvas { width: w, height: h, pixels: Vec::new(), depth: None, clip: vec![IntRect::new(0, 0, w as i32, h as i32)], draw_calls: 0, additive: false, rec: Some(Box::new(Recorder::new(w, h, registry))), depth_on: false }
+    }
+
+    pub fn is_recording(&self) -> bool {
+        self.rec.is_some()
+    }
+
+    /// The display list of a recording canvas (consumes it).
+    pub fn finish(mut self) -> DisplayList {
+        let rec = self.rec.take().expect("finish on a recording canvas");
+        rec.finish()
     }
 
     pub fn resize(&mut self, width: u32, height: u32) {
@@ -155,12 +211,100 @@ impl Canvas {
     }
 
     pub fn clear(&mut self, color: Color) {
+        if self.rec.is_some() {
+            // the clear ignores the clip and overwrites everything
+            let full = IntRect::new(0, 0, self.width as i32, self.height as i32);
+            let mut c = color;
+            c.a = c.a.clamp(0.0, 1.0);
+            self.rec_quad(full, WHITE, [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]], c, [0.0; 3], [0.0; 4], Blend::Replace, false, false);
+            return;
+        }
         let c = color.to_rgba8();
         for p in self.pixels.chunks_exact_mut(4) {
             p.copy_from_slice(&c);
         }
         self.draw_calls += 1;
     }
+
+    // ---- recording (GPU) helpers -------------------------------------------
+
+    /// Current blend mode of the draws.
+    fn blend(&self) -> Blend {
+        if self.additive {
+            Blend::Additive
+        } else {
+            Blend::Normal
+        }
+    }
+
+    /// Append a draw of `n` new indices with `state`, merging it into the
+    /// previous draw when the state is the same (one GPU draw call for a run
+    /// of same-texture sprites).
+    fn rec_draw(&mut self, state: DrawState, n: u32) {
+        let rec = self.rec.as_mut().expect("recording");
+        let scissor = state.scissor.intersect(&IntRect::new(0, 0, self.width as i32, self.height as i32));
+        let state = DrawState { scissor, ..state };
+        match rec.ops.last_mut() {
+            Some(Op::Draw { state: s, count, .. }) if *s == state => *count += n,
+            _ => rec.ops.push(Op::Draw { state, first: (rec.indices.len() - n as usize) as u32, count: n }),
+        }
+        self.draw_calls += 1;
+    }
+
+    /// Record a polygon (quad or triangle) with per-corner depth, texture
+    /// coordinates (0..1), colour and additive colour.
+    #[allow(clippy::too_many_arguments)]
+    fn rec_poly(&mut self, p: [Vec2; 4], z: [f32; 4], tex: TexId, uv: [[f32; 2]; 4], color: [[f32; 4]; 4], add: [[f32; 3]; 4], tri: bool, blend: Blend, cutout: bool, depth: bool) {
+        let rec = self.rec.as_mut().expect("recording");
+        let base = rec.vertices.len() as u32;
+        let n = if tri { 3 } else { 4 };
+        for i in 0..n {
+            rec.vertices.push(Vertex { pos: [p[i].x, p[i].y], z: z[i], uv: uv[i], color: color[i], add: add[i] });
+        }
+        if tri {
+            rec.indices.extend_from_slice(&[base, base + 1, base + 2]);
+        } else {
+            rec.indices.extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);
+        }
+        let count = if tri { 3 } else { 6 };
+        self.rec_draw(DrawState { tex, blend, depth, cutout, scissor: self.clip() }, count);
+    }
+
+    /// Record an axis-aligned quad of a flat colour (fills, sprites).
+    fn rec_quad(&mut self, dst: IntRect, tex: TexId, uv: [[f32; 2]; 4], color: Color, add: [f32; 3], z: [f32; 4], blend: Blend, cutout: bool, depth: bool) {
+        let p = [Vec2::new(dst.x as f32, dst.y as f32), Vec2::new(dst.right() as f32, dst.y as f32), Vec2::new(dst.right() as f32, dst.bottom() as f32), Vec2::new(dst.x as f32, dst.bottom() as f32)];
+        let a = color.a.clamp(0.0, 1.0);
+        let c = [color.r, color.g, color.b, a];
+        self.rec_poly(p, z, tex, uv, [c; 4], [add; 4], false, blend, cutout, depth);
+    }
+
+    /// Texel each corner of `dst` reads when the software blit samples at the
+    /// column itself (`centers = false`: texel `src.x + (x - dst.x) * scale`)
+    /// or at the pixel centres (`centers = true`), in texel units.
+    fn blit_texels(src: IntRect, dst: IntRect, centers: bool) -> [[f32; 2]; 4] {
+        let scale_x = src.w as f32 / dst.w.max(1) as f32;
+        let scale_y = src.h as f32 / dst.h.max(1) as f32;
+        // the corners lie on the quad's edges: column k's centre is at k + 0.5
+        // (centres) or k (left edge) from the left corner
+        let (ox, oy) = if centers { (0.0, 0.0) } else { (-0.5, -0.5) };
+        let u0 = src.x as f32 + ox * scale_x;
+        let v0 = src.y as f32 + oy * scale_y;
+        let u1 = src.x as f32 + (dst.w.max(1) as f32 + ox) * scale_x;
+        let v1 = src.y as f32 + (dst.h.max(1) as f32 + oy) * scale_y;
+        [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]
+    }
+
+    /// Normalise texel coordinates of `img` to texture coordinates; the
+    /// half-texel bias of `bias` keeps exact texel boundaries from rounding
+    /// up (`+1` where the bias comes after a mirror, `-1` where the mirror
+    /// flips a biased coordinate).
+    fn texel_uv(img: &crate::ogre::resource::Image, t: [[f32; 2]; 4], bias: [f32; 2]) -> [[f32; 2]; 4] {
+        let (sw, sh) = (img.width.max(1) as f32, img.height.max(1) as f32);
+        t.map(|[u, v]| [(u + bias[0] * 1e-4) / sw, (v + bias[1] * 1e-4) / sh])
+    }
+
+    /// Unit-square texture coordinates.
+    pub const UNIT_UV: [[f32; 2]; 4] = [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]];
 
     pub fn clip(&self) -> IntRect {
         *self.clip.last().unwrap_or(&IntRect::new(0, 0, self.width as i32, self.height as i32))
@@ -225,6 +369,15 @@ impl Canvas {
     }
 
     pub fn fill_rect_alpha(&mut self, rect: IntRect, color: Color, alpha: f32) {
+        if self.rec.is_some() {
+            if rect.is_empty() || alpha <= 0.0 || color.a <= 0.0 {
+                return;
+            }
+            let mut c = color;
+            c.a = color.a * alpha.clamp(0.0, 1.0);
+            self.rec_quad(rect, WHITE, Self::UNIT_UV, c, [0.0; 3], [0.0; 4], self.blend(), false, false);
+            return;
+        }
         let a = ((color.a * alpha.clamp(0.0, 1.0)) * 255.0 + 0.5) as u32;
         let [r, g, b, _] = color.to_rgba8();
         let dst = rect.intersect(&self.clip());
@@ -294,13 +447,39 @@ impl Canvas {
 
     /// Blit an RGBA8 image. `src` is a texel rectangle (or the whole image),
     /// `dst` the destination rectangle; nearest-neighbour scaling.
-    pub fn draw_image(&mut self, img: &crate::ogre::resource::Image, src: Option<IntRect>, dst: IntRect, alpha: f32) {
+    pub fn draw_image(&mut self, img: &Arc<crate::ogre::resource::Image>, src: Option<IntRect>, dst: IntRect, alpha: f32) {
         self.draw_image_fx(img, src, dst, alpha, false, false);
     }
 
     /// `draw_image` with optional mirroring (`Texture:MirrorVertically` /
     /// `MirrorHorizontally`); the sub-rectangle is mirrored in place.
-    pub fn draw_image_fx(&mut self, img: &crate::ogre::resource::Image, src: Option<IntRect>, dst: IntRect, alpha: f32, flip_x: bool, flip_y: bool) {
+    pub fn draw_image_fx(&mut self, img: &Arc<crate::ogre::resource::Image>, src: Option<IntRect>, dst: IntRect, alpha: f32, flip_x: bool, flip_y: bool) {
+        if self.rec.is_some() {
+            if dst.intersect(&self.clip()).is_empty() || alpha <= 0.0 {
+                return;
+            }
+            let (sw, sh) = (img.width as i32, img.height as i32);
+            let s = src.unwrap_or(IntRect::new(0, 0, sw, sh)).intersect(&IntRect::new(0, 0, sw, sh));
+            if s.is_empty() || dst.is_empty() {
+                return;
+            }
+            let mut t = Self::blit_texels(s, dst, false);
+            // a mirror reads texel `right - 1 - k` of the row instead of `k`
+            for c in t.iter_mut() {
+                if flip_x {
+                    c[0] = (2 * s.x + s.w - 1) as f32 - c[0];
+                }
+                if flip_y {
+                    c[1] = (2 * s.y + s.h - 1) as f32 - c[1];
+                }
+            }
+            let a = ((alpha.clamp(0.0, 1.0) * 255.0) as u32) as f32 * (1.0 / 255.0);
+            let mut c = Color::WHITE;
+            c.a = a;
+            let id = self.rec.as_mut().expect("recording").image(img);
+            self.rec_quad(dst, id, Self::texel_uv(img, t, [1.0; 2]), c, [0.0; 3], [0.0; 4], self.blend(), false, false);
+            return;
+        }
         let clip = self.clip();
         let vis = dst.intersect(&clip);
         if vis.is_empty() || alpha <= 0.0 {
@@ -342,7 +521,41 @@ impl Canvas {
     /// intermediate copy). The rectangle is transformed as a whole, so a
     /// turned sprite fills `dst` the same way the original engine's UV types
     /// do.
-    pub fn draw_image_xf(&mut self, img: &crate::ogre::resource::Image, src: IntRect, dst: IntRect, alpha: f32, flip_x: bool, flip_y: bool, rot90: u8, tint: Option<Color>) {
+    pub fn draw_image_xf(&mut self, img: &Arc<crate::ogre::resource::Image>, src: IntRect, dst: IntRect, alpha: f32, flip_x: bool, flip_y: bool, rot90: u8, tint: Option<Color>) {
+        if self.rec.is_some() {
+            if dst.intersect(&self.clip()).is_empty() || dst.is_empty() || alpha <= 0.0 {
+                return;
+            }
+            let (sw, sh) = (img.width as i32, img.height as i32);
+            let s = src.intersect(&IntRect::new(0, 0, sw, sh));
+            if s.is_empty() {
+                return;
+            }
+            let [tr, tg, tb, ta] = tint.map(|c| c.to_rgba8()).unwrap_or([255, 255, 255, 255]);
+            let (fw, fh) = (s.w.max(1) as f32, s.h.max(1) as f32);
+            let mut t = [[0.0f32; 2]; 4];
+            for (c, (u, v)) in t.iter_mut().zip([(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]) {
+                // mirror the sprite, then turn it clockwise (inverse mapping)
+                let (mut su, mut sv) = match rot90 & 3 {
+                    0 => (u, v),
+                    1 => (v, 1.0 - u),
+                    2 => (1.0 - u, 1.0 - v),
+                    _ => (1.0 - v, u),
+                };
+                if flip_x {
+                    su = 1.0 - su;
+                }
+                if flip_y {
+                    sv = 1.0 - sv;
+                }
+                *c = [s.x as f32 + su * fw, s.y as f32 + sv * fh];
+            }
+            let a = ((alpha.clamp(0.0, 1.0) * (ta as f32 / 255.0) * 255.0) as u32) as f32 * (1.0 / 255.0);
+            let color = Color::new(tr as f32 / 255.0, tg as f32 / 255.0, tb as f32 / 255.0, a);
+            let id = self.rec.as_mut().expect("recording").image(img);
+            self.rec_quad(dst, id, Self::texel_uv(img, t, [1.0; 2]), color, [0.0; 3], [0.0; 4], self.blend(), false, false);
+            return;
+        }
         let clip = self.clip();
         let vis = dst.intersect(&clip);
         if vis.is_empty() || dst.is_empty() || alpha <= 0.0 {
@@ -399,7 +612,35 @@ impl Canvas {
     /// Draw a sub-rectangle rotated about the centre of `dst`
     /// (`Texture:SetAngle`, degrees, clockwise). Nearest-neighbour inverse
     /// mapping over the rotated bounding box.
-    pub fn draw_image_rotated(&mut self, img: &crate::ogre::resource::Image, src: Option<IntRect>, dst: IntRect, angle_deg: f32, alpha: f32) {
+    pub fn draw_image_rotated(&mut self, img: &Arc<crate::ogre::resource::Image>, src: Option<IntRect>, dst: IntRect, angle_deg: f32, alpha: f32) {
+        if self.rec.is_some() {
+            if dst.is_empty() || alpha <= 0.0 {
+                return;
+            }
+            let (sw, sh) = (img.width as i32, img.height as i32);
+            let s = src.unwrap_or(IntRect::new(0, 0, sw, sh)).intersect(&IntRect::new(0, 0, sw, sh));
+            if s.is_empty() {
+                return;
+            }
+            let (cx, cy) = (dst.x as f32 + dst.w as f32 * 0.5, dst.y as f32 + dst.h as f32 * 0.5);
+            let (hw, hh) = (dst.w as f32 * 0.5, dst.h as f32 * 0.5);
+            let (sin, cos) = angle_deg.to_radians().sin_cos();
+            let mut p = [Vec2::new(0.0, 0.0); 4];
+            let mut t = [[0.0f32; 2]; 4];
+            for (i, (ux, uy)) in [(-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh)].into_iter().enumerate() {
+                // the sprite corner (ux, uy) turned by the angle about the centre
+                p[i] = Vec2::new(cx + ux * cos - uy * sin, cy + ux * sin + uy * cos);
+                t[i] = [s.x as f32 + (ux + hw) / dst.w.max(1) as f32 * s.w as f32, s.y as f32 + (uy + hh) / dst.h.max(1) as f32 * s.h as f32];
+            }
+            let a = ((alpha.clamp(0.0, 1.0) * 255.0) as u32) as f32 * (1.0 / 255.0);
+            let mut c = Color::WHITE;
+            c.a = a;
+            let id = self.rec.as_mut().expect("recording").image(img);
+            let uv = Self::texel_uv(img, t, [1.0; 2]);
+            let col = [c.r, c.g, c.b, c.a];
+            self.rec_poly(p, [0.0; 4], id, uv, [col; 4], [[0.0; 3]; 4], false, self.blend(), false, false);
+            return;
+        }
         let clip = self.clip();
         if dst.is_empty() || alpha <= 0.0 {
             return;
@@ -446,7 +687,29 @@ impl Canvas {
 
     /// Draw a tinted image (colour multiplied, alpha kept) — used for
     /// `Texture:SetColor` and greyed-out icons.
-    pub fn draw_image_tinted(&mut self, img: &crate::ogre::resource::Image, dst: IntRect, tint: Color, alpha: f32) {
+    pub fn draw_image_tinted(&mut self, img: &Arc<crate::ogre::resource::Image>, dst: IntRect, tint: Color, alpha: f32) {
+        if self.rec.is_some() {
+            let [tr, tg, tb, ta] = tint.to_rgba8();
+            if (tr, tg, tb) == (255, 255, 255) {
+                let mut c = Color::WHITE;
+                c.a = alpha * (ta as f32 / 255.0);
+                let whole = IntRect::new(0, 0, img.width as i32, img.height as i32);
+                let uv = Self::texel_uv(img, Self::blit_texels(whole, dst, false), [1.0; 2]);
+                let id = self.rec.as_mut().expect("recording").image(img);
+                self.rec_quad(dst, id, uv, c, [0.0; 3], [0.0; 4], self.blend(), false, false);
+                return;
+            }
+            if dst.intersect(&self.clip()).is_empty() || alpha <= 0.0 || ta == 0 {
+                return;
+            }
+            let whole = IntRect::new(0, 0, img.width as i32, img.height as i32);
+            let uv = Self::texel_uv(img, Self::blit_texels(whole, dst, false), [1.0; 2]);
+            let mut c = Color::new(tr as f32 / 255.0, tg as f32 / 255.0, tb as f32 / 255.0, 1.0);
+            c.a = ((alpha.clamp(0.0, 1.0) * 255.0) as u32) as f32 * (1.0 / 255.0);
+            let id = self.rec.as_mut().expect("recording").image(img);
+            self.rec_quad(dst, id, uv, c, [0.0; 3], [0.0; 4], self.blend(), false, false);
+            return;
+        }
         // tint per pixel during the blend: a full-screen `img.clone()` per
         // call used to dominate the frame time
         let [tr, tg, tb, ta] = tint.to_rgba8();
@@ -481,7 +744,7 @@ impl Canvas {
     }
 
     /// Draw a sub-rectangle given in normalised texture coordinates.
-    pub fn draw_uv(&mut self, img: &crate::ogre::resource::Image, uv: UvRect, dst: IntRect, alpha: f32) {
+    pub fn draw_uv(&mut self, img: &Arc<crate::ogre::resource::Image>, uv: UvRect, dst: IntRect, alpha: f32) {
         let src = IntRect::new(
             (uv.u0 * img.width as f32).round() as i32,
             (uv.v0 * img.height as f32).round() as i32,
@@ -492,12 +755,16 @@ impl Canvas {
     }
 
     /// Horizontal / vertical flip helper for `UVType="mirror"`.
-    pub fn draw_image_flipped(&mut self, img: &crate::ogre::resource::Image, dst: IntRect, flip_x: bool, flip_y: bool, alpha: f32) {
+    pub fn draw_image_flipped(&mut self, img: &Arc<crate::ogre::resource::Image>, dst: IntRect, flip_x: bool, flip_y: bool, alpha: f32) {
         self.draw_image_fx(img, None, dst, alpha, flip_x, flip_y);
     }
 
     /// Enable the depth buffer for the world pass (cleared to +inf).
     pub fn begin_depth(&mut self, w: u32, h: u32) {
+        if self.rec.is_some() {
+            self.depth_on = true;
+            return;
+        }
         let n = (w.max(1) * h.max(1)) as usize;
         match &mut self.depth {
             Some(buf) if buf.len() == n => buf.fill(f32::INFINITY),
@@ -507,12 +774,19 @@ impl Canvas {
 
     /// Drop the depth buffer before the UI pass.
     pub fn end_depth(&mut self) {
+        self.depth_on = false;
         self.depth = None;
     }
 
     /// Fill a convex quad with per-corner view depth (world pass): every
     /// pixel writes at most once, which removes all overdraw cost.
     pub fn fill_quad_d(&mut self, p: [Vec2; 4], z: [f32; 4], color: Color) {
+        if self.rec.is_some() {
+            let c = color;
+            let col = [c.r, c.g, c.b, c.a.clamp(0.0, 1.0)];
+            self.rec_poly(p, z, WHITE, Self::UNIT_UV, [col; 4], [[0.0; 3]; 4], false, Blend::Normal, false, self.depth_on);
+            return;
+        }
         if self.depth.is_none() {
             self.fill_tri(p[0], p[1], p[2], color);
             self.fill_tri(p[0], p[2], p[3], color);
@@ -524,6 +798,12 @@ impl Canvas {
 
     /// Fill a convex quad (flat colour) as two triangles.
     pub fn fill_quad(&mut self, p: [Vec2; 4], color: Color) {
+        if self.rec.is_some() {
+            let c = color;
+            let col = [c.r, c.g, c.b, c.a.clamp(0.0, 1.0)];
+            self.rec_poly(p, [0.0; 4], WHITE, Self::UNIT_UV, [col; 4], [[0.0; 3]; 4], false, self.blend(), false, false);
+            return;
+        }
         self.fill_tri(p[0], p[1], p[2], color);
         self.fill_tri(p[0], p[2], p[3], color);
     }
@@ -535,7 +815,13 @@ impl Canvas {
     /// plants) and nothing is written for them; otherwise texels blend over
     /// what is already there (water). Falls back to a flat `shade` quad when
     /// no depth buffer is active.
-    pub fn textured_quad_d(&mut self, p: [Vec2; 4], z: [f32; 4], uv: [[f32; 2]; 4], tex: &Tex, shade: Color, alpha: f32, cutout: bool) {
+    pub fn textured_quad_d(&mut self, p: [Vec2; 4], z: [f32; 4], uv: [[f32; 2]; 4], tex: &Arc<Tex>, shade: Color, alpha: f32, cutout: bool) {
+        if self.rec.is_some() {
+            let col = [shade.r, shade.g, shade.b, alpha.clamp(0.0, 1.0)];
+            let id = self.rec.as_mut().expect("recording").tex(tex);
+            self.rec_poly(p, z, id, uv, [col; 4], [[0.0; 3]; 4], false, Blend::Normal, cutout, self.depth_on);
+            return;
+        }
         if self.depth.is_none() {
             self.fill_quad(p, shade);
             return;
@@ -653,7 +939,14 @@ impl Canvas {
     /// space for a planar triangle, so they are interpolated like `1/z`
     /// without the perspective division. `flat` skips the colour walk.
     #[allow(clippy::too_many_arguments)]
-    pub fn textured_tri_g(&mut self, a: Vec2, b: Vec2, c: Vec2, z: [f32; 3], uv: [[f32; 2]; 3], tex: &Tex, shade: [[f32; 3]; 3], add: [f32; 3], alpha: f32, cutout: bool, flat: bool) {
+    pub fn textured_tri_g(&mut self, a: Vec2, b: Vec2, c: Vec2, z: [f32; 3], uv: [[f32; 2]; 3], tex: &Arc<Tex>, shade: [[f32; 3]; 3], add: [f32; 3], alpha: f32, cutout: bool, flat: bool) {
+        if self.rec.is_some() {
+            let al = alpha.clamp(0.0, 1.0);
+            let col = shade.map(|s| [s[0], s[1], s[2], al]);
+            let id = self.rec.as_mut().expect("recording").tex(tex);
+            self.rec_poly([a, b, c, a], [z[0], z[1], z[2], z[0]], id, [uv[0], uv[1], uv[2], uv[0]], [col[0], col[1], col[2], col[0]], [add; 4], true, Blend::Normal, cutout, self.depth_on);
+            return;
+        }
         if alpha <= 0.0 {
             return;
         }
@@ -775,7 +1068,17 @@ impl Canvas {
     /// Perspective-correct textured quad with per-corner colour and a depth
     /// test; `quad[3]` is ignored when `tri` is set.
     #[allow(clippy::too_many_arguments)]
-    pub fn textured_poly_g(&mut self, quad: [Vec2; 4], z: [f32; 4], uv: [[f32; 2]; 4], tex: &Tex, shade: [[f32; 3]; 4], add: [f32; 3], alpha: f32, cutout: bool, tri: bool) {
+    pub fn textured_poly_g(&mut self, quad: [Vec2; 4], z: [f32; 4], uv: [[f32; 2]; 4], tex: &Arc<Tex>, shade: [[f32; 3]; 4], add: [f32; 3], alpha: f32, cutout: bool, tri: bool) {
+        if self.rec.is_some() {
+            if alpha <= 0.0 {
+                return;
+            }
+            let al = alpha.clamp(0.0, 1.0);
+            let col = shade.map(|s| [s[0], s[1], s[2], al]);
+            let id = self.rec.as_mut().expect("recording").tex(tex);
+            self.rec_poly(quad, z, id, uv, col, [add; 4], tri, Blend::Normal, cutout, self.depth_on);
+            return;
+        }
         let flat = !tri && shade[0] == shade[1] && shade[1] == shade[2] && shade[2] == shade[3];
         self.textured_tri_g(quad[0], quad[1], quad[2], [z[0], z[1], z[2]], [uv[0], uv[1], uv[2]], tex, [shade[0], shade[1], shade[2]], add, alpha, cutout, flat);
         if !tri {
@@ -785,11 +1088,21 @@ impl Canvas {
 
     /// Fill a triangle (flat colour, no anti-aliasing) clipped to the canvas.
     pub fn fill_tri(&mut self, a: Vec2, b: Vec2, c: Vec2, color: Color) {
+        if self.rec.is_some() {
+            let col = [color.r, color.g, color.b, color.a.clamp(0.0, 1.0)];
+            self.rec_poly([a, b, c, a], [0.0; 4], WHITE, Self::UNIT_UV, [col; 4], [[0.0; 3]; 4], true, self.blend(), false, false);
+            return;
+        }
         self.fill_tri_impl(a, b, c, [0.0; 3], color, false);
     }
 
     /// `fill_tri` with per-corner depth interpolation and a depth test.
     pub fn fill_tri_d(&mut self, a: Vec2, b: Vec2, c: Vec2, z: [f32; 3], color: Color) {
+        if self.rec.is_some() {
+            let col = [color.r, color.g, color.b, color.a.clamp(0.0, 1.0)];
+            self.rec_poly([a, b, c, a], [z[0], z[1], z[2], z[0]], WHITE, Self::UNIT_UV, [col; 4], [[0.0; 3]; 4], true, Blend::Normal, false, true);
+            return;
+        }
         self.fill_tri_impl(a, b, c, z, color, true);
     }
 
@@ -858,8 +1171,19 @@ impl Canvas {
     }
 
     /// Glyph bitmap: coverage (0..255) + bearing.
-    pub fn draw_glyph(&mut self, bitmap: &font::GlyphBitmap, x: i32, y: i32, color: Color, alpha: f32) {
+    pub fn draw_glyph(&mut self, bitmap: &Arc<font::GlyphBitmap>, x: i32, y: i32, color: Color, alpha: f32) {
         let dst = IntRect::new(x + bitmap.offset_x, y + bitmap.offset_y, bitmap.width as i32, bitmap.height as i32);
+        if self.rec.is_some() {
+            if dst.intersect(&self.clip()).is_empty() {
+                return;
+            }
+            let mut c = color;
+            // like the software path: the coverage scales `color.a * alpha * 255`
+            c.a = ((color.a * alpha.clamp(0.0, 1.0) * 255.0) as u32) as f32 * (1.0 / 255.0);
+            let id = self.rec.as_mut().expect("recording").glyph(bitmap);
+            self.rec_quad(dst, id, Self::UNIT_UV, c, [0.0; 3], [0.0; 4], Blend::Normal, false, false);
+            return;
+        }
         let vis = dst.intersect(&self.clip());
         if vis.is_empty() {
             return;
@@ -875,6 +1199,119 @@ impl Canvas {
                 let cov = bitmap.coverage[gy * bitmap.width as usize + gx] as u32;
                 let a = cov * base / 255;
                 self.blend_pixel(row + xx as usize * 4, r as u32, g as u32, b as u32, a);
+            }
+        }
+    }
+
+    /// The cloud layer over the sky rows `0..split` (see [`CloudParams`]):
+    /// the view ray of every 2x2 block meets the cloud plane once and the
+    /// cell it hits is looked up in the coverage tile. Recorded canvases
+    /// leave the work to the GPU (`Op::Clouds`).
+    pub fn draw_clouds(&mut self, basis: &crate::game::camera::CameraBasis, tile: &[bool; 64 * 64], p: &CloudParams) {
+        let split = p.split.clamp(0, self.height as i32);
+        if self.rec.is_some() {
+            let rec = self.rec.as_mut().expect("recording");
+            rec.upload_cloud_tile(tile);
+            rec.frame.cloud0 = [p.cloud_y, p.cell, p.drift, p.alpha];
+            rec.frame.cloud1 = [p.eye_x, p.eye_z, split as f32, p.grey];
+            rec.ops.push(Op::Clouds { split: split as u32 });
+            self.draw_calls += 1;
+            return;
+        }
+        // the canvas is the world pass: blend grey over the sky, one sample
+        // per 2x2 pixel block (a cloud cell covers tens of pixels)
+        let (w, stride) = (self.width as usize, self.width as usize * 4);
+        let a_full = (p.alpha * 255.0) as u32;
+        let cloud_rgb = (255.0 * p.grey) as u32;
+        for y in (0..split).step_by(2) {
+            for x in (0..w).step_by(2) {
+                let dir = basis.dir_at(x as f32 + 1.0, y as f32 + 1.0, self.width, self.height);
+                if dir.y <= 0.02 {
+                    continue;
+                }
+                let t = (p.cloud_y - basis.eye.y) / dir.y;
+                let cx = (p.eye_x + dir.x * t / p.cell + p.drift).floor() as i64;
+                let cz = (p.eye_z + dir.z * t / p.cell).floor() as i64;
+                if !tile[(cx.rem_euclid(64) * 64 + cz.rem_euclid(64)) as usize] {
+                    continue;
+                }
+                // thin out towards the horizon where the cells get dense
+                let fade = ((dir.y - 0.02) / 0.10).min(1.0);
+                let a = (a_full as f32 * fade) as u32;
+                let ia = 255 - a;
+                for yy in 0..2usize {
+                    let row = (y as usize + yy) * stride;
+                    if y as usize + yy >= self.height as usize {
+                        break;
+                    }
+                    for xx in 0..2usize {
+                        if x + xx >= w {
+                            break;
+                        }
+                        let i = row + (x + xx) * 4;
+                        let d = &mut self.pixels[i..i + 4];
+                        d[0] = ((cloud_rgb * a + d[0] as u32 * ia + 127) / 255) as u8;
+                        d[1] = ((cloud_rgb * a + d[1] as u32 * ia + 127) / 255) as u8;
+                        d[2] = ((cloud_rgb * a + d[2] as u32 * ia + 127) / 255) as u8;
+                    }
+                }
+            }
+        }
+    }
+
+    /// Camera, light and fog of the frame (recording canvases: the GPU
+    /// projects the cached terrain and shades it with these).
+    pub fn set_frame(&mut self, frame: FrameUniforms) {
+        if let Some(rec) = self.rec.as_mut() {
+            rec.frame = frame;
+            rec.frame.viewport = [self.width as f32, self.height as f32];
+        }
+    }
+
+    /// Draw the cached terrain sections of the solid passes (opaque, then
+    /// cut-out) in list order. Recording canvases only: the software canvas
+    /// projects the faces itself (see `WorldRenderer`). Sections the window
+    /// thread does not have yet are uploaded with the frame.
+    pub fn terrain_solid(&mut self, sections: &[std::rc::Rc<SectionMesh>]) {
+        let Some(rec) = self.rec.as_mut() else { return };
+        if sections.is_empty() {
+            return;
+        }
+        for mesh in sections {
+            if !mesh.uploaded.get() {
+                let gpu = mesh.gpu_mesh(|t| rec.tex(t));
+                rec.queue_section(gpu.id, gpu.vertices.clone(), gpu.ranges.clone());
+                mesh.uploaded.set(true);
+            }
+        }
+        rec.solid_sections.extend(sections.iter().map(|m| m.id));
+        rec.ops.push(Op::Sections { pass: Pass::Solid });
+        rec.ops.push(Op::Sections { pass: Pass::Cutout });
+    }
+
+    /// The liquid faces of the cached terrain sections, far to near (after
+    /// everything solid).
+    pub fn terrain_liquid(&mut self, sections: &[std::rc::Rc<SectionMesh>]) {
+        let Some(rec) = self.rec.as_mut() else { return };
+        if sections.is_empty() {
+            return;
+        }
+        for mesh in sections {
+            if !mesh.uploaded.get() {
+                let gpu = mesh.gpu_mesh(|t| rec.tex(t));
+                rec.queue_section(gpu.id, gpu.vertices.clone(), gpu.ranges.clone());
+                mesh.uploaded.set(true);
+            }
+        }
+        rec.liquid_sections.extend(sections.iter().map(|m| m.id));
+        rec.ops.push(Op::Sections { pass: Pass::Liquid });
+    }
+
+    /// Terrain sections the renderer dropped (their GPU buffers go with them).
+    pub fn retire_sections(&mut self, ids: &[u64]) {
+        if let Some(rec) = self.rec.as_mut() {
+            for id in ids {
+                rec.push_section_free(*id);
             }
         }
     }
@@ -954,7 +1391,7 @@ mod tests {
     #[test]
     fn image_blit_and_flip() {
         use crate::ogre::resource::Image;
-        let img = Image::from_rgba(2, 1, vec![255, 0, 0, 255, 0, 0, 255, 255]);
+        let img = Arc::new(Image::from_rgba(2, 1, vec![255, 0, 0, 255, 0, 0, 255, 255]));
         let mut c = Canvas::new(4, 2);
         c.draw_image(&img, None, IntRect::new(0, 0, 4, 2), 1.0); // 2x upscale
         assert_eq!(px(&c, 1, 1), [255, 0, 0, 255]);
