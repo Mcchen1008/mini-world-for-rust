@@ -204,6 +204,8 @@ pub struct InputManager {
     focus_lost: bool,
     /// Buffer of text the soft keyboard should be seeded with.
     initial_content: String,
+    /// Relative mouse motion since the last frame (pixels, locked cursor).
+    look: (f32, f32),
 }
 
 impl InputManager {
@@ -298,6 +300,15 @@ impl InputManager {
             b.y = y;
         }
         self.events.push(InputEvent::MouseMove { x, y });
+    }
+    /// Mouse look: relative motion of a locked cursor (`dx` right, `dy` down).
+    pub fn on_mouse_look(&mut self, dx: f32, dy: f32) {
+        self.look.0 += dx;
+        self.look.1 += dy;
+    }
+    /// The mouse look motion accumulated since the last frame.
+    pub fn take_mouse_look(&mut self) -> (f32, f32) {
+        std::mem::take(&mut self.look)
     }
     pub fn on_mouse_button(&mut self, button: usize, down: bool) {
         let b = match button {

@@ -1172,9 +1172,9 @@ impl Engine {
             if !a.is_alive() || a.is_player() {
                 continue;
             }
-            // ray vs. axis-aligned box
-            let lo = a.pos - a.half;
-            let hi = a.pos + a.half;
+            // ray vs. axis-aligned box (an actor's position is its feet)
+            let lo = a.pos - Vec3::new(a.half.x, 0.0, a.half.z);
+            let hi = a.pos + Vec3::new(a.half.x, a.half.y * 2.0, a.half.z);
             let mut tmin = 0.0f32;
             let mut tmax = block_hit;
             for (o, d, l, h) in [(eye.x, dir.x, lo.x, hi.x), (eye.y, dir.y, lo.y, hi.y), (eye.z, dir.z, lo.z, hi.z)] {
@@ -1329,6 +1329,14 @@ impl Engine {
     fn control_main_player(&mut self, dt: f64) {
         use crate::ogre::input::KeyCode;
         let dt = dt as f32;
+        // mouse look: the desktop host locks the cursor in a world and reports
+        // its relative motion (degrees per pixel)
+        const LOOK_SENS: f32 = 0.15;
+        let (dx, dy) = self.input.take_mouse_look();
+        if dx != 0.0 || dy != 0.0 {
+            self.camera.add_yaw(dx * LOOK_SENS);
+            self.camera.add_pitch(dy * LOOK_SENS);
+        }
         // camera look with the arrow keys
         if self.input.is_key_down(KeyCode::Left) {
             self.camera.add_yaw(-120.0 * dt);
@@ -1419,8 +1427,9 @@ impl Engine {
                         "attack" => Some(100_105),
                         "behurt" => Some(100_107),
                         "die" => Some(100_106),
-                        "sitdown" => Some(100_111),
-                        "idleaction" | "idleaction2" => Some(100_104),
+                        "sitdown" => Some(100_103),
+                        "idleaction" => Some(100_130),
+                        "idleaction2" => Some(100_163),
                         _ => None,
                     };
                     let moved = (a.pos.x - a.last_pos.x).abs() + (a.pos.z - a.last_pos.z).abs() > 1.0;
@@ -1437,7 +1446,8 @@ impl Engine {
                         // before the first step (spawn) the fall speed decides
                         airborne: if a.id == main { !a.is_on_ground() && fall != 0.0 } else { !a.is_on_ground() },
                         model: if is_player { "player".to_string() } else { a.model() },
-                        state_time: (a.play_ticks as f32) / 20.0,
+                        // the simulation steps 30 times a second
+                        state_time: (a.play_ticks as f32) / 30.0,
                         tint: [1.0, 1.0, 1.0],
                     }
                 })
@@ -1462,6 +1472,12 @@ impl Engine {
         } else {
             self.target.present(canvas.rgba8(), canvas.width, canvas.height);
         }
+    }
+
+    /// A world is being played (`SurviveGame`): the desktop host locks the
+    /// mouse for looking around.
+    pub fn in_world(&self) -> bool {
+        self.game.stage == crate::game::game::Stage::Survive
     }
 
     /// Switch between the software renderer and GPU recording (the host

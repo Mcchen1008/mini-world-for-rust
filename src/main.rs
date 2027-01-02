@@ -168,6 +168,7 @@ OPTIONS:
     --lua-after CODE      run Lua CODE after the last frame (repeatable)
     --lua-at F:CODE       run Lua CODE when frame F begins (repeatable)
     --keys KEY:FROM-TO    hold KEY over that frame range (repeatable; w a s d space up down left right shift)
+    in a world: WASD walk, Space jump, the mouse turns the camera while it is locked (~ toggles the lock)
     --render MODE        auto (default): the GPU rasterises the frames when a graphics adapter
                           works, else the software renderer; gpu: the GPU even on a software
                           adapter (lavapipe / WARP); cpu: the software renderer
