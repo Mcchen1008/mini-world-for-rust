@@ -31,10 +31,12 @@ use crate::platform::{key_code, Automation, FramePacer, RunInfo, Splash};
 pub const WINDOW_TITLE: &str = "MiniWorld 0.30.0 (Rust)";
 /// Frames per second of the startup screen while the engine boots.
 const SPLASH_FPS: u32 = 30;
-/// How often the window thread looks for a new engine frame (the engine
-/// renders at `max_fps`; polling a little faster keeps the latency at one
-/// poll).
-const POLL: Duration = Duration::from_millis(4);
+/// How often the window thread looks for a new engine frame. The engine
+/// renders as fast as `--max-fps` allows (no limit by default) and the window
+/// shows the latest frame it finds, so the poll must be much shorter than a
+/// frame: at 4 ms it added up to 4 ms per presented frame (250 a second at
+/// most, on top of the time the blit itself takes).
+const POLL: Duration = Duration::from_millis(1);
 
 /// How to run the engine in a window ([`run`]).
 #[derive(Debug)]
@@ -44,6 +46,8 @@ pub struct DesktopRun {
     /// Render size / initial window size.
     pub width: u32,
     pub height: u32,
+    /// Frame rate cap (`--max-fps`), 0 = no cap; the simulation steps at
+    /// 30 Hz regardless (see [`App::on_frame_timed`]).
     pub max_fps: i32,
     pub quiet: bool,
     pub quit_on_esc: bool,
@@ -484,10 +488,15 @@ fn engine_main(run: DesktopRun, shared: Arc<Shared>, input: Receiver<Input>, out
         while let Ok(event) = input.try_recv() {
             apply_input(&mut app, event);
         }
+        // real time since the previous frame began (the pacer only waits when
+        // the frame rate is capped); the simulation steps over it in fixed
+        // 30 Hz steps, the frame is rendered once
         let dt = pacer.pace();
-        auto.before_frame(&mut app);
-        app.on_frame(dt);
-        auto.after_frame(&mut app);
+        let steps = app.on_frame_timed(dt, |app| auto.before_frame(app));
+        // what is keyed to a step number runs once per step, not per render
+        if steps > 0 {
+            auto.after_frame(&mut app);
+        }
         if app.quit {
             break;
         }
@@ -498,7 +507,7 @@ fn engine_main(run: DesktopRun, shared: Arc<Shared>, input: Receiver<Input>, out
             Frame { rgba: e.target.frame.clone(), w: e.target.width, h: e.target.height }
         };
         let ime = app.ime_wanted();
-        let title = (app.frames % 30 == 1).then(|| app.summary_short());
+        let title = (steps > 0 && app.frames % 30 == 1).then(|| app.summary_short());
         if out.send(FromEngine::Frame { rgba: frame.rgba, w: frame.w, h: frame.h, ime }).is_err() {
             break;
         }

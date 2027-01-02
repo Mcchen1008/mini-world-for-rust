@@ -2,7 +2,11 @@
 //! (`AppPlayBaseActivity` on Android, `AppPlayWin32` on PC).
 //!
 //! A host owns the window / lifecycle, feeds [`InputManager`] with events,
-//! and calls [`App::on_frame`] once per frame. Two hosts are provided:
+//! and drives the frame loop: the headless host calls [`App::on_frame`] (one
+//! simulation step and one render per frame), the desktop window calls
+//! [`App::on_frame_timed`] (renders as fast as `--max-fps` allows, 0 = no
+//! limit, while the simulation keeps its fixed 30 steps per second). Two
+//! hosts are provided:
 //! a desktop window ([`desktop`], winit + softbuffer) and a windowless
 //! renderer for tests and CI ([`headless`]). Both accept the same
 //! [`Automation`] (`--frames`, `--click`, `--screenshot`, `--shot-every`,
@@ -36,30 +40,43 @@ pub struct RunInfo {
     pub saved: Vec<PathBuf>,
 }
 
-/// Frame pacing helper shared by the hosts (`iworld.cfg` `Settinig maxfps`).
+/// Frame pacing helper of the desktop host: `max_fps` is the render rate cap
+/// (`--max-fps`); 0 (or less) means no cap at all.
 pub struct FramePacer {
-    interval: Duration,
+    /// Time between frame starts; `None` when uncapped.
+    interval: Option<Duration>,
     last: Option<Instant>,
 }
 
 impl FramePacer {
     pub fn new(max_fps: i32) -> FramePacer {
-        FramePacer { interval: Duration::from_micros(1_000_000 / max_fps.max(1).min(1000) as u64), last: None }
+        let interval = (max_fps > 0).then(|| Duration::from_micros(1_000_000 / max_fps.min(1000) as u64));
+        FramePacer { interval, last: None }
     }
-    /// Sleep until the next frame is due and report the real frame delta.
+    /// Wait until the next frame is due (capped pacers only) and report how
+    /// much real time passed since the previous frame began — the frame delta
+    /// the simulation has to cover. Uncapped pacers never wait.
     pub fn pace(&mut self) -> f64 {
-        let now = Instant::now();
         if let Some(last) = self.last {
-            let since = now - last;
-            if since < self.interval {
-                std::thread::sleep(self.interval - since);
+            let since = last.elapsed();
+            if let Some(interval) = self.interval {
+                if since < interval {
+                    std::thread::sleep(interval - since);
+                }
             }
         }
-        self.last = Some(Instant::now());
-        self.interval.as_secs_f64()
+        let now = Instant::now();
+        // measured after the wait: the whole period between the frame starts
+        let dt = self.last.map(|last| (now - last).as_secs_f64()).unwrap_or(0.0);
+        self.last = Some(now);
+        dt
     }
+    /// Time between frame starts; zero when uncapped.
     pub fn interval(&self) -> Duration {
-        self.interval
+        self.interval.unwrap_or(Duration::ZERO)
+    }
+    pub fn capped(&self) -> bool {
+        self.interval.is_some()
     }
 }
 
@@ -311,9 +328,25 @@ mod tests {
     fn pacer_and_keys() {
         let mut p = FramePacer::new(200);
         assert_eq!(p.interval(), Duration::from_millis(5));
+        assert!(p.capped());
+        assert_eq!(p.pace(), 0.0, "the first frame has no predecessor");
+        let started = Instant::now();
         let dt = p.pace();
-        assert!((dt - 0.005).abs() < 1e-9);
-        assert_eq!(FramePacer::new(0).interval(), Duration::from_secs(1));
+        assert!(started.elapsed() >= Duration::from_millis(5), "capped: waits for the interval");
+        assert!(dt >= 0.005 && dt < 0.05, "and reports the real frame time, got {dt}");
+        // 0 (or less) is no cap: never waits, reports the real frame time
+        let mut p = FramePacer::new(0);
+        assert_eq!(p.interval(), Duration::ZERO);
+        assert!(!p.capped());
+        assert_eq!(FramePacer::new(-1).interval(), Duration::ZERO);
+        let started = Instant::now();
+        assert_eq!(p.pace(), 0.0);
+        std::thread::sleep(Duration::from_millis(12));
+        let dt = p.pace();
+        assert!(started.elapsed() < Duration::from_millis(50), "uncapped: no waiting");
+        assert!((0.010..=0.040).contains(&dt), "the slept time is the frame delta, got {dt}");
+        assert_eq!(FramePacer::new(1).interval(), Duration::from_secs(1));
+        assert_eq!(FramePacer::new(5000).interval(), Duration::from_millis(1), "explicit caps stay >= 1 ms");
         assert_eq!(key_code("Space", None), KeyCode::Space);
         assert_eq!(key_code("F12", None), KeyCode::Function(12));
         assert_eq!(key_code("KeyA", Some('a')), KeyCode::Char('a'));
