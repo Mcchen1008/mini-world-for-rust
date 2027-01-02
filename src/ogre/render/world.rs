@@ -950,10 +950,18 @@ impl WorldRenderer {
     #[allow(clippy::too_many_arguments)]
     fn block_faces(&mut self, ctx: &BuildCtx, fs: &mut FileSystem, textures: &mut TextureCache, cover: &mut HashMap<i32, u8>, atten: &mut HashMap<i32, u8>, out: &mut Vec<MeshFace>, x: i32, y: i32, z: i32, id: i32, origin: Vec3) {
         let defs = ctx.defs;
-        let liquid = ctx.is_liquid(id);
-        let bt = self.block_tex(id, defs, fs, textures);
-        let base = block_color(id);
+        let mut liquid = ctx.is_liquid(id);
+        let mut bt = self.block_tex(id, defs, fs, textures);
+        let mut base = block_color(id);
         let (wx, wy, wz) = (origin.x, origin.y, origin.z);
+        // Water plants (水草, 海带 …) stand in a cell of the water's
+        // surface layer: the generator writes them over the water, so the
+        // surface has to be drawn in their cell too — without it every plant
+        // leaves a hole in the lake. The plant goes first, then the faces of
+        // the water around it.
+        let water_plant = !liquid && defs.block(id).map(|b| is_water_plant(&b.type_name)).unwrap_or(false);
+        // set once the plant is drawn: the liquid whose faces fill the cell
+        let mut water = None;
         // plants: two diagonal cut-out quads, lit by the cell they stand in
         if let Some(bt) = &bt {
             if bt.cross {
@@ -971,8 +979,16 @@ impl WorldRenderer {
                 for d in diagonals {
                     out.push(MeshFace { corners: d, uv, tex: Some(tex.clone()), frames: bt.frames, sky, torch, color: base, pass: Pass::Cutout, center, y });
                 }
-                return;
+                if !water_plant {
+                    return;
+                }
+                water = Some(surrounding_liquid(ctx, x, y, z, id));
             }
+        }
+        if let Some(w) = water {
+            liquid = true;
+            bt = self.block_tex(w, defs, fs, textures);
+            base = block_color(3);
         }
         let ids = ctx.world.chunk(x.div_euclid(16), z.div_euclid(16)).map(|c| &c.ids);
         let (lx, lz) = (x.rem_euclid(16), z.rem_euclid(16));
@@ -1277,6 +1293,19 @@ impl BuildCtx<'_> {
 }
 
 /// Unit uv of a face scaled to frame 0 of a strip with `frames` frames.
+/// Blocks the terrain generator puts into open water (the `in_water`
+/// decorations): their cell is a water cell with a plant in it.
+fn is_water_plant(type_name: &str) -> bool {
+    let lower = type_name.to_ascii_lowercase();
+    ["seaplant", "reeds", "duckweed", "waterlily", "corals"].iter().any(|k| lower.contains(k))
+}
+
+/// The liquid around the cell (for the water surface drawn under a water
+/// plant): the first liquid neighbour, else still water.
+fn surrounding_liquid(ctx: &BuildCtx, x: i32, y: i32, z: i32, id: i32) -> i32 {
+    [(1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, -1, 0)].iter().map(|(dx, dy, dz)| chunk_block(ctx.world, x + dx, y + dy, z + dz)).find(|n| *n != id && ctx.is_liquid(*n)).unwrap_or(3)
+}
+
 fn strip_uv(frames: u32, unit: [[f32; 2]; 4]) -> [[f32; 2]; 4] {
     let rect = strip_rect(frames, 0);
     unit.map(|[fu, fv]| [rect.u0 + fu * (rect.u1 - rect.u0), rect.v0 + fv * (rect.v1 - rect.v0)])
@@ -1600,9 +1629,10 @@ fn push_player(faces: &mut Vec<Face>, pose: &PlayerPose, basis: &CameraBasis, w:
 /// Fallback for entities without a model: a shaded box the size of the actor
 /// box, coloured by the tint, with a darker "face" side towards the front.
 fn push_entity_box(faces: &mut Vec<Face>, a: &ActorDraw, basis: &CameraBasis, w: u32, h: u32, light: &ActorLight) {
-    let (half_w, half_h) = (a.height * 0.3, a.height * 0.5);
-    let lo = a.pos + Vec3::new(-half_w, -half_h, -half_w);
-    let hi = a.pos + Vec3::new(half_w, half_h, half_w);
+    let half_w = a.height * 0.3;
+    // `pos` is the entity's feet
+    let lo = a.pos + Vec3::new(-half_w, 0.0, -half_w);
+    let hi = a.pos + Vec3::new(half_w, a.height, half_w);
     for dir in ALL_DIRS {
         let mut quad = [Vec2::new(0.0, 0.0); 4];
         let mut z = [0.0f32; 4];

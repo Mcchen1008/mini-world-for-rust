@@ -143,26 +143,33 @@ pub struct MoveResult {
     pub head_in_liquid: bool,
 }
 
-/// Move an axis-aligned box of half-extents `half` centred on `pos` by `delta`,
-/// sliding along walls. `half` must be positive.
+/// Move an axis-aligned box of half-extents `half` by `delta`, sliding along
+/// walls. `pos` is the bottom centre of the box — the actor's feet, which is
+/// where the spawn points, the scripts' positions and the camera target put
+/// an actor (centre it instead and a spawned actor stands half its height in
+/// the ground and cannot move). `half` must be positive.
 /// Gap kept between a moved box and the surface it runs into.
 pub const CONTACT_GAP: f32 = 0.01;
 
 pub fn sweep_aabb(world: &mut World, defs: &DefManager, pos: Vec3, half: Vec3, delta: Vec3) -> MoveResult {
     let mut p = pos;
     let mut res = MoveResult::default();
+    // centred on `bottom` in x / z, standing on it in y
+    let box_at = |bottom: Vec3| Aabb::new(bottom - Vec3::new(half.x, 0.0, half.z), bottom + Vec3::new(half.x, half.y * 2.0, half.z));
     // Y axis
     let mut dy = delta.y;
     while dy != 0.0 {
         let step = dy.signum() * dy.abs().min(5.0);
         let next = p + Vec3::new(0.0, step, 0.0);
-        if aabb_intersects_block(world, &Aabb::from_center_half(next, half), defs) {
+        if aabb_intersects_block(world, &box_at(next), defs) {
             if step < 0.0 {
                 res.on_ground = true;
+                // stand a hair above the top of the block that was hit
+                p.y = (next.y / BLOCK_SIZE).ceil() * BLOCK_SIZE + CONTACT_GAP;
+            } else {
+                p.y = ((next.y + half.y * 2.0) / BLOCK_SIZE).floor() * BLOCK_SIZE - half.y * 2.0 - CONTACT_GAP;
             }
             res.blocked[1] = true;
-            // stop a hair short of the surface so the box never touches it
-            p.y -= step.signum() * CONTACT_GAP;
             break;
         }
         p = next;
@@ -173,9 +180,11 @@ pub fn sweep_aabb(world: &mut World, defs: &DefManager, pos: Vec3, half: Vec3, d
     while dx != 0.0 {
         let step = dx.signum() * dx.abs().min(5.0);
         let next = p + Vec3::new(step, 0.0, 0.0);
-        if aabb_intersects_block(world, &Aabb::from_center_half(next, half), defs) {
+        if aabb_intersects_block(world, &box_at(next), defs) {
             res.blocked[0] = true;
-            p.x -= step.signum() * CONTACT_GAP;
+            // stop a hair short of the face that was hit (nudging from the
+            // current position instead let a grounded actor creep upwards)
+            p.x = if step > 0.0 { ((next.x + half.x) / BLOCK_SIZE).floor() * BLOCK_SIZE - half.x - CONTACT_GAP } else { ((next.x - half.x) / BLOCK_SIZE).ceil() * BLOCK_SIZE + half.x + CONTACT_GAP };
             break;
         }
         p = next;
@@ -186,9 +195,9 @@ pub fn sweep_aabb(world: &mut World, defs: &DefManager, pos: Vec3, half: Vec3, d
     while dz != 0.0 {
         let step = dz.signum() * dz.abs().min(5.0);
         let next = p + Vec3::new(0.0, 0.0, step);
-        if aabb_intersects_block(world, &Aabb::from_center_half(next, half), defs) {
+        if aabb_intersects_block(world, &box_at(next), defs) {
             res.blocked[2] = true;
-            p.z -= step.signum() * CONTACT_GAP;
+            p.z = if step > 0.0 { ((next.z + half.z) / BLOCK_SIZE).floor() * BLOCK_SIZE - half.z - CONTACT_GAP } else { ((next.z - half.z) / BLOCK_SIZE).ceil() * BLOCK_SIZE + half.z + CONTACT_GAP };
             break;
         }
         p = next;
@@ -199,7 +208,7 @@ pub fn sweep_aabb(world: &mut World, defs: &DefManager, pos: Vec3, half: Vec3, d
     res.in_liquid = is_liquid(world.get_block_id(bx, by, bz, defs), defs) || is_liquid(world.get_block_id(bx, by - 1, bz, defs), defs);
     res.head_in_liquid = is_liquid(world.get_block_id(bx, (p.y + half.y * 1.6) as i32 / 100, bz, defs), defs);
     if !res.on_ground {
-        res.on_ground = delta.y <= 0.0 && aabb_intersects_block(world, &Aabb::from_center_half(p - Vec3::new(0.0, 2.0, 0.0), half), defs);
+        res.on_ground = delta.y <= 0.0 && aabb_intersects_block(world, &box_at(p - Vec3::new(0.0, 2.0, 0.0)), defs);
     }
     res
 }
@@ -339,10 +348,21 @@ mod tests {
             return;
         }
         let half = Vec3::new(30.0, 90.0, 30.0);
-        // falling onto the flat platform (top of block 40 → y = 4100)
-        let r = sweep_aabb(&mut w, &d, Vec3::new(50.0, 4400.0, 50.0), half, Vec3::new(0.0, -300.0, 0.0));
+        // falling onto the flat platform (top of block 40 → y = 4100): the
+        // feet rest on it, not the centre of the box
+        let r = sweep_aabb(&mut w, &d, Vec3::new(50.0, 4400.0, 50.0), half, Vec3::new(0.0, -400.0, 0.0));
         assert!(r.on_ground && r.blocked[1]);
-        assert!((r.position.y - 4190.0).abs() < 1.0, "resting y {}", r.position.y);
+        assert!((r.position.y - 4100.0).abs() < 0.1, "resting y {}", r.position.y);
+        // standing still does not creep: gravity keeps finding the ground at the same height
+        let mut still = r.position;
+        for _ in 0..100 {
+            still = sweep_aabb(&mut w, &d, still, half, Vec3::new(0.0, -2.4, 0.0)).position;
+        }
+        assert!((still.y - r.position.y).abs() < 1e-3, "crept from {} to {}", r.position.y, still.y);
+        // a box standing on the ground must be free to walk: the spawn points
+        // put the feet on the surface
+        let walk = sweep_aabb(&mut w, &d, Vec3::new(50.0, 4100.0, 50.0), half, Vec3::new(0.0, 0.0, 120.0));
+        assert!(!walk.blocked[2] && (walk.position.z - 170.0).abs() < 0.01, "z {}", walk.position.z);
         // wall: build a column of stone at x = 3 and walk into it
         for y in 41..43 {
             w.set_block_all(3, y, 0, 104, 0, &d);

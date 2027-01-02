@@ -29,11 +29,11 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use winit::application::ApplicationHandler;
-use winit::dpi::LogicalSize;
-use winit::event::{ElementState, Ime, MouseButton, MouseScrollDelta, TouchPhase, WindowEvent};
+use winit::dpi::{LogicalPosition, LogicalSize, Position};
+use winit::event::{DeviceEvent, ElementState, Ime, MouseButton, MouseScrollDelta, TouchPhase, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
-use winit::keyboard::{Key, NamedKey};
-use winit::window::{Window, WindowAttributes, WindowId};
+use winit::keyboard::{Key, NamedKey, PhysicalKey};
+use winit::window::{CursorGrabMode, Window, WindowAttributes, WindowId};
 
 use crate::ogre::app::{App, BootProgress};
 use crate::ogre::input::{KeyCode, Modifiers};
@@ -153,6 +153,8 @@ pub enum Input {
     /// IME commit or a character key.
     InsertText(String),
     MouseMove { x: f32, y: f32 },
+    /// Relative mouse motion while the cursor is locked for mouse look.
+    MouseLook { dx: f32, dy: f32 },
     MouseButton { button: usize, down: bool },
     Wheel(f32),
     Touch { phase: TouchPhase, id: i32, x: f32, y: f32 },
@@ -185,6 +187,8 @@ struct Shared {
     display_taken: std::sync::Condvar,
     /// The window thread stopped presenting: a waiting engine thread leaves.
     display_closed: AtomicBool,
+    /// The engine is in a world (`SurviveGame`): the mouse is locked for looking.
+    in_world: AtomicBool,
     /// Screenshot request of the engine thread (GPU mode): the window thread
     /// answers with the pixels of the last frame.
     readback: Mutex<Option<std::sync::mpsc::Sender<()>>>,
@@ -200,6 +204,7 @@ impl Shared {
             display: Mutex::new(None),
             display_taken: std::sync::Condvar::new(),
             display_closed: AtomicBool::new(false),
+            in_world: AtomicBool::new(false),
             readback: Mutex::new(None),
             readback_reply: (Mutex::new(None), std::sync::Condvar::new()),
         })
@@ -303,6 +308,13 @@ struct DesktopHost {
     /// A startup failure, shown on the startup screen until the window is closed.
     error: Option<String>,
     modifiers: Modifiers,
+    /// Mouse look: the cursor is grabbed and hidden, its motion turns the
+    /// camera. On while a world is played; `~` toggles it.
+    look: bool,
+    /// The engine is in a world (mirror of `Shared::in_world`).
+    in_world: bool,
+    /// The window has the keyboard focus (a locked cursor needs it).
+    focused: bool,
     /// Scripted run (`--frames`, `--screenshot`, `--lua`): no waiting for the user.
     scripted: bool,
     title: String,
@@ -332,6 +344,9 @@ impl DesktopHost {
             info: None,
             error: None,
             modifiers: Modifiers::default(),
+            look: false,
+            in_world: false,
+            focused: false,
             scripted,
             title: WINDOW_TITLE.to_string(),
         })
@@ -425,6 +440,13 @@ impl DesktopHost {
             self.last_display = Some(list);
             self.fresh = fresh;
             self.ime = false;
+        }
+        // entering a world locks the mouse for looking around; leaving it
+        // (or the engine stopping) hands the cursor back
+        let in_world = shared.in_world.load(Ordering::Acquire);
+        if in_world != self.in_world {
+            self.in_world = in_world;
+            self.set_look(in_world);
         }
         let out = self.engine.as_ref().map(|e| &e.out).expect("engine");
         // a screenshot asked for after the last frame was handed over: the
@@ -571,6 +593,54 @@ impl DesktopHost {
         let scale = window.scale_factor();
         ((x / scale) as f32, (y / scale) as f32)
     }
+
+    /// Mouse look on or off: grab the cursor (hidden) or give it back to the
+    /// UI. Without the focus the grab is only remembered and applied when the
+    /// window is focused again.
+    fn set_look(&mut self, on: bool) {
+        self.look = on;
+        self.apply_cursor_grab();
+    }
+
+    fn apply_cursor_grab(&mut self) {
+        let Some(w) = self.window.clone() else { return };
+        if self.look && self.focused {
+            // `Locked` keeps the cursor in place and reports relative motion
+            // (Windows, Wayland, macOS); X11 has no locked grab, so the cursor
+            // is confined to the window and warped back to the centre instead
+            let locked = w.set_cursor_grab(CursorGrabMode::Locked).is_ok();
+            let confined = !locked && w.set_cursor_grab(CursorGrabMode::Confined).is_ok();
+            if std::env::var_os("MW_TRACE").is_some() {
+                eprintln!("[mw] mouse look on (cursor {})", if locked { "locked" } else if confined { "confined" } else { "free" });
+            }
+            w.set_cursor_visible(false);
+            let (cx, cy) = Self::centre(&w);
+            // clicks land on the centre (the crosshair) while looking
+            self.send([Input::MouseMove { x: cx, y: cy }]);
+            if !locked {
+                Self::warp_to_centre(&w);
+            }
+        } else {
+            let _ = w.set_cursor_grab(CursorGrabMode::None);
+            w.set_cursor_visible(true);
+            if std::env::var_os("MW_TRACE").is_some() {
+                eprintln!("[mw] mouse look off (cursor released)");
+            }
+        }
+    }
+
+    /// Centre of the window's client area, in engine units.
+    fn centre(w: &Window) -> (f32, f32) {
+        let size = w.inner_size();
+        let scale = w.scale_factor();
+        ((size.width as f32 / scale as f32) * 0.5, (size.height as f32 / scale as f32) * 0.5)
+    }
+
+    fn warp_to_centre(w: &Window) {
+        let size = w.inner_size();
+        let scale = w.scale_factor();
+        let _ = w.set_cursor_position(Position::Logical(LogicalPosition::new(size.width as f64 / scale * 0.5, size.height as f64 / scale * 0.5)));
+    }
 }
 
 /// The engine thread: create and boot the engine (the startup screen follows
@@ -651,6 +721,7 @@ fn engine_main(run: DesktopRun, shared: Arc<Shared>, input: Receiver<Input>, out
         if app.quit {
             break;
         }
+        shared.in_world.store(app.engine.borrow().in_world(), Ordering::Release);
         let ime = app.ime_wanted();
         let title = (steps > 0 && app.frames % 30 == 1).then(|| app.summary_short());
         if gpu {
@@ -705,6 +776,7 @@ fn apply_input(app: &mut App, event: Input) {
         Input::KeyUp { key, mods } => input.on_key_up(key, mods),
         Input::InsertText(text) => input.on_insert_text(&text),
         Input::MouseMove { x, y } => input.on_mouse_move(x, y, 0.0, 0.0),
+        Input::MouseLook { dx, dy } => input.on_mouse_look(dx, dy),
         Input::MouseButton { button, down } => input.on_mouse_button(button, down),
         Input::Wheel(delta) => input.on_wheel(delta),
         Input::Touch { phase, id, x, y } => match phase {
@@ -782,6 +854,11 @@ impl ApplicationHandler for DesktopHost {
             }
             WindowEvent::KeyboardInput { event, .. } => {
                 let down = event.state == ElementState::Pressed;
+                // `~` (the backquote key, with or without shift) hands the
+                // mouse to the UI and back while a world is played
+                if down && self.in_world && event.physical_key == PhysicalKey::Code(winit::keyboard::KeyCode::Backquote) {
+                    self.set_look(!self.look);
+                }
                 self.send(DesktopHost::key_events(&event.logical_key, event.text.as_ref().map(|t| t.as_str()), down, self.modifiers));
             }
             WindowEvent::Ime(Ime::Commit(text)) => self.send([Input::InsertText(text)]),
@@ -800,6 +877,16 @@ impl ApplicationHandler for DesktopHost {
             }
             WindowEvent::CursorMoved { position, .. } => {
                 if let Some(w) = &self.window {
+                    if self.look {
+                        // confined cursor (X11): keep it away from the window
+                        // edges; the motion itself arrives as raw `MouseMotion`
+                        let size = w.inner_size();
+                        let (cx, cy) = (size.width as f64 * 0.5, size.height as f64 * 0.5);
+                        if (position.x - cx).abs() > 1.0 || (position.y - cy).abs() > 1.0 {
+                            Self::warp_to_centre(w);
+                        }
+                        return;
+                    }
                     let (x, y) = Self::mouse_pos(w, position.x, position.y);
                     self.send([Input::MouseMove { x, y }]);
                 }
@@ -829,11 +916,26 @@ impl ApplicationHandler for DesktopHost {
                 }
             }
             WindowEvent::Focused(f) => {
+                if std::env::var_os("MW_TRACE").is_some() {
+                    eprintln!("[mw] window focus {f}");
+                }
+                self.focused = f;
                 if !f {
                     self.send([Input::LostFocus]);
                 }
+                // the grab only exists while the window has the focus
+                self.apply_cursor_grab();
             }
             _ => {}
+        }
+    }
+
+    fn device_event(&mut self, _event_loop: &ActiveEventLoop, _device: winit::event::DeviceId, event: DeviceEvent) {
+        // raw pointer motion (not the warped cursor position) turns the camera
+        if let DeviceEvent::MouseMotion { delta } = event {
+            if self.look && self.focused {
+                self.send([Input::MouseLook { dx: delta.0 as f32, dy: delta.1 as f32 }]);
+            }
         }
     }
 

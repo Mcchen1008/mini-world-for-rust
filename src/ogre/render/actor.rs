@@ -12,10 +12,14 @@ use crate::ogre::render::world::{Face, FaceMode, FaceTexture};
 use crate::ogre::resource::TextureCache;
 
 /// Animation ids of `animmap.csv`.
+// `roleActions.csv`, "Avata … （默认）": 100100 stand, 100101 run (the only
+// locomotion clip — walking uses it too), 100102 lie down, 100103 sit down,
+// 100104 swim, 100105 attack, 100106 die, 100107 hurt. There is no jump clip:
+// a jumping actor keeps the standing pose.
 pub const ANIM_IDLE: u32 = 100_100;
 pub const ANIM_WALK: u32 = 100_101;
-pub const ANIM_RUN: u32 = 100_102;
-pub const ANIM_JUMP: u32 = 100_103;
+pub const ANIM_RUN: u32 = 100_101;
+pub const ANIM_JUMP: u32 = 100_100;
 
 /// One mesh file of a model with its textures and animations.
 pub struct DrawPart {
@@ -50,7 +54,8 @@ pub struct ActorDraw {
     pub pos: Vec3,
     pub yaw: f32,
     pub pitch: f32,
-    /// Full height of the actor box (the model is scaled to it).
+    /// Full height of the actor box (the model is scaled to it); `pos` is
+    /// the feet of the actor.
     pub height: f32,
     pub moving: bool,
     pub running: bool,
@@ -243,7 +248,8 @@ pub fn push_actor(faces: &mut Vec<Face>, dm: &DrawModel, actor: &ActorDraw, basi
     let (sy, cy) = yaw.sin_cos();
     let to_world = |v: Vec3| -> Vec3 {
         let (x, y, z) = (v.x * scale, v.y * scale, v.z * scale);
-        Vec3::new(actor.pos.x + x * cy + z * sy, actor.pos.y - actor.height * 0.5 + y, actor.pos.z - x * sy + z * cy)
+        // `pos` is the actor's feet: the model stands on it
+        Vec3::new(actor.pos.x + x * cy + z * sy, actor.pos.y + y, actor.pos.z - x * sy + z * cy)
     };
     // the body (first part) drives the skeleton; the overlay meshes of the
     // same folder (hair, clothes, face) are bound to copies of its bones and
@@ -336,6 +342,47 @@ mod tests {
     /// The hair / shirt / face overlays are bound to copies of the body's
     /// bones: with the body animating, the overlays have to take the body's
     /// pose for the shared bones instead of their own bind pose.
+    /// Vertical extent of the skinned body (model units) for an idle and a
+    /// walking actor: the feet have to stay at the box bottom the renderer
+    /// places the model on (`pos.y - height / 2`).
+    #[test]
+    fn skinned_body_stands_on_the_ground() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets");
+        if !root.exists() {
+            return;
+        }
+        let mut fs = FileSystem::new(root, std::env::temp_dir().join("mw-feet-test"));
+        let mut textures = TextureCache::new(0);
+        let dm = ModelCache::new().load(&mut fs, &mut textures, "player").expect("player model");
+        let idle_top = body_extent(&dm, false, 0.0).1;
+        for (moving, t) in [(false, 0.0), (true, 0.0), (true, 0.25), (true, 0.5), (true, 0.75)] {
+            let actor = ActorDraw { id: 1, anim: None, pos: Vec3::new(0.0, 90.0, 0.0), yaw: 0.0, pitch: 0.0, height: 180.0, moving, running: false, airborne: false, model: "player".into(), state_time: t, tint: [1.0; 3] };
+            let (lo, hi) = body_extent(&dm, moving, t);
+            // the feet stay on the ground and the run clip is a run: the
+            // body keeps its height (the lie-down clip, 100102, lies flat)
+            assert!(lo > -15.0 && lo < 5.0, "moving {moving} t {t}: feet at {lo:.1}");
+            assert!((hi - idle_top).abs() < 40.0 && hi > idle_top - 40.0, "moving {moving} t {t}: top at {hi:.1} (idle {idle_top:.1})");
+        }
+    }
+
+    /// Lowest and highest skinned vertex of the body (model units) for an
+    /// actor in the given movement state.
+    fn body_extent(dm: &DrawModel, moving: bool, t: f32) -> (f32, f32) {
+        let actor = ActorDraw { id: 1, anim: None, pos: Vec3::new(0.0, 0.0, 0.0), yaw: 0.0, pitch: 0.0, height: 180.0, moving, running: false, airborne: false, model: "player".into(), state_time: t, tint: [1.0; 3] };
+        let pose = part_pose(&dm.parts[0], &actor);
+        let (mut lo, mut hi) = (f32::MAX, f32::MIN);
+        for mesh in &dm.parts[0].model.meshes {
+            for sub in &mesh.subs {
+                let (pos, _) = dm.parts[0].model.skin(sub, &pose);
+                for p in &pos {
+                    lo = lo.min(p.y);
+                    hi = hi.max(p.y);
+                }
+            }
+        }
+        (lo, hi)
+    }
+
     #[test]
     fn overlays_follow_the_body_pose() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets");
